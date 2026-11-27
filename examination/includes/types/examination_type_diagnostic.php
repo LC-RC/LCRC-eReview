@@ -11,13 +11,16 @@ require_once dirname(__DIR__) . '/examination_assignment.php';
 require_once dirname(__DIR__) . '/examination_eligibility.php';
 require_once dirname(__DIR__) . '/academic_record_protection.php';
 require_once dirname(__DIR__) . '/examination_archive.php';
+require_once dirname(__DIR__) . '/professor_admin_permissions.php';
 
 function examination_type_diagnostic_list_rows(mysqli $conn, int $professorId): array
 {
     $rows = [];
+    $view = professor_admin_exam_view_sql($conn, $professorId, 'created_by', 'diagnostic', 'batch_id');
+    $canWrite = professor_admin_exam_can_write_sql($conn, $professorId, 'created_by', 'diagnostic', 'batch_id');
     $res = @mysqli_query(
         $conn,
-        'SELECT * FROM diagnostic_batches WHERE created_by=' . (int)$professorId . ' ORDER BY updated_at DESC'
+        'SELECT *, ' . $canWrite . ' AS paa_can_write FROM diagnostic_batches WHERE 1=1' . $view . ' ORDER BY updated_at DESC'
     );
     if ($res) {
         while ($r = mysqli_fetch_assoc($res)) {
@@ -50,12 +53,13 @@ function examination_type_diagnostic_normalize(mysqli $conn, array $rawRow, stri
 
     $inProgress = 0;
     $submitted = 0;
+    $attemptScope = professor_admin_restricted_user_scope_sql($conn, 'user_id');
     $mq = @mysqli_query(
         $conn,
         "SELECT
             SUM(CASE WHEN status='in_progress' THEN 1 ELSE 0 END) AS taking,
             SUM(CASE WHEN status IN ('submitted','expired') THEN 1 ELSE 0 END) AS submitted
-         FROM diagnostic_attempts WHERE batch_id=" . (int)$batchId
+         FROM diagnostic_attempts WHERE batch_id=" . (int)$batchId . $attemptScope
     );
     if ($mq && ($m = mysqli_fetch_assoc($mq))) {
         $inProgress = (int)($m['taking'] ?? 0);
@@ -65,7 +69,7 @@ function examination_type_diagnostic_normalize(mysqli $conn, array $rawRow, stri
         mysqli_free_result($mq);
     }
 
-    $examineeCount = examination_count_assigned_examinees($conn, 'diagnostic', $batchId, $rawRow, $sections, $users);
+    $examineeCount = diagnostic_exam_count_assigned_examinees($conn, $batchId);
     $allDone = $examineeCount > 0 && ($submitted + $inProgress) >= $examineeCount && $inProgress === 0;
     $isArchived = examination_record_is_archived($rawRow);
     $isPublished = !empty($rawRow['is_published']) && !$isArchived;
@@ -99,6 +103,7 @@ function examination_type_diagnostic_normalize(mysqli $conn, array $rawRow, stri
         'window_state' => examination_domain_window_state($rawRow, $nowSql, $isFinished),
         'is_finished' => $isFinished,
         'is_running' => $isRunning,
+        'can_manage' => !array_key_exists('paa_can_write', $rawRow) || (int) $rawRow['paa_can_write'] === 1,
         'created_at' => (string)($rawRow['created_at'] ?? ''),
         'updated_at' => (string)($rawRow['updated_at'] ?? ''),
         'metadata' => [
@@ -233,6 +238,10 @@ function examination_type_diagnostic_save_config(mysqli $conn, int $professorId,
         }
     }
 
+    if (!professor_admin_exam_management_allowed($conn, $professorId)) {
+        return ['ok' => false, 'error' => 'You cannot change this examination.'];
+    }
+
     mysqli_begin_transaction($conn);
     try {
         if ($sourceId <= 0) {
@@ -258,6 +267,11 @@ function examination_type_diagnostic_save_config(mysqli $conn, int $professorId,
             mysqli_stmt_execute($ins);
             $sourceId = (int)mysqli_insert_id($conn);
             mysqli_stmt_close($ins);
+            if ($sourceId <= 0) {
+                mysqli_rollback($conn);
+
+                return ['ok' => false, 'error' => 'Could not record examination access.'];
+            }
         } else {
             $existing = examination_type_diagnostic_load_raw($conn, $sourceId, $professorId);
             if (!$existing) {
@@ -265,13 +279,14 @@ function examination_type_diagnostic_save_config(mysqli $conn, int $professorId,
 
                 return ['ok' => false, 'error' => 'Examination not found.'];
             }
+            $owner = professor_admin_exam_owner_sql($conn, $professorId, 'created_by', 'diagnostic', 'batch_id');
             $upd = mysqli_prepare(
                 $conn,
-                'UPDATE diagnostic_batches SET title=?, description=?, time_limit_seconds=?, available_from=?, deadline=?, is_published=?, shuffle_questions=?, shuffle_choices=?, examinee_scope=?, assignment_mode=? WHERE batch_id=? AND created_by=?'
+                'UPDATE diagnostic_batches SET title=?, description=?, time_limit_seconds=?, available_from=?, deadline=?, is_published=?, shuffle_questions=?, shuffle_choices=?, examinee_scope=?, assignment_mode=? WHERE batch_id=?' . $owner
             );
             mysqli_stmt_bind_param(
                 $upd,
-                'ssissiiissii',
+                'ssissiiissi',
                 $title,
                 $description,
                 $timeLimit,
@@ -282,8 +297,7 @@ function examination_type_diagnostic_save_config(mysqli $conn, int $professorId,
                 $shuffleC,
                 $examineeScope,
                 $assignmentMode,
-                $sourceId,
-                $professorId
+                $sourceId
             );
             mysqli_stmt_execute($upd);
             mysqli_stmt_close($upd);
@@ -348,6 +362,9 @@ function examination_type_diagnostic_delete(mysqli $conn, int $sourceId, int $pr
     if ($sourceId <= 0 || $professorId <= 0) {
         return ['ok' => false, 'error' => 'Invalid examination.'];
     }
+    if (!professor_admin_exam_management_allowed($conn, $professorId)) {
+        return ['ok' => false, 'error' => 'You cannot change this examination.'];
+    }
 
     $raw = examination_type_diagnostic_load_raw($conn, $sourceId, $professorId);
     if ($raw === null) {
@@ -363,11 +380,12 @@ function examination_type_diagnostic_delete(mysqli $conn, int $sourceId, int $pr
 
     mysqli_begin_transaction($conn);
     try {
-        $lock = mysqli_prepare($conn, 'SELECT batch_id FROM diagnostic_batches WHERE batch_id=? AND created_by=? LIMIT 1 FOR UPDATE');
+        $owner = professor_admin_exam_owner_sql($conn, $professorId, 'created_by', 'diagnostic', 'batch_id');
+        $lock = mysqli_prepare($conn, 'SELECT batch_id FROM diagnostic_batches WHERE batch_id=?' . $owner . ' LIMIT 1 FOR UPDATE');
         if (!$lock) {
             throw new RuntimeException('Could not lock examination.');
         }
-        mysqli_stmt_bind_param($lock, 'ii', $batchId, $professorId);
+        mysqli_stmt_bind_param($lock, 'i', $batchId);
         if (!mysqli_stmt_execute($lock)) {
             mysqli_stmt_close($lock);
             throw new RuntimeException('Could not lock examination.');
@@ -394,11 +412,11 @@ function examination_type_diagnostic_delete(mysqli $conn, int $sourceId, int $pr
         @mysqli_query($conn, 'DELETE FROM diagnostic_batch_sections WHERE batch_id=' . (int)$batchId);
         @mysqli_query($conn, 'DELETE FROM diagnostic_batch_users WHERE batch_id=' . (int)$batchId);
 
-        $st = mysqli_prepare($conn, 'DELETE FROM diagnostic_batches WHERE batch_id=? AND created_by=? LIMIT 1');
+        $st = mysqli_prepare($conn, 'DELETE FROM diagnostic_batches WHERE batch_id=?' . $owner . ' LIMIT 1');
         if (!$st) {
             throw new RuntimeException('prepare failed');
         }
-        mysqli_stmt_bind_param($st, 'ii', $batchId, $professorId);
+        mysqli_stmt_bind_param($st, 'i', $batchId);
         mysqli_stmt_execute($st);
         $affected = mysqli_stmt_affected_rows($st);
         mysqli_stmt_close($st);
@@ -426,6 +444,9 @@ function examination_type_diagnostic_duplicate(mysqli $conn, int $sourceId, int 
 {
     if ($sourceId <= 0 || $professorId <= 0) {
         return ['ok' => false, 'error' => 'Invalid examination.'];
+    }
+    if (!professor_admin_exam_management_allowed($conn, $professorId)) {
+        return ['ok' => false, 'error' => 'You cannot change this examination.'];
     }
 
     $raw = examination_type_diagnostic_load_raw($conn, $sourceId, $professorId);
@@ -482,7 +503,7 @@ function examination_type_diagnostic_duplicate(mysqli $conn, int $sourceId, int 
         $newId = (int)mysqli_insert_id($conn);
         mysqli_stmt_close($ins);
         if ($newId <= 0) {
-            throw new RuntimeException('insert id missing');
+            throw new RuntimeException('Could not record examination access.');
         }
 
         $okSub = @mysqli_query(

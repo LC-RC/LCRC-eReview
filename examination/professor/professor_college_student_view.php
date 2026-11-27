@@ -1,6 +1,11 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require(
+    $conn,
+    (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') ? 'students.manage' : 'students.view'
+);
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/college_sections.php';
 require_once dirname(__DIR__) . '/includes/college_student_number.php';
@@ -14,6 +19,11 @@ $pageTitle = 'Examinee profile';
 $csrf = generateCSRFToken();
 $userId = sanitizeInt($_GET['id'] ?? 0);
 if ($userId <= 0) {
+    header('Location: professor_college_students');
+    exit;
+}
+if (!professor_admin_student_visible($conn, (int) getCurrentUserId(), $userId)) {
+    $_SESSION['message'] = 'That student is outside your assigned scope.';
     header('Location: professor_college_students');
     exit;
 }

@@ -19,6 +19,8 @@ $uid = (int)getCurrentUserId();
 if (function_exists('ereview_release_session_lock')) {
     ereview_release_session_lock();
 }
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require($conn, 'monitoring.view', 'json');
 $scope = examination_monitor_parse_scope($_GET);
 if ($scope === null) {
     echo json_encode(['ok' => false, 'error' => 'Invalid scope']);

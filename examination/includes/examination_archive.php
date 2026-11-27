@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/academic_record_protection.php';
 require_once __DIR__ . '/examination_assignment.php';
+require_once __DIR__ . '/professor_admin_permissions.php';
 
 function examination_archive_column_ready(mysqli $conn, string $table): bool
 {
@@ -117,14 +118,15 @@ function examination_archive_apply(mysqli $conn, string $examType, int $sourceId
         return ['ok' => false, 'error' => 'Could not start archive transaction.'];
     }
     try {
+        $owner = professor_admin_exam_owner_sql($conn, $professorId, 'created_by', $examType, $idCol);
         $st = mysqli_prepare(
             $conn,
-            "SELECT * FROM `{$table}` WHERE `{$idCol}`=? AND created_by=? LIMIT 1 FOR UPDATE"
+            "SELECT * FROM `{$table}` WHERE `{$idCol}`=?" . $owner . " LIMIT 1 FOR UPDATE"
         );
         if (!$st) {
             throw new RuntimeException('Could not lock examination.');
         }
-        mysqli_stmt_bind_param($st, 'ii', $sourceId, $professorId);
+        mysqli_stmt_bind_param($st, 'i', $sourceId);
         if (!mysqli_stmt_execute($st)) {
             mysqli_stmt_close($st);
             throw new RuntimeException('Could not lock examination.');
@@ -152,12 +154,12 @@ function examination_archive_apply(mysqli $conn, string $examType, int $sourceId
             $conn,
             "UPDATE `{$table}`
              SET archived_at=NOW(), archived_by=?, archived_was_published=?, is_published=0
-             WHERE `{$idCol}`=? AND created_by=? LIMIT 1"
+             WHERE `{$idCol}`=?" . $owner . " LIMIT 1"
         );
         if (!$upd) {
             throw new RuntimeException('Could not archive examination.');
         }
-        mysqli_stmt_bind_param($upd, 'iiii', $professorId, $wasPublished, $sourceId, $professorId);
+        mysqli_stmt_bind_param($upd, 'iii', $professorId, $wasPublished, $sourceId);
         if (!mysqli_stmt_execute($upd) || mysqli_stmt_affected_rows($upd) < 1) {
             mysqli_stmt_close($upd);
             throw new RuntimeException('Could not archive examination.');
@@ -200,14 +202,15 @@ function examination_archive_restore(mysqli $conn, string $examType, int $source
         return ['ok' => false, 'error' => 'Could not start restore transaction.'];
     }
     try {
+        $owner = professor_admin_exam_owner_sql($conn, $professorId, 'created_by', $examType, $idCol);
         $st = mysqli_prepare(
             $conn,
-            "SELECT * FROM `{$table}` WHERE `{$idCol}`=? AND created_by=? LIMIT 1 FOR UPDATE"
+            "SELECT * FROM `{$table}` WHERE `{$idCol}`=?" . $owner . " LIMIT 1 FOR UPDATE"
         );
         if (!$st) {
             throw new RuntimeException('Could not lock examination.');
         }
-        mysqli_stmt_bind_param($st, 'ii', $sourceId, $professorId);
+        mysqli_stmt_bind_param($st, 'i', $sourceId);
         if (!mysqli_stmt_execute($st)) {
             mysqli_stmt_close($st);
             throw new RuntimeException('Could not lock examination.');
@@ -229,12 +232,12 @@ function examination_archive_restore(mysqli $conn, string $examType, int $source
             $conn,
             "UPDATE `{$table}`
              SET archived_at=NULL, archived_by=NULL, is_published=0
-             WHERE `{$idCol}`=? AND created_by=? LIMIT 1"
+             WHERE `{$idCol}`=?" . $owner . " LIMIT 1"
         );
         if (!$upd) {
             throw new RuntimeException('Could not restore examination.');
         }
-        mysqli_stmt_bind_param($upd, 'ii', $sourceId, $professorId);
+        mysqli_stmt_bind_param($upd, 'i', $sourceId);
         if (!mysqli_stmt_execute($upd) || mysqli_stmt_affected_rows($upd) < 1) {
             mysqli_stmt_close($upd);
             throw new RuntimeException('Could not restore examination.');

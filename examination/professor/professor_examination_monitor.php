@@ -3,10 +3,16 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/examination_monitor_helpers.php';
 
 $pageTitle = 'Examination Monitor';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && (string) ($_POST['action'] ?? '') === 'save_review_access') {
+    professor_admin_require($conn, 'examinations.edit');
+} else {
+    professor_admin_require($conn, 'monitoring.view');
+}
 $uid = (int)getCurrentUserId();
 $now = date('Y-m-d H:i:s');
 $scope = examination_monitor_parse_scope($_GET);
@@ -21,11 +27,22 @@ if ($scope !== null && $scope['exam_type'] === 'college_exam' && ($_SERVER['REQU
         header('Location: ' . $reviewReturnUrl);
         exit;
     }
+    $writeOwner = professor_admin_exam_owner_sql($conn, (int) $uid, 'created_by', 'regular', 'exam_id');
+    $writeRes = mysqli_query($conn, 'SELECT exam_id FROM college_exams WHERE exam_id=' . $examIdPost . $writeOwner . ' LIMIT 1');
+    $canWriteExam = $writeRes instanceof mysqli_result && (bool) mysqli_fetch_assoc($writeRes);
+    if ($writeRes instanceof mysqli_result) {
+        mysqli_free_result($writeRes);
+    }
+    if (!$canWriteExam) {
+        $_SESSION['message'] = 'You cannot change this examination.';
+        header('Location: ' . $reviewReturnUrl);
+        exit;
+    }
     $exam = $ctxPost['row'];
     if (!empty($_POST['clear_review_schedule'])) {
         mysqli_query(
             $conn,
-            'UPDATE college_exams SET review_sheet_available_from=NULL, review_sheet_available_until=NULL WHERE exam_id=' . $examIdPost . ' AND created_by=' . (int)$uid
+            'UPDATE college_exams SET review_sheet_available_from=NULL, review_sheet_available_until=NULL WHERE exam_id=' . $examIdPost . professor_admin_exam_owner_sql($conn, (int) $uid, 'created_by', 'regular', 'exam_id')
         );
         $_SESSION['message'] = 'Review sheet access cleared.';
     } else {
@@ -37,13 +54,15 @@ if ($scope !== null && $scope['exam_type'] === 'college_exam' && ($_SERVER['REQU
             $_SESSION['message'] = 'End time must be on or after the start time.';
         } else {
             if ($untilSql === null) {
-                $ust = mysqli_prepare($conn, 'UPDATE college_exams SET review_sheet_available_from=?, review_sheet_available_until=NULL WHERE exam_id=? AND created_by=?');
-                mysqli_stmt_bind_param($ust, 'sii', $fromSql, $examIdPost, $uid);
+                $reviewOwner = professor_admin_exam_owner_sql($conn, (int) $uid, 'created_by', 'regular', 'exam_id');
+                $ust = mysqli_prepare($conn, 'UPDATE college_exams SET review_sheet_available_from=?, review_sheet_available_until=NULL WHERE exam_id=?' . $reviewOwner);
+                mysqli_stmt_bind_param($ust, 'si', $fromSql, $examIdPost);
                 mysqli_stmt_execute($ust);
                 mysqli_stmt_close($ust);
             } else {
-                $ust = mysqli_prepare($conn, 'UPDATE college_exams SET review_sheet_available_from=?, review_sheet_available_until=? WHERE exam_id=? AND created_by=?');
-                mysqli_stmt_bind_param($ust, 'ssii', $fromSql, $untilSql, $examIdPost, $uid);
+                $reviewOwner = professor_admin_exam_owner_sql($conn, (int) $uid, 'created_by', 'regular', 'exam_id');
+                $ust = mysqli_prepare($conn, 'UPDATE college_exams SET review_sheet_available_from=?, review_sheet_available_until=? WHERE exam_id=?' . $reviewOwner);
+                mysqli_stmt_bind_param($ust, 'ssi', $fromSql, $untilSql, $examIdPost);
                 mysqli_stmt_execute($ust);
                 mysqli_stmt_close($ust);
             }
@@ -190,5 +209,14 @@ $examIdSafe = (int)$ctx['assessment_id'];
 $monitorFlash = $_SESSION['message'] ?? null;
 unset($_SESSION['message']);
 $monitorCsrf = generateCSRFToken();
+$monitorCanWrite = false;
+if (($ctx['exam_type'] ?? '') === 'college_exam') {
+    $pageWriteOwner = professor_admin_exam_owner_sql($conn, $uid, 'created_by', 'regular', 'exam_id');
+    $pageWriteRes = mysqli_query($conn, 'SELECT exam_id FROM college_exams WHERE exam_id=' . (int) $ctx['assessment_id'] . $pageWriteOwner . ' LIMIT 1');
+    $monitorCanWrite = $pageWriteRes instanceof mysqli_result && (bool) mysqli_fetch_assoc($pageWriteRes);
+    if ($pageWriteRes instanceof mysqli_result) {
+        mysqli_free_result($pageWriteRes);
+    }
+}
 
 require dirname(__DIR__) . '/includes/examination_monitor_scoped_view.php';

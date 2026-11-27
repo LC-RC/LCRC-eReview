@@ -336,7 +336,9 @@ function examination_questions_regular_save_one(mysqli $conn, int $examId, int $
     if ($examId <= 0 || examination_questions_mutations_locked($conn, 'regular', $examId)) {
         return ['ok' => false, 'error' => 'Questions are locked because this examination already has student attempts.'];
     }
-    $own = @mysqli_query($conn, 'SELECT exam_id FROM college_exams WHERE exam_id=' . (int)$examId . ' AND created_by=' . (int)$professorId . ' LIMIT 1');
+    require_once __DIR__ . '/professor_admin_permissions.php';
+    $owner = professor_admin_exam_owner_sql($conn, $professorId, 'created_by', 'regular', 'exam_id');
+    $own = @mysqli_query($conn, 'SELECT exam_id FROM college_exams WHERE exam_id=' . (int)$examId . $owner . ' LIMIT 1');
     if (!$own || !mysqli_fetch_assoc($own)) {
         if ($own) {
             mysqli_free_result($own);
@@ -642,7 +644,9 @@ function examination_questions_regular_delete_one(mysqli $conn, int $examId, int
     if ($examId <= 0 || $questionId <= 0 || examination_questions_mutations_locked($conn, 'regular', $examId)) {
         return ['ok' => false, 'error' => 'Questions are locked because this examination already has student attempts.'];
     }
-    $own = @mysqli_query($conn, 'SELECT exam_id FROM college_exams WHERE exam_id=' . (int)$examId . ' AND created_by=' . (int)$professorId . ' LIMIT 1');
+    require_once __DIR__ . '/professor_admin_permissions.php';
+    $owner = professor_admin_exam_owner_sql($conn, $professorId, 'created_by', 'regular', 'exam_id');
+    $own = @mysqli_query($conn, 'SELECT exam_id FROM college_exams WHERE exam_id=' . (int)$examId . $owner . ' LIMIT 1');
     if (!$own || !mysqli_fetch_assoc($own)) {
         if ($own) {
             mysqli_free_result($own);
@@ -811,7 +815,9 @@ function examination_questions_regular_import_append(mysqli $conn, int $examId, 
     if ($examId <= 0 || examination_questions_mutations_locked($conn, 'regular', $examId)) {
         return ['ok' => false, 'error' => 'Questions are locked because this examination already has student attempts.'];
     }
-    $own = @mysqli_query($conn, 'SELECT exam_id FROM college_exams WHERE exam_id=' . (int)$examId . ' AND created_by=' . (int)$professorId . ' LIMIT 1');
+    require_once __DIR__ . '/professor_admin_permissions.php';
+    $owner = professor_admin_exam_owner_sql($conn, $professorId, 'created_by', 'regular', 'exam_id');
+    $own = @mysqli_query($conn, 'SELECT exam_id FROM college_exams WHERE exam_id=' . (int)$examId . $owner . ' LIMIT 1');
     if (!$own || !mysqli_fetch_assoc($own)) {
         if ($own) {
             mysqli_free_result($own);

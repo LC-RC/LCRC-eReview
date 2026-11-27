@@ -12,7 +12,8 @@ function exam_monitor_progress_export_rows(mysqli $conn, int $examId, int $examQ
 {
     require_once __DIR__ . '/examination_monitor_helpers.php';
     $userIds = examination_monitor_college_reporting_user_ids($conn, $examId, $sectionFilter);
-    if ($userIds === []) {
+    $userIds = examination_monitor_apply_professor_student_scope($conn, examination_monitor_actor_id(), $userIds);
+    if ($userIds === null || $userIds === []) {
         return [];
     }
 

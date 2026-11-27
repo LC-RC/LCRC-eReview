@@ -1,6 +1,8 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require($conn, 'students.manage');
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__, 2) . '/includes/platform_access.php';
 require_once dirname(__DIR__, 2) . '/includes/user_archive_lifecycle.php';
@@ -24,6 +26,11 @@ $postedMode = strtolower(trim((string) ($_POST['remove_mode'] ?? '')));
 
 if ($targetId <= 0 || $targetId === $profId) {
     $_SESSION['message'] = 'Invalid student selected.';
+    header('Location: professor_college_students');
+    exit;
+}
+if (!professor_admin_student_visible($conn, $profId, $targetId)) {
+    $_SESSION['message'] = 'That student is outside your assigned scope.';
     header('Location: professor_college_students');
     exit;
 }

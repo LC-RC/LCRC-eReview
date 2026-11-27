@@ -3,6 +3,7 @@
  * Professor admin shell - uses admin styling; brand links to professor dashboard.
  */
 require_once dirname(__DIR__, 2) . '/includes/url_helpers.php';
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
 $appShellCurrentScript = ereview_page_basename();
 $appShellTheme = 'admin';
 $appShellSidebarHeader = 'brand';
@@ -15,6 +16,7 @@ $appShellNavConfig = [
         'label' => 'Overview',
         'items' => [
             ['label' => 'Dashboard', 'href' => 'professor_admin_dashboard', 'icon' => 'bi-speedometer2', 'title' => 'Overview', 'active' => ['professor_admin_dashboard']],
+            ['label' => 'Accounts', 'href' => 'professor_admin_accounts', 'icon' => 'bi-person-gear', 'title' => 'Professor Admin accounts', 'active' => ['professor_admin_accounts']],
         ],
     ],
     [
@@ -28,5 +30,9 @@ $appShellNavConfig = [
         ],
     ],
 ];
+
+if (isset($conn) && $conn instanceof mysqli) {
+    $appShellNavConfig = professor_admin_filter_nav($conn, $appShellNavConfig);
+}
 
 require dirname(__DIR__, 2) . '/includes/components/app_shell_sidebar.php';

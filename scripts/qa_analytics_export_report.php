@@ -676,8 +676,8 @@ $endpointAuthorized = static function (string $source, string $outputCall) use (
         && str_contains($source, 'examination_monitor_analytics_export_context')
         && str_contains($source, $outputCall)
         && str_contains($source, $reportArgument)
-        && !str_contains($source, 'professor_admin_permissions.php')
-        && !str_contains($source, "professor_admin_require(\$conn, 'results.export')");
+        && str_contains($source, 'professor_admin_permissions.php')
+        && str_contains($source, "professor_admin_require(\$conn, 'results.export')");
 };
 aer_check($fails, $passes, 'authorization and delegated scope assumptions stay in place', $endpointAuthorized($pdfEndpoint, 'examination_monitor_output_analytics_pdf') && $endpointAuthorized($xlsxEndpoint, 'examination_monitor_output_analytics_xlsx') && str_contains($exportSource, 'examination_monitor_college_reporting_user_ids') && !str_contains($summarySource, 'mysqli_') && !preg_match('/\b(INSERT\s+INTO|UPDATE\s+[a-z0-9_`]|DELETE\s+FROM|REPLACE\s+INTO)\b/i', $summarySource . $exportSource . $workbookSource));
 

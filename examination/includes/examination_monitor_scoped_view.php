@@ -325,7 +325,7 @@ if ($isCollege) {
 
     <div class="prof-monitor-split mb-4">
     <?php endif; ?>
-    <?php if (!$isCollege && $ctx['supports_review_sheet'] && $reviewScheduleEligible): ?>
+    <?php if (!$isCollege && $ctx['supports_review_sheet'] && $reviewScheduleEligible && (!isset($monitorCanWrite) || $monitorCanWrite)): ?>
     <section class="prof-workspace prof-workspace--review lms-workspace">
     <div class="prof-panel__head">
       <div>

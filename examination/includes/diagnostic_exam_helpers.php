@@ -115,7 +115,8 @@ function diagnostic_exam_load_batch(mysqli $conn, int $batchId, int $professorId
 {
     $sql = 'SELECT * FROM diagnostic_batches WHERE batch_id=?';
     if ($professorId > 0) {
-        $sql .= ' AND created_by=' . (int)$professorId;
+        require_once __DIR__ . '/professor_admin_permissions.php';
+        $sql .= professor_admin_exam_owner_sql($conn, $professorId, 'created_by', 'diagnostic', 'batch_id');
     }
     $sql .= ' LIMIT 1';
     $st = mysqli_prepare($conn, $sql);
@@ -703,8 +704,29 @@ function diagnostic_exam_finalize_expired_in_progress(mysqli $conn, int $batchId
 function diagnostic_exam_count_assigned_examinees(mysqli $conn, int $batchId): int
 {
     require_once __DIR__ . '/examination_eligibility.php';
+    $fullCount = examination_count_assigned_examinees($conn, 'diagnostic', $batchId);
+    $role = function_exists('getCurrentUserRole') ? (string) getCurrentUserRole() : '';
+    if ($role !== 'professor_admin') {
+        return $fullCount;
+    }
+    require_once __DIR__ . '/professor_admin_permissions.php';
+    $actorId = function_exists('getCurrentUserId') ? (int) getCurrentUserId() : 0;
+    if ($actorId <= 0 || !professor_admin_student_scope_restricted($conn, $actorId)) {
+        $state = $actorId > 0 ? professor_admin_load_state($conn, $actorId) : ['resolved' => false, 'mode' => ''];
+        $mode = (string) ($state['mode'] ?? '');
+        if ($actorId > 0 && ($state['resolved'] ?? false) === true && ($mode === 'full' || $mode === 'legacy_full')) {
+            return $fullCount;
+        }
 
-    return examination_count_assigned_examinees($conn, 'diagnostic', $batchId);
+        return 0;
+    }
+    $ids = examination_assigned_roster_user_ids($conn, 'diagnostic', $batchId);
+    $visible = professor_admin_visible_student_ids($conn, $actorId, $ids);
+    if ($visible === null) {
+        return 0;
+    }
+
+    return count($visible);
 }
 
 /** @deprecated alias */
@@ -750,6 +772,8 @@ function diagnostic_exam_monitor_section_rows(mysqli $conn, int $batchId): array
         return [];
     }
     $scopeSql = diagnostic_exam_examinee_scope_sql($scope, 'u');
+    require_once __DIR__ . '/professor_admin_permissions.php';
+    $studentScope = professor_admin_restricted_user_scope_sql($conn, 'u.user_id');
     $sections = diagnostic_exam_load_batch_sections($conn, $batchId);
     $rows = [];
     foreach ($sections as $sec) {
@@ -757,7 +781,7 @@ function diagnostic_exam_monitor_section_rows(mysqli $conn, int $batchId): array
         $total = 0;
         $submitted = 0;
         $inProgress = 0;
-        $tq = @mysqli_query($conn, 'SELECT COUNT(*) AS c FROM users u WHERE ' . ereview_sql_college_examinee_where('u') . " AND {$scopeSql} AND TRIM(COALESCE(u.section,''))='{$secEsc}'");
+        $tq = @mysqli_query($conn, 'SELECT COUNT(*) AS c FROM users u WHERE ' . ereview_sql_college_examinee_where('u') . " AND {$scopeSql} AND TRIM(COALESCE(u.section,''))='{$secEsc}'" . $studentScope);
         if ($tq && ($tr = mysqli_fetch_assoc($tq))) {
             $total = (int)($tr['c'] ?? 0);
         }
@@ -765,7 +789,7 @@ function diagnostic_exam_monitor_section_rows(mysqli $conn, int $batchId): array
             SELECT a.status, COUNT(*) AS c
             FROM diagnostic_attempts a
             INNER JOIN users u ON u.user_id=a.user_id
-            WHERE a.batch_id=" . (int)$batchId . " AND TRIM(COALESCE(u.section,''))='{$secEsc}' AND {$scopeSql}
+            WHERE a.batch_id=" . (int)$batchId . " AND TRIM(COALESCE(u.section,''))='{$secEsc}' AND {$scopeSql}" . $studentScope . "
             GROUP BY a.status
         ");
         if ($aq) {
@@ -797,7 +821,9 @@ function diagnostic_exam_monitor_subject_averages(mysqli $conn, int $batchId): a
 {
     $subjects = diagnostic_exam_load_batch_subjects($conn, $batchId);
     $out = [];
-    $res = @mysqli_query($conn, "SELECT subject_breakdown_json FROM diagnostic_attempts WHERE batch_id=" . (int)$batchId . " AND status IN ('submitted','expired') AND subject_breakdown_json IS NOT NULL");
+    require_once __DIR__ . '/professor_admin_permissions.php';
+    $attemptScope = professor_admin_restricted_user_scope_sql($conn, 'user_id');
+    $res = @mysqli_query($conn, "SELECT subject_breakdown_json FROM diagnostic_attempts WHERE batch_id=" . (int)$batchId . " AND status IN ('submitted','expired') AND subject_breakdown_json IS NOT NULL" . $attemptScope);
     $sums = [];
     $counts = [];
     if ($res) {
@@ -900,7 +926,18 @@ function diagnostic_exam_monitor_individual_rows(mysqli $conn, int $batchId): ar
         return [];
     }
     $rows = [];
-    foreach (diagnostic_exam_load_batch_users($conn, $batchId) as $uid) {
+    $assignedUsers = diagnostic_exam_load_batch_users($conn, $batchId);
+    $role = function_exists('getCurrentUserRole') ? (string) getCurrentUserRole() : '';
+    if ($role === 'professor_admin') {
+        require_once __DIR__ . '/professor_admin_permissions.php';
+        $actorId = function_exists('getCurrentUserId') ? (int) getCurrentUserId() : 0;
+        $visible = professor_admin_visible_student_ids($conn, $actorId, $assignedUsers);
+        if ($visible === null) {
+            return [];
+        }
+        $assignedUsers = $visible;
+    }
+    foreach ($assignedUsers as $uid) {
         $u = diagnostic_exam_load_examinee_user($conn, (int)$uid);
         if (!$u || !diagnostic_exam_user_matches_examinee_scope($u, $scope)) {
             continue;

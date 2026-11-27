@@ -1,6 +1,11 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require(
+    $conn,
+    (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') ? 'students.manage' : 'students.view'
+);
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/college_schools.php';
 require_once dirname(__DIR__) . '/includes/college_school_archive.php';

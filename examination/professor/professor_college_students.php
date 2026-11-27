@@ -1,6 +1,8 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require($conn, 'students.view');
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/college_sections.php';
 require_once dirname(__DIR__, 2) . '/includes/profile_avatar.php';
@@ -121,17 +123,23 @@ $schoolAssignmentReady = college_school_assignment_schema_ready($conn);
     $platformColsReady,
     $schoolAssignmentReady
 );
+$paaStudentScope = professor_admin_student_scope_predicate($conn, (int) getCurrentUserId(), '');
+if ($paaStudentScope !== null) {
+    $whereParts[] = $paaStudentScope;
+}
 $whereSql = implode(' AND ', $whereParts);
 
 $statsStudents = ['total' => 0, 'archived' => 0];
 $statsRosterSql = $platformColsReady
     ? "(role='college_student' OR (role='student' AND college_examination_access IN ('active','suspended')))"
     : "role='college_student'";
+$paaStatsScope = professor_admin_student_scope_predicate($conn, (int) getCurrentUserId(), '');
+$paaStatsSql = $paaStatsScope !== null ? ' AND ' . $paaStatsScope : '';
 $statsQ = mysqli_query(
     $conn,
     "SELECT status, COUNT(*) AS c
      FROM users
-     WHERE review_type='undergrad' AND {$statsRosterSql}
+     WHERE review_type='undergrad' AND {$statsRosterSql}{$paaStatsSql}
      GROUP BY status"
 );
 if ($statsQ) {
@@ -151,7 +159,8 @@ if ($sectionOptions === []) {
     $legacyQ = mysqli_query(
         $conn,
         "SELECT DISTINCT TRIM(section) AS sec FROM users
-         WHERE review_type='undergrad' AND section IS NOT NULL AND TRIM(section) <> ''
+         WHERE review_type='undergrad' AND section IS NOT NULL AND TRIM(section) <> ''"
+         . ($paaStudentScope !== null ? ' AND ' . $paaStudentScope : '') . "
          ORDER BY sec ASC"
     );
     if ($legacyQ) {
@@ -176,7 +185,8 @@ if ($schoolAssignmentReady) {
         "SELECT DISTINCT TRIM(school) AS school_label
          FROM users
          WHERE review_type=? AND {$schoolOptSql}
-           {$schoolAssignedSql}
+           {$schoolAssignedSql}"
+         . ($paaStudentScope !== null ? ' AND ' . $paaStudentScope : '') . "
          ORDER BY school_label ASC"
     );
     if ($schoolOptSt) {

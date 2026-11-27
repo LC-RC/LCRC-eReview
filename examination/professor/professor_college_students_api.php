@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__, 2) . '/includes/platform_access.php';
 require_once dirname(__DIR__) . '/includes/college_sections.php';
@@ -35,6 +36,9 @@ if ($mutating) {
         echo json_encode(['ok' => false, 'error' => 'Invalid CSRF token.']);
         exit;
     }
+    professor_admin_require($conn, 'students.manage', 'json');
+} else {
+    professor_admin_require($conn, 'students.view', 'json');
 }
 
 function pcs_api_json(array $payload, int $code = 200): void
@@ -75,6 +79,10 @@ function pcs_api_parse_user_ids(mixed $rawIds, int $max = 500): array
     }
     if (count($userIds) > $max) {
         pcs_api_json(['ok' => false, 'error' => 'You can update at most ' . $max . ' students at once.'], 422);
+    }
+    global $conn;
+    if (!professor_admin_students_in_scope($conn, (int) (getCurrentUserId() ?? 0), $userIds)) {
+        pcs_api_json(['ok' => false, 'error' => 'One or more students are outside your assigned scope.'], 403);
     }
 
     return $userIds;
@@ -658,6 +666,32 @@ if ($action === 'rollback_school_assignment' && $_SERVER['REQUEST_METHOD'] === '
     if ($actorId <= 0) {
         pcs_api_json(['ok' => false, 'error' => 'Not signed in.'], 403);
     }
+    if (!college_school_assignment_schema_ready($conn)) {
+        pcs_api_json(['ok' => false, 'error' => 'School assignment tables are not installed. Apply migration 053 first.'], 422);
+    }
+    $logStudentId = 0;
+    if ($logId > 0) {
+        try {
+            $logSt = mysqli_prepare($conn, 'SELECT user_id FROM college_school_assignment_log WHERE log_id=? LIMIT 1');
+            if ($logSt) {
+                mysqli_stmt_bind_param($logSt, 'i', $logId);
+                $executed = mysqli_stmt_execute($logSt);
+                $logRes = $executed ? mysqli_stmt_get_result($logSt) : false;
+                $logRow = ($logRes instanceof mysqli_result) ? mysqli_fetch_assoc($logRes) : null;
+                mysqli_stmt_close($logSt);
+                if (is_array($logRow)) {
+                    $logStudentId = (int) ($logRow['user_id'] ?? 0);
+                }
+            }
+        } catch (Throwable $e) {
+            $logStudentId = 0;
+        }
+    }
+    $logVisible = $logStudentId > 0 && professor_admin_student_visible($conn, $actorId, $logStudentId);
+    $rollbackDenial = professor_admin_school_rollback_denial($logStudentId, $logVisible);
+    if ($rollbackDenial !== null) {
+        pcs_api_json(['ok' => false, 'error' => $rollbackDenial], $logStudentId <= 0 ? 422 : 403);
+    }
     mysqli_begin_transaction($conn);
     try {
         $result = college_school_rollback_log($conn, $logId, $actorId);
@@ -756,6 +790,9 @@ if ($action === 'rollback_exam_access_op' && $_SERVER['REQUEST_METHOD'] === 'POS
         $rows = $loaded['rows'] ?? [];
         if (!is_array($ids) || $ids === [] || !is_array($rows)) {
             throw new InvalidArgumentException('Operation has no restorable rows.');
+        }
+        if (!professor_admin_students_in_scope($conn, $actorId, $ids)) {
+            throw new InvalidArgumentException('One or more students are outside your assigned scope.');
         }
         $found = pcs_api_lock_users($conn, $ids);
         $result = college_exam_access_rollback_locked($conn, $opId, $actorId, $ids, $rows, $found);

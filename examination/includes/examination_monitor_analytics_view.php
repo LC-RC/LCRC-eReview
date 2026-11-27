@@ -335,7 +335,7 @@ if (is_file($anaCssFile) && empty($pemAnalyticsCssLinked)) {
         Window ended
       <?php endif; ?>
     </p>
-    <?php if (!empty($reviewScheduleEligible)): ?>
+    <?php if (!empty($reviewScheduleEligible) && (!isset($monitorCanWrite) || $monitorCanWrite)): ?>
     <form method="post" action="professor_examination_monitor?exam_type=regular&amp;exam_id=<?php echo (int)$examIdSafe; ?>" class="pem-review-form">
       <input type="hidden" name="csrf_token" value="<?php echo h($monitorCsrf); ?>">
       <input type="hidden" name="action" value="save_review_access">

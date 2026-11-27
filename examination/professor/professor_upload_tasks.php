@@ -1,6 +1,12 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    professor_admin_require($conn, 'uploads.manage');
+} else {
+    professor_admin_require($conn, 'uploads.view');
+}
 require_once dirname(__DIR__) . '/includes/examination_admin_bootstrap.php';
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/college_upload_helpers.php';
@@ -14,6 +20,7 @@ $allowedCsv = college_upload_allowed_extensions_csv();
 college_sections_ensure_schema($conn);
 $sectionOptions = college_sections_active_names($conn);
 $studentUploadsEnabled = college_student_uploads_is_enabled($conn);
+$canManageGlobalUploads = professor_admin_may_change_global_uploads($conn, (int) $uid);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $token = $_POST['csrf_token'] ?? '';
@@ -26,6 +33,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $tid = sanitizeInt($_POST['task_id'] ?? 0);
 
     if ($action === 'save_uploads_module') {
+        if (!professor_admin_may_change_global_uploads($conn, (int) $uid)) {
+            $_SESSION['error'] = 'Only a full-access Professor Admin can change student uploads for the whole College portal.';
+            header('Location: professor_upload_tasks');
+            exit;
+        }
         $enabled = !empty($_POST['college_student_uploads_enabled']);
         if (college_student_uploads_set_enabled($conn, $enabled)) {
             $_SESSION['message'] = $enabled
@@ -249,6 +261,7 @@ $adminHeroActions = '<button type="button" class="admin-btn admin-btn--primary a
   <?php include dirname(__DIR__, 2) . '/includes/components/admin_page_hero.php'; ?>
 
   <div class="examination-page-shell">
+    <?php if ($canManageGlobalUploads): ?>
     <section class="prof-control-strip lms-setting-strip" aria-labelledby="put-student-uploads-setting">
       <form method="post" class="examination-module-setting__form" id="putUploadsModuleForm">
         <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
@@ -289,6 +302,17 @@ $adminHeroActions = '<button type="button" class="admin-btn admin-btn--primary a
         </div>
       </form>
     </section>
+    <?php else: ?>
+    <section class="prof-control-strip lms-setting-strip" aria-labelledby="put-student-uploads-setting">
+      <div class="examination-module-setting__copy">
+        <span class="prof-summary-rail__ico" aria-hidden="true"><i class="bi bi-cloud-arrow-up"></i></span>
+        <div>
+          <h2 class="examination-module-setting__title" id="put-student-uploads-setting">Student Uploads</h2>
+          <p class="examination-module-setting__desc">Student uploads are <?php echo $studentUploadsEnabled ? 'on' : 'off'; ?> for the College portal. Only a full-access Professor Admin can change this. Task-level upload management is unchanged.</p>
+        </div>
+      </div>
+    </section>
+    <?php endif; ?>
 
     <section class="lms-kpi-row" aria-label="Upload task summary">
       <article class="lms-kpi lms-kpi--total">
