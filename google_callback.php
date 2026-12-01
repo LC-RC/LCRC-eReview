@@ -157,6 +157,16 @@ if ($examBlock !== null) {
     exit;
 }
 
+if ((string) ($user['role'] ?? '') === 'professor_admin') {
+    require_once __DIR__ . '/examination/includes/professor_admin_permissions.php';
+    if (!professor_admin_login_allowed($conn, (int) $user['user_id'])) {
+        $_SESSION['error'] = 'This Professor Admin account is disabled.';
+        $_SESSION['error_type'] = 'account_disabled';
+        header('Location: login');
+        exit;
+    }
+}
+
 session_regenerate_id(true);
 $_SESSION['user_id'] = $user['user_id'];
 $_SESSION['full_name'] = $user['full_name'];

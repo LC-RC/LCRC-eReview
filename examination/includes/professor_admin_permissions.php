@@ -504,6 +504,111 @@ function professor_admin_state_allows(array $state, string $key): bool
 }
 
 /**
+ * Read one professor_admin_accounts row.
+ * errno is the MySQL error when the read fails. 1054 means deleted_at is not a column.
+ *
+ * @return array{failure:string,row:?array,errno:int}
+ */
+function professor_admin_query_account_row(mysqli $conn, int $userId, bool $withDeletedAt): array
+{
+    $failure = '';
+    $row = null;
+    $errno = 0;
+    $stmt = false;
+    $accountSql = $withDeletedAt
+        ? 'SELECT access_mode, is_enabled, deleted_at FROM professor_admin_accounts WHERE user_id = ? LIMIT 1'
+        : 'SELECT access_mode, is_enabled FROM professor_admin_accounts WHERE user_id = ? LIMIT 1';
+    try {
+        $stmt = mysqli_prepare($conn, $accountSql);
+    } catch (mysqli_sql_exception $e) {
+        $stmt = false;
+        $errno = (int) $e->getCode();
+    }
+    if (!$stmt) {
+        $failure = 'prepare';
+        if ($errno === 0) {
+            $errno = (int) mysqli_errno($conn);
+        }
+    } else {
+        $executed = false;
+        try {
+            mysqli_stmt_bind_param($stmt, 'i', $userId);
+            $executed = mysqli_stmt_execute($stmt);
+        } catch (mysqli_sql_exception $e) {
+            $executed = false;
+            $errno = (int) $e->getCode();
+        }
+        if (!$executed) {
+            $failure = 'execute';
+            if ($errno === 0) {
+                $errno = (int) mysqli_errno($conn);
+            }
+        } else {
+            $res = false;
+            try {
+                $res = mysqli_stmt_get_result($stmt);
+            } catch (mysqli_sql_exception $e) {
+                $res = false;
+                $errno = (int) $e->getCode();
+            }
+            if (!$res) {
+                $failure = 'result';
+                if ($errno === 0) {
+                    $errno = (int) mysqli_errno($conn);
+                }
+            } else {
+                try {
+                    $fetched = mysqli_fetch_assoc($res);
+                } catch (mysqli_sql_exception $e) {
+                    $fetched = false;
+                    $errno = (int) $e->getCode();
+                }
+                if ($fetched === false) {
+                    $failure = 'result';
+                    if ($errno === 0) {
+                        $errno = (int) mysqli_errno($conn);
+                    }
+                } else {
+                    $row = is_array($fetched) ? $fetched : null;
+                }
+            }
+        }
+        mysqli_stmt_close($stmt);
+    }
+
+    return [
+        'failure' => $failure,
+        'row' => $failure === '' ? $row : null,
+        'errno' => $failure === '' ? 0 : $errno,
+    ];
+}
+
+/**
+ * Pick the account read after the deleted_at probe.
+ * A null probe uses the deleted_at read. Only MySQL error 1054 may use the fallback.
+ * Any other failure stays a failure and must not become legacy-full.
+ *
+ * @param array{failure?:string,row?:?array,errno?:int} $primary
+ * @param array{failure?:string,row?:?array,errno?:int}|null $fallback
+ * @return array{failure:string,row:?array}
+ */
+function professor_admin_finish_account_probe(?bool $probe, array $primary, ?array $fallback): array
+{
+    $chosen = $primary;
+    $primaryFailure = (string) ($primary['failure'] ?? 'prepare');
+    if ($probe === null && $primaryFailure !== '' && (int) ($primary['errno'] ?? 0) === 1054) {
+        $chosen = $fallback ?? $primary;
+    }
+    $failure = (string) ($chosen['failure'] ?? 'prepare');
+    if ($failure !== '') {
+        return ['failure' => $failure, 'row' => null];
+    }
+    $row = $chosen['row'] ?? null;
+
+    return ['failure' => '', 'row' => is_array($row) ? $row : null];
+}
+
+/**
  * @return array{mode:string,enabled:bool,keys:list<string>,ready:bool,row:bool,resolved:bool}
  */
 function professor_admin_load_state(mysqli $conn, int $userId): array
@@ -534,58 +639,14 @@ function professor_admin_load_state(mysqli $conn, int $userId): array
         return $cache[$userId];
     }
     $deletedColumn = professor_admin_deleted_column_ready($conn);
-    if ($deletedColumn === null) {
-        $cache[$userId] = professor_admin_unresolved_account_state();
-        return $cache[$userId];
+    $primary = professor_admin_query_account_row($conn, $userId, $deletedColumn !== false);
+    $fallback = null;
+    if ($deletedColumn === null && $primary['failure'] !== '' && (int) $primary['errno'] === 1054) {
+        $fallback = professor_admin_query_account_row($conn, $userId, false);
     }
-
-    $failure = '';
-    $row = null;
-    $stmt = false;
-    $accountSql = $deletedColumn
-        ? 'SELECT access_mode, is_enabled, deleted_at FROM professor_admin_accounts WHERE user_id = ? LIMIT 1'
-        : 'SELECT access_mode, is_enabled FROM professor_admin_accounts WHERE user_id = ? LIMIT 1';
-    try {
-        $stmt = mysqli_prepare($conn, $accountSql);
-    } catch (mysqli_sql_exception $e) {
-        $stmt = false;
-    }
-    if (!$stmt) {
-        $failure = 'prepare';
-    } else {
-        $executed = false;
-        try {
-            mysqli_stmt_bind_param($stmt, 'i', $userId);
-            $executed = mysqli_stmt_execute($stmt);
-        } catch (mysqli_sql_exception $e) {
-            $executed = false;
-        }
-        if (!$executed) {
-            $failure = 'execute';
-        } else {
-            $res = false;
-            try {
-                $res = mysqli_stmt_get_result($stmt);
-            } catch (mysqli_sql_exception $e) {
-                $res = false;
-            }
-            if (!$res) {
-                $failure = 'result';
-            } else {
-                try {
-                    $fetched = mysqli_fetch_assoc($res);
-                } catch (mysqli_sql_exception $e) {
-                    $fetched = false;
-                }
-                if ($fetched === false) {
-                    $failure = 'result';
-                } else {
-                    $row = is_array($fetched) ? $fetched : null;
-                }
-            }
-        }
-        mysqli_stmt_close($stmt);
-    }
+    $chosen = professor_admin_finish_account_probe($deletedColumn, $primary, $fallback);
+    $failure = $chosen['failure'];
+    $row = $chosen['row'];
 
     $state = professor_admin_interpret_account_read($failure, $failure === '' ? $row : null);
     if ($failure === '' && $state['mode'] === 'delegated' && $state['enabled']) {

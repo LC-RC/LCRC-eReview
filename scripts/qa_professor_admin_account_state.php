@@ -148,15 +148,21 @@ $canEnd = strpos($source, 'function professor_admin_login_allowed(');
 $canBody = $canStart !== false && $canEnd !== false
     ? substr($source, $canStart, $canEnd - $canStart)
     : '';
+$queryStart = strpos($source, 'function professor_admin_query_account_row(');
+$queryEnd = strpos($source, 'function professor_admin_finish_account_probe(');
+$queryBody = $queryStart !== false && $queryEnd !== false
+    ? substr($source, $queryStart, $queryEnd - $queryStart)
+    : '';
 $loadStart = strpos($source, 'function professor_admin_load_state(');
 $loadEnd = strpos($source, 'function professor_admin_read_permission_keys(');
 $loadBody = $loadStart !== false && $loadEnd !== false
     ? substr($source, $loadStart, $loadEnd - $loadStart)
     : '';
-$prepareAt = strpos($loadBody, "\$failure = 'prepare';");
-$executeAt = strpos($loadBody, "\$failure = 'execute';");
-$resultAt = strpos($loadBody, "\$failure = 'result';");
+$prepareAt = strpos($queryBody, "\$failure = 'prepare';");
+$executeAt = strpos($queryBody, "\$failure = 'execute';");
+$resultAt = strpos($queryBody, "\$failure = 'result';");
 $interpretAt = strpos($loadBody, 'professor_admin_interpret_account_read(');
+$queryCallAt = strpos($loadBody, 'professor_admin_query_account_row(');
 paa_state_check(
     $fails,
     $passes,
@@ -169,10 +175,9 @@ paa_state_check(
     && $prepareAt !== false
     && $executeAt !== false
     && $resultAt !== false
+    && $queryCallAt !== false
     && $interpretAt !== false
-    && $prepareAt < $interpretAt
-    && $executeAt < $interpretAt
-    && $resultAt < $interpretAt
+    && $queryCallAt < $interpretAt
 );
 
 echo $passes . ' passed, ' . count($fails) . " failed\n";
