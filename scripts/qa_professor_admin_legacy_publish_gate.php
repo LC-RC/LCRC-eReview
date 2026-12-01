@@ -73,12 +73,19 @@ b21_check($fails, $passes, 'publish-only account is denied before a question wri
     && b21_denied($publishOnly, $questionOnly)
     && b21_denied($publishOnly, $newPublished)
     && !professor_admin_state_allows($publishOnly, 'examinations.edit'));
-b21_check($fails, $passes, 'edit-only account cannot publish or unpublish', b21_denied($editOnly, $publishRequest)
+b21_check($fails, $passes, 'delegated edit key cannot publish, unpublish, or write questions', b21_denied($editOnly, $publishRequest)
     && b21_denied($editOnly, $unpublishRequest)
-    && !b21_denied($editOnly, $questionOnly));
-b21_check($fails, $passes, 'edit and publish together allow a publication that also writes questions', !b21_denied($both, $publishRequest)
-    && !b21_denied($both, $unpublishRequest)
-    && b21_denied($both, $newPublished));
+    && b21_denied($editOnly, $questionOnly)
+    && !professor_admin_state_allows($editOnly, 'examinations.edit')
+    && !professor_admin_state_allows($editOnly, 'examinations.publish'));
+b21_check($fails, $passes, 'delegated edit and publish keys still cannot publish or write questions', b21_denied($both, $publishRequest)
+    && b21_denied($both, $unpublishRequest)
+    && b21_denied($both, $questionOnly)
+    && b21_denied($both, $newPublished)
+    && !professor_admin_state_allows($both, 'examinations.edit')
+    && !professor_admin_state_allows($both, 'examinations.publish')
+    && professor_admin_state_allows($full, 'examinations.publish')
+    && professor_admin_state_allows($legacy, 'examinations.edit'));
 b21_check($fails, $passes, 'neither permission is denied', b21_denied($neither, $publishRequest)
     && b21_denied($neither, $questionOnly)
     && b21_denied($neither, $newPublished));

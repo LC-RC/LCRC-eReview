@@ -86,6 +86,8 @@ if ($scope === null) {
         'status' => $filterStatus,
         'q' => $filterQ,
     ]);
+    require_once dirname(__DIR__) . '/includes/professor_admin_answer_release.php';
+    $assessments = professor_admin_withhold_monitor_list_scores($conn, $uid, $assessments);
     $monitorFlash = $_SESSION['message'] ?? null;
     unset($_SESSION['message']);
     require dirname(__DIR__) . '/includes/examination_monitor_list_view.php';
@@ -168,12 +170,31 @@ if ($ctx['exam_type'] === 'diagnostic') {
 }
 
 $itemAnalytics = null;
+require_once dirname(__DIR__) . '/includes/professor_admin_answer_release.php';
+$delegatedAnswerKeysReleased = professor_admin_monitor_scores_released(
+    $conn,
+    $uid,
+    (string)($ctx['exam_type'] ?? ''),
+    (int)$scope['assessment_id'],
+    is_array($ctx['row'] ?? null) ? $ctx['row'] : []
+);
+if (($ctx['exam_type'] ?? '') === 'diagnostic' && !$delegatedAnswerKeysReleased) {
+    $diagnosticScores = professor_admin_apply_diagnostic_score_release($metrics, $subjectAvgs, false);
+    $metrics = $diagnosticScores['metrics'];
+    $subjectAvgs = $diagnosticScores['subject_averages'];
+}
 $securityEventRows = [];
 $securityEventStats = ['matching' => 0, 'examinees' => 0, 'types' => []];
 $securityEventFilters = ['user_id' => 0, 'event_type' => '', 'from' => null, 'until' => null];
 if ($ctx['exam_type'] === 'college_exam') {
     require_once dirname(__DIR__) . '/includes/examination_monitor_item_analytics.php';
     $itemAnalytics = examination_monitor_item_analytics($conn, (int)$scope['assessment_id'], $collegeSectionFilter);
+    if (!$delegatedAnswerKeysReleased) {
+        $itemAnalytics = professor_admin_withhold_item_answer_keys($itemAnalytics);
+        $metrics['avg_score'] = null;
+        $metrics['pass_count'] = null;
+        $metrics['fail_count'] = null;
+    }
     $secUserIds = [];
     foreach ($students as $stSecEv) {
         $secUserIds[] = (int)($stSecEv['user_id'] ?? 0);

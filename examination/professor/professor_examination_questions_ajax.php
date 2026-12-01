@@ -9,8 +9,6 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
 require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
-require_once dirname(__DIR__) . '/includes/college_schema.php';
-require_once dirname(__DIR__) . '/includes/diagnostic_schema.php';
 require_once dirname(__DIR__) . '/includes/college_exam_helpers.php';
 require_once dirname(__DIR__) . '/includes/diagnostic_exam_helpers.php';
 require_once dirname(__DIR__) . '/includes/examination_domain.php';
@@ -55,6 +53,10 @@ if ($action === 'list_questions') {
 } else {
     professor_admin_require($conn, 'examinations.edit', 'json');
 }
+
+require_once dirname(__DIR__) . '/includes/college_schema.php';
+require_once dirname(__DIR__) . '/includes/diagnostic_schema.php';
+
 $examType = examination_normalize_exam_type((string)($src['exam_type'] ?? ''));
 if ($examType === '') {
     examination_questions_ajax_json(['ok' => false, 'error' => 'Invalid examination type.']);

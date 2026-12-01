@@ -70,38 +70,47 @@ paa_state_check(
     )
 );
 
+$standardKeys = professor_admin_standard_teacher_keys();
 $delegatedEmpty = professor_admin_apply_permission_read(
     professor_admin_interpret_account_read('', ['access_mode' => 'delegated', 'is_enabled' => 1]),
     true,
     []
 );
+$emptyAllowsStandard = true;
+foreach ($standardKeys as $key) {
+    if (!professor_admin_state_allows($delegatedEmpty, $key)) {
+        $emptyAllowsStandard = false;
+        break;
+    }
+}
 paa_state_check(
     $fails,
     $passes,
-    'delegated account with no permission rows has no module access',
+    'delegated account with no permission rows uses the standard teacher keys',
     ($delegatedEmpty['mode'] ?? '') === 'delegated'
     && !empty($delegatedEmpty['enabled'])
     && !empty($delegatedEmpty['resolved'])
-    && ($delegatedEmpty['keys'] ?? ['sentinel']) === []
-    && !professor_admin_state_allows($delegatedEmpty, 'dashboard.view')
-    && !professor_admin_state_allows($delegatedEmpty, 'students.view')
+    && ($delegatedEmpty['keys'] ?? []) === $standardKeys
+    && $emptyAllowsStandard
+    && !professor_admin_state_allows($delegatedEmpty, 'students.manage')
+    && !professor_admin_state_allows($delegatedEmpty, 'examinations.edit')
 );
 
 $delegatedKeys = professor_admin_apply_permission_read(
     professor_admin_interpret_account_read('', ['access_mode' => 'delegated', 'is_enabled' => 1]),
     true,
-    ['students.view', 'not.a.real.key']
+    ['students.view', 'students.manage', 'not.a.real.key']
 );
 paa_state_check(
     $fails,
     $passes,
-    'delegated account keeps only its stored permissions',
+    'delegated account uses the standard keys instead of the stored rows',
     ($delegatedKeys['mode'] ?? '') === 'delegated'
     && !empty($delegatedKeys['resolved'])
-    && ($delegatedKeys['keys'] ?? []) === ['students.view']
+    && ($delegatedKeys['keys'] ?? []) === $standardKeys
     && professor_admin_state_allows($delegatedKeys, 'students.view')
+    && professor_admin_state_allows($delegatedKeys, 'examinations.view')
     && !professor_admin_state_allows($delegatedKeys, 'students.manage')
-    && !professor_admin_state_allows($delegatedKeys, 'examinations.view')
 );
 
 foreach (['prepare', 'execute', 'result'] as $failure) {

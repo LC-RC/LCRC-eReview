@@ -42,10 +42,10 @@ function view_between(string $source, string $start, string $end): string
 
 view_check($fails, $passes, 'full creator visibility stays on created_by', professor_admin_exam_view_decision('creator', true, false, false) && !professor_admin_exam_view_decision('creator', false, true, true));
 view_check($fails, $passes, 'legacy creator visibility is not widened by an in-scope student', professor_admin_exam_view_decision('creator', true, false, true) && !professor_admin_exam_view_decision('creator', false, false, true));
-view_check($fails, $passes, 'explicit grant remains visible without a current eligible student', professor_admin_exam_view_decision('assignment', false, true, false));
+view_check($fails, $passes, 'an explicit grant does not open a delegated examination without an eligible student', !professor_admin_exam_view_decision('assignment', false, true, false));
 view_check($fails, $passes, 'delegated view follows one in-scope eligible student', professor_admin_exam_view_decision('assignment', false, false, true));
 view_check($fails, $passes, 'delegated view is closed when nobody in scope is eligible', !professor_admin_exam_view_decision('assignment', false, false, false));
-view_check($fails, $passes, 'delegated creator stays visible without a grant or an eligible student', professor_admin_exam_view_decision('assignment', true, false, false));
+view_check($fails, $passes, 'created_by does not open a delegated examination without an eligible student', !professor_admin_exam_view_decision('assignment', true, false, false));
 view_check($fails, $passes, 'deny and deleted kinds stay closed', !professor_admin_exam_view_decision('deny', true, true, true) && !professor_admin_exam_view_decision('deleted', false, true, true));
 
 view_check($fails, $passes, 'general exam matches an in-scope examinee', professor_admin_exam_audience_student_match('all', true, false, false, false));
@@ -67,9 +67,9 @@ $viewBody = view_between($permissions, 'function professor_admin_exam_view_sql('
 view_check($fails, $passes, 'write SQL is the ownership predicate', str_contains($writeBody, 'professor_admin_exam_owner_sql_for_kind') && !str_contains($writeBody, 'professor_admin_exam_view_sql') && !str_contains($writeBody, 'professor_admin_delegated_visible_source_ids'));
 view_check($fails, $passes, 'ownership SQL does not call the view predicate', !str_contains($ownerBody, 'professor_admin_exam_view_') && !str_contains($ownerBody, 'examination_user_is_assigned'));
 view_check($fails, $passes, 'derived visibility starts from the student scope and the eligibility function', str_contains($visibleBody, 'professor_admin_student_scope_predicate') && str_contains($visibleBody, 'examination_user_is_assigned(') && strpos($visibleBody, 'professor_admin_student_scope_predicate') < strpos($visibleBody, 'examination_user_is_assigned('));
-view_check($fails, $passes, 'derived visibility does not use attempt holders', !str_contains($visibleBody, 'college_exam_attempts') && !str_contains($visibleBody, 'diagnostic_attempts') && !str_contains($visibleBody, 'examination_assigned_roster_user_ids'));
+view_check($fails, $passes, 'derived visibility does not use attempt holders or stored grants', !str_contains($visibleBody, 'college_exam_attempts') && !str_contains($visibleBody, 'diagnostic_attempts') && !str_contains($visibleBody, 'examination_assigned_roster_user_ids') && !str_contains($visibleBody, 'professor_admin_examination_assignments') && str_contains($visibleBody, 'professor_admin_delegated_filter_visible_source_ids'));
 view_check($fails, $passes, 'full and legacy view SQL stays on the creator predicate', str_contains($viewBody, "if (\$kind !== 'assignment')") && str_contains($viewBody, 'professor_admin_exam_owner_sql_for_kind'));
-view_check($fails, $passes, 'delegated list SQL keeps created_by beside grant and eligibility ids', str_contains($viewBody, '$createdByExpr') && str_contains($viewBody, ' OR ') && str_contains($viewBody, 'professor_admin_delegated_visible_source_ids'));
+view_check($fails, $passes, 'delegated list SQL is the lifecycle-filtered source list', str_contains($viewBody, 'professor_admin_delegated_visible_source_ids') && str_contains($viewBody, '0=1') && !str_contains($viewBody, ' OR ') && str_contains($viewBody, "if (\$kind !== 'assignment')"));
 
 $regular = view_src('examination/includes/types/examination_type_regular.php');
 $diagnostic = view_src('examination/includes/types/examination_type_diagnostic.php');

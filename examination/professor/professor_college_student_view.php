@@ -27,6 +27,7 @@ if (!professor_admin_student_visible($conn, (int) getCurrentUserId(), $userId)) 
     header('Location: professor_college_students');
     exit;
 }
+$teacherViewOnly = professor_admin_student_scope_restricted($conn, (int) getCurrentUserId());
 
 college_sections_ensure_schema($conn);
 $sectionOptions = college_sections_active_names($conn);
@@ -376,7 +377,7 @@ $adminHeroActions = '<span class="admin-badge ' . $statusBadgeClass . '">' . h((
       </div>
     </div>
 
-    <?php if ($role === 'college_student' && in_array($statusLower, ['pending', 'rejected'], true)): ?>
+    <?php if (!$teacherViewOnly && $role === 'college_student' && in_array($statusLower, ['pending', 'rejected'], true)): ?>
     <?php $sectionTxt = trim((string) ($u['section'] ?? '')); ?>
     <h2 class="examination-section-title"><i class="bi bi-shield-check"></i> Account approval</h2>
     <div class="rounded-xl overflow-hidden page-table p-4 mb-4 max-w-xl">
@@ -412,6 +413,7 @@ $adminHeroActions = '<span class="admin-badge ' . $statusBadgeClass . '">' . h((
     </div>
     <?php endif; ?>
 
+    <?php if (!$teacherViewOnly): ?>
     <h2 class="examination-section-title"><i class="bi bi-pencil-square"></i> Correct examinee type</h2>
     <form method="post" action="professor_college_student_view?id=<?php echo (int)$userId; ?>" class="rounded-xl overflow-hidden page-table p-4 mb-4 max-w-xl">
       <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
@@ -475,6 +477,7 @@ $adminHeroActions = '<span class="admin-badge ' . $statusBadgeClass . '">' . h((
         <button type="submit" class="admin-btn admin-btn--primary admin-btn--sm mt-3"><i class="bi bi-check2-circle"></i> Save</button>
       <?php endif; ?>
     </form>
+    <?php endif; ?>
     </section>
   </div>
   <?php college_exam_id_copy_script(); ?>

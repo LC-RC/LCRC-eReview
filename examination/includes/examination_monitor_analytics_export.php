@@ -45,25 +45,39 @@ function examination_monitor_analytics_export_context(mysqli $conn, int $profess
     $examId = (int)$scope['assessment_id'];
     $ana = examination_monitor_item_analytics($conn, $examId, $sectionFilter);
     $responses = examination_monitor_analytics_load_question_responses($conn, $examId, $sectionFilter);
-    $accuracy = examination_monitor_analytics_export_accuracy($responses);
-    $stems = [];
-    foreach (is_array($ana['questions'] ?? null) ? $ana['questions'] : [] as $question) {
-        if (!is_array($question)) {
-            continue;
+    require_once __DIR__ . '/professor_admin_answer_release.php';
+    $keysReleased = professor_admin_college_answer_keys_released(
+        $conn,
+        $professorId,
+        $examId,
+        is_array($ctx['row'] ?? null) ? $ctx['row'] : []
+    );
+    $roster = examination_monitor_analytics_load_roster($conn, $examId, $sectionFilter);
+    if (!$keysReleased) {
+        $responses = professor_admin_withhold_export_response_keys($responses);
+        $ana = professor_admin_withhold_item_answer_keys($ana);
+        $roster = professor_admin_withhold_roster_results($roster);
+    } else {
+        $accuracy = examination_monitor_analytics_export_accuracy($responses);
+        $stems = [];
+        foreach (is_array($ana['questions'] ?? null) ? $ana['questions'] : [] as $question) {
+            if (!is_array($question)) {
+                continue;
+            }
+            $stems[(int)($question['question_id'] ?? 0)] = trim((string)($question['stem'] ?? ''));
         }
-        $stems[(int)($question['question_id'] ?? 0)] = trim((string)($question['stem'] ?? ''));
-    }
-    foreach ($accuracy['questions'] as $index => $question) {
-        $stem = $stems[(int)($question['question_id'] ?? 0)] ?? '';
-        if ($stem !== '') {
-            $accuracy['questions'][$index]['stem'] = $stem;
+        foreach ($accuracy['questions'] as $index => $question) {
+            $stem = $stems[(int)($question['question_id'] ?? 0)] ?? '';
+            if ($stem !== '') {
+                $accuracy['questions'][$index]['stem'] = $stem;
+            }
         }
+        $ana['subjects'] = $accuracy['subjects'];
+        $ana['topics'] = $accuracy['topics'];
+        $ana['questions'] = $accuracy['questions'];
+        $ana['examinee_subjects'] = $accuracy['examinee_subjects'];
+        $ana['examinee_topics'] = $accuracy['examinee_topics'];
     }
-    $ana['subjects'] = $accuracy['subjects'];
-    $ana['topics'] = $accuracy['topics'];
-    $ana['questions'] = $accuracy['questions'];
-    $ana['examinee_subjects'] = $accuracy['examinee_subjects'];
-    $ana['examinee_topics'] = $accuracy['examinee_topics'];
     $progressRows = exam_monitor_progress_export_rows(
         $conn,
         (int)$ctx['assessment_id'],
@@ -71,8 +85,11 @@ function examination_monitor_analytics_export_context(mysqli $conn, int $profess
         !empty($window['is_finished']),
         $sectionFilter
     );
+    if (!$keysReleased) {
+        $progressRows = professor_admin_withhold_progress_scores($progressRows);
+    }
     $report = examination_monitor_analytics_build_report(
-        examination_monitor_analytics_load_roster($conn, $examId, $sectionFilter),
+        $roster,
         $responses,
         [
             'section_filter' => $sectionFilter,
@@ -285,6 +302,18 @@ function examination_monitor_analytics_progress_matrix(array $rows): array
 }
 
 /**
+ * A withheld correctness count is blank. A missing key stays zero for existing integer rows.
+ */
+function examination_monitor_analytics_export_count_cell(array $row, string $key): string
+{
+    if (array_key_exists($key, $row) && ($row[$key] === null || $row[$key] === '')) {
+        return '';
+    }
+
+    return (string)(int)($row[$key] ?? 0);
+}
+
+/**
  * @param list<array<string,mixed>> $rows
  * @return list<list<string>>
  */
@@ -303,8 +332,8 @@ function examination_monitor_analytics_class_matrix(array $rows, bool $withTopic
         }
         $line[] = (string)(int)($row['presented'] ?? 0);
         $line[] = (string)(int)($row['answered'] ?? 0);
-        $line[] = (string)(int)($row['correct'] ?? 0);
-        $line[] = (string)(int)($row['incorrect'] ?? 0);
+        $line[] = examination_monitor_analytics_export_count_cell($row, 'correct');
+        $line[] = examination_monitor_analytics_export_count_cell($row, 'incorrect');
         $line[] = (string)(int)($row['unanswered'] ?? 0);
         $line[] = (string)(int)($row['excluded'] ?? 0);
         $line[] = (string)($row['examinees'] ?? '');
@@ -332,8 +361,8 @@ function examination_monitor_analytics_question_matrix(array $rows): array
             (string)($row['topic_name'] ?? ''),
             (string)(int)($row['presented'] ?? 0),
             (string)(int)($row['answered'] ?? 0),
-            (string)(int)($row['correct'] ?? 0),
-            (string)(int)($row['incorrect'] ?? 0),
+            examination_monitor_analytics_export_count_cell($row, 'correct'),
+            examination_monitor_analytics_export_count_cell($row, 'incorrect'),
             (string)(int)($row['unanswered'] ?? 0),
             (string)(int)($row['excluded'] ?? 0),
             (string)(int)($ch['A'] ?? 0),
@@ -368,8 +397,8 @@ function examination_monitor_analytics_examinee_matrix(array $rows, bool $withTo
         }
         $line[] = (string)(int)($row['presented'] ?? 0);
         $line[] = (string)(int)($row['answered'] ?? 0);
-        $line[] = (string)(int)($row['correct'] ?? 0);
-        $line[] = (string)(int)($row['incorrect'] ?? 0);
+        $line[] = examination_monitor_analytics_export_count_cell($row, 'correct');
+        $line[] = examination_monitor_analytics_export_count_cell($row, 'incorrect');
         $line[] = (string)(int)($row['unanswered'] ?? 0);
         $line[] = (string)(int)($row['excluded'] ?? 0);
         $line[] = (string)($row['accuracy_label'] ?? '—');

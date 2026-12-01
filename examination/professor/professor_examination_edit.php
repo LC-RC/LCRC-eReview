@@ -4,8 +4,6 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
 require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
-require_once dirname(__DIR__) . '/includes/college_schema.php';
-require_once dirname(__DIR__) . '/includes/diagnostic_schema.php';
 require_once dirname(__DIR__) . '/includes/college_exam_helpers.php';
 require_once dirname(__DIR__) . '/includes/diagnostic_exam_helpers.php';
 require_once dirname(__DIR__) . '/includes/examination_domain.php';
@@ -47,6 +45,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 } elseif (!professor_admin_can($conn, $uid, 'examinations.view') && !professor_admin_can($conn, $uid, 'examinations.edit')) {
     professor_admin_require($conn, 'examinations.view');
 }
+
+require_once dirname(__DIR__) . '/includes/college_schema.php';
+require_once dirname(__DIR__) . '/includes/diagnostic_schema.php';
 
 $step = strtolower(trim((string)($_GET['step'] ?? 'config')));
 if (!in_array($step, ['config', 'questions', 'review'], true)) {

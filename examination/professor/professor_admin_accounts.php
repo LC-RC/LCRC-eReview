@@ -46,6 +46,7 @@ $editId = (int) ($_GET['edit'] ?? 0);
 $formName = '';
 $formEmail = '';
 $formKeys = [];
+$formSchoolId = 0;
 $formSectionIds = [];
 $formStudentIds = [];
 $formSectionGrants = [];
@@ -58,26 +59,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             unset($_SESSION['professor_admin_delete_pending']);
         }
     } else {
-        $postedKeys = isset($_POST['permission_keys']) && is_array($_POST['permission_keys'])
-            ? professor_admin_sanitize_keys($_POST['permission_keys'])
-            : [];
         $postedSectionIds = isset($_POST['section_ids']) && is_array($_POST['section_ids'])
             ? professor_admin_normalize_id_list($_POST['section_ids'])
             : [];
-        $postedStudentIds = isset($_POST['student_ids']) && is_array($_POST['student_ids'])
-            ? professor_admin_normalize_id_list($_POST['student_ids'])
-            : [];
-        $postedSectionSchools = isset($_POST['section_school']) && is_array($_POST['section_school'])
-            ? $_POST['section_school']
-            : [];
-        $postedSectionGrants = professor_admin_posted_section_grants($postedSectionIds, $postedSectionSchools);
+        $postedSchoolId = (int) ($_POST['school_id'] ?? 0);
+        $postedSectionGrants = professor_admin_grants_for_school($postedSchoolId, $postedSectionIds);
+        $standardKeys = professor_admin_standard_teacher_keys();
 
         if ($action === 'create') {
             $formName = trim((string) ($_POST['full_name'] ?? ''));
             $formEmail = strtolower(trim((string) ($_POST['email'] ?? '')));
-            $formKeys = $postedKeys;
+            $formKeys = $standardKeys;
+            $formSchoolId = $postedSchoolId;
             $formSectionIds = $postedSectionIds;
-            $formStudentIds = $postedStudentIds;
+            $formStudentIds = [];
             $formSectionGrants = $postedSectionGrants;
             $password = (string) ($_POST['password'] ?? '');
             $showAdd = true;
@@ -91,14 +86,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $error = 'Enter a valid email address.';
             } elseif (strlen($password) < 8) {
                 $error = 'Password must be at least 8 characters.';
+            } elseif ($postedSchoolId <= 0) {
+                $error = 'Select a school.';
+            } elseif ($postedSectionIds === []) {
+                $error = 'Select at least one section at that school.';
             } else {
-                $grantError = professor_admin_submitted_keys_allowed($postedKeys, $grantable, $actorFull);
-                $scopeError = $grantError === null
-                    ? professor_admin_validate_scope_submission($conn, $actorId, $postedSectionIds, $postedStudentIds, $postedSectionGrants)
-                    : null;
-                if ($grantError !== null) {
-                    $error = $grantError;
-                } elseif ($scopeError !== null) {
+                $scopeError = professor_admin_validate_scope_submission($conn, $actorId, $postedSectionIds, [], $postedSectionGrants);
+                if ($scopeError !== null) {
                     $error = $scopeError;
                 } else {
                     $result = professor_admin_create_delegated(
@@ -107,10 +101,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         $formName,
                         $formEmail,
                         $password,
-                        $postedKeys,
+                        [],
                         false,
                         $postedSectionIds,
-                        $postedStudentIds,
+                        [],
                         $postedSectionGrants,
                         []
                     );
@@ -126,27 +120,56 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
         } elseif ($action === 'save_permissions') {
             $targetId = (int) ($_POST['user_id'] ?? 0);
-            $result = professor_admin_save_delegated_permissions(
-                $conn,
-                $actorId,
-                $targetId,
-                $postedKeys,
-                $postedSectionIds,
-                $postedStudentIds,
-                $postedSectionGrants,
-                null
-            );
-            if (empty($result['ok'])) {
-                $error = (string) ($result['error'] ?? 'Could not update permissions.');
+            $formSchoolId = $postedSchoolId;
+            $formSectionIds = $postedSectionIds;
+            $formSectionGrants = $postedSectionGrants;
+            $formKeys = $standardKeys;
+            if (!$canManage) {
+                $error = 'You cannot manage Professor Admin accounts.';
                 $editId = $targetId;
-                $formKeys = $postedKeys;
-                $formSectionIds = $postedSectionIds;
-                $formStudentIds = $postedStudentIds;
-                $formSectionGrants = $postedSectionGrants;
+            } elseif ($postedSchoolId <= 0) {
+                $error = 'Select a school.';
+                $editId = $targetId;
+            } elseif ($postedSectionIds === []) {
+                $error = 'Select at least one section at that school.';
+                $editId = $targetId;
             } else {
-                $_SESSION['message'] = 'Permissions updated. The change applies on the account’s next request.';
-                header('Location: professor_admin_accounts');
-                exit;
+                $scopeError = professor_admin_validate_scope_submission($conn, $actorId, $postedSectionIds, [], $postedSectionGrants);
+                $preservedStudentIds = [];
+                if ($scopeError !== null) {
+                    $error = $scopeError;
+                    $editId = $targetId;
+                } else {
+                    $existingScope = professor_admin_fetch_scope_ids($conn, $targetId);
+                    if ($existingScope === null) {
+                        $error = 'Student visibility could not be loaded. Nothing was changed.';
+                        $editId = $targetId;
+                    } else {
+                        $preservedStudentIds = $existingScope['student_ids'];
+                        $formStudentIds = $preservedStudentIds;
+                        $result = professor_admin_save_delegated_permissions(
+                            $conn,
+                            $actorId,
+                            $targetId,
+                            [],
+                            $postedSectionIds,
+                            $preservedStudentIds,
+                            $postedSectionGrants,
+                            null
+                        );
+                        if (empty($result['ok'])) {
+                            $error = (string) ($result['error'] ?? 'Could not update permissions.');
+                            $editId = $targetId;
+                        } else {
+                            $_SESSION['message'] = 'Teacher access updated. The standard teacher permissions stay in place, and individual student assignments were kept.';
+                            header('Location: professor_admin_accounts');
+                            exit;
+                        }
+                    }
+                }
+            }
+            if ($error !== null) {
+                $editId = $targetId;
             }
         } elseif ($action === 'set_enabled') {
             $targetId = (int) ($_POST['user_id'] ?? 0);
@@ -313,6 +336,20 @@ if (($canCreate && $tablesReady) || $editAccount) {
     }
     $paaScopeCatalog = professor_admin_scope_picker_catalog($conn, $actorId, '', 1, $choiceGrants);
 }
+$paaScopeSchoolIds = [];
+foreach ($formSectionGrants as $grant) {
+    if (!is_array($grant)) {
+        continue;
+    }
+    $listedSchoolId = (int) ($grant['school_id'] ?? 0);
+    if ($listedSchoolId > 0) {
+        $paaScopeSchoolIds[$listedSchoolId] = $listedSchoolId;
+    }
+}
+if ($formSchoolId <= 0 && count($paaScopeSchoolIds) === 1) {
+    $formSchoolId = (int) array_values($paaScopeSchoolIds)[0];
+}
+$paaScopeSchoolCount = count($paaScopeSchoolIds);
 $paaScopeSelectedSections = array_fill_keys($formSectionIds, true);
 $paaScopeSelectedStudents = array_fill_keys($formStudentIds, true);
 $paaScopeSelectedSectionSchools = [];
@@ -333,7 +370,7 @@ $lmsHeroVariant = 'navy';
 $adminHeroIcon = 'person-gear';
 $adminHeroEyebrow = 'Examination management';
 $adminHeroTitle = 'Professor admins';
-$adminHeroSubtitle = 'Full-access accounts keep every module. Delegated accounts can use only the permissions granted to them.';
+$adminHeroSubtitle = 'Full-access accounts keep every module. A new teacher receives the standard view and report permissions for one school and the sections you select.';
 $delegatedCount = 0;
 foreach ($accounts as $accountRow) {
     if (($accountRow['access_mode'] ?? '') === 'delegated') {
@@ -344,7 +381,7 @@ $adminHeroMeta = '<span class="lms-status lms-status--info">' . count($accounts)
     . '<span class="lms-status lms-status--neutral">' . $delegatedCount . ' delegated</span>';
 $adminBreadcrumbs = [['Dashboard', 'professor_admin_dashboard'], ['Professor admins']];
 $adminHeroActions = ($canCreate && $tablesReady)
-    ? '<button type="button" class="admin-btn admin-btn--primary admin-btn--sm rounded-xl" data-paa-open-add><i class="bi bi-plus-lg"></i> Add delegated admin</button>'
+    ? '<button type="button" class="admin-btn admin-btn--primary admin-btn--sm rounded-xl" data-paa-open-add><i class="bi bi-plus-lg"></i> Add Teacher</button>'
     : '';
 ?>
 <!DOCTYPE html>
@@ -391,13 +428,13 @@ $adminHeroActions = ($canCreate && $tablesReady)
     <?php if ($canCreate && $tablesReady): ?>
       <dialog class="paa-modal" id="paaAddDialog" <?php echo $paaModalOpen ? 'data-open="1"' : ''; ?>>
         <div class="paa-modal__head">
-          <h2>New delegated Professor Admin</h2>
+          <h2>Add Teacher</h2>
           <button type="button" class="paa-modal__close" data-paa-close aria-label="Close">×</button>
         </div>
         <?php if ($error): ?>
           <div class="admin-flash admin-flash--error mb-3 p-3 rounded-xl" role="alert"><?php echo h($error); ?></div>
         <?php endif; ?>
-          <p>This account starts as delegated. It does not receive full access, and it starts with no student visibility. Examinations that apply to the assigned students are visible. Visibility does not allow editing those examinations.</p>
+          <p>This teacher receives the standard view and report permissions. Access covers the selected school and the sections you check. It does not include every student at that school, and it does not allow examination changes.</p>
           <form method="post" action="professor_admin_accounts?add=1" class="paa-form">
             <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
             <input type="hidden" name="action" value="create">
@@ -420,10 +457,6 @@ $adminHeroActions = ($canCreate && $tablesReady)
                 </label>
               </div>
             </fieldset>
-            <fieldset class="paa-permissions">
-              <legend class="paa-section-title">Module permissions</legend>
-              <?php require __DIR__ . '/professor_admin_accounts_fields.php'; ?>
-            </fieldset>
             <?php require __DIR__ . '/professor_admin_accounts_scope.php'; ?>
             <div class="paa-actions">
               <button type="submit" class="admin-btn admin-btn--primary">Create Teacher</button>
@@ -436,19 +469,14 @@ $adminHeroActions = ($canCreate && $tablesReady)
 
     <?php if ($editAccount): ?>
       <section class="paa-card">
-        <h2>Edit permissions</h2>
+        <h2>Edit teacher access</h2>
         <p><?php echo h($editAccount['full_name']); ?> · <?php echo h($editAccount['email']); ?></p>
-        <p class="paa-note">You can assign only permissions you have. Permissions you cannot grant stay as they are. Existing examination grants stay stored and are not changed by this form.</p>
+        <p class="paa-note">Saving keeps the standard teacher permissions. Section assignments follow the school and sections selected here. Individual student assignments already stored for this account are kept.</p>
         <form method="post" action="professor_admin_accounts?edit=<?php echo (int) $editId; ?>" class="paa-form">
           <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
           <input type="hidden" name="action" value="save_permissions">
           <input type="hidden" name="user_id" value="<?php echo (int) $editId; ?>">
-          <?php
-            $checkedFlip = array_flip($editKeys);
-            $lockUngrantable = true;
-            require __DIR__ . '/professor_admin_accounts_fields.php';
-            require __DIR__ . '/professor_admin_accounts_scope.php';
-          ?>
+          <?php require __DIR__ . '/professor_admin_accounts_scope.php'; ?>
           <div class="paa-actions">
             <button type="submit" class="admin-btn admin-btn--primary">Save permissions</button>
             <a class="admin-btn admin-btn--ghost" href="professor_admin_accounts">Cancel</a>
@@ -600,11 +628,44 @@ $adminHeroActions = ($canCreate && $tablesReady)
           }
         });
       });
+      function applySchool(root) {
+        var schoolSelect = root.querySelector('[data-paa-school]');
+        var schoolId = schoolSelect ? schoolSelect.value : '';
+        var visible = 0;
+        root.querySelectorAll('.paa-section-grant').forEach(function (grant) {
+          var schools = (grant.getAttribute('data-paa-schools') || '').split(',');
+          var show = schoolId !== '' && schools.indexOf(schoolId) !== -1;
+          grant.hidden = !show;
+          var box = grant.querySelector('[data-paa-section]');
+          if (!box) {
+            return;
+          }
+          if (!show) {
+            box.checked = false;
+            box.disabled = true;
+            return;
+          }
+          box.disabled = false;
+          visible += 1;
+        });
+        var empty = root.querySelector('[data-paa-section-none]');
+        if (empty) {
+          empty.hidden = schoolId === '' || visible !== 0;
+        }
+      }
+      document.querySelectorAll('[data-paa-scope]').forEach(function (root) {
+        var schoolSelect = root.querySelector('[data-paa-school]');
+        if (schoolSelect) {
+          schoolSelect.addEventListener('change', function () { applySchool(root); });
+        }
+        applySchool(root);
+      });
       document.querySelectorAll('[data-paa-sections-all]').forEach(function (button) {
         button.addEventListener('click', function () {
           var root = button.closest('fieldset') || document;
           root.querySelectorAll('[data-paa-section]').forEach(function (box) {
-            if (!box.disabled) {
+            var grant = box.closest('.paa-section-grant');
+            if (!box.disabled && grant && !grant.hidden) {
               box.checked = true;
             }
           });
@@ -613,135 +674,13 @@ $adminHeroActions = ($canCreate && $tablesReady)
       document.querySelectorAll('[data-paa-sections-none]').forEach(function (button) {
         button.addEventListener('click', function () {
           var root = button.closest('fieldset') || document;
-          root.querySelectorAll('[data-paa-section]').forEach(function (box) { box.checked = false; });
-        });
-      });
-      document.querySelectorAll('[data-paa-student-block]').forEach(function (block) {
-        var scope = block.closest('fieldset');
-        var endpoint = scope ? scope.getAttribute('data-paa-student-endpoint') : '';
-        var search = block.querySelector('[data-paa-student-search]');
-        var list = block.querySelector('[data-paa-student-list]');
-        var empty = block.querySelector('[data-paa-student-none]');
-        var meta = block.querySelector('[data-paa-student-meta]');
-        var prev = block.querySelector('[data-paa-student-prev]');
-        var next = block.querySelector('[data-paa-student-next]');
-        var pager = block.querySelector('[data-paa-student-pager]');
-        var page = pager ? (parseInt(pager.getAttribute('data-page'), 10) || 1) : 1;
-        var pages = pager ? (parseInt(pager.getAttribute('data-pages'), 10) || 1) : 1;
-        var timer = null;
-        if (!endpoint || !list) {
-          return;
-        }
-        function selected(id) {
-          return !!block.querySelector('[data-paa-selected-id="' + id + '"]');
-        }
-        function setSelected(id, on) {
-          var root = block.querySelector('[data-paa-selected]');
-          if (!root) {
-            return;
-          }
-          var existing = root.querySelector('[data-paa-selected-id="' + id + '"]');
-          if (on && !existing) {
-            var input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'student_ids[]';
-            input.value = String(id);
-            input.setAttribute('data-paa-selected-id', String(id));
-            root.appendChild(input);
-          } else if (!on && existing) {
-            existing.remove();
-          }
-        }
-        function render(payload) {
-          page = payload.page || 1;
-          pages = payload.pages || 1;
-          list.textContent = '';
-          (payload.students || []).forEach(function (student) {
-            var id = parseInt(student.user_id, 10) || 0;
-            if (id <= 0) {
-              return;
+          root.querySelectorAll('[data-paa-section]').forEach(function (box) {
+            var grant = box.closest('.paa-section-grant');
+            if (!box.disabled && grant && !grant.hidden) {
+              box.checked = false;
             }
-            var label = document.createElement('label');
-            label.className = 'paa-check';
-            var box = document.createElement('input');
-            box.type = 'checkbox';
-            box.value = String(id);
-            box.setAttribute('data-paa-student-pick', String(id));
-            box.checked = selected(id);
-            box.addEventListener('change', function () {
-              setSelected(id, box.checked);
-            });
-            var text = document.createElement('span');
-            text.appendChild(document.createTextNode(student.full_name || ''));
-            var small = document.createElement('small');
-            var detail = student.email || '';
-            detail += student.section ? ' · ' + student.section : ' · No section';
-            detail += student.directory_school ? ' · ' + student.directory_school : '';
-            small.textContent = detail;
-            text.appendChild(small);
-            label.appendChild(box);
-            label.appendChild(text);
-            list.appendChild(label);
-          });
-          if (empty) {
-            empty.hidden = (payload.students || []).length !== 0;
-          }
-          if (meta) {
-            meta.textContent = 'Page ' + page + ' of ' + pages + ' · ' + (payload.total || 0) + ' students';
-          }
-          if (prev) {
-            prev.disabled = page <= 1;
-          }
-          if (next) {
-            next.disabled = page >= pages;
-          }
-          if (pager) {
-            pager.setAttribute('data-page', String(page));
-            pager.setAttribute('data-pages', String(pages));
-          }
-        }
-        function load(nextPage) {
-          var query = search ? search.value.trim() : '';
-          fetch(endpoint + '&q=' + encodeURIComponent(query) + '&page=' + nextPage, {
-            headers: { 'Accept': 'application/json' },
-            credentials: 'same-origin'
-          }).then(function (response) {
-            return response.json();
-          }).then(function (payload) {
-            if (payload && payload.ok) {
-              render(payload);
-            }
-          }).catch(function () {
-            if (meta) {
-              meta.textContent = 'Students could not be loaded.';
-            }
-          });
-        }
-        list.querySelectorAll('[data-paa-student-pick]').forEach(function (box) {
-          box.addEventListener('change', function () {
-            setSelected(parseInt(box.value, 10) || 0, box.checked);
           });
         });
-        if (search) {
-          search.addEventListener('input', function () {
-            window.clearTimeout(timer);
-            timer = window.setTimeout(function () { load(1); }, 250);
-          });
-        }
-        if (prev) {
-          prev.addEventListener('click', function () {
-            if (page > 1) {
-              load(page - 1);
-            }
-          });
-        }
-        if (next) {
-          next.addEventListener('click', function () {
-            if (page < pages) {
-              load(page + 1);
-            }
-          });
-        }
       });
     }());
   </script>

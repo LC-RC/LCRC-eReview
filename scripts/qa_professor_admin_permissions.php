@@ -63,16 +63,19 @@ paa_check(
 paa_check(
     $fails,
     $passes,
-    'monitoring.view cannot export',
-    !professor_admin_access_allows('delegated', true, ['monitoring.view'], 'monitoring.export')
+    'a missing monitoring.export row still allows the standard export permission',
+    professor_admin_access_allows('delegated', true, ['monitoring.view'], 'monitoring.export')
+    && professor_admin_access_allows('delegated', true, [], 'monitoring.export')
 );
 
 paa_check(
     $fails,
     $passes,
-    'delegated account with zero keys has no module access',
-    !professor_admin_access_allows('delegated', true, [], 'dashboard.view')
-    && !professor_admin_access_allows('delegated', true, [], 'monitoring.view')
+    'an active delegated teacher with no stored keys still has the standard permissions',
+    professor_admin_access_allows('delegated', true, [], 'dashboard.view')
+    && professor_admin_access_allows('delegated', true, [], 'monitoring.view')
+    && !professor_admin_access_allows('delegated', true, [], 'students.manage')
+    && !professor_admin_access_allows('delegated', true, [], 'examinations.edit')
 );
 
 paa_check(
@@ -614,7 +617,34 @@ paa_check($fails, $passes, 'resubmission approval resolves the request student',
 paa_check($fails, $passes, 'school rollback checks scope before restoring', str_contains($studentApi, 'professor_admin_school_rollback_denial') && strpos($studentApi, 'professor_admin_school_rollback_denial') < strpos($studentApi, 'college_school_rollback_log('));
 paa_check($fails, $passes, 'full-access roster count stays on the existing counter', str_contains($examHelpers, 'examination_count_assigned_examinees') && str_contains($examHelpers, 'professor_admin_student_scope_restricted'));
 paa_check($fails, $passes, 'upload eligible and latest counts append student scope', substr_count($uploadHelpers, 'professor_admin_and_user_scope') >= 2);
-paa_check($fails, $passes, 'student picker searches on the server and preserves hidden selections', str_contains($accountsPage, 'scope_students') && str_contains($scopePartial, 'data-paa-selected-id') && !str_contains($permissionsSource, 'LIMIT 500'));
+paa_check(
+    $fails,
+    $passes,
+    'add teacher form submits one school and section checkboxes, not students or module permissions',
+    str_contains($scopePartial, 'name="school_id"')
+    && str_contains($scopePartial, 'name="section_ids[]"')
+    && str_contains($scopePartial, 'data-paa-schools')
+    && !str_contains($scopePartial, 'name="student_ids[]"')
+    && !str_contains($scopePartial, 'name="permission_keys[]"')
+    && !str_contains($scopePartial, 'name="section_school[')
+    && !str_contains($accountsPage, 'name="permission_keys[]"')
+    && !str_contains($accountsPage, 'name="student_ids[]"')
+    && str_contains($accountsPage, 'professor_admin_grants_for_school')
+    && str_contains($accountsPage, 'professor_admin_validate_scope_submission')
+    && !str_contains($permissionsSource, 'LIMIT 500')
+);
+paa_check(
+    $fails,
+    $passes,
+    'a section cannot be stored for a school outside its directory choices',
+    professor_admin_grants_for_school(4, [10, 12]) === [
+        ['section_id' => 10, 'school_id' => 4],
+        ['section_id' => 12, 'school_id' => 4],
+    ]
+    && professor_admin_grants_for_school(0, [10]) === []
+    && professor_admin_section_school_choice_errors('BSN 1A', [9], [4]) === ['BSN 1A cannot be assigned to that directory school.']
+    && professor_admin_section_school_choice_errors('BSN 1A', [4], [4, 8]) === []
+);
 paa_check($fails, $passes, 'diagnostic and answer saving do not use delegated student scope', !str_contains($diagnosticAjax, 'professor_admin_student') && !str_contains($collegeAjax, 'professor_admin_student'));
 $regularType = (string) file_get_contents(dirname(__DIR__) . '/examination/includes/types/examination_type_regular.php');
 $diagnosticType = (string) file_get_contents(dirname(__DIR__) . '/examination/includes/types/examination_type_diagnostic.php');
@@ -728,12 +758,16 @@ $accountsPage = (string) file_get_contents(dirname(__DIR__) . '/examination/prof
 paa_check(
     $fails,
     $passes,
-    'section picker renders one school as hidden, several as a selector, and none as disabled',
-    str_contains($scopeTemplate, 'professor_admin_section_school_picker_state')
-    && str_contains($scopeTemplate, 'name="section_school[<?php echo $sectionId; ?>][]"')
-    && str_contains($scopeTemplate, 'No student in this section has a valid directory school.')
+    'section picker shows one school selector and only the sections that belong to it',
+    str_contains($scopeTemplate, 'name="school_id"')
+    && str_contains($scopeTemplate, 'name="section_ids[]"')
+    && str_contains($scopeTemplate, 'The same section name at another school is not included.')
+    && str_contains($scopeTemplate, 'data-paa-schools')
+    && str_contains($scopeTemplate, 'hidden')
     && str_contains($scopeTemplate, 'disabled')
-    && str_contains($accountsPage, 'if (!box.disabled)')
+    && !str_contains($scopeTemplate, 'name="section_school[')
+    && str_contains($accountsPage, 'Select a school.')
+    && str_contains($accountsPage, 'Select at least one section at that school.')
 );
 
 $dbName = (string) getenv('PROFACL_TEST_DB');
@@ -819,7 +853,7 @@ if ($dbName === '') {
         paa_check($fails, $passes, 'viewer can open monitoring', professor_admin_can($conn, $viewerId, 'monitoring.view'));
         paa_check($fails, $passes, 'viewer cannot edit examinations', !professor_admin_can($conn, $viewerId, 'examinations.edit'));
         paa_check($fails, $passes, 'viewer cannot publish', !professor_admin_can($conn, $viewerId, 'examinations.publish'));
-        paa_check($fails, $passes, 'viewer cannot export monitoring', !professor_admin_can($conn, $viewerId, 'monitoring.export'));
+        paa_check($fails, $passes, 'viewer can export monitoring through the standard teacher set', professor_admin_can($conn, $viewerId, 'monitoring.export') && !professor_admin_can($conn, $viewerId, 'students.manage'));
 
         $escalation = professor_admin_save_delegated_permissions(
             $conn,
@@ -837,7 +871,7 @@ if ($dbName === '') {
         $zero = professor_admin_create_delegated($conn, $fullId, 'No Modules', 'paa-none@example.test', 'Testpass1', []);
         $zeroId = (int) ($zero['user_id'] ?? 0);
         professor_admin_state_cache_clear();
-        paa_check($fails, $passes, 'zero permission rows have no module access', $zeroId > 0 && !professor_admin_can($conn, $zeroId, 'dashboard.view') && !professor_admin_can($conn, $zeroId, 'monitoring.view'));
+        paa_check($fails, $passes, 'an active delegated account keeps the standard teacher permissions', $zeroId > 0 && professor_admin_can($conn, $zeroId, 'dashboard.view') && professor_admin_can($conn, $zeroId, 'monitoring.view') && !professor_admin_can($conn, $zeroId, 'students.manage') && !professor_admin_can($conn, $zeroId, 'examinations.create'));
 
         $revoked = professor_admin_set_enabled($conn, $fullId, $viewerId, false);
         professor_admin_state_cache_clear();

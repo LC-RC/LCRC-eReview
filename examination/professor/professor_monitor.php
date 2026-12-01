@@ -13,7 +13,8 @@ $monitorStudentScope = professor_admin_and_user_scope($conn, $monitorUserId, 'a.
 if (professor_admin_actor_is_full($conn, $monitorUserId)) {
     $q = mysqli_prepare($conn, "
       SELECT a.attempt_id, a.score, a.correct_count, a.total_count, a.submitted_at, a.status,
-             u.full_name, u.email, t.title AS exam_title, t.exam_id
+             u.full_name, u.email, t.title AS exam_title, t.exam_id,
+             t.review_sheet_available_from, t.review_sheet_available_until
       FROM college_exam_attempts a
       INNER JOIN users u ON u.user_id=a.user_id AND u.role='college_student'
       INNER JOIN college_exams t ON t.exam_id=a.exam_id
@@ -36,7 +37,8 @@ if (professor_admin_actor_is_full($conn, $monitorUserId)) {
     $attemptOwner = professor_admin_exam_view_sql($conn, $monitorUserId, 't.created_by', 'regular', 't.exam_id');
     $q = @mysqli_query($conn, "
       SELECT a.attempt_id, a.score, a.correct_count, a.total_count, a.submitted_at, a.status,
-             u.full_name, u.email, t.title AS exam_title, t.exam_id
+             u.full_name, u.email, t.title AS exam_title, t.exam_id,
+             t.review_sheet_available_from, t.review_sheet_available_until
       FROM college_exam_attempts a
       INNER JOIN users u ON u.user_id=a.user_id AND u.role='college_student'
       INNER JOIN college_exams t ON t.exam_id=a.exam_id
@@ -51,6 +53,8 @@ if (professor_admin_actor_is_full($conn, $monitorUserId)) {
         mysqli_free_result($q);
     }
 }
+require_once dirname(__DIR__) . '/includes/professor_admin_answer_release.php';
+$attempts = professor_admin_withhold_college_activity_scores($conn, $monitorUserId, $attempts);
 
 $subs = [];
 $monitorSubmissionScope = professor_admin_and_user_scope($conn, $monitorUserId, 's.user_id');

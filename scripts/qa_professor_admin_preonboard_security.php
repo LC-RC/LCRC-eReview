@@ -67,20 +67,24 @@ pre_check(
 $saveBody = pre_between($permissions, 'function professor_admin_save_delegated_permissions(', 'function professor_admin_set_enabled(');
 $nullPos = strpos($saveBody, 'if ($existing === null)');
 $beginPos = strpos($saveBody, 'mysqli_begin_transaction($conn)');
-$replacePos = strpos($saveBody, 'professor_admin_replace_permission_rows(');
-$resolvePos = strpos($saveBody, 'professor_admin_resolve_saved_keys(');
+$replacePos = strpos($saveBody, 'if (!professor_admin_replace_permission_rows(');
+$rollbackPos = $replacePos === false ? false : strpos($saveBody, 'mysqli_rollback($conn)', $replacePos);
+$beforeTransaction = ($beginPos !== false) ? substr($saveBody, 0, $beginPos) : '';
 pre_check(
     $fails,
     $passes,
-    'failed target permission-key read aborts save before DELETE or INSERT',
+    'failed permission-key read returns before a transaction or assignment write',
     $nullPos !== false
     && $beginPos !== false
     && $replacePos !== false
-    && $resolvePos !== false
-    && $nullPos < $resolvePos
+    && $rollbackPos !== false
     && $nullPos < $beginPos
     && $beginPos < $replacePos
+    && $replacePos < $rollbackPos
     && str_contains($saveBody, 'Nothing was changed.')
+    && !str_contains($beforeTransaction, 'DELETE FROM')
+    && !str_contains($beforeTransaction, 'INSERT INTO')
+    && !str_contains($beforeTransaction, 'mysqli_begin_transaction')
 );
 
 $accounts = pre_src('examination/professor/professor_admin_accounts.php');
@@ -292,6 +296,26 @@ pre_check(
     str_contains($storageHtaccess, 'Require all denied')
 );
 
+$loginGate = strpos($fileEndpoint, 'if (!isLoggedIn())');
+$fetchGate = strpos($fileEndpoint, 'college_upload_fetch_submission_for_access');
+$readGate = strpos($fileEndpoint, 'readfile($full)');
+$loginExit = ($loginGate !== false && $fetchGate !== false && $fetchGate > $loginGate)
+    ? substr($fileEndpoint, $loginGate, $fetchGate - $loginGate)
+    : '';
+pre_check(
+    $fails,
+    $passes,
+    'unauthenticated file endpoint exits before a submission lookup or file read',
+    $loginGate !== false
+    && $fetchGate !== false
+    && $readGate !== false
+    && $loginGate < $fetchGate
+    && $fetchGate < $readGate
+    && str_contains($loginExit, 'http_response_code(403)')
+    && str_contains($loginExit, 'exit')
+    && !str_contains($loginExit, 'readfile(')
+);
+
 $root = dirname(__DIR__);
 $probeDir = $root . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'college' . DIRECTORY_SEPARATOR . '900000001';
 $probeRel = 'uploads/college/900000001/paa_http_deny_probe.txt';
@@ -312,20 +336,32 @@ if (is_dir($probeDir) || is_file($probeFile)) {
     );
 
     $direct = pre_http('http://127.0.0.1/Ereview/' . $probeRel);
-    pre_check(
-        $fails,
-        $passes,
-        'direct HTTP access to a file under uploads/college is denied',
-        $direct['ok'] && $direct['status'] === 403 && !str_contains($direct['body'], $secret)
-    );
+    if ($direct['status'] === 0) {
+        echo "SKIP  direct HTTP access to uploads/college (no local web server responded)\n";
+    } else {
+        pre_check(
+            $fails,
+            $passes,
+            'direct HTTP access to a file under uploads/college is denied',
+            $direct['status'] === 403 && !str_contains($direct['body'], $secret)
+        );
+    }
 
     $endpoint = pre_http('http://127.0.0.1/Ereview/college_upload_file.php?s=1');
-    pre_check(
-        $fails,
-        $passes,
-        'unauthenticated file endpoint does not send a submission',
-        $endpoint['ok'] && ($endpoint['status'] === 403 || ($endpoint['status'] === 301 && $endpoint['followed_status'] === 403))
-    );
+    if ($endpoint['status'] === 0) {
+        echo "SKIP  unauthenticated file endpoint HTTP (no local web server responded)\n";
+    } else {
+        $endpointDenied = $endpoint['status'] === 403
+            || ($endpoint['status'] === 301 && $endpoint['followed_status'] === 403);
+        pre_check(
+            $fails,
+            $passes,
+            'unauthenticated file endpoint response is a denial and not a submission file',
+            $endpointDenied
+            && !str_contains($endpoint['body'], $secret)
+            && !str_contains($endpoint['body'], '%PDF')
+        );
+    }
 }
 
 if ($createdProbe) {

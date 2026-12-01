@@ -164,7 +164,8 @@ if ($isCollege) {
           : ($collegeSectionFilter === '__none__' ? 'No section' : $collegeSectionFilter);
       $pemTop10 = [];
       $pemTop10Eligible = 0;
-      if ($isCollege) {
+      $pemCorrectnessWithheld = isset($delegatedAnswerKeysReleased) && !$delegatedAnswerKeysReleased;
+      if ($isCollege && !$pemCorrectnessWithheld) {
           require_once __DIR__ . '/college_exam_helpers.php';
           $rankPool = [];
           foreach ($students as $stRank) {
@@ -312,7 +313,7 @@ if ($isCollege) {
       </div>
       <div class="lms-kpi-row lms-kpi-row--inset">
         <article class="lms-kpi lms-kpi--total"><span class="lms-kpi__label">Still taking</span><span class="lms-kpi__value" id="kpiTakingCount"><?php echo (int)$metrics['taking_count']; ?></span></article>
-        <article class="lms-kpi lms-kpi--ok"><span class="lms-kpi__label">Avg score</span><span class="lms-kpi__value" id="kpiAvgScore"><?php echo $metrics['avg_score'] !== null ? h(number_format((float)$metrics['avg_score'], 1)) . '%' : '-'; ?></span></article>
+        <article class="lms-kpi lms-kpi--ok"><span class="lms-kpi__label">Avg score</span><span class="lms-kpi__value" id="kpiAvgScore"><?php echo !empty($pemCorrectnessWithheld) ? '—' : ($metrics['avg_score'] !== null ? h(number_format((float)$metrics['avg_score'], 1)) . '%' : '-'); ?></span></article>
         <article class="lms-kpi lms-kpi--wait"><span class="lms-kpi__label">Tab leaves</span><span class="lms-kpi__value" id="kpiTabLeavesTotal"><?php echo (int)$totalTabLeaves; ?></span></article>
       </div>
       <?php if ($allFinishedOpenExam): ?>
@@ -520,7 +521,7 @@ if ($isCollege) {
         <thead><tr><th class="px-4 py-3 text-left">Subject</th><th class="px-4 py-3 text-right">Average</th><th class="px-4 py-3 text-right">Attempts</th></tr></thead>
         <tbody>
         <?php foreach ($subjectAvgs as $sub): ?>
-          <tr class="border-t border-[var(--admin-border)]"><td class="px-4 py-3 font-semibold"><?php echo h((string)$sub['subject_code']); ?></td><td class="px-4 py-3 text-right"><?php echo $sub['average_score'] !== null ? h((string)$sub['average_score']) . '%' : '�'; ?></td><td class="px-4 py-3 text-right"><?php echo (int)$sub['attempt_count']; ?></td></tr>
+          <tr class="border-t border-[var(--admin-border)]"><td class="px-4 py-3 font-semibold"><?php echo h((string)$sub['subject_code']); ?></td><td class="px-4 py-3 text-right"><?php echo (!empty($pemCorrectnessWithheld) || ($sub['average_score'] ?? null) === null) ? '—' : h((string)$sub['average_score']) . '%'; ?></td><td class="px-4 py-3 text-right"><?php echo (int)$sub['attempt_count']; ?></td></tr>
         <?php endforeach; ?>
         </tbody>
       </table>
@@ -576,7 +577,7 @@ if ($isCollege) {
       <div class="pem-live-kpi-poll" hidden>
         <span id="kpiActiveCount"><?php echo (int)$liveActive; ?></span>
         <span id="kpiIdleCount"><?php echo (int)$liveIdle; ?></span>
-        <span id="kpiAvgScore"><?php echo $metrics['avg_score'] !== null ? h(number_format((float)$metrics['avg_score'], 1)) . '%' : '-'; ?></span>
+        <span id="kpiAvgScore"><?php echo (!empty($pemCorrectnessWithheld) || $metrics['avg_score'] === null) ? '-' : h(number_format((float)$metrics['avg_score'], 1)) . '%'; ?></span>
         <span id="kpiTabLeavesTotal"><?php echo (int)$totalTabLeaves; ?></span>
       </div>
       <div class="pem-live-dash__mid">
@@ -814,7 +815,7 @@ if ($isCollege) {
                 $sectionTxt = trim((string)($st['section'] ?? ''));
                 $attemptIdRow = (int)($st['attempt_id'] ?? 0);
                 $canReviewSheet = false;
-                if ($isCollege && $attemptIdRow > 0) {
+                if ($isCollege && $attemptIdRow > 0 && (!isset($delegatedAnswerKeysReleased) || $delegatedAnswerKeysReleased)) {
                     $canReviewSheet = college_exam_attempt_is_effectively_submitted([
                         'status' => $st['attempt_status'] ?? null,
                         'submitted_at' => $st['submitted_at'] ?? null,
@@ -851,7 +852,11 @@ if ($isCollege) {
                 $scorePrimary = '-';
                 $scorePct = '';
                 $scoreCollegeKind = 'empty';
-                if ($isCollege) {
+                if (!empty($pemCorrectnessWithheld)) {
+                    $scorePrimary = '—';
+                    $scorePct = '';
+                    $scoreCollegeKind = 'withheld';
+                } elseif ($isCollege) {
                     if ($attemptNorm === 'in_progress') {
                         if ((int)($answeredLive ?? 0) > 0) {
                             $scoreCollegeKind = 'numeric';
@@ -1014,7 +1019,9 @@ if ($isCollege) {
                   <?php endif; ?>
                 </td>
                 <td class="js-score-cell" data-label="Score">
-                  <?php if ($isCollege && $scoreCollegeKind === 'no_answers'): ?>
+                  <?php if ($scoreCollegeKind === 'withheld'): ?>
+                    <span class="opacity-60 pem-score-empty">—</span>
+                  <?php elseif ($isCollege && $scoreCollegeKind === 'no_answers'): ?>
                     <span class="pem-score-empty pem-score-empty--info">No answers yet</span>
                   <?php elseif ($isCollege && $scoreCollegeKind === 'empty'): ?>
                     <span class="opacity-60 pem-score-empty">—</span>
@@ -1792,6 +1799,7 @@ if ($isCollege) {
   (function () {
     var liveUrl = <?php echo json_encode($liveUrl, JSON_UNESCAPED_SLASHES); ?>;
     var isCollegeMonitor = <?php echo $isCollege ? 'true' : 'false'; ?>;
+    var pemCorrectnessWithheld = <?php echo !empty($pemCorrectnessWithheld) ? 'true' : 'false'; ?>;
     var examFinished = <?php echo !empty($isFinished) ? 'true' : 'false'; ?>;
     var pollEl = document.getElementById('examSecurityPollStatus');
     var feedEl = document.getElementById('examSecurityFeed');
@@ -1943,6 +1951,9 @@ if ($isCollege) {
       return '<span class="admin-badge ' + m[0] + '">' + m[1] + '</span>';
     }
     function scoreHtml(s) {
+      if (pemCorrectnessWithheld || s.correctness_withheld) {
+        return '<span class="opacity-60 pem-score-empty">—</span>';
+      }
       var ans = parseInt(s.answered_count, 10) || 0;
       var cor = parseInt(s.correct_count, 10) || 0;
       var tot = parseInt(s.total_questions, 10) || 0;
@@ -1968,6 +1979,9 @@ if ($isCollege) {
       return '<div class="pem-score"><span class="pem-score__n js-score-n">' + esc(cor + ' / ' + ans) + '</span><span class="pem-score__p js-score-p">' + esc(pct + '%') + '</span></div>';
     }
     function scoreText(s) {
+      if (pemCorrectnessWithheld || s.correctness_withheld) {
+        return '—';
+      }
       var ans = parseInt(s.answered_count, 10) || 0;
       var cor = parseInt(s.correct_count, 10) || 0;
       var tot = parseInt(s.total_questions, 10) || 0;
@@ -2224,7 +2238,7 @@ if ($isCollege) {
           if (elRoster && data.roster_total !== undefined) {
             setTextIfChanged(elRoster, String(data.roster_total));
           }
-          if (elAvg && data.avg_score !== undefined) {
+          if (elAvg && data.avg_score !== undefined && !pemCorrectnessWithheld && !data.correctness_withheld) {
             setTextIfChanged(elAvg, data.avg_score !== null && data.avg_score !== ''
               ? (Number(data.avg_score).toFixed(1) + '%')
               : '-');

@@ -73,8 +73,8 @@ own_check(
     && !professor_admin_access_allows('delegated', true, ['examinations.view'], 'examinations.edit')
 );
 
-own_check($fails, $passes, 'a teacher can see an exam they created when no assigned student is eligible', professor_admin_exam_view_decision('assignment', true, false, false));
-own_check($fails, $passes, 'an explicit grant remains visible without a current eligible student', professor_admin_exam_view_decision('assignment', false, true, false));
+own_check($fails, $passes, 'a teacher cannot see an exam they created when no assigned student is eligible', !professor_admin_exam_view_decision('assignment', true, false, false));
+own_check($fails, $passes, 'an explicit grant stays hidden without a current eligible student', !professor_admin_exam_view_decision('assignment', false, true, false));
 own_check($fails, $passes, 'an in-scope eligible student still makes an exam visible', professor_admin_exam_view_decision('assignment', false, false, true));
 own_check($fails, $passes, 'another teacher exam stays hidden without a grant or an eligible student', !professor_admin_exam_view_decision('assignment', false, false, false));
 own_check($fails, $passes, 'full and legacy visibility stay on created_by', professor_admin_exam_view_decision('creator', true, false, false) && !professor_admin_exam_view_decision('creator', false, true, true));
@@ -92,8 +92,8 @@ $writeBody = own_between($permissions, 'function professor_admin_exam_can_write_
 
 own_check($fails, $passes, 'the write fragment does not consult permission keys', !str_contains($ownerCode, 'professor_admin_can(') && !str_contains($ownerCode, 'professor_admin_require(') && !str_contains($ownerCode, 'professor_admin_access_allows(') && !str_contains($ownerCode, 'professor_admin_state_allows('));
 own_check($fails, $passes, 'write SQL stays on ownership and not the view list', str_contains($writeBody, 'professor_admin_exam_owner_sql_for_kind') && !str_contains($writeBody, 'professor_admin_exam_view_sql') && !str_contains($writeBody, 'professor_admin_delegated_visible_source_ids'));
-own_check($fails, $passes, 'list SQL adds created_by without replacing grant or eligibility ids', str_contains($viewBody, '$createdByExpr') && str_contains($viewBody, ' OR ') && str_contains($viewBody, 'professor_admin_delegated_visible_source_ids') && str_contains($viewBody, "if (\$kind !== 'assignment')"));
-own_check($fails, $passes, 'eligibility visibility still starts from student scope and does not use attempt holders', str_contains($visibleBody, 'professor_admin_student_scope_predicate') && str_contains($visibleBody, 'examination_user_is_assigned(') && !str_contains($visibleBody, 'college_exam_attempts') && !str_contains($visibleBody, 'diagnostic_attempts'));
+own_check($fails, $passes, 'delegated list SQL uses the filtered source list and full accounts stay on created_by', str_contains($viewBody, 'professor_admin_delegated_visible_source_ids') && str_contains($viewBody, '0=1') && !str_contains($viewBody, ' OR ') && str_contains($viewBody, "if (\$kind !== 'assignment')") && str_contains($viewBody, 'professor_admin_exam_owner_sql_for_kind'));
+own_check($fails, $passes, 'eligibility visibility still starts from student scope and does not use attempt holders or grants', str_contains($visibleBody, 'professor_admin_student_scope_predicate') && str_contains($visibleBody, 'examination_user_is_assigned(') && str_contains($visibleBody, 'professor_admin_delegated_filter_visible_source_ids') && !str_contains($visibleBody, 'college_exam_attempts') && !str_contains($visibleBody, 'diagnostic_attempts') && !str_contains($visibleBody, 'professor_admin_examination_assignments'));
 own_check($fails, $passes, 'the grant helper remains and create paths no longer call it', str_contains($grantBody, 'INSERT INTO professor_admin_examination_assignments') && !str_contains($grantBody, 'DELETE FROM professor_admin_examination_assignments') && !str_contains(own_src('examination/includes/types/examination_type_regular.php'), 'professor_admin_examination_grant_creator') && !str_contains(own_src('examination/includes/types/examination_type_diagnostic.php'), 'professor_admin_examination_grant_creator'));
 
 $edit = own_src('examination/professor/professor_examination_edit.php');

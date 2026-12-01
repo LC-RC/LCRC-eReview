@@ -182,9 +182,54 @@ function examination_monitor_college_reporting_user_ids(mysqli $conn, int $examI
 }
 
 /**
- * Named monitor dropdown options = exam-assigned college_exam_sections labels
- * union distinct non-blank users.section on this exam's reporting roster
- * (assigned ∪ attempt holders). Does not query the global college_sections catalog.
+ * Full and legacy-full keep audience labels union roster labels.
+ * A delegated Teacher keeps a roster label only when it is one of that Teacher's assigned sections.
+ *
+ * @param list<string> $audienceLabels
+ * @param list<string> $rosterLabels
+ * @param list<string> $assignedLabels
+ * @return list<string>
+ */
+function examination_monitor_college_section_option_labels(bool $delegatedScope, array $audienceLabels, array $rosterLabels, array $assignedLabels): array
+{
+    require_once __DIR__ . '/examination_eligibility.php';
+    $source = $delegatedScope ? [] : $audienceLabels;
+    if ($delegatedScope) {
+        foreach ($rosterLabels as $label) {
+            $label = trim((string)$label);
+            if ($label !== '' && examination_section_is_in_list($label, $assignedLabels)) {
+                $source[] = $label;
+            }
+        }
+    } else {
+        foreach ($rosterLabels as $label) {
+            $source[] = (string)$label;
+        }
+    }
+    $named = [];
+    foreach ($source as $label) {
+        $label = trim((string)$label);
+        if ($label === '') {
+            continue;
+        }
+        $key = examination_normalize_section_compare_key($label);
+        if ($key === '' || isset($named[$key])) {
+            continue;
+        }
+        $named[$key] = $label;
+    }
+    $options = array_values($named);
+    natcasesort($options);
+
+    return array_values($options);
+}
+
+/**
+ * Named monitor dropdown options.
+ * Full and legacy-full: exam-assigned college_exam_sections labels
+ * union distinct non-blank users.section on this exam's reporting roster.
+ * Delegated Teachers: assigned section names that appear on that scoped roster only.
+ * Does not query the global college_sections catalog for the option list.
  * No Section is not an assigned section; it is offered only when that roster
  * includes a blank users.section.
  *
@@ -194,25 +239,17 @@ function examination_monitor_college_section_options(mysqli $conn, int $examId):
 {
     require_once __DIR__ . '/examination_eligibility.php';
     $examId = (int)$examId;
-    $named = [];
-    $addNamed = static function (string $label) use (&$named): void {
-        $label = trim($label);
-        if ($label === '') {
-            return;
-        }
-        $key = examination_normalize_section_compare_key($label);
-        if ($key === '' || isset($named[$key])) {
-            return;
-        }
-        $named[$key] = $label;
-    };
-    if ($examId > 0) {
+    $actorId = examination_monitor_actor_id();
+    $delegatedScope = professor_admin_student_scope_restricted($conn, $actorId);
+    $audienceLabels = [];
+    if ($examId > 0 && !$delegatedScope) {
         foreach (examination_load_assigned_sections($conn, 'regular', $examId) as $sec) {
-            $addNamed((string)$sec);
+            $audienceLabels[] = (string)$sec;
         }
     }
 
     $hasNone = false;
+    $rosterLabels = [];
     $ids = $examId > 0 ? examination_monitor_college_reporting_user_ids($conn, $examId, '') : [];
     if ($ids !== []) {
         $in = implode(',', array_map('intval', $ids));
@@ -224,15 +261,23 @@ function examination_monitor_college_section_options(mysqli $conn, int $examId):
                     $hasNone = true;
                     continue;
                 }
-                $addNamed($sec);
+                $rosterLabels[] = $sec;
             }
             mysqli_free_result($res);
         }
     }
-    $options = array_values($named);
-    natcasesort($options);
+    $assignedLabels = [];
+    if ($delegatedScope) {
+        $assignedLabels = diagnostic_exam_actor_assigned_section_names($conn, $actorId);
+        if ($assignedLabels === null) {
+            return ['options' => [], 'has_none' => false];
+        }
+    }
 
-    return ['options' => array_values($options), 'has_none' => $hasNone];
+    return [
+        'options' => examination_monitor_college_section_option_labels($delegatedScope, $audienceLabels, $rosterLabels, $assignedLabels),
+        'has_none' => $hasNone,
+    ];
 }
 
 /**
@@ -420,7 +465,7 @@ function examination_monitor_list_assessments(mysqli $conn, int $professorId, ar
 
     if ($typeFilter === '' || $typeFilter === 'college_exam') {
         $view = professor_admin_exam_view_sql($conn, $professorId, 'created_by', 'regular', 'exam_id');
-        $sql = 'SELECT exam_id AS assessment_id, title, is_published, available_from, deadline, created_at, updated_at FROM college_exams WHERE 1=1' . $view;
+        $sql = 'SELECT exam_id AS assessment_id, title, is_published, available_from, deadline, created_at, updated_at, review_sheet_available_from, review_sheet_available_until FROM college_exams WHERE 1=1' . $view;
         if ($q !== '') {
             $esc = '%' . mysqli_real_escape_string($conn, $q) . '%';
             $sql .= " AND title LIKE '{$esc}'";
@@ -443,6 +488,8 @@ function examination_monitor_list_assessments(mysqli $conn, int $professorId, ar
                     'taking_count' => (int)($metrics['taking_count'] ?? 0),
                     'submitted_count' => (int)($metrics['submitted_count'] ?? 0),
                     'avg_score' => $metrics['avg_score'] ?? null,
+                    'review_sheet_available_from' => (string)($r['review_sheet_available_from'] ?? ''),
+                    'review_sheet_available_until' => (string)($r['review_sheet_available_until'] ?? ''),
                     'scope' => examination_monitor_scoped_url(['exam_type' => 'college_exam', 'assessment_id' => $aid]),
                     'window_state' => examination_monitor_window_state($r, $now),
                 ];
@@ -1369,7 +1416,7 @@ function examination_monitor_live_payload(mysqli $conn, array $ctx, string $sect
         ];
     }
 
-    return [
+    $payload = [
         'ok' => true,
         'exam_type' => $ctx['exam_type'],
         'assessment_id' => (int)$ctx['assessment_id'],
@@ -1390,6 +1437,14 @@ function examination_monitor_live_payload(mysqli $conn, array $ctx, string $sect
         'concurrent_alerts' => $concurrentAlerts,
         'students' => $students,
     ];
+    require_once __DIR__ . '/professor_admin_answer_release.php';
+    $actorId = examination_monitor_actor_id();
+    $examRow = is_array($ctx['row'] ?? null) ? $ctx['row'] : [];
+    if (!professor_admin_monitor_scores_released($conn, $actorId, (string)($ctx['exam_type'] ?? ''), (int)$ctx['assessment_id'], $examRow)) {
+        $payload = professor_admin_withhold_live_monitor($payload);
+    }
+
+    return $payload;
 }
 
 function examination_monitor_examinee_type_label(string $reviewType): string

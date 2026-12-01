@@ -51,6 +51,13 @@ if (!$studentUser) {
     exit;
 }
 
+require_once dirname(__DIR__) . '/includes/professor_admin_answer_release.php';
+if (!professor_admin_college_answer_keys_released($conn, $uid, $examId, $exam)) {
+    $_SESSION['message'] = 'Answer review is not available yet.';
+    header('Location: professor_exam_monitor?exam_id=' . $examId);
+    exit;
+}
+
 $attempt = null;
 $ast = mysqli_prepare($conn, 'SELECT * FROM college_exam_attempts WHERE exam_id=? AND user_id=? LIMIT 1');
 mysqli_stmt_bind_param($ast, 'ii', $examId, $studentUserId);

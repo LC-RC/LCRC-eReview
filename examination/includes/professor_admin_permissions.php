@@ -6,7 +6,9 @@
  * Missing tables, or a professor_admin user with no account row, stay full-access
  * so existing accounts are not locked out before or without the migration.
  * A failed account or permission-key read does not become full access.
- * A delegated row with zero permission rows has no module access.
+ * An active delegated Teacher uses the standard seven keys even when stored
+ * permission rows are missing or include extra keys. A failed permission-key
+ * read does not grant those keys.
  * A disabled row cannot sign in and cannot pass requireRole('professor_admin').
  * A non-null professor_admin_accounts.deleted_at is a tombstone: access stays
  * disabled with no permission keys, even when is_enabled is 1 or access_mode
@@ -104,6 +106,28 @@ function professor_admin_all_keys(): array
     return $keys;
 }
 
+/**
+ * Fixed module set for a delegated Teacher.
+ * The creator does not choose these keys. Examination management, section
+ * catalog access, student edits, uploads, and Professor Admin management
+ * are absent. sections.view stays absent until that page shows only
+ * assigned sections.
+ *
+ * @return list<string>
+ */
+function professor_admin_standard_teacher_keys(): array
+{
+    return professor_admin_sanitize_keys([
+        'dashboard.view',
+        'students.view',
+        'examinations.view',
+        'monitoring.view',
+        'monitoring.export',
+        'results.view',
+        'results.export',
+    ]);
+}
+
 function professor_admin_key_label(string $key): string
 {
     foreach (professor_admin_catalog() as $group) {
@@ -132,7 +156,32 @@ function professor_admin_sanitize_keys(array $raw): array
 }
 
 /**
+ * Keys an account may use after its mode and enabled flag are known.
+ * Stored permission rows are not an argument. An active delegated Teacher
+ * receives the standard seven keys. Full and legacy-full receive the catalog.
+ * Disabled, deleted, and every other mode receive none.
+ *
+ * @return list<string>
+ */
+function professor_admin_effective_permission_keys(string $mode, bool $enabled): array
+{
+    if (!$enabled) {
+        return [];
+    }
+    if ($mode === 'full' || $mode === 'legacy_full') {
+        return professor_admin_all_keys();
+    }
+    if ($mode === 'delegated') {
+        return professor_admin_standard_teacher_keys();
+    }
+
+    return [];
+}
+
+/**
  * Pure access decision. Used by request checks and by tests without a database.
+ * $keys is the stored list kept for existing callers. It does not add or remove
+ * a permission for an active delegated Teacher.
  *
  * @param list<string> $keys
  */
@@ -150,7 +199,8 @@ function professor_admin_access_allows(string $mode, bool $enabled, array $keys,
     if (professor_admin_exam_management_key($required)) {
         return false;
     }
-    return in_array($required, $keys, true);
+
+    return in_array($required, professor_admin_effective_permission_keys($mode, true), true);
 }
 
 /**
@@ -413,7 +463,9 @@ function professor_admin_interpret_account_read(string $failure, ?array $row): a
 
 /**
  * Apply a delegated permission-key read.
- * Zero rows stay a resolved empty set. A failed read does not grant keys.
+ * A successful read, including zero rows or extra rows, uses the standard
+ * Teacher keys. Stored rows do not add or remove those keys.
+ * A failed read does not grant keys.
  *
  * @param array{mode:string,enabled:bool,keys:list<string>,ready:bool,row:bool,resolved:bool} $state
  * @param list<string> $keys
@@ -427,7 +479,8 @@ function professor_admin_apply_permission_read(array $state, bool $readOk, array
     if (!$readOk) {
         return professor_admin_unresolved_account_state();
     }
-    $state['keys'] = professor_admin_sanitize_keys($keys);
+    $state['keys'] = professor_admin_effective_permission_keys((string) ($state['mode'] ?? ''), true);
+
     return $state;
 }
 
@@ -927,8 +980,8 @@ function professor_admin_users_have_email_verified(mysqli $conn): bool
 }
 
 /**
- * Examination keys are ignored. A new delegated account does not receive
- * professor_admin_examination_assignments rows.
+ * Requested permission keys are ignored. The account receives
+ * professor_admin_standard_teacher_keys(). Examination grant rows are not created.
  *
  * @param list<string> $requestedKeys
  * @param list<string> $examKeys
@@ -980,6 +1033,7 @@ function professor_admin_create_delegated(
             return $fail('Could not create the account.');
         }
     }
+    $requestedKeys = professor_admin_standard_teacher_keys();
     $keys = professor_admin_without_exam_management_keys($requestedKeys);
     $grantError = professor_admin_submitted_keys_allowed(
         $keys,
@@ -1087,8 +1141,8 @@ function professor_admin_create_delegated(
 }
 
 /**
- * Examination keys are ignored. Saving permissions does not insert or delete
- * professor_admin_examination_assignments rows.
+ * Submitted permission keys are ignored. The saved set is
+ * professor_admin_standard_teacher_keys(). Examination grant rows are not changed.
  *
  * @param list<string> $submittedKeys
  * @param list<string>|null $examKeys
@@ -1136,13 +1190,12 @@ function professor_admin_save_delegated_permissions(
     if ($existing === null) {
         return $fail('Permissions could not be loaded. Nothing was changed.');
     }
-    $grantError = professor_admin_submitted_keys_allowed($submittedKeys, $grantable, $actorFull, $existing);
+    $submittedKeys = professor_admin_standard_teacher_keys();
+    $grantError = professor_admin_submitted_keys_allowed($submittedKeys, $grantable, $actorFull, []);
     if ($grantError !== null) {
         return $fail($grantError);
     }
-    $resolved = professor_admin_without_exam_management_keys(
-        professor_admin_resolve_saved_keys($existing, $submittedKeys, $grantable, $actorFull)
-    );
+    $resolved = professor_admin_without_exam_management_keys($submittedKeys);
     $replaceScope = $sectionIds !== null || $studentIds !== null;
     if ($replaceScope) {
         $sectionIds = professor_admin_normalize_id_list($sectionIds ?? []);
@@ -1812,7 +1865,7 @@ function professor_admin_exam_key(string $examType, int $sourceId): string
 
 /**
  * Older pure check kept for existing callers of this helper.
- * Live reads use professor_admin_exam_view_decision().
+ * Live reads use professor_admin_exam_view_sql().
  * Live writes use professor_admin_exam_owner_sql_for_kind().
  */
 function professor_admin_exam_visible(bool $unrestricted, bool $createdByActor, bool $assigned, bool $assignmentTableReady): bool
@@ -1961,9 +2014,10 @@ function professor_admin_exam_owner_sql(mysqli $conn, int $userId, string $creat
 }
 
 /**
- * Read visibility. Creator access stays created_by. Delegated access is
- * created_by, an explicit grant, or one in-scope student who passes
- * examination_user_is_assigned(). Every other kind is closed.
+ * Read visibility. Creator access stays created_by. Delegated access requires
+ * one in-scope student who passes examination_user_is_assigned(). Created_by
+ * and a stored grant do not open a delegated examination by themselves.
+ * Lifecycle filtering is applied by professor_admin_exam_view_sql().
  * Callers must not use this result to authorize a write.
  */
 function professor_admin_exam_view_decision(string $kind, bool $createdByActor, bool $explicitGrant, bool $anyInScopeEligible): bool
@@ -1972,7 +2026,7 @@ function professor_admin_exam_view_decision(string $kind, bool $createdByActor, 
         return $createdByActor;
     }
     if ($kind === 'assignment') {
-        return $createdByActor || $explicitGrant || $anyInScopeEligible;
+        return $anyInScopeEligible;
     }
 
     return false;
@@ -2041,6 +2095,74 @@ function professor_admin_exam_can_write_sql(mysqli $conn, int $userId, string $c
 }
 
 /**
+ * Delegated Teachers see a live published examination, or an archived examination
+ * that was published. Drafts and archived drafts stay hidden. Full and legacy-full
+ * do not use this predicate.
+ */
+function professor_admin_delegated_exam_row_visible(array $row): bool
+{
+    $archivedAt = trim((string) ($row['archived_at'] ?? ''));
+    $archived = !empty($row['is_archived'])
+        || ($archivedAt !== '' && !str_starts_with($archivedAt, '0000-00-00'));
+    if ($archived) {
+        return !empty($row['archived_was_published']);
+    }
+
+    return !empty($row['is_published']);
+}
+
+/**
+ * Drop draft and archived-draft ids. A failed read hides the ids instead of
+ * leaving unpublished examinations visible.
+ *
+ * @param list<int> $ids
+ * @return list<int>
+ */
+function professor_admin_delegated_filter_visible_source_ids(mysqli $conn, string $examType, array $ids): array
+{
+    $clean = [];
+    foreach ($ids as $id) {
+        $id = (int) $id;
+        if ($id > 0) {
+            $clean[$id] = $id;
+        }
+    }
+    if ($clean === []) {
+        return [];
+    }
+    $type = professor_admin_normalize_assignment_exam_type($examType);
+    $table = $type === 'diagnostic' ? 'diagnostic_batches' : 'college_exams';
+    $idColumn = $type === 'diagnostic' ? 'batch_id' : 'exam_id';
+    $kept = [];
+    try {
+        $query = mysqli_query(
+            $conn,
+            'SELECT ' . $idColumn . ' AS source_id, is_published, archived_at, archived_was_published FROM ' . $table
+            . ' WHERE ' . $idColumn . ' IN (' . implode(',', $clean) . ')'
+        );
+    } catch (Throwable $e) {
+        return [];
+    }
+    if ($query instanceof mysqli_result) {
+        while ($row = mysqli_fetch_assoc($query)) {
+            $sourceId = (int) ($row['source_id'] ?? 0);
+            if ($sourceId > 0 && professor_admin_delegated_exam_row_visible($row)) {
+                $kept[$sourceId] = $sourceId;
+            }
+        }
+        mysqli_free_result($query);
+    }
+    $out = array_values($kept);
+    sort($out);
+
+    return $out;
+}
+
+/**
+ * Published or archived-published examinations that match at least one
+ * authorized student. Stored examination grants do not add a draft or an
+ * examination with no authorized student.
+ *
  * @return list<int>
  */
 function professor_admin_delegated_visible_source_ids(mysqli $conn, int $actorId, string $examType): array
@@ -2056,33 +2178,6 @@ function professor_admin_delegated_visible_source_ids(mysqli $conn, int $actorId
     }
 
     $ids = [];
-    if (professor_admin_examination_tables_ready($conn)) {
-        try {
-            $grant = mysqli_prepare(
-                $conn,
-                'SELECT source_id FROM professor_admin_examination_assignments WHERE user_id=? AND exam_type=?'
-            );
-            if ($grant) {
-                mysqli_stmt_bind_param($grant, 'is', $actorId, $type);
-                mysqli_stmt_execute($grant);
-                $grantRows = mysqli_stmt_get_result($grant);
-                if ($grantRows) {
-                    while ($row = mysqli_fetch_assoc($grantRows)) {
-                        $sourceId = (int) ($row['source_id'] ?? 0);
-                        if ($sourceId > 0) {
-                            $ids[$sourceId] = $sourceId;
-                        }
-                    }
-                }
-                mysqli_stmt_close($grant);
-            }
-        } catch (Throwable $e) {
-            $cache[$cacheKey] = [];
-
-            return [];
-        }
-    }
-
     $predicate = professor_admin_student_scope_predicate($conn, $actorId, 'u');
     $studentIds = [];
     if (is_string($predicate) && $predicate !== '' && $predicate !== '0=1') {
@@ -2172,8 +2267,7 @@ function professor_admin_delegated_visible_source_ids(mysqli $conn, int $actorId
         }
     }
 
-    $out = array_values($ids);
-    sort($out);
+    $out = professor_admin_delegated_filter_visible_source_ids($conn, $type, array_values($ids));
     $cache[$cacheKey] = $out;
 
     return $out;
@@ -2181,8 +2275,9 @@ function professor_admin_delegated_visible_source_ids(mysqli $conn, int $actorId
 
 /**
  * SQL fragment beginning with AND. Full and legacy-full stay on created_by.
- * Delegated readers match created_by, an explicit grant, or an in-scope eligible student.
- * Student rows, attempts, and exports stay on the student-scope predicate.
+ * Delegated readers see only the lifecycle-filtered examinations that apply
+ * to an authorized student. Student rows, attempts, and exports stay on the
+ * student-scope predicate.
  */
 function professor_admin_exam_view_sql(mysqli $conn, int $userId, string $createdByExpr, string $examType, string $sourceIdExpr): string
 {
@@ -2204,14 +2299,13 @@ function professor_admin_exam_view_sql(mysqli $conn, int $userId, string $create
             $safeIds[$id] = $id;
         }
     }
-    $owned = $createdByExpr . ' = ' . $userId;
     if ($safeIds === []) {
-        return ' AND ' . $owned;
+        return ' AND 0=1';
     }
     $safeIds = array_values($safeIds);
     sort($safeIds);
 
-    return ' AND (' . $owned . ' OR ' . $sourceIdExpr . ' IN (' . implode(',', $safeIds) . '))';
+    return ' AND ' . $sourceIdExpr . ' IN (' . implode(',', $safeIds) . ')';
 }
 
 /**
@@ -2571,7 +2665,7 @@ function professor_admin_student_scope_predicate(mysqli $conn, int $actorId, str
         . ' AND paa_sa.school_id > 0'
         . ' AND ' . $studentSchool . ' = paa_sa.school_id'
         . ' AND ' . $studentSchool . ' > 0'
-        . ' AND TRIM(' . $prefix . 'section) = paa_cs.section_name'
+        . ' AND TRIM(' . $prefix . 'section) COLLATE utf8mb4_unicode_ci = paa_cs.section_name'
         . ') OR EXISTS ('
         . 'SELECT 1 FROM professor_admin_student_assignments paa_ia '
         . 'INNER JOIN college_schools paa_sch2 ON paa_sch2.school_id = paa_ia.school_id '
@@ -2807,6 +2901,67 @@ function professor_admin_scoped_export_rows(array $rows, ?array $visibleIds): ar
  * @param array<int|string,mixed> $postedSchools keyed by section id
  * @return list<array{section_id:int,school_id:int}>
  */
+/**
+ * Pair every selected section with one directory school.
+ * Client-submitted per-section school lists are not used.
+ *
+ * @param list<int> $sectionIds
+ * @return list<array{section_id:int,school_id:int}>
+ */
+/**
+ * Student totals for a delegated teacher's assigned schools and sections.
+ * Full and legacy callers should keep college_sections_student_counts().
+ *
+ * @return array<string,int>
+ */
+function professor_admin_scoped_section_student_counts(mysqli $conn, int $actorId): array
+{
+    $predicate = professor_admin_student_scope_predicate($conn, $actorId, 'u');
+    if (!is_string($predicate) || $predicate === '' || $predicate === '0=1') {
+        return [];
+    }
+    $where = function_exists('ereview_sql_college_examinee_where')
+        ? ereview_sql_college_examinee_where('u')
+        : "((u.role='college_student') OR (u.role='student' AND u.college_examination_access='active')) AND u.status='approved'";
+    $counts = [];
+    try {
+        $q = mysqli_query(
+            $conn,
+            "SELECT TRIM(u.section) AS sec, COUNT(*) AS c
+             FROM users u
+             WHERE {$where} AND ({$predicate}) AND u.section IS NOT NULL AND TRIM(u.section) <> ''
+             GROUP BY TRIM(u.section)"
+        );
+    } catch (Throwable $e) {
+        return [];
+    }
+    if (!$q instanceof mysqli_result) {
+        return [];
+    }
+    while ($row = mysqli_fetch_assoc($q)) {
+        $sec = trim((string) ($row['sec'] ?? ''));
+        if ($sec !== '') {
+            $counts[$sec] = (int) ($row['c'] ?? 0);
+        }
+    }
+    mysqli_free_result($q);
+
+    return $counts;
+}
+
+function professor_admin_grants_for_school(int $schoolId, array $sectionIds): array
+{
+    if ($schoolId <= 0) {
+        return [];
+    }
+    $postedSchools = [];
+    foreach (professor_admin_normalize_id_list($sectionIds) as $sectionId) {
+        $postedSchools[$sectionId] = [$schoolId];
+    }
+
+    return professor_admin_posted_section_grants(array_keys($postedSchools), $postedSchools);
+}
+
 function professor_admin_posted_section_grants(array $sectionIds, array $postedSchools): array
 {
     $grants = [];
@@ -3544,7 +3699,7 @@ function professor_admin_count_visible_students(mysqli $conn, array $sectionIds,
     foreach ($grants as $grant) {
         $sectionId = (int) $grant['section_id'];
         $schoolId = (int) $grant['school_id'];
-        $parts[] = '(TRIM(u.section) = (SELECT section_name FROM college_sections WHERE section_id = ' . $sectionId . ' LIMIT 1)'
+        $parts[] = '(TRIM(u.section) COLLATE utf8mb4_unicode_ci = (SELECT section_name FROM college_sections WHERE section_id = ' . $sectionId . ' LIMIT 1)'
             . ' AND u.college_school_id = ' . $schoolId
             . ' AND EXISTS (SELECT 1 FROM college_schools paa_cnt WHERE paa_cnt.school_id = ' . $schoolId . '))';
     }

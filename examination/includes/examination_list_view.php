@@ -142,7 +142,11 @@ $adminHeroEyebrow = 'Examination management';
 $adminHeroTitle = 'Examinations';
 $adminHeroSubtitle = 'Create, configure, and monitor regular and diagnostic assessments.';
 $adminBreadcrumbs = [['Dashboard', 'professor_admin_dashboard'], ['Examinations']];
-$adminHeroActions = '<button type="button" class="admin-btn admin-btn--primary admin-btn--sm rounded-xl js-open-examination-edit" data-edit-url="professor_examination_edit?modal=1"><i class="bi bi-plus-lg"></i> New Examination</button>';
+$examinationListCanCreate = isset($conn) && $conn instanceof mysqli && function_exists('professor_admin_can')
+    && professor_admin_can($conn, (int) ($_SESSION['user_id'] ?? 0), 'examinations.create');
+$adminHeroActions = $examinationListCanCreate
+    ? '<button type="button" class="admin-btn admin-btn--primary admin-btn--sm rounded-xl js-open-examination-edit" data-edit-url="professor_examination_edit?modal=1"><i class="bi bi-plus-lg"></i> New Examination</button>'
+    : '';
 $lmsHeroVariant = 'navy';
 
 
@@ -357,7 +361,7 @@ $toastError = ereview_lms_toast_take('error', !empty($flashError) ? (string) $fl
 
               <div class="font-semibold">No examinations found</div>
 
-              <p class="text-sm mt-1 mb-0">Try changing filters or <button type="button" class="students-clear-link js-open-examination-edit" data-edit-url="professor_examination_edit?modal=1">create an examination</button>.</p>
+              <p class="text-sm mt-1 mb-0"><?php if (!empty($examinationListCanCreate)): ?>Try changing filters or <button type="button" class="students-clear-link js-open-examination-edit" data-edit-url="professor_examination_edit?modal=1">create an examination</button>.<?php else: ?>Try changing filters.<?php endif; ?></p>
 
             </td>
 

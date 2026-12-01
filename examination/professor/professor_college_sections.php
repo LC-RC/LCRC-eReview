@@ -14,10 +14,13 @@ $pageTitle = 'Sections';
 $csrf = generateCSRFToken();
 $actorId = (int) (getCurrentUserId() ?? 0);
 $error = null;
+$delegatedSectionView = professor_admin_student_scope_restricted($conn, $actorId);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verifyCSRFToken((string) ($_POST['csrf_token'] ?? ''))) {
         $error = 'Invalid request. Please try again.';
+    } elseif ($delegatedSectionView) {
+        $error = 'Assigned sections are view-only.';
     } else {
         $action = (string) ($_POST['action'] ?? '');
         if ($action === 'create') {
@@ -87,6 +90,26 @@ $sections = college_sections_list($conn, false);
 $studentCounts = college_sections_student_counts($conn);
 $examCounts = college_sections_exam_assignment_counts($conn);
 $diagCounts = college_sections_diagnostic_assignment_counts($conn);
+if ($delegatedSectionView) {
+    $assignedScope = professor_admin_fetch_scope_ids($conn, $actorId);
+    $grantedSectionIds = [];
+    if (is_array($assignedScope)) {
+        foreach ($assignedScope['section_grants'] as $assignedGrant) {
+            $assignedSectionId = (int) ($assignedGrant['section_id'] ?? 0);
+            $assignedSchoolId = (int) ($assignedGrant['school_id'] ?? 0);
+            if ($assignedSectionId > 0 && $assignedSchoolId > 0) {
+                $grantedSectionIds[$assignedSectionId] = true;
+            }
+        }
+    }
+    $sections = array_values(array_filter(
+        $sections,
+        static function (array $section) use ($grantedSectionIds): bool {
+            return isset($grantedSectionIds[(int) ($section['section_id'] ?? 0)]);
+        }
+    ));
+    $studentCounts = professor_admin_scoped_section_student_counts($conn, $actorId);
+}
 
 $rows = [];
 foreach ($sections as $sec) {
@@ -128,10 +151,14 @@ $lmsHeroVariant = 'navy';
 $adminHeroIcon = 'collection';
 $adminHeroEyebrow = 'Examination management';
 $adminHeroTitle = 'Sections';
-$adminHeroSubtitle = 'Manage examination sections and audience assignments.';
+$adminHeroSubtitle = $delegatedSectionView
+    ? 'Sections assigned to your school. The same section name at another school is not included.'
+    : 'Manage examination sections and audience assignments.';
 $adminHeroMeta = '<span class="lms-status lms-status--info">' . $lmsSecAll . ' section' . ($lmsSecAll === 1 ? '' : 's') . '</span>';
 $adminBreadcrumbs = [['Dashboard', 'professor_admin_dashboard'], ['Sections']];
-$adminHeroActions = '<button type="button" class="admin-btn admin-btn--primary admin-btn--sm" id="openAddSectionBtn"><i class="bi bi-plus-lg"></i> Add Section</button>';
+$adminHeroActions = $delegatedSectionView
+    ? ''
+    : '<button type="button" class="admin-btn admin-btn--primary admin-btn--sm" id="openAddSectionBtn"><i class="bi bi-plus-lg"></i> Add Section</button>';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -209,8 +236,10 @@ $adminHeroActions = '<button type="button" class="admin-btn admin-btn--primary a
     <?php if ($rows === []): ?>
         <div class="students-empty-cell lms-empty" style="padding:3rem 1.5rem;">
           <div class="font-semibold text-lg mb-1">No sections found</div>
-          <p class="text-sm mt-1 mb-3 opacity-80">Create a section to use it when enabling College Examination access or assigning exam audiences.</p>
+          <p class="text-sm mt-1 mb-3 opacity-80"><?php echo $delegatedSectionView ? 'No assigned sections match this filter.' : 'Create a section to use it when enabling College Examination access or assigning exam audiences.'; ?></p>
+          <?php if (!$delegatedSectionView): ?>
           <button type="button" class="admin-btn admin-btn--primary admin-btn--sm" id="openAddSectionEmptyBtn"><i class="bi bi-plus-lg"></i> Add Section</button>
+          <?php endif; ?>
         </div>
       <?php else: ?>
         <div class="students-table-scroll">
@@ -259,6 +288,9 @@ $adminHeroActions = '<button type="button" class="admin-btn admin-btn--primary a
                     </div>
                   </td>
                   <td class="student-action-cell" data-label="Actions">
+                    <?php if ($delegatedSectionView): ?>
+                      <span class="opacity-70">View only</span>
+                    <?php else: ?>
                     <div class="student-action-cluster">
                       <button type="button" class="admin-btn admin-btn--secondary admin-btn--sm admin-btn--view js-edit-section" title="Edit section"
                               data-id="<?php echo $sid; ?>"
@@ -298,6 +330,7 @@ $adminHeroActions = '<button type="button" class="admin-btn admin-btn--primary a
                         </div>
                       </div>
                     </div>
+                    <?php endif; ?>
                   </td>
                 </tr>
               <?php endforeach; ?>

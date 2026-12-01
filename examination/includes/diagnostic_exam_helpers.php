@@ -760,6 +760,73 @@ function diagnostic_exam_professor_batch_summaries(mysqli $conn, int $professorI
     return $out;
 }
 
+/**
+ * Section names granted to this actor at a real directory school.
+ * Null means the read failed. An empty list is a resolved grant set.
+ *
+ * @return list<string>|null
+ */
+function diagnostic_exam_actor_assigned_section_names(mysqli $conn, int $actorId): ?array
+{
+    if ($actorId <= 0) {
+        return null;
+    }
+    try {
+        $stmt = mysqli_prepare(
+            $conn,
+            'SELECT DISTINCT cs.section_name AS section_name
+             FROM professor_admin_section_assignments sa
+             INNER JOIN college_sections cs ON cs.section_id = sa.section_id
+             INNER JOIN college_schools sch ON sch.school_id = sa.school_id
+             WHERE sa.user_id = ? AND sa.school_id > 0'
+        );
+    } catch (Throwable $e) {
+        return null;
+    }
+    if (!$stmt) {
+        return null;
+    }
+    mysqli_stmt_bind_param($stmt, 'i', $actorId);
+    try {
+        $ok = mysqli_stmt_execute($stmt);
+    } catch (Throwable $e) {
+        mysqli_stmt_close($stmt);
+        return null;
+    }
+    if (!$ok) {
+        mysqli_stmt_close($stmt);
+        return null;
+    }
+    $res = mysqli_stmt_get_result($stmt);
+    if (!$res) {
+        mysqli_stmt_close($stmt);
+        return null;
+    }
+    $names = [];
+    while ($row = mysqli_fetch_assoc($res)) {
+        $name = trim((string)($row['section_name'] ?? ''));
+        if ($name !== '') {
+            $names[] = $name;
+        }
+    }
+    mysqli_stmt_close($stmt);
+
+    return $names;
+}
+
+/**
+ * Full and legacy-full keep every examination section row.
+ * A delegated Teacher keeps a row only when that section is assigned and has authorized students.
+ */
+function diagnostic_exam_monitor_section_row_kept(bool $delegatedScope, int $authorizedTotal, bool $assignedToTeacher): bool
+{
+    if (!$delegatedScope) {
+        return true;
+    }
+
+    return $authorizedTotal > 0 && $assignedToTeacher;
+}
+
 function diagnostic_exam_monitor_section_rows(mysqli $conn, int $batchId): array
 {
     $batch = diagnostic_exam_load_batch($conn, $batchId);
@@ -773,6 +840,16 @@ function diagnostic_exam_monitor_section_rows(mysqli $conn, int $batchId): array
     }
     $scopeSql = diagnostic_exam_examinee_scope_sql($scope, 'u');
     require_once __DIR__ . '/professor_admin_permissions.php';
+    $actorId = function_exists('getCurrentUserId') ? (int) getCurrentUserId() : 0;
+    $delegatedScope = professor_admin_student_scope_restricted($conn, $actorId);
+    $assignedNames = [];
+    if ($delegatedScope) {
+        $assignedNames = diagnostic_exam_actor_assigned_section_names($conn, $actorId);
+        if ($assignedNames === null) {
+            return [];
+        }
+        require_once __DIR__ . '/examination_assignment.php';
+    }
     $studentScope = professor_admin_restricted_user_scope_sql($conn, 'u.user_id');
     $sections = diagnostic_exam_load_batch_sections($conn, $batchId);
     $rows = [];
@@ -805,6 +882,10 @@ function diagnostic_exam_monitor_section_rows(mysqli $conn, int $batchId): array
             mysqli_free_result($aq);
         }
         $notStarted = max(0, $total - $submitted - $inProgress);
+        $assignedToTeacher = !$delegatedScope || examination_section_is_in_list((string)$sec, $assignedNames);
+        if (!diagnostic_exam_monitor_section_row_kept($delegatedScope, $total, $assignedToTeacher)) {
+            continue;
+        }
         $rows[] = [
             'section' => $sec,
             'total' => $total,

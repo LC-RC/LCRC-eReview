@@ -22,6 +22,27 @@ $secFilter = (string)($collegeSectionFilter ?? '');
 $secBadge = $secFilter === ''
     ? 'All sections'
     : ($secFilter === '__none__' ? 'No section' : $secFilter);
+if (!empty($ana['answer_keys_withheld'])) {
+    if (is_file($anaCssFile) && empty($pemAnalyticsCssLinked)) {
+        echo '<link rel="stylesheet" href="' . h($anaCssHref) . '?v=' . filemtime($anaCssFile) . '">' . "\n";
+    }
+    $pemWithheldNote = 'Answer review is not available yet. Correctness counts, accuracy, and score charts stay hidden until release.';
+    $pemSubmitted = (int)($ana['submitted_count'] ?? 0);
+    $pemTaking = (int)($ana['taking_count'] ?? 0);
+    echo '<section class="pem-analytics pem-tab-pane" id="pemTab-overview" data-pem-tab="analytics" data-pem-ana="overview" hidden>';
+    echo '<h2 class="pem-analytics__title">Overview</h2>';
+    echo '<p class="pem-analytics__sub">' . h($pemWithheldNote) . '</p>';
+    echo '<p class="pem-analytics__hint">Submitted attempts: <strong>' . $pemSubmitted . '</strong>. In progress: <strong>' . $pemTaking . '</strong>. Scope: ' . h($secBadge) . '.</p>';
+    echo '</section>';
+    echo '<section class="pem-tab-pane" id="pemTab-analytics" data-pem-tab="analytics" data-pem-ana="subjects" hidden>';
+    echo '<section class="pem-analytics" id="pemTab-subjects"><p class="pem-analytics__empty">' . h($pemWithheldNote) . '</p></section>';
+    echo '</section>';
+    echo '<section class="pem-analytics pem-tab-pane" id="pemTab-questions" data-pem-tab="analytics" data-pem-ana="questions" hidden>';
+    echo '<p class="pem-analytics__empty">' . h($pemWithheldNote) . '</p></section>';
+    echo '<section class="pem-analytics pem-tab-pane" id="pemTab-examinees" data-pem-tab="analytics" data-pem-ana="examinees" hidden>';
+    echo '<p class="pem-analytics__empty">' . h($pemWithheldNote) . '</p></section>';
+    return;
+}
 $avgLabel = $ana['avg_score'] !== null ? number_format((float)$ana['avg_score'], 1) . '%' : '—';
 $accLabel = examination_monitor_analytics_pct_label($ana['totals']['accuracy'] ?? null);
 $passRateLabel = (string)($ana['passing_rate_label'] ?? '—');
@@ -476,7 +497,9 @@ if (is_file($anaCssFile) && empty($pemAnalyticsCssLinked)) {
     <span class="pem-analytics__scope">Scope: <?php echo h($secBadge); ?></span>
   </div>
 
-  <?php if ($questionsAll !== []): ?>
+  <?php if (!empty($ana['answer_keys_withheld'])): ?>
+    <p class="pem-analytics__empty">Answer review is not available until every eligible examinee has finished and the review window is open.</p>
+  <?php elseif ($questionsAll !== []): ?>
   <div class="pem-q-board" id="pemAnaQuestionCard">
     <div class="pem-analytics__card pem-q-board__list">
       <div class="pem-ana-table-tools">

@@ -429,10 +429,26 @@ function examination_monitor_analytics_sum_examinee_items(array $rows): array
             continue;
         }
         if (!isset($out[$userId])) {
-            $out[$userId] = ['correct' => 0, 'incorrect' => 0, 'unanswered' => 0, 'excluded' => 0, 'presented' => 0];
+            $out[$userId] = [
+                'correct' => 0,
+                'incorrect' => 0,
+                'unanswered' => 0,
+                'excluded' => 0,
+                'presented' => 0,
+                'correct_known' => true,
+                'incorrect_known' => true,
+            ];
         }
-        $out[$userId]['correct'] += (int)($row['correct'] ?? 0);
-        $out[$userId]['incorrect'] += (int)($row['incorrect'] ?? 0);
+        if (array_key_exists('correct', $row) && $row['correct'] === null) {
+            $out[$userId]['correct_known'] = false;
+        } else {
+            $out[$userId]['correct'] += (int)($row['correct'] ?? 0);
+        }
+        if (array_key_exists('incorrect', $row) && $row['incorrect'] === null) {
+            $out[$userId]['incorrect_known'] = false;
+        } else {
+            $out[$userId]['incorrect'] += (int)($row['incorrect'] ?? 0);
+        }
         $out[$userId]['unanswered'] += (int)($row['unanswered'] ?? 0);
         $out[$userId]['excluded'] += (int)($row['excluded'] ?? 0);
         $out[$userId]['presented'] += (int)($row['presented'] ?? 0);
@@ -1755,7 +1771,10 @@ function examination_monitor_analytics_roster_sheet(string $examTitle, string $s
         $percent = (isset($row['percent']) && is_numeric($row['percent'])) ? (float)$row['percent'] : null;
         $userId = (int)($row['user_id'] ?? 0);
         $items = $userId > 0 && isset($itemCounts[$userId]) ? $itemCounts[$userId] : null;
-        $itemsKnown = $items !== null && (int)$items['presented'] > 0;
+        $countsKnown = !is_array($items)
+            || ((!array_key_exists('correct_known', $items) || !empty($items['correct_known']))
+                && (!array_key_exists('incorrect_known', $items) || !empty($items['incorrect_known'])));
+        $itemsKnown = is_array($items) && (int)$items['presented'] > 0 && $countsKnown;
         $officialTotal = isset($row['total']) && $row['total'] !== null ? (int)$row['total'] : null;
         if ($itemsKnown) {
             $correct = (int)$items['correct'];

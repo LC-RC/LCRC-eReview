@@ -55,7 +55,9 @@ $questions = viewonly_src('examination/includes/examination_questions.php');
 $monitor = viewonly_src('examination/professor/professor_examination_monitor.php');
 $edit = viewonly_src('examination/professor/professor_examination_edit.php');
 $list = viewonly_src('examination/professor/professor_examinations.php');
+$listView = viewonly_src('examination/includes/examination_list_view.php');
 $ajax = viewonly_src('examination/professor/professor_examination_questions_ajax.php');
+$topbar = viewonly_src('includes/components/app_shell_topbar.php');
 $ai = viewonly_src('examination/professor/professor_exam_ai.php');
 $createBody = substr($permissions, (int) strpos($permissions, 'function professor_admin_create_delegated('), 2500);
 $saveBody = substr($permissions, (int) strpos($permissions, 'function professor_admin_save_delegated_permissions('), 4000);
@@ -66,6 +68,10 @@ viewonly_check($fails, $passes, 'archive, questions, and review-sheet updates st
 viewonly_check($fails, $passes, 'edit, publish, delete, duplicate, questions, and AI still require permission keys', str_contains($edit, "professor_admin_require(\$conn, 'examinations.publish')") && str_contains($edit, "professor_admin_require(\$conn, 'examinations.edit')") && str_contains($edit, "professor_admin_require(\$conn, 'examinations.create')") && str_contains($list, "professor_admin_require(\$conn, 'examinations.delete')") && str_contains($list, "professor_admin_require(\$conn, 'examinations.create')") && str_contains($ajax, "professor_admin_require(\$conn, 'examinations.edit', 'json')") && str_contains($ai, "professor_admin_require(\$conn, 'examinations.edit', 'json')"));
 viewonly_check($fails, $passes, 'the teacher form no longer offers examination-management permissions', str_contains($fields, 'professor_admin_exam_management_key') && str_contains($fields, 'examinations') && !str_contains($fields, "value=\"examinations.edit\"") && str_contains($createBody, 'professor_admin_without_exam_management_keys') && str_contains($saveBody, 'professor_admin_without_exam_management_keys'));
 viewonly_check($fails, $passes, 'teacher save does not rewrite examination grant rows', !str_contains($saveBody, 'DELETE FROM professor_admin_examination_assignments') && !str_contains($saveBody, 'INSERT INTO professor_admin_examination_assignments') && !str_contains($createBody, 'professor_admin_replace_examination_rows'));
+viewonly_check($fails, $passes, 'the examinations list shows New Examination only when create is allowed', str_contains($listView, "professor_admin_can(\$conn, (int) (\$_SESSION['user_id'] ?? 0), 'examinations.create')") && str_contains($listView, '$examinationListCanCreate') && strpos($listView, "examinations.create'") < strpos($listView, 'New Examination') && str_contains($listView, 'if (!empty($examinationListCanCreate))'));
+viewonly_check($fails, $passes, 'the creation page authorizes before schema setup or a configuration save', strpos($edit, "professor_admin_require(\$conn, 'examinations.create')") < strpos($edit, 'college_schema.php') && strpos($edit, 'college_schema.php') < strpos($edit, 'examination_domain_save_config('));
+viewonly_check($fails, $passes, 'question saves authorize before schema setup', strpos($ajax, "professor_admin_require(\$conn, 'examinations.edit', 'json')") < strpos($ajax, 'college_schema.php'));
+viewonly_check($fails, $passes, 'a delegated teacher header can change without changing the full-account label', str_contains($topbar, 'System administrator') && str_contains($topbar, "=== 'delegated'") && str_contains($topbar, "\$ereviewStaffSubtitle = 'Teacher'") && strpos($topbar, 'System administrator') < strpos($topbar, "=== 'delegated'"));
 
 echo $passes . ' passed, ' . count($fails) . " failed\n";
 exit($fails === [] ? 0 : 1);

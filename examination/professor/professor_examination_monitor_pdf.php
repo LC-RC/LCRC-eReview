@@ -37,5 +37,9 @@ $window = examination_monitor_running_finished($conn, $ctx, $metrics, $now);
 $isFinished = $window['is_finished'];
 
 $rows = examination_monitor_export_rows($conn, $ctx, $isFinished, $sectionFilter);
+require_once dirname(__DIR__) . '/includes/professor_admin_answer_release.php';
+if (!professor_admin_monitor_scores_released($conn, $uid, (string)($scope['exam_type'] ?? ''), (int)$scope['assessment_id'], is_array($ctx['row'] ?? null) ? $ctx['row'] : [])) {
+    $rows = professor_admin_withhold_progress_scores($rows);
+}
 ereview_output_exam_progress_pdf((string)$ctx['title'], $rows);
 exit;

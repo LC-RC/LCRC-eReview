@@ -256,6 +256,7 @@ function students_page_query(array $overrides = []): string
 
 $flashMessage = $_SESSION['message'] ?? null;
 unset($_SESSION['message']);
+$teacherViewOnly = professor_admin_student_scope_restricted($conn, (int) getCurrentUserId());
 
 $adminLoadStudentsCss = true;
 $professorFeatureHero = true;
@@ -266,7 +267,9 @@ $adminHeroSubtitle = 'Manage College Examination students.';
 $lmsHeroVariant = 'navy';
 $adminHeroMeta = '<span class="lms-status lms-status--info">' . (int) $statsStudents['total'] . ' student' . ((int) $statsStudents['total'] === 1 ? '' : 's') . '</span>';
 $adminBreadcrumbs = [['Dashboard', 'professor_admin_dashboard'], ['Students']];
-$adminHeroActions = '<a class="admin-btn admin-btn--primary admin-btn--sm rounded-xl" href="professor_create_college_student"><i class="bi bi-person-plus"></i> Register Student</a>'
+$adminHeroActions = $teacherViewOnly
+    ? ''
+    : '<a class="admin-btn admin-btn--primary admin-btn--sm rounded-xl" href="professor_create_college_student"><i class="bi bi-person-plus"></i> Register Student</a>'
     . '<a class="admin-btn admin-btn--secondary admin-btn--sm rounded-xl" href="professor_college_schools"><i class="bi bi-building"></i> Manage Schools</a>';
 
 $statusChipMeta = [
@@ -374,7 +377,7 @@ $apiUrl = ereview_url('professor_college_students_api');
       </form>
     </div>
 
-    <div id="pcsBulkBar" class="students-bulk-bar<?php echo $isStudentTab ? '' : ' hidden'; ?>" aria-live="polite">
+    <div id="pcsBulkBar" class="students-bulk-bar<?php echo ($isStudentTab && !$teacherViewOnly) ? '' : ' hidden'; ?>" aria-live="polite">
       <span class="students-bulk-bar__count"><span id="pcsBulkCount">0</span> selected</span>
       <span id="pcsBulkAllHint" class="students-bulk-bar__hint" hidden></span>
       <div class="students-bulk-bar__actions">
@@ -445,15 +448,19 @@ $apiUrl = ereview_url('professor_college_students_api');
             <?php if ($hasActiveFilters): ?>
               <a href="<?php echo h(students_page_query(['q' => null, 'section' => null, 'school' => null, 'sort' => null, 'status' => null, 'page' => null])); ?>" class="admin-btn admin-btn--secondary admin-btn--sm">Clear filters</a>
             <?php endif; ?>
+            <?php if (!$teacherViewOnly): ?>
             <a href="professor_create_college_student" class="admin-btn admin-btn--primary admin-btn--sm"><i class="bi bi-person-plus"></i> Register Student</a>
+            <?php endif; ?>
           </div>
         </div>
       <?php else: ?>
         <div class="students-table-scroll">
           <table class="w-full text-left admin-students-table students-table--compact pcs-students-table pex-list-table lms-table">
             <colgroup>
-              <?php if ($isStudentTab): ?>
+              <?php if ($isStudentTab && !$teacherViewOnly): ?>
                 <col class="pcs-col-check" style="width:3rem">
+              <?php endif; ?>
+              <?php if ($isStudentTab): ?>
                 <col class="pcs-col-account" style="width:34%">
                 <col class="pcs-col-exam" style="width:12%">
                 <col class="pcs-col-section" style="width:12%">
@@ -469,7 +476,7 @@ $apiUrl = ereview_url('professor_college_students_api');
             </colgroup>
             <thead>
               <tr>
-                <?php if ($isStudentTab): ?>
+                <?php if ($isStudentTab && !$teacherViewOnly): ?>
                 <th class="student-select-col" scope="col">
                   <input type="checkbox" id="pcsSelectAll" class="admin-bulk-check" title="Select all visible students on this page" aria-label="Select all visible students on this page">
                 </th>
@@ -522,6 +529,19 @@ $apiUrl = ereview_url('professor_college_students_api');
                   $canRestoreAccount = ($statusLower === 'archived');
                   $canRowDelete = ($canRemoveFromExam || $canDeleteNative);
                   $canApprove = ($role === 'college_student' && in_array($statusLower, ['pending', 'rejected'], true));
+                  if ($teacherViewOnly) {
+                      $canEnable = false;
+                      $canAssignSection = false;
+                      $canDisable = false;
+                      $canDeactivateExam = false;
+                      $canActivateExam = false;
+                      $canRemoveFromExam = false;
+                      $canDeleteNative = false;
+                      $canArchiveAccount = false;
+                      $canRestoreAccount = false;
+                      $canRowDelete = false;
+                      $canApprove = false;
+                  }
                   $approveNeedsSection = ($canApprove && $sectionTxt === '');
                   $statusBadge = match ($statusLower) {
                       'approved' => 'lms-status lms-status--ok',
@@ -533,7 +553,7 @@ $apiUrl = ereview_url('professor_college_students_api');
                   $createdFmt = !empty($u['created_at']) ? date('M j, Y', strtotime((string) $u['created_at'])) : '—';
                 ?>
                 <tr data-user-id="<?php echo $uid; ?>"<?php if ($canApprove): ?> data-approvable="1" data-has-section="<?php echo $sectionTxt !== '' ? '1' : '0'; ?>" data-student-name="<?php echo h((string) ($u['full_name'] ?? '')); ?>"<?php endif; ?>>
-                  <?php if ($isStudentTab): ?>
+                  <?php if ($isStudentTab && !$teacherViewOnly): ?>
                   <td class="student-select-col" data-label="Select">
                     <input type="checkbox"
                            class="js-pcs-select admin-bulk-check"
@@ -641,8 +661,10 @@ $apiUrl = ereview_url('professor_college_students_api');
                           <?php if ($canApprove): ?>
                             <button type="button" class="admin-student-action-item js-pcs-approve-one" role="menuitem" data-user-id="<?php echo $uid; ?>" data-student-name="<?php echo h((string) ($u['full_name'] ?? '')); ?>" data-has-section="<?php echo $sectionTxt !== '' ? '1' : '0'; ?>" data-section="<?php echo h($sectionTxt); ?>"><i class="bi bi-check2-circle" aria-hidden="true"></i> <?php echo $approveNeedsSection ? 'Approve & set section' : 'Approve account'; ?></button>
                           <?php endif; ?>
+                          <?php if (!$teacherViewOnly): ?>
                           <a role="menuitem" class="admin-student-action-item" href="professor_college_student_view?id=<?php echo $uid; ?>#college-examination"><i class="bi bi-sliders" aria-hidden="true"></i> Manage access</a>
                           <button type="button" class="admin-student-action-item js-pcs-assign-school-one" role="menuitem" data-user-id="<?php echo $uid; ?>" data-legacy-school="<?php echo h($schoolTxt); ?>"><i class="bi bi-building" aria-hidden="true"></i> Assign school</button>
+                          <?php endif; ?>
                           <?php if ($canEnable): ?>
                             <button type="button" class="admin-student-action-item js-pcs-enable-one" role="menuitem" data-user-id="<?php echo $uid; ?>" data-student-name="<?php echo h((string) ($u['full_name'] ?? '')); ?>"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Enable College Examination</button>
                           <?php endif; ?>
@@ -865,7 +887,9 @@ $apiUrl = ereview_url('professor_college_students_api');
           <option value="<?php echo h((string) $catRow['school_name']); ?>"><?php echo h((string) $catRow['school_name']); ?><?php echo ($catRow['status'] ?? '') === 'inactive' ? ' (inactive)' : ''; ?></option>
         <?php endforeach; ?>
       </select>
+      <?php if (!$teacherViewOnly): ?>
       <p class="examination-form-hint">Add or rename schools in <a class="underline font-semibold" href="professor_college_schools">Manage Schools</a>. Registration only lists Active schools.</p>
+      <?php endif; ?>
       <div id="pcsAssignSchoolError" class="admin-modal__error"></div>
       <div class="admin-modal__actions">
         <button type="button" class="admin-modal__btn admin-modal__btn--ghost" id="pcsAssignSchoolCancel">Cancel</button>
