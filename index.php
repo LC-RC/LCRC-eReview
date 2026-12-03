@@ -53,23 +53,23 @@ $loginModalCsrf = generateCSRFToken();
 
         <!-- Center: Nav links (desktop) - alternating blue/orange hover per link -->
         <div class="hidden md:flex items-center gap-0.5">
-          <a href="#home" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-all duration-300 hover:text-accent-blue hover:bg-accent-blue/10 hover:shadow-[0_2px_12px_-2px_rgba(31,88,195,0.2)] hover:-translate-y-0.5 active:scale-[0.98]">
+          <a href="#home" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-colors duration-200 hover:text-accent-blue">
             <span class="relative z-10">Home</span>
             <span class="absolute inset-x-2 bottom-2 h-0.5 scale-x-0 rounded-full bg-accent-blue transition-transform duration-300 ease-out group-hover/nav:scale-x-100" style="transform-origin:center"></span>
           </a>
-          <a href="#free-samples" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-all duration-300 hover:text-accent-orange hover:bg-accent-orange/10 hover:shadow-[0_2px_12px_-2px_rgba(245,158,11,0.2)] hover:-translate-y-0.5 active:scale-[0.98]">
+          <a href="#free-samples" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-colors duration-200 hover:text-accent-orange">
             <span class="relative z-10">Free Samples</span>
             <span class="absolute inset-x-2 bottom-2 h-0.5 scale-x-0 rounded-full bg-accent-orange transition-transform duration-300 ease-out group-hover/nav:scale-x-100" style="transform-origin:center"></span>
           </a>
-          <a href="#packages" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-all duration-300 hover:text-accent-blue hover:bg-accent-blue/10 hover:shadow-[0_2px_12px_-2px_rgba(31,88,195,0.2)] hover:-translate-y-0.5 active:scale-[0.98]">
+          <a href="#packages" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-colors duration-200 hover:text-accent-blue">
             <span class="relative z-10">Packages</span>
             <span class="absolute inset-x-2 bottom-2 h-0.5 scale-x-0 rounded-full bg-accent-blue transition-transform duration-300 ease-out group-hover/nav:scale-x-100" style="transform-origin:center"></span>
           </a>
-          <a href="#about" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-all duration-300 hover:text-accent-orange hover:bg-accent-orange/10 hover:shadow-[0_2px_12px_-2px_rgba(245,158,11,0.2)] hover:-translate-y-0.5 active:scale-[0.98]">
+          <a href="#about" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-colors duration-200 hover:text-accent-orange">
             <span class="relative z-10">About</span>
             <span class="absolute inset-x-2 bottom-2 h-0.5 scale-x-0 rounded-full bg-accent-orange transition-transform duration-300 ease-out group-hover/nav:scale-x-100" style="transform-origin:center"></span>
           </a>
-          <a href="#faqs" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-all duration-300 hover:text-accent-blue hover:bg-accent-blue/10 hover:shadow-[0_2px_12px_-2px_rgba(31,88,195,0.2)] hover:-translate-y-0.5 active:scale-[0.98]">
+          <a href="#faqs" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-colors duration-200 hover:text-accent-blue">
             <span class="relative z-10">FAQs</span>
             <span class="absolute inset-x-2 bottom-2 h-0.5 scale-x-0 rounded-full bg-accent-blue transition-transform duration-300 ease-out group-hover/nav:scale-x-100" style="transform-origin:center"></span>
           </a>
@@ -77,10 +77,10 @@ $loginModalCsrf = generateCSRFToken();
 
         <!-- Right: Login + Register -->
         <div class="hidden md:flex items-center gap-3">
-          <a href="login" class="group relative px-6 py-2.5 rounded-xl font-semibold text-accent-blue border-2 border-accent-blue bg-transparent hover:bg-accent-blue hover:text-white hover:shadow-[0_8px_25px_-5px_rgba(31,88,195,0.25)] hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-accent-blue/40 focus:ring-offset-2 transition-all duration-300 ease-out">
+          <a href="login" class="group relative inline-flex items-center justify-center h-12 px-6 rounded-xl font-semibold text-accent-blue border-2 border-accent-blue bg-transparent hover:bg-accent-blue hover:text-white hover:shadow-[0_8px_25px_-5px_rgba(31,88,195,0.25)] hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-accent-blue/40 focus:ring-offset-2 transition-all duration-300 ease-out">
             <span class="relative z-10">Login</span>
           </a>
-          <a href="registration" class="group relative px-6 py-2.5 rounded-xl font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_10px_40px_-10px_rgba(245,158,11,0.35)] hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-accent-orange/40 focus:ring-offset-2 transition-all duration-300 ease-out shadow-lg shadow-[0_4px_14px_-3px_rgba(245,158,11,0.25)]">
+          <a href="registration" class="group relative inline-flex items-center justify-center h-12 px-6 rounded-xl font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_10px_40px_-10px_rgba(245,158,11,0.35)] hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-accent-orange/40 focus:ring-offset-2 transition-all duration-300 ease-out shadow-lg shadow-[0_4px_14px_-3px_rgba(245,158,11,0.25)]">
             <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></span>
             <span class="relative z-10">Register</span>
           </a>
@@ -102,8 +102,8 @@ $loginModalCsrf = generateCSRFToken();
         <a href="#about" @click="mobileMenuOpen = false" class="block px-4 py-3 rounded-xl text-gray-700 font-bold tracking-wide hover:bg-accent-orange/15 hover:text-accent-orange transition-all duration-200 active:scale-[0.98] border-l-2 border-transparent hover:border-accent-orange">About</a>
         <a href="#faqs" @click="mobileMenuOpen = false" class="block px-4 py-3 rounded-xl text-gray-700 font-bold tracking-wide hover:bg-accent-blue/15 hover:text-accent-blue transition-all duration-200 active:scale-[0.98] border-l-2 border-transparent hover:border-accent-blue">FAQs</a>
         <div class="pt-3 mt-3 border-t border-gray-200 flex gap-2">
-          <a href="login" @click="mobileMenuOpen = false" class="flex-1 text-center py-3 rounded-xl font-semibold text-accent-blue border-2 border-accent-blue hover:bg-accent-blue hover:text-white transition-all duration-200 active:scale-[0.98]">Login</a>
-          <a href="registration" @click="mobileMenuOpen = false" class="group relative flex-1 py-3 rounded-xl font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange shadow-lg shadow-accent-orange/25 hover:shadow-[0_10px_40px_-10px_rgba(245,158,11,0.35)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-out">
+          <a href="login" @click="mobileMenuOpen = false" class="flex-1 inline-flex items-center justify-center h-12 text-center rounded-xl font-semibold text-accent-blue border-2 border-accent-blue hover:bg-accent-blue hover:text-white transition-all duration-200 active:scale-[0.98]">Login</a>
+          <a href="registration" @click="mobileMenuOpen = false" class="group relative flex-1 inline-flex items-center justify-center h-12 rounded-xl font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange shadow-lg shadow-accent-orange/25 hover:shadow-[0_10px_40px_-10px_rgba(245,158,11,0.35)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-out">
             <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></span>
             <span class="relative z-10">Register</span>
           </a>
@@ -139,7 +139,6 @@ $loginModalCsrf = generateCSRFToken();
       <div class="grid lg:grid-cols-2 gap-8 md:gap-14 lg:gap-20 items-center">
         <div class="reveal-content">
           <div class="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-accent-blue/5 border border-accent-blue/20 text-accent-blue text-xs sm:text-sm font-semibold tracking-wide mb-5 sm:mb-6">
-            <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-orange opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-accent-orange"></span></span>
             CPA Review Platform
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-gray-900 mb-5 sm:mb-6 leading-[1.12] sm:leading-[1.1]">
@@ -196,10 +195,7 @@ $loginModalCsrf = generateCSRFToken();
     <div class="absolute bottom-0 left-0 w-44 h-44 sm:w-64 sm:h-80 md:w-80 md:h-80 bg-accent-blue/5 rounded-full blur-2xl sm:blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none"></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
       <div class="text-center mb-10 md:mb-12 reveal-content">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-accent-orange/10 border border-accent-orange/20 text-accent-orange text-xs font-semibold uppercase tracking-wider mb-4">
-          <i class="bi bi-unlock-fill"></i> No sign-up required
-        </span>
-        <p class="text-accent-orange font-semibold text-sm uppercase tracking-wider mb-2">Free Preview</p>
+        <p class="text-accent-orange font-semibold text-sm uppercase tracking-wider mb-2">Free Samples</p>
         <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 text-center mb-4">Free Sample Videos</h2>
         <div class="w-20 h-1 bg-gradient-to-r from-accent-orange to-accent-blue mx-auto rounded-full mb-4"></div>
         <p class="text-gray-600 text-center max-w-2xl mx-auto text-base md:text-lg px-1">Experience our quality content with these free sample lectures. No registration required!</p>
@@ -232,22 +228,22 @@ $loginModalCsrf = generateCSRFToken();
         foreach ($sample_videos as $i => $v):
           $delay = $i === 0 ? '0' : ($i === 1 ? '1' : '3');
         ?>
-        <div class="reveal-content reveal-delay-<?php echo $delay; ?> group/card rounded-2xl bg-white border-2 border-gray-100 overflow-hidden shadow-lg transition-all duration-400 <?php echo $v['accent'] === 'accent-orange' ? 'hover:border-accent-orange/50 hover:shadow-[0_20px_40px_-12px_rgba(245,158,11,0.25)]' : 'hover:border-accent-blue/50 hover:shadow-[0_20px_40px_-12px_rgba(31,88,195,0.25)]'; ?> hover:-translate-y-2 active:translate-y-0">
+        <div class="reveal-content reveal-delay-<?php echo $delay; ?> group/card flex flex-col h-full rounded-2xl bg-white border-2 border-gray-100 overflow-hidden shadow-lg transition-all duration-400 <?php echo $v['accent'] === 'accent-orange' ? 'hover:border-accent-orange/50 hover:shadow-[0_20px_40px_-12px_rgba(245,158,11,0.25)]' : 'hover:border-accent-blue/50 hover:shadow-[0_20px_40px_-12px_rgba(31,88,195,0.25)]'; ?> hover:-translate-y-2 active:translate-y-0">
           <!-- Video thumbnail with play overlay -->
           <div class="relative aspect-video bg-gray-200 overflow-hidden">
             <img src="<?php echo h($v['thumbnail']); ?>" alt="<?php echo h($v['title']); ?>" class="absolute inset-0 w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-500 ease-out" loading="lazy">
             <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent group-hover/card:from-black/40 transition-colors duration-400"></div>
             <a href="#packages" class="absolute inset-0 flex items-center justify-center">
-              <span class="w-16 h-16 rounded-full bg-white/95 flex items-center justify-center shadow-xl group-hover/card:scale-125 group-hover/card:shadow-[0_0_0_12px_rgba(255,255,255,0.3)] transition-all duration-400 ease-out">
+              <span class="w-16 h-16 rounded-full bg-white/95 flex items-center justify-center shadow-xl group-hover/card:scale-125 transition-all duration-400 ease-out">
                 <i class="bi bi-play-fill text-3xl text-accent-orange ml-1 group-hover/card:scale-110 transition-transform duration-300"></i>
               </span>
             </a>
             <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/60 text-white text-xs font-medium backdrop-blur-sm group-hover/card:bg-black/75 transition-colors duration-300"><?php echo h($v['instructor']); ?></span>
           </div>
-          <div class="p-5">
+          <div class="p-5 flex flex-col flex-1">
             <h3 class="font-bold text-gray-900 text-lg mb-2 transition-colors duration-300 <?php echo $v['accent'] === 'accent-orange' ? 'group-hover/card:text-accent-orange' : 'group-hover/card:text-accent-blue'; ?>"><?php echo h($v['title']); ?></h3>
             <p class="text-gray-600 text-sm leading-relaxed mb-4 group-hover/card:text-gray-700 transition-colors duration-300"><?php echo h($v['desc']); ?></p>
-            <a href="#packages" class="group/btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-white bg-gradient-to-r from-accent-orange to-accent-orange-light shadow-md transition-all duration-300 hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_12px_24px_-8px_rgba(245,158,11,0.5)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98] overflow-hidden relative">
+            <a href="#packages" class="group/btn mt-auto self-start inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-white bg-gradient-to-r from-accent-orange to-accent-orange-light shadow-md transition-all duration-300 hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_12px_24px_-8px_rgba(245,158,11,0.5)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98] overflow-hidden relative">
               <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-500"></span>
               <i class="bi bi-play-circle text-lg relative z-10 group-hover/btn:scale-110 transition-transform duration-300"></i>
               <span class="relative z-10">Watch for Free</span>
@@ -255,14 +251,6 @@ $loginModalCsrf = generateCSRFToken();
           </div>
         </div>
         <?php endforeach; ?>
-      </div>
-      <div class="text-center mt-10 reveal-content reveal-delay-4">
-        <p class="text-gray-600 mb-4">Want full access to all courses and materials?</p>
-        <a href="#packages" class="group/cta relative inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-accent-blue border-2 border-accent-blue overflow-hidden transition-all duration-300 hover:bg-accent-blue hover:text-white hover:shadow-[0_12px_24px_-8px_rgba(31,88,195,0.4)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98]">
-          <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover/cta:translate-x-full transition-transform duration-500"></span>
-          <span class="relative z-10">View All Packages</span>
-          <i class="bi bi-arrow-right text-lg relative z-10 group-hover/cta:translate-x-1 transition-transform duration-300"></i>
-        </a>
       </div>
     </div>
   </section>
@@ -446,24 +434,20 @@ $loginModalCsrf = generateCSRFToken();
   </section>
 
   <!-- Footer: LCRC LMS - card style, subscribe + 3 columns + copyright (reference design, LCRC theme) -->
-  <footer class="mt-auto px-4 sm:px-6 lg:px-8 py-8 pb-10">
-    <div class="footer-card max-w-6xl mx-auto rounded-2xl overflow-hidden border border-gray-200/80 shadow-xl" style="box-shadow: 0 20px 50px -12px rgba(31, 88, 195, 0.15), 0 0 0 1px rgba(0,0,0,0.04);">
+  <footer class="w-full" style="margin-top: 50px;">
+    <div class="footer-card w-full overflow-hidden">
       <style>
-        .footer-card .footer-subscribe { background-color: #1F58C3; color: #fff; text-align: center; padding: 2rem 1.5rem; }
-        .footer-card .footer-subscribe-title { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 1rem; }
-        .footer-card .footer-subscribe-form { display: inline-flex; max-width: 100%; flex-wrap: wrap; justify-content: center; }
-        .footer-card .footer-subscribe-input { border: none; padding: 12px 20px; font-size: 14px; border-radius: 9999px 0 0 9999px; min-width: 200px; background: #f1f5f9; color: #334155; }
-        .footer-card .footer-subscribe-btn { position: relative; overflow: hidden; background: linear-gradient(to right, #F59E0B, #FCD34D); color: #fff; border: none; padding: 12px 24px; font-weight: 600; font-size: 13px; border-radius: 0 9999px 9999px 0; cursor: pointer; transition: box-shadow 0.3s, transform 0.3s; box-shadow: 0 4px 14px -3px rgba(245,158,11,0.25); }
-        @media (max-width: 639px) {
-          .footer-card .footer-subscribe-form { flex-direction: column; width: 100%; align-items: stretch; gap: 0.75rem; }
-          .footer-card .footer-subscribe-input { border-radius: 9999px; min-width: 0; width: 100%; }
-          .footer-card .footer-subscribe-btn { border-radius: 9999px; width: 100%; }
-        }
+        .footer-card .footer-subscribe { background: transparent; color: #475569; text-align: left; padding: 0; }
+        .footer-card .footer-subscribe-title { font-size: 1.25rem; font-weight: 700; color: #475569; margin-bottom: 1rem; }
+        .footer-card .footer-subscribe-form { display: flex; flex-wrap: nowrap; align-items: stretch; max-width: 20rem; }
+        .footer-card .footer-subscribe-input { border: 1px solid #cbd5e1; border-right: none; padding: 12px 20px; font-size: 14px; border-radius: 9999px 0 0 9999px; min-width: 0; flex: 1 1 auto; background: #f1f5f9; color: #334155; }
+        .footer-card .footer-subscribe-btn { position: relative; overflow: hidden; background: linear-gradient(to right, #F59E0B, #FCD34D); color: #fff; border: none; padding: 12px 24px; font-weight: 600; font-size: 13px; border-radius: 0 9999px 9999px 0; flex-shrink: 0; cursor: pointer; transition: box-shadow 0.3s, transform 0.3s; box-shadow: 0 4px 14px -3px rgba(245,158,11,0.25); }
         .footer-card .footer-subscribe-btn:hover { box-shadow: 0 10px 40px -10px rgba(245,158,11,0.35); transform: translateY(-2px); }
         .footer-card .footer-subscribe-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, transparent, rgba(255,255,255,0.25), transparent); transform: translateX(-100%); transition: transform 0.5s; }
         .footer-card .footer-subscribe-btn:hover::after { transform: translateX(100%); }
-        .footer-card .footer-body { background: linear-gradient(135deg, #eef4fc 0%, #e2eaf5 50%, #dbe4f2 100%); padding: 2.5rem 1.5rem 2rem; }
-        .footer-card .footer-body .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+        .footer-card .footer-body { background: #F9FAFB; padding: 2.5rem clamp(1.5rem, 6vw, 4rem) 2rem; }
+        .footer-card .footer-body .grid { display: grid; grid-template-columns: 1.5fr 0.75fr 0.75fr; gap: 2rem; }
+        @media (min-width: 769px) { .footer-card .footer-body .grid > div:first-child { margin-right: 2.5rem; } }
         @media (max-width: 768px) { .footer-card .footer-body .grid { grid-template-columns: 1fr; gap: 2rem; } }
         .footer-card .footer-heading { font-weight: 700; font-size: 1rem; color: #1F58C3; margin-bottom: 1rem; }
         .footer-card .footer-link { color: #475569; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s; display: inline-block; }
@@ -471,31 +455,24 @@ $loginModalCsrf = generateCSRFToken();
         .footer-card .footer-social-circle { width: 40px; height: 40px; border-radius: 50%; background-color: #1F58C3; color: #fff; display: inline-flex; align-items: center; justify-content: center; margin-right: 8px; transition: background 0.2s, transform 0.2s; }
         .footer-card .footer-social-circle:hover { background-color: #F59E0B; transform: scale(1.08); }
         .footer-card .footer-contact-text { color: #475569; font-size: 0.9375rem; line-height: 1.6; }
-        .footer-card .footer-copy { background: linear-gradient(135deg, #e2eaf5 0%, #dbe4f2 100%); padding: 1rem 1.5rem; text-align: center; color: #64748b; font-size: 0.8125rem; }
+        .footer-card .footer-copy { background: #F9FAFB; padding: 1rem 1.5rem; text-align: center; color: #64748b; font-size: 0.8125rem; }
       </style>
 
-      <!-- Top: Subscribe -->
-      <div class="footer-subscribe">
-        <h2 class="footer-subscribe-title">Subscribe for latest updates</h2>
-        <form class="footer-subscribe-form" action="#" method="post" onsubmit="return false;">
-          <input type="email" placeholder="Enter your email address" class="footer-subscribe-input" aria-label="Email for newsletter">
-          <button type="submit" class="footer-subscribe-btn">Subscribe</button>
-        </form>
-      </div>
-
-      <!-- Middle: 3 columns -->
+      <!-- 3 columns -->
       <div class="footer-body">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
-          <!-- Column 1: Brand + about + social -->
+          <!-- Column 1: Brand + about + subscribe -->
           <div>
             <a href="#home" class="inline-block mb-3">
               <span class="font-extrabold text-xl" style="color:#1F58C3">LCRC</span><span class="font-extrabold text-xl" style="color:#F59E0B"> eReview</span>
             </a>
             <p class="footer-contact-text mb-4">Empowering future CPAs through flexible review programs, comprehensive review handouts, and dedicated academic support.</p>
-            <div>
-              <a href="https://www.facebook.com/LCRCLegacyCPAResourceCenter" target="_blank" aria-label="Facebook" class="footer-social-circle"><i class="bi bi-facebook"></i></a>
-              <a href="https://www.instagram.com/lcrc.elearning/" target="_blank" aria-label="Instagram" class="footer-social-circle"><i class="bi bi-instagram"></i></a>
-              <a href="https://www.youtube.com/@LegacyCPAResourceCenter" target="_blank" aria-label="YouTube" class="footer-social-circle"><i class="bi bi-youtube"></i></a>
+            <div class="footer-subscribe">
+              <h2 class="footer-subscribe-title">Subscribe for latest updates</h2>
+              <form class="footer-subscribe-form" action="#" method="post" onsubmit="return false;">
+                <input type="email" placeholder="Enter your email address" class="footer-subscribe-input" aria-label="Email for newsletter">
+                <button type="submit" class="footer-subscribe-btn">Subscribe</button>
+              </form>
             </div>
           </div>
           <!-- Column 2: Company -->
@@ -507,8 +484,6 @@ $loginModalCsrf = generateCSRFToken();
               <li><a href="#packages" class="footer-link">Packages</a></li>
               <li><a href="#about" class="footer-link">About</a></li>
               <li><a href="#faqs" class="footer-link">FAQs</a></li>
-              <li><a href="login" class="footer-link">Login</a></li>
-              <li><a href="registration" class="footer-link" style="color:#F59E0B;">Register</a></li>
             </ul>
           </div>
           <!-- Column 3: Contact -->
@@ -518,6 +493,11 @@ $loginModalCsrf = generateCSRFToken();
               <p>LCRC eReview · Philippines</p>
               <p><a href="mailto:contact@ereview.ph" class="footer-link">contact@ereview.ph</a></p>
               <p>Visit our platform for CPA review programs and support.</p>
+              <div>
+              <a href="https://www.facebook.com/LCRCLegacyCPAResourceCenter" target="_blank" aria-label="Facebook" class="footer-social-circle"><i class="bi bi-facebook"></i></a>
+              <a href="https://www.instagram.com/lcrc.elearning/" target="_blank" aria-label="Instagram" class="footer-social-circle"><i class="bi bi-instagram"></i></a>
+              <a href="https://www.youtube.com/@LegacyCPAResourceCenter" target="_blank" aria-label="YouTube" class="footer-social-circle"><i class="bi bi-youtube"></i></a>
+            </div>
             </div>
           </div>
         </div>
