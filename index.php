@@ -146,7 +146,7 @@ $loginModalCsrf = generateCSRFToken();
             Welcome to <span class="relative inline-block"><span class="text-accent-blue relative z-10">LCRC</span></span> <span class="relative inline-block"><span class="text-accent-orange relative z-10">eReview</span></span>
           </h1>
           <p class="text-base sm:text-xl text-gray-600 mb-8 sm:mb-10 max-w-xl leading-relaxed">
-            Empowering future CPAs through modern review programs, flexible modules, and dedicated support.
+            Empowering future CPAs through flexible review programs, comprehensive review handouts, and dedicated academic support.
           </p>
           <a href="#packages" class="group relative w-full sm:w-auto justify-center inline-flex items-center gap-3 px-7 py-3.5 sm:px-8 sm:py-4 rounded-2xl text-base sm:text-base font-bold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange shadow-lg shadow-accent-orange/25 hover:shadow-xl hover:shadow-accent-orange/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 ease-out touch-manipulation">
             <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></span>
@@ -169,7 +169,7 @@ $loginModalCsrf = generateCSRFToken();
         <div class="grid grid-cols-2 gap-3 sm:gap-5 reveal-content reveal-delay-2 mt-10 lg:mt-0">
           <?php
           $features = [
-            ['icon' => 'bi-person-check', 'title' => 'Verified Enrollment', 'desc' => 'Create your account first. After email verification, you will be directed to payment where you can upload your payment proof.', 'bg' => 'bg-accent-orange/10', 'text' => 'text-accent-orange', 'border' => 'hover:border-accent-orange/40', 'hoverText' => 'group-hover/card:text-accent-orange'],
+            ['icon' => 'bi-person-check', 'title' => 'Verified Enrollment', 'desc' => 'Create your account first. After email verification, you will be directed to payment where you can upload your proof of payment.', 'bg' => 'bg-accent-orange/10', 'text' => 'text-accent-orange', 'border' => 'hover:border-accent-orange/40', 'hoverText' => 'group-hover/card:text-accent-orange'],
             ['icon' => 'bi-journal-check', 'title' => 'CPA-Focused Modules', 'desc' => 'Study by subject with lessons, handouts, and progress tracking.', 'bg' => 'bg-accent-blue/10', 'text' => 'text-accent-blue', 'border' => 'hover:border-accent-blue/40', 'hoverText' => 'group-hover/card:text-accent-blue'],
             ['icon' => 'bi-clipboard2-pulse', 'title' => 'Mock Exams & Results', 'desc' => 'Take timed quizzes and monitor your readiness in real time.', 'bg' => 'bg-accent-blue/10', 'text' => 'text-accent-blue', 'border' => 'hover:border-accent-blue/40', 'hoverText' => 'group-hover/card:text-accent-blue'],
             ['icon' => 'bi-graph-up-arrow', 'title' => 'Performance Insights', 'desc' => 'Track strengths, weak areas, and next topics to improve.', 'bg' => 'bg-accent-orange/10', 'text' => 'text-accent-orange', 'border' => 'hover:border-accent-orange/40', 'hoverText' => 'group-hover/card:text-accent-orange'],
@@ -336,7 +336,7 @@ $loginModalCsrf = generateCSRFToken();
         <p class="text-accent-blue font-semibold text-sm uppercase tracking-wider mb-2">About</p>
         <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 text-center mb-4">Why Choose LCRC eReview</h2>
         <div class="w-20 h-1 bg-gradient-to-r from-accent-blue to-accent-orange mx-auto rounded-full mb-4"></div>
-        <p class="text-gray-600 text-center max-w-xl mx-auto">We guide aspiring CPAs with flexible programs, modern tools, and expert support.</p>
+        <p class="text-gray-600 text-center max-w-xl mx-auto">We guide aspiring CPAs through flexible review programs, comprehensive handouts, and dedicated support every step of the way.</p>
       </div>
       <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
         <div class="group/card rounded-2xl bg-white border-2 border-gray-100 overflow-hidden shadow-lg transition-all duration-400 hover:-translate-y-2 hover:shadow-[0_20px_40px_-12px_rgba(245,158,11,0.25)] hover:border-accent-orange/50 reveal-content reveal-delay-0 active:translate-y-0">
@@ -417,7 +417,7 @@ $loginModalCsrf = generateCSRFToken();
             <i class="bi text-accent-blue text-lg shrink-0 transition-transform duration-300" :class="open === 3 ? 'bi-chevron-up rotate-0' : 'bi-chevron-down'"></i>
           </button>
           <div x-show="open === 3" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="px-5 pb-4 text-gray-600 border-t border-gray-100 bg-gray-50/50">
-            After email verification, paid enrollment uses the payment page. Images (JPG/PNG/WEBP) and PDF are accepted there, subject to upload limits.
+          After email verification, you will be directed to the payment page to complete your enrollment. Accepted proof of payment formats include JPG, PNG, WEBP, and PDF, subject to upload limits.
           </div>
         </div>
       </div>
@@ -491,11 +491,11 @@ $loginModalCsrf = generateCSRFToken();
             <a href="#home" class="inline-block mb-3">
               <span class="font-extrabold text-xl" style="color:#1F58C3">LCRC</span><span class="font-extrabold text-xl" style="color:#F59E0B"> eReview</span>
             </a>
-            <p class="footer-contact-text mb-4">Empowering future CPAs through quality review programs, flexible modules, and dedicated support for your licensure journey.</p>
+            <p class="footer-contact-text mb-4">Empowering future CPAs through flexible review programs, comprehensive review handouts, and dedicated academic support.</p>
             <div>
-              <a href="#" aria-label="Facebook" class="footer-social-circle"><i class="bi bi-facebook"></i></a>
-              <a href="#" aria-label="Instagram" class="footer-social-circle"><i class="bi bi-instagram"></i></a>
-              <a href="#" aria-label="YouTube" class="footer-social-circle"><i class="bi bi-youtube"></i></a>
+              <a href="https://www.facebook.com/LCRCLegacyCPAResourceCenter" target="_blank" aria-label="Facebook" class="footer-social-circle"><i class="bi bi-facebook"></i></a>
+              <a href="https://www.instagram.com/lcrc.elearning/" target="_blank" aria-label="Instagram" class="footer-social-circle"><i class="bi bi-instagram"></i></a>
+              <a href="https://www.youtube.com/@LegacyCPAResourceCenter" target="_blank" aria-label="YouTube" class="footer-social-circle"><i class="bi bi-youtube"></i></a>
             </div>
           </div>
           <!-- Column 2: Company -->
@@ -532,14 +532,16 @@ $loginModalCsrf = generateCSRFToken();
 </div>
 
 <style>
-  .chatbot--a11y .chatbot-input input[type="text"] { min-height: 3.25rem; font-size: 1.05rem; }
-  .chatbot--a11y .chatbot-input button { min-width: 3.5rem; min-height: 3.5rem; }
-  .chatbot--a11y .chatbot-messages button { min-height: 2.75rem; padding-left: 0.85rem; padding-right: 0.85rem; }
   .chatbot-card-link { display: block; border-radius: 0.75rem; border: 1px solid #e5e7eb; padding: 0.65rem 0.75rem; background: #fafafa; text-align: left; transition: border-color 0.15s, background 0.15s; }
   .chatbot-card-link:hover { border-color: #93c5fd; background: #f8fafc; }
+  /* Microphone listening effect, inside the mic button box (custom CSS: built tailwind.css has no red ring utilities) */
+  .chatbot-mic.is-listening { border-color: #fca5a5; box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.35); }
+  .chatbot-mic-bars { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 20px; }
+  .chatbot-mic-bars span { width: 4px; border-radius: 9999px; background: #ef4444; transform-origin: bottom; animation: chatbot-listen-bounce 0.9s ease-in-out infinite; }
+  @keyframes chatbot-listen-bounce { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
 </style>
 <!-- Floating AI Chatbot (bottom right) -->
-<div id="chatbot-container" class="fixed bottom-6 right-6 z-[9999] chatbot-wrapper" :class="a11yLarge ? 'chatbot--a11y' : ''" x-data="chatbot()" x-init="init()" @keydown.escape.window="open = false" style="position: fixed !important; bottom: 1.5rem !important; right: 1.5rem !important; z-index: 9999 !important; pointer-events: auto;">
+<div id="chatbot-container" class="fixed bottom-6 right-6 z-[9999] chatbot-wrapper" x-data="chatbot()" x-init="init()" @keydown.escape.window="open = false" style="position: fixed !important; bottom: 1.5rem !important; right: 1.5rem !important; z-index: 9999 !important; pointer-events: auto;">
   <!-- Chat panel -->
   <div x-show="open" 
        x-cloak
@@ -572,25 +574,6 @@ $loginModalCsrf = generateCSRFToken();
       </div>
     </div>
 
-    <div class="shrink-0 px-4 py-2 border-b border-gray-100 bg-gray-50/90 flex flex-wrap gap-x-4 gap-y-1 items-center text-xs text-gray-600">
-      <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-        <input type="checkbox" class="rounded border-gray-300" x-model="plainLanguage" @change="persistPrefs()">
-        <span>Plain language</span>
-      </label>
-      <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-        <input type="checkbox" class="rounded border-gray-300" x-model="a11yLarge" @change="persistPrefs()">
-        <span>Larger tap targets</span>
-      </label>
-      <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-        <input type="checkbox" class="rounded border-gray-300" x-model="ttsEnabled" @change="persistPrefs()">
-        <span>Read replies aloud</span>
-      </label>
-      <button type="button" x-show="speechSupported" @click="toggleMic()" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 text-gray-800 font-medium"
-              :class="listening ? 'ring-2 ring-red-400' : ''">
-        <i class="bi bi-mic-fill"></i> Voice input
-      </button>
-    </div>
-    
     <!-- Enhanced Messages Area -->
     <div class="chatbot-messages flex-1 min-h-0 overflow-y-auto p-6 space-y-4 bg-gradient-to-b from-gray-50/80 via-white to-gray-50/50" x-ref="messagesEl">
       <template x-for="(msg, i) in messages" :key="i">
@@ -672,19 +655,35 @@ $loginModalCsrf = generateCSRFToken();
     
     <!-- Enhanced Input Area -->
     <div class="chatbot-input shrink-0 p-5 border-t border-gray-100/80 bg-gradient-to-r from-white via-gray-50/50 to-white">
-      <form @submit.prevent="send()" class="flex gap-3">
+      <form @submit.prevent="send()" class="flex items-center gap-3">
         <div class="flex-1 relative group/input min-w-0">
-          <input type="text" 
-                 x-model="input" 
-                 :placeholder="plainLanguage ? 'Type your question in simple words...' : 'Type your message...'" 
-                 class="w-full px-5 py-3.5 rounded-2xl border-2 border-gray-200 bg-white text-[15px] focus:outline-none focus:ring-2 focus:ring-accent-orange/40 focus:border-accent-orange transition-all duration-200 placeholder:text-gray-400 group-hover/input:border-gray-300 shadow-sm" 
+          <input type="text"
+                 x-model="input"
+                 :placeholder="plainLanguage ? 'Type your question in simple words...' : 'Type your message...'"
+                 class="w-full h-16 px-5 rounded-2xl border-2 border-gray-200 bg-white text-[15px] focus:outline-none focus:ring-2 focus:ring-accent-orange/40 focus:border-accent-orange transition-all duration-200 placeholder:text-gray-400 group-hover/input:border-gray-300 shadow-sm"
                  maxlength="500"
                  autocomplete="off">
           <div class="absolute inset-0 rounded-2xl bg-gradient-to-r from-accent-orange/0 via-accent-orange/5 to-accent-orange/0 opacity-0 group-hover/input:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
         </div>
-        <button type="submit" 
-                class="group/send shrink-0 rounded-2xl text-white flex items-center justify-center shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300 relative overflow-hidden"
-                style="background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); width: 4rem; height: 4rem; min-width: 4rem; min-height: 4rem;">
+        <button type="button"
+                x-show="speechSupported"
+                @click="toggleMic()"
+                :aria-label="listening ? 'Stop voice input' : 'Voice input'"
+                :title="listening ? 'Stop voice input' : 'Voice input'"
+                class="chatbot-mic relative shrink-0 h-16 w-16 rounded-2xl border-2 border-gray-200 bg-white text-gray-800 flex items-center justify-center hover:bg-gray-100 active:scale-95 transition-all duration-200 shadow-sm"
+                :class="{ 'is-listening': listening }">
+          <i x-show="!listening" class="bi bi-mic-fill text-xl relative z-10"></i>
+          <span x-show="listening" x-cloak class="chatbot-mic-bars" role="status" aria-label="Listening">
+            <span style="height: 55%; animation-delay: 0s;"></span>
+            <span style="height: 100%; animation-delay: 0.15s;"></span>
+            <span style="height: 70%; animation-delay: 0.3s;"></span>
+            <span style="height: 100%; animation-delay: 0.45s;"></span>
+            <span style="height: 55%; animation-delay: 0.6s;"></span>
+          </span>
+        </button>
+        <button type="submit"
+                class="group/send shrink-0 h-16 w-16 rounded-2xl text-white flex items-center justify-center shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300 relative overflow-hidden"
+                style="background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);">
           <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/30 to-white/0 translate-x-[-100%] group-hover/send:translate-x-[100%] transition-transform duration-700"></span>
           <i class="bi bi-send-fill text-xl relative z-10 group-hover/send:scale-110 transition-transform duration-300" style="font-size: 1.25rem;"></i>
         </button>
@@ -721,9 +720,7 @@ window.chatbot = function chatbot() {
     messages: [],
     typing: false,
     sessionId: '',
-    plainLanguage: false,
-    a11yLarge: false,
-    ttsEnabled: false,
+    plainLanguage: true,
     speechSupported: false,
     listening: false,
     recognition: null,
@@ -731,9 +728,6 @@ window.chatbot = function chatbot() {
     csatDone: false,
     init() {
       this.open = false;
-      this.plainLanguage = localStorage.getItem('ereview_chat_plain_lang') === '1';
-      this.a11yLarge = localStorage.getItem('ereview_chat_a11y') === '1';
-      this.ttsEnabled = localStorage.getItem('ereview_chat_tts') === '1';
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       this.speechSupported = !!SR;
       if (SR) {
@@ -759,11 +753,6 @@ window.chatbot = function chatbot() {
         }
       });
     },
-    persistPrefs() {
-      localStorage.setItem('ereview_chat_plain_lang', this.plainLanguage ? '1' : '0');
-      localStorage.setItem('ereview_chat_a11y', this.a11yLarge ? '1' : '0');
-      localStorage.setItem('ereview_chat_tts', this.ttsEnabled ? '1' : '0');
-    },
     csatStorageKey() {
       return 'ereview_csat_done_' + (this.sessionId || 'none');
     },
@@ -788,13 +777,6 @@ window.chatbot = function chatbot() {
       }
       this.listening = true;
       try { this.recognition.start(); } catch (e) { this.listening = false; }
-    },
-    speak(text) {
-      if (!this.ttsEnabled || !window.speechSynthesis) return;
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-PH';
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
     },
     mergeAssistantExtras(msg, extras) {
       if (!extras || typeof extras !== 'object') return;
@@ -891,9 +873,6 @@ window.chatbot = function chatbot() {
           this.messages.push(reply);
           if (reply.show_csat && !this.csatDone) {
             this.csatPrompt = true;
-          }
-          if (this.ttsEnabled && reply.text) {
-            this.$nextTick(() => this.speak(reply.text));
           }
         } else {
           this.messages.push({

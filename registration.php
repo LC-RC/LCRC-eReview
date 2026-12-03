@@ -1593,7 +1593,7 @@ unset($_SESSION['error']);
         </div>
         <div class="reg-frame8-hero reg-left-statement" aria-live="polite">
           <div class="reg-left-statement-inner">
-            <p class="reg-left-statement-headline">Track your scores, drills, and mock exams in one place.</p>
+            <p class="reg-left-statement-headline">Track. Practice. Improve. All in one place.</p>
             <p class="reg-left-statement-metrics reg-info-rotating" id="reg-left-metrics">Mock exam cohort 1 71% · Drill sets 69%</p>
             <p class="reg-left-statement-blurb reg-info-rotating" id="reg-left-blurb">Benchmarked vs national pass rates.</p>
           </div>
@@ -1667,7 +1667,7 @@ unset($_SESSION['error']);
                 <span id="reg-error-school" class="reg-inline-error" role="alert" aria-live="polite"></span>
               </div>
               <div class="space-y-1">
-                <label class="reg-top-label" for="reg-review_type">Review Type</label>
+                <label class="reg-top-label" for="reg-review_type">Reviewee Type</label>
                 <select name="review_type" id="reg-review_type" required class="auth-input w-full rounded-xl border px-4 py-3 text-sm" aria-describedby="reg-error-review_type">
                   <option value="" selected disabled>Select type</option>
                   <option value="reviewee">Reviewee</option>
@@ -1687,13 +1687,13 @@ unset($_SESSION['error']);
             <?php require __DIR__ . '/includes/registration_enrollment_section.php'; ?>
             <div class="text-sm text-slate-600 mb-4 rounded-lg bg-blue-50 border border-blue-100 px-3 py-2 space-y-1"
                  x-show="enrollmentPath === 'package' || enrollmentPath === 'by_topic'" x-cloak>
-              <p class="font-semibold text-slate-800">Payment comes after email verification.</p>
-              <p>After creating your account, verify your email. You'll then be redirected to the payment page where you can complete your GCash payment and upload your proof of payment.</p>
+              <p class="font-semibold text-slate-800">Payment follows email verification.</p>
+              <p>After creating your account, verify your email to proceed to the payment page. Complete your GCash payment and upload your proof of payment to finalize your request.</p>
             </div>
 
             <span class="reg-section-label" id="reg-label-security"><i class="bi bi-check-circle-fill reg-section-label-check" aria-hidden="true"></i>Security</span>
             <p class="reg-security-subheading" id="reg-security-subheading">Choose a strong password.</p>
-            <p class="reg-security-hint" id="reg-security-hint">Scroll down to see password and confirm fields.</p>
+            <p class="reg-security-hint" id="reg-security-hint">Scroll down to view the password requirements and confirmation field.</p>
             <div class="reg-section reg-frame8-full space-y-2">
               <div class="float-label-wrap auth-password-wrap" data-float-wrap id="reg-password-wrap">
                 <label class="float-label" for="register-password">Password</label>
@@ -2834,8 +2834,8 @@ unset($_SESSION['error']);
       var regMetricsEl = document.getElementById('reg-metrics-text');
       var leftMetricsEl = document.getElementById('reg-left-metrics');
       var regMetricsSlides = [
-        'FAR 78% · REG 82% · AUD 65%',
-        'Mock exam cohort 1 71% · Drill sets 69%',
+        'FAR 78% · RFBT 82% · AUD 65%',
+        'Mock exam cohort 71% · Drill sets 69%',
         'Tax intensive 74% · Practice quizzes 80%'
       ];
       if ((regMetricsEl || leftMetricsEl) && regMetricsSlides.length) {

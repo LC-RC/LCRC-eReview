@@ -7,7 +7,7 @@ $regPackages = $regPackages ?? [];
 $regTopicGroups = $regTopicGroups ?? [];
 ?>
 <span class="reg-section-label" id="reg-label-enrollment"><i class="bi bi-check-circle-fill reg-section-label-check" aria-hidden="true"></i>Enrollment</span>
-<p class="text-sm text-slate-500 mb-3">Choose how you want to enroll. Package and topic prices come from the current catalog.</p>
+<p class="text-sm text-slate-500 mb-3">Choose how you want to enroll. Package and topic prices are based on the current catalog.</p>
 
 <input type="hidden" name="enrollment_path" id="reg-enrollment_path" :value="enrollmentPath" required>
 <input type="hidden" name="package_id" id="reg-package_id" :value="packageId || ''">
@@ -201,7 +201,7 @@ $regTopicGroups = $regTopicGroups ?? [];
     <span class="text-sm font-semibold text-slate-700">Estimated total</span>
     <span class="text-lg font-extrabold text-[#1F58C3]" x-text="topicTotalDisplay"></span>
   </div>
-  <p class="text-xs text-slate-500">Browse by subject, then search if you know the topic name. Final amount is always recalculated on the server from current catalog prices.</p>
+  <p class="text-xs text-slate-500">Browse topics by subject, or search directly if you know the topic name. The final amount is always calculated by the server using current catalog prices.</p>
   <span id="reg-error-lesson_ids" class="reg-inline-error" role="alert" aria-live="polite"></span>
   <p class="text-xs text-slate-500 rounded-lg bg-blue-50 border border-blue-100 px-3 py-2">
     Payment comes after email verification. You'll upload GCash proof only on the payment page-not here.
@@ -212,7 +212,8 @@ $regTopicGroups = $regTopicGroups ?? [];
 <div class="reg-section space-y-3" x-show="enrollmentPath === 'free_access'" x-cloak>
   <div class="rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-sm text-emerald-900">
     <p class="font-bold mb-1">Free Access request</p>
-    <p>No payment, GCash QR, proof of payment, or reference number is required. After you verify your email, an administrator will review your request and choose package or topic access plus duration.</p>
+    <p>No payment, GCash QR code, proof of payment, or reference number is required. Once you verify your email, an administrator will review your request and assign your package or topic access, including its duration.
+    </p>
   </div>
   <div>
     <label class="reg-top-label" for="reg-free_access_note">Optional note for admin</label>
