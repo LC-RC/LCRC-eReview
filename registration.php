@@ -381,7 +381,7 @@ unset($_SESSION['error']);
       min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 1.75rem 0.5rem 0.25rem 0;
+      padding: 1.75rem 0.5rem 0.25rem 1.25rem;
       -webkit-overflow-scrolling: touch;
       background: rgba(255, 255, 255, 0.45);
       -webkit-backdrop-filter: blur(10px);
@@ -400,7 +400,7 @@ unset($_SESSION['error']);
       letter-spacing: 0.06em;
       color: var(--reg-text-muted);
       margin: 0 0 0.5rem;
-      padding: 0.4rem 0 0.4rem 0.75rem;
+      padding: 0.4rem 0 0.4rem 0.5rem;
       border-left: 3px solid rgba(31, 88, 195, 0.4);
       display: flex;
       align-items: center;
@@ -1485,23 +1485,22 @@ unset($_SESSION['error']);
     .reg-flow-steps { margin-bottom: 1.25rem; }
     .reg-flow-steps__list {
       list-style: none; margin: 0; padding: 0;
-      display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem;
-      align-items: center;
+      display: flex; flex-wrap: wrap; gap: 0.625rem 1rem;
+      align-items: center; justify-content: center;
     }
     .reg-flow-steps__item {
-      display: inline-flex; align-items: center; gap: 0.35rem;
-      font-size: 0.72rem; font-weight: 600; color: #94a3b8;
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      font-size: 0.85rem; font-weight: 600; color: #94a3b8;
     }
     .reg-flow-steps__item.is-current { color: #1F58C3; }
     .reg-flow-steps__item.is-done { color: #15803d; }
     .reg-flow-steps__num {
-      width: 1.25rem; height: 1.25rem; border-radius: 999px;
+      width: 1.5rem; height: 1.5rem; border-radius: 999px;
       display: inline-flex; align-items: center; justify-content: center;
-      background: #e2e8f0; color: #475569; font-size: 0.65rem; font-weight: 800;
+      background: #e2e8f0; color: #475569; font-size: 0.75rem; font-weight: 800;
     }
     .reg-flow-steps__item.is-current .reg-flow-steps__num { background: #1F58C3; color: #fff; }
     .reg-flow-steps__item.is-done .reg-flow-steps__num { background: #15803d; color: #fff; }
-    .reg-flow-steps__hint { margin: 0.5rem 0 0; font-size: 0.75rem; color: #64748b; line-height: 1.4; }
     .reg-flow-steps__modal-steps { font-size: 0.8rem !important; color: #334155 !important; font-weight: 600; }
     .reg-loading-orb {
       width: 56px; height: 56px; margin: 0 auto 1rem; border-radius: 50%;
@@ -1630,9 +1629,6 @@ unset($_SESSION['error']);
                 <li class="reg-flow-steps__item" x-show="enrollmentPath === 'free_access'" x-cloak><span class="reg-flow-steps__num">3</span><span class="reg-flow-steps__label">Admin review</span></li>
                 <li class="reg-flow-steps__item"><span class="reg-flow-steps__num">4</span><span class="reg-flow-steps__label">Access</span></li>
               </ol>
-              <p class="reg-flow-steps__hint" x-show="enrollmentPath !== 'free_access'">First create your account → verify your email → then pay.</p>
-              <p class="reg-flow-steps__hint" x-show="enrollmentPath === 'free_access'" x-cloak>First create your account → verify your email → then admin review. No payment.</p>
-              <p class="reg-flow-steps__hint" x-show="!enrollmentPath">First create your account, then verify your email to continue.</p>
             </nav>
 
             <span class="reg-section-label" id="reg-label-account"><i class="bi bi-check-circle-fill reg-section-label-check" aria-hidden="true"></i>Account</span>
