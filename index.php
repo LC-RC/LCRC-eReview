@@ -26,6 +26,10 @@ $loginModalCsrf = generateCSRFToken();
 <html lang="en" class="scroll-smooth overflow-x-hidden">
 <head>
     <?php require_once __DIR__ . '/includes/head_public.php'; ?>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/landing-hero.css?v=<?php echo @filemtime(__DIR__ . '/assets/css/landing-hero.css') ?: time(); ?>">
 </head>
 <body class="min-h-screen bg-gray-50 font-sans antialiased overflow-x-hidden"
       x-data="{
@@ -77,10 +81,10 @@ $loginModalCsrf = generateCSRFToken();
 
         <!-- Right: Login + Register -->
         <div class="hidden md:flex items-center gap-3">
-          <a href="login" class="group relative inline-flex items-center justify-center h-12 px-6 rounded-xl font-semibold text-accent-blue border-2 border-accent-blue bg-transparent hover:bg-accent-blue hover:text-white hover:shadow-[0_8px_25px_-5px_rgba(31,88,195,0.25)] hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-accent-blue/40 focus:ring-offset-2 transition-all duration-300 ease-out">
+          <a href="login" class="group relative inline-flex items-center justify-center px-6 rounded-xl font-semibold text-accent-blue border-2 border-accent-blue bg-transparent hover:bg-accent-blue hover:text-white hover:shadow-[0_8px_25px_-5px_rgba(31,88,195,0.25)] hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-accent-blue/40 focus:ring-offset-2 transition-all duration-300 ease-out" style="height:43px;min-height:43px;box-sizing:border-box;">
             <span class="relative z-10">Login</span>
           </a>
-          <a href="registration" class="group relative inline-flex items-center justify-center h-12 px-6 rounded-xl font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_10px_40px_-10px_rgba(245,158,11,0.35)] hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-accent-orange/40 focus:ring-offset-2 transition-all duration-300 ease-out shadow-lg shadow-[0_4px_14px_-3px_rgba(245,158,11,0.25)]">
+          <a href="registration" class="group relative inline-flex items-center justify-center px-6 rounded-xl font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_10px_40px_-10px_rgba(245,158,11,0.35)] hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-accent-orange/40 focus:ring-offset-2 transition-all duration-300 ease-out shadow-lg shadow-[0_4px_14px_-3px_rgba(245,158,11,0.25)]" style="height:43px;min-height:43px;box-sizing:border-box;">
             <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></span>
             <span class="relative z-10">Register</span>
           </a>
@@ -102,8 +106,8 @@ $loginModalCsrf = generateCSRFToken();
         <a href="#about" @click="mobileMenuOpen = false" class="block px-4 py-3 rounded-xl text-gray-700 font-bold tracking-wide hover:bg-accent-orange/15 hover:text-accent-orange transition-all duration-200 active:scale-[0.98] border-l-2 border-transparent hover:border-accent-orange">About</a>
         <a href="#faqs" @click="mobileMenuOpen = false" class="block px-4 py-3 rounded-xl text-gray-700 font-bold tracking-wide hover:bg-accent-blue/15 hover:text-accent-blue transition-all duration-200 active:scale-[0.98] border-l-2 border-transparent hover:border-accent-blue">FAQs</a>
         <div class="pt-3 mt-3 border-t border-gray-200 flex gap-2">
-          <a href="login" @click="mobileMenuOpen = false" class="flex-1 inline-flex items-center justify-center h-12 text-center rounded-xl font-semibold text-accent-blue border-2 border-accent-blue hover:bg-accent-blue hover:text-white transition-all duration-200 active:scale-[0.98]">Login</a>
-          <a href="registration" @click="mobileMenuOpen = false" class="group relative flex-1 inline-flex items-center justify-center h-12 rounded-xl font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange shadow-lg shadow-accent-orange/25 hover:shadow-[0_10px_40px_-10px_rgba(245,158,11,0.35)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-out">
+          <a href="login" @click="mobileMenuOpen = false" class="flex-1 inline-flex items-center justify-center text-center rounded-xl font-semibold text-accent-blue border-2 border-accent-blue hover:bg-accent-blue hover:text-white transition-all duration-200 active:scale-[0.98]" style="height:43px;min-height:43px;box-sizing:border-box;">Login</a>
+          <a href="registration" @click="mobileMenuOpen = false" class="group relative flex-1 inline-flex items-center justify-center rounded-xl font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange shadow-lg shadow-accent-orange/25 hover:shadow-[0_10px_40px_-10px_rgba(245,158,11,0.35)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-out" style="height:43px;min-height:43px;box-sizing:border-box;">
             <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></span>
             <span class="relative z-10">Register</span>
           </a>
@@ -137,17 +141,19 @@ $loginModalCsrf = generateCSRFToken();
     <div class="absolute bottom-12 sm:bottom-20 left-0 w-44 h-44 sm:w-72 sm:h-72 md:w-96 md:h-96 bg-accent-blue/5 rounded-full blur-2xl sm:blur-3xl pointer-events-none z-[1] origin-bottom-left"></div>
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
       <div class="grid lg:grid-cols-2 gap-8 md:gap-14 lg:gap-20 items-center">
-        <div class="reveal-content">
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-accent-blue/5 border border-accent-blue/20 text-accent-blue text-xs sm:text-sm font-semibold tracking-wide mb-5 sm:mb-6">
-            CPA Review Platform
+        <div class="reveal-content hero-glass-copy">
+          <div class="hero-eyebrow flex items-center gap-3 sm:gap-4 mb-5 sm:mb-6" aria-label="CPA Review Platform">
+            <span class="hero-eyebrow-line shrink-0" aria-hidden="true"></span>
+            <span class="hero-eyebrow-text text-accent-blue uppercase">CPA Review Platform</span>
+            <span class="hero-eyebrow-line hero-eyebrow-line--long flex-1 min-w-0" aria-hidden="true"></span>
           </div>
-          <h1 class="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-gray-900 mb-5 sm:mb-6 leading-[1.12] sm:leading-[1.1]">
+          <h1 class="hero-display text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-gray-900 mb-5 sm:mb-6 leading-[1.12] sm:leading-[1.1]">
             Welcome to <span class="relative inline-block"><span class="text-accent-blue relative z-10">LCRC</span></span> <span class="relative inline-block"><span class="text-accent-orange relative z-10">eReview</span></span>
           </h1>
-          <p class="text-base sm:text-xl text-gray-600 mb-8 sm:mb-10 max-w-xl leading-relaxed">
+          <p class="hero-lede text-base sm:text-xl text-gray-600 mb-8 sm:mb-10 max-w-xl leading-relaxed">
             Empowering future CPAs through flexible review programs, comprehensive review handouts, and dedicated academic support.
           </p>
-          <a href="#packages" class="group relative w-full sm:w-auto justify-center inline-flex items-center gap-3 px-7 py-3.5 sm:px-8 sm:py-4 rounded-2xl text-base sm:text-base font-bold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange shadow-lg shadow-accent-orange/25 hover:shadow-xl hover:shadow-accent-orange/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 ease-out touch-manipulation">
+          <a href="#packages" class="group relative w-full sm:w-auto justify-center inline-flex items-center gap-3 px-7 py-3.5 sm:px-8 sm:py-4 rounded-full text-base sm:text-base font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange shadow-lg shadow-accent-orange/25 hover:shadow-xl hover:shadow-accent-orange/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 ease-out touch-manipulation">
             <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></span>
             <span class="relative z-10">View Packages</span>
             <i class="bi bi-arrow-right text-lg relative z-10 group-hover:translate-x-1 transition-transform duration-300"></i>
@@ -176,11 +182,11 @@ $loginModalCsrf = generateCSRFToken();
           foreach ($features as $i => $f):
             $delay = 50 + ($i * 75);
           ?>
-            <a href="#packages" class="feature-card group/card block p-4 sm:p-6 rounded-2xl bg-white border-2 border-gray-100 shadow-lg hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 <?php echo $f['border']; ?>" style="transition-delay: <?php echo $delay; ?>ms">
+            <a href="#packages" class="feature-card hero-glass-card group/card block p-4 sm:p-6 rounded-2xl hover:-translate-y-1.5 transition-all duration-300 <?php echo $f['border']; ?>" style="transition-delay: <?php echo $delay; ?>ms">
               <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl <?php echo $f['bg']; ?> <?php echo $f['text']; ?> flex items-center justify-center text-lg sm:text-xl mb-2 sm:mb-3 group-hover/card:scale-110 transition-transform duration-300">
                 <i class="bi <?php echo $f['icon']; ?>"></i>
               </div>
-              <div class="font-bold text-sm sm:text-base text-gray-900 leading-snug <?php echo $f['hoverText']; ?> transition-colors duration-300"><?php echo h($f['title']); ?></div>
+              <div class="hero-card-title font-semibold text-sm sm:text-base text-gray-900 leading-snug <?php echo $f['hoverText']; ?> transition-colors duration-300"><?php echo h($f['title']); ?></div>
               <div class="text-xs sm:text-sm text-gray-500 mt-1 leading-snug"><?php echo h($f['desc']); ?></div>
             </a>
           <?php endforeach; ?>
@@ -246,7 +252,7 @@ $loginModalCsrf = generateCSRFToken();
             <a href="#packages" class="group/btn mt-auto self-start inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-white bg-gradient-to-r from-accent-orange to-accent-orange-light shadow-md transition-all duration-300 hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_12px_24px_-8px_rgba(245,158,11,0.5)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98] overflow-hidden relative">
               <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-500"></span>
               <i class="bi bi-play-circle text-lg relative z-10 group-hover/btn:scale-110 transition-transform duration-300"></i>
-              <span class="relative z-10">Watch for Free</span>
+              <span class="relative z-10">Watch For Free</span>
             </a>
           </div>
         </div>
@@ -511,15 +517,6 @@ $loginModalCsrf = generateCSRFToken();
   </footer>
 </div>
 
-<style>
-  .chatbot-card-link { display: block; border-radius: 0.75rem; border: 1px solid #e5e7eb; padding: 0.65rem 0.75rem; background: #fafafa; text-align: left; transition: border-color 0.15s, background 0.15s; }
-  .chatbot-card-link:hover { border-color: #93c5fd; background: #f8fafc; }
-  /* Microphone listening effect, inside the mic button box (custom CSS: built tailwind.css has no red ring utilities) */
-  .chatbot-mic.is-listening { border-color: #fca5a5; box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.35); }
-  .chatbot-mic-bars { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 20px; }
-  .chatbot-mic-bars span { width: 4px; border-radius: 9999px; background: #ef4444; transform-origin: bottom; animation: chatbot-listen-bounce 0.9s ease-in-out infinite; }
-  @keyframes chatbot-listen-bounce { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
-</style>
 <!-- Floating AI Chatbot (bottom right) -->
 <div id="chatbot-container" class="fixed bottom-6 right-6 z-[9999] chatbot-wrapper" x-data="chatbot()" x-init="init()" @keydown.escape.window="open = false" style="position: fixed !important; bottom: 1.5rem !important; right: 1.5rem !important; z-index: 9999 !important; pointer-events: auto;">
   <!-- Chat panel -->
@@ -554,7 +551,7 @@ $loginModalCsrf = generateCSRFToken();
       </div>
     </div>
 
-    <!-- Enhanced Messages Area -->
+    <!-- Messages Area -->
     <div class="chatbot-messages flex-1 min-h-0 overflow-y-auto p-6 space-y-4 bg-gradient-to-b from-gray-50/80 via-white to-gray-50/50" x-ref="messagesEl">
       <template x-for="(msg, i) in messages" :key="i">
         <div class="message-wrapper" 
@@ -673,21 +670,21 @@ $loginModalCsrf = generateCSRFToken();
   
   <!-- Enhanced Floating Button - LCRC color theme (orange = chat, blue = close) -->
   <button @click="console.log('[Chatbot] Button clicked, open before:', open); open = !open; console.log('[Chatbot] open after:', open);" 
-          class="chatbot-button group relative rounded-2xl text-white flex items-center justify-center transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-offset-2 overflow-hidden"
+          class="chatbot-button group relative rounded-2xl text-white flex items-center justify-center transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-offset-2"
           :class="[
             !open ? 'animate-pulse-slow chatbot-btn-open is-closed' : 'chatbot-btn-close is-open'
           ]"
           aria-label="Open chat" 
-          style="width: 4.5rem !important; height: 4.5rem !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important;">
-    <!-- Shine effect -->
-    <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></span>
-    <!-- Ripple on hover -->
-    <span class="absolute inset-0 rounded-2xl bg-white/15 scale-0 group-hover:scale-150 opacity-0 group-hover:opacity-100 transition-all duration-500"></span>
+          style="width: 3.85rem !important; height: 3.85rem !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important;">
+    <!-- Sheen only (clipped inside button face) -->
+    <span class="chatbot-btn-sheen" aria-hidden="true">
+      <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></span>
+    </span>
     <!-- Icon -->
     <i class="bi icon relative z-10 transition-all duration-300" 
-       style="font-size: 1.5rem;"
+       style="font-size: 1.35rem;"
        :class="open ? 'bi-x-lg group-hover:rotate-90' : 'bi-chat-dots-fill group-hover:scale-110'"></i>
-    <span x-show="!open" class="notify-dot absolute top-1 right-1 w-2.5 h-2.5 rounded-full border-2 border-white shadow" style="background: #1F58C3;"></span>
+    <span x-show="!open" class="notify-dot absolute w-2.5 h-2.5 rounded-full border-2 border-white z-20" style="background:#1F58C3;top:1px;right:1px;"></span>
   </button>
 </div>
 
@@ -886,7 +883,7 @@ window.chatbot = function chatbot() {
         if (data && data.ok) {
           this.messages.push({
             role: 'assistant',
-            text: `✅ Ticket #${data.ticket_id} created. Our support team will reach out soon.`,
+            text: `? Ticket #${data.ticket_id} created. Our support team will reach out soon.`,
             actions: [{ label: 'Email Support', type: 'link', value: 'mailto:contact@ereview.ph' }]
           });
         } else {
@@ -1063,7 +1060,7 @@ window.chatbot = function chatbot() {
             <label for="login-password" class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
             <div class="relative">
               <input id="login-password" x-ref="login_password" x-model="login.values.password" @blur="login.touched.password = true"
-                     :type="showLoginPass ? 'text' : 'password'" name="password" required placeholder="••••••••"
+                     :type="showLoginPass ? 'text' : 'password'" name="password" required placeholder="��������"
                      autocomplete="current-password"
                      :aria-invalid="showLoginError('password') ? 'true' : 'false'"
                      aria-describedby="login-password-error"
