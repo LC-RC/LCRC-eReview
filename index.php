@@ -418,19 +418,20 @@ $loginModalCsrf = generateCSRFToken();
     </div>
   </section>
 
-  <!-- Call-to-Action Section: content builds up when section scrolls into view; class stays so content never vanishes -->
-  <section class="scroll-reveal py-12 md:py-20 relative overflow-hidden bg-gradient-to-br from-accent-blue via-accent-blue to-[#1a3a6e]">
-    <div class="absolute inset-0 bg-[radial-gradient(800px_400px_at_80%_20%,rgba(245,158,11,0.2)_0%,transparent_50%)] pointer-events-none"></div>
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+  <section class="cta-journey scroll-reveal py-12 md:py-20 relative overflow-hidden">
+    <div class="cta-journey-base absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+    <div class="cta-journey-amber absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+    <div class="cta-journey-spot absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
       <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4 reveal-content">Ready to start your CPA journey?</h2>
       <p class="text-blue-100 mb-8 max-w-xl mx-auto reveal-content reveal-delay-1 px-1">Join LCRC eReview today and get access to comprehensive review materials and support.</p>
-      <div class="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4 reveal-content reveal-delay-3">
-        <a href="registration" class="group/btn relative w-full sm:w-auto justify-center inline-flex items-center gap-2 px-8 py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-accent-orange to-accent-orange-light border-2 border-accent-orange shadow-lg overflow-hidden transition-all duration-300 hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_12px_24px_-8px_rgba(245,158,11,0.5)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98] touch-manipulation">
+      <div class="cta-journey-actions reveal-content reveal-delay-3">
+        <a href="registration" class="group/btn relative justify-center inline-flex items-center gap-2 px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-accent-orange to-accent-orange-light border-2 border-accent-orange shadow-lg overflow-hidden transition-all duration-300 hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_12px_24px_-8px_rgba(245,158,11,0.5)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98] touch-manipulation">
           <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-500"></span>
           <i class="bi bi-person-plus-fill text-lg relative z-10 group-hover/btn:scale-110 transition-transform duration-300"></i>
           <span class="relative z-10">Register Now</span>
         </a>
-        <a href="#packages" class="group/cta relative w-full sm:w-auto justify-center inline-flex items-center gap-2 px-8 py-3.5 rounded-xl font-semibold text-white border-2 border-white/80 overflow-hidden transition-all duration-300 hover:bg-white hover:text-accent-blue hover:shadow-[0_12px_24px_-8px_rgba(255,255,255,0.3)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98] touch-manipulation">
+        <a href="#packages" class="group/cta relative justify-center inline-flex items-center gap-2 px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl font-semibold text-white border-2 border-white/80 overflow-hidden transition-all duration-300 hover:bg-white hover:text-accent-blue hover:shadow-[0_12px_24px_-8px_rgba(255,255,255,0.3)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98] touch-manipulation">
           <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 -translate-x-full group-hover/cta:translate-x-full transition-transform duration-500"></span>
           <span class="relative z-10">View Packages</span>
           <i class="bi bi-arrow-right text-lg relative z-10 group-hover/cta:translate-x-1 transition-transform duration-300"></i>
@@ -440,31 +441,8 @@ $loginModalCsrf = generateCSRFToken();
   </section>
 
   <!-- Footer: LCRC LMS - card style, subscribe + 3 columns + copyright (reference design, LCRC theme) -->
-  <footer class="w-full" style="margin-top: 50px;">
+  <footer class="w-full" style="margin-top: 0px;">
     <div class="footer-card w-full overflow-hidden">
-      <style>
-        .footer-card .footer-subscribe { background: transparent; color: #475569; text-align: left; padding: 0; }
-        .footer-card .footer-subscribe-title { font-size: 1.25rem; font-weight: 700; color: #475569; margin-bottom: 1rem; }
-        .footer-card .footer-subscribe-form { display: flex; flex-wrap: nowrap; align-items: stretch; max-width: 20rem; }
-        .footer-card .footer-subscribe-input { border: 1px solid #cbd5e1; border-right: none; padding: 12px 20px; font-size: 14px; border-radius: 9999px 0 0 9999px; min-width: 0; flex: 1 1 auto; background: #f1f5f9; color: #334155; }
-        .footer-card .footer-subscribe-btn { position: relative; overflow: hidden; background: linear-gradient(to right, #F59E0B, #FCD34D); color: #fff; border: none; padding: 12px 24px; font-weight: 600; font-size: 13px; border-radius: 0 9999px 9999px 0; flex-shrink: 0; cursor: pointer; transition: box-shadow 0.3s, transform 0.3s; box-shadow: 0 4px 14px -3px rgba(245,158,11,0.25); }
-        .footer-card .footer-subscribe-btn:hover { box-shadow: 0 10px 40px -10px rgba(245,158,11,0.35); transform: translateY(-2px); }
-        .footer-card .footer-subscribe-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, transparent, rgba(255,255,255,0.25), transparent); transform: translateX(-100%); transition: transform 0.5s; }
-        .footer-card .footer-subscribe-btn:hover::after { transform: translateX(100%); }
-        .footer-card .footer-body { background: #F9FAFB; padding: 2.5rem clamp(1.5rem, 6vw, 4rem) 2rem; }
-        .footer-card .footer-body .grid { display: grid; grid-template-columns: 1.5fr 0.75fr 0.75fr; gap: 2rem; }
-        @media (min-width: 769px) { .footer-card .footer-body .grid > div:first-child { margin-right: 2.5rem; } }
-        @media (max-width: 768px) { .footer-card .footer-body .grid { grid-template-columns: 1fr; gap: 2rem; } }
-        .footer-card .footer-heading { font-weight: 700; font-size: 1rem; color: #1F58C3; margin-bottom: 1rem; }
-        .footer-card .footer-link { color: #475569; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s; display: inline-block; }
-        .footer-card .footer-link:hover { color: #F59E0B; }
-        .footer-card .footer-social-circle { width: 40px; height: 40px; border-radius: 50%; background-color: #1F58C3; color: #fff; display: inline-flex; align-items: center; justify-content: center; margin-right: 8px; transition: background 0.2s, transform 0.2s; }
-        .footer-card .footer-social-circle:hover { background-color: #F59E0B; transform: scale(1.08); }
-        .footer-card .footer-contact-text { color: #475569; font-size: 0.9375rem; line-height: 1.6; }
-        .footer-card .footer-copy { background: #F9FAFB; padding: 1rem 1.5rem; text-align: center; color: #64748b; font-size: 0.8125rem; }
-      </style>
-
-      <!-- 3 columns -->
       <div class="footer-body">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
           <!-- Column 1: Brand + about + subscribe -->
@@ -498,17 +476,19 @@ $loginModalCsrf = generateCSRFToken();
             <div class="footer-contact-text space-y-2">
               <p>LCRC eReview · Philippines</p>
               <p><a href="mailto:contact@ereview.ph" class="footer-link">contact@ereview.ph</a></p>
-              <p>Visit our platform for CPA review programs and support.</p>
               <div>
               <a href="https://www.facebook.com/LCRCLegacyCPAResourceCenter" target="_blank" aria-label="Facebook" class="footer-social-circle"><i class="bi bi-facebook"></i></a>
               <a href="https://www.instagram.com/lcrc.elearning/" target="_blank" aria-label="Instagram" class="footer-social-circle"><i class="bi bi-instagram"></i></a>
               <a href="https://www.youtube.com/@LegacyCPAResourceCenter" target="_blank" aria-label="YouTube" class="footer-social-circle"><i class="bi bi-youtube"></i></a>
+              <p style="margin-top: 10px">Visit and support our platform for CPA review programs!</p>
             </div>
             </div>
           </div>
         </div>
       </div>
 
+      <hr>
+      
       <!-- Bottom: Copyright -->
       <div class="footer-copy">
         <p>© Copyright <?php echo date('Y'); ?> LCRC eReview. All rights reserved. · Built for aspiring CPAs</p>
@@ -668,7 +648,6 @@ $loginModalCsrf = generateCSRFToken();
     </div>
   </div>
   
-  <!-- Enhanced Floating Button - LCRC color theme (orange = chat, blue = close) -->
   <button @click="console.log('[Chatbot] Button clicked, open before:', open); open = !open; console.log('[Chatbot] open after:', open);" 
           class="chatbot-button group relative rounded-2xl text-white flex items-center justify-center transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-offset-2"
           :class="[
@@ -1089,5 +1068,22 @@ window.chatbot = function chatbot() {
   </div>
 </div>
 <?php if (isset($_SESSION['open_modal'])) { unset($_SESSION['open_modal']); } ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var section = document.querySelector('.cta-journey');
+  if (!section) return;
+  var spot = section.querySelector('.cta-journey-spot');
+  if (!spot) return;
+  section.addEventListener('mousemove', function (e) {
+    var r = section.getBoundingClientRect();
+    spot.style.setProperty('--spot-x', ((e.clientX - r.left) / r.width) * 100 + '%');
+    spot.style.setProperty('--spot-y', ((e.clientY - r.top) / r.height) * 100 + '%');
+    spot.classList.add('is-active');
+  });
+  section.addEventListener('mouseleave', function () {
+    spot.classList.remove('is-active');
+  });
+});
+</script>
 </body>
 </html>
