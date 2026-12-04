@@ -180,9 +180,8 @@ $loginModalCsrf = generateCSRFToken();
             ['icon' => 'bi-graph-up-arrow', 'title' => 'Performance Insights', 'desc' => 'Track strengths, weak areas, and next topics to improve.', 'bg' => 'bg-accent-orange/10', 'text' => 'text-accent-orange', 'border' => 'hover:border-accent-orange/40', 'hoverText' => 'group-hover/card:text-accent-orange'],
           ];
           foreach ($features as $i => $f):
-            $delay = 50 + ($i * 75);
           ?>
-            <a href="#packages" class="feature-card hero-glass-card group/card block p-4 sm:p-6 rounded-2xl hover:-translate-y-1.5 transition-all duration-300 <?php echo $f['border']; ?>" style="transition-delay: <?php echo $delay; ?>ms">
+            <a href="#packages" @click="$el.blur()" class="feature-card hero-glass-card group/card block p-4 sm:p-6 rounded-2xl <?php echo $f['border']; ?>">
               <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl <?php echo $f['bg']; ?> <?php echo $f['text']; ?> flex items-center justify-center text-lg sm:text-xl mb-2 sm:mb-3 group-hover/card:scale-110 transition-transform duration-300">
                 <i class="bi <?php echo $f['icon']; ?>"></i>
               </div>
@@ -275,9 +274,9 @@ $loginModalCsrf = generateCSRFToken();
       <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
         <?php
         $plans = [
-          ['name' => '6 MONTHS', 'price' => '₱2,000', 'bar' => 'bg-accent-orange', 'accent' => 'orange'],
-          ['name' => '9 MONTHS', 'price' => '₱2,500', 'bar' => 'bg-accent-blue', 'accent' => 'blue'],
-          ['name' => '14 MONTHS', 'price' => '₱3,000', 'bar' => 'bg-accent-orange', 'accent' => 'orange'],
+          ['name' => '6 MONTHS', 'price' => '₱2,000'],
+          ['name' => '9 MONTHS', 'price' => '₱2,500', 'badge' => 'Best Value'],
+          ['name' => '14 MONTHS', 'price' => '₱3,000'],
         ];
         $features_list = [
           '1,000+ Hours of Lecture videos',
@@ -285,39 +284,34 @@ $loginModalCsrf = generateCSRFToken();
           '8,000+ Topical Quizzers',
           '12,000+ Test Banks',
           '5 Sets of Pre-boards',
-          '2025 Pre-week <strong class="text-red-600">LIVE</strong> Lectures',
+          '2025 Pre-week <strong>LIVE</strong> Lectures',
         ];
         foreach ($plans as $i => $plan):
-          $shadow = $plan['accent'] === 'orange' ? 'hover:shadow-[0_20px_40px_-12px_rgba(245,158,11,0.25)]' : 'hover:shadow-[0_20px_40px_-12px_rgba(31,88,195,0.25)]';
-          $border = $plan['accent'] === 'orange' ? 'hover:border-accent-orange/50' : 'hover:border-accent-blue/50';
         ?>
-          <div class="group/card rounded-2xl bg-white border-2 border-gray-100 overflow-hidden shadow-lg transition-all duration-400 hover:-translate-y-2 <?php echo $shadow . ' ' . $border; ?> reveal-content reveal-delay-<?php echo $i === 0 ? '0' : ($i === 1 ? '1' : '3'); ?> active:translate-y-0">
-            <div class="h-1.5 <?php echo $plan['bar']; ?> group-hover/card:opacity-90 transition-opacity duration-300"></div>
-            <div class="p-6 border-b border-gray-100">
-              <h3 class="text-lg font-extrabold text-gray-900 text-center transition-colors duration-300 <?php echo $plan['accent'] === 'orange' ? 'group-hover/card:text-accent-orange' : 'group-hover/card:text-accent-blue'; ?>"><?php echo h($plan['name']); ?></h3>
-            </div>
-            <div class="p-6">
-              <ul class="space-y-3 text-gray-700">
+          <div class="package-card group/card<?php echo !empty($plan['badge']) ? ' is-featured' : ''; ?> reveal-content reveal-delay-<?php echo $i === 0 ? '0' : ($i === 1 ? '1' : '3'); ?>">
+            <?php if (!empty($plan['badge'])): ?>
+              <span class="package-card-badge"><?php echo h($plan['badge']); ?></span>
+            <?php endif; ?>
+            <div class="package-card-body">
+              <div class="package-card-top">
+                <p class="package-card-months"><?php echo h($plan['name']); ?></p>
+                <p class="package-card-price"><?php echo h($plan['price']); ?></p>
+              </div>
+              <ul class="package-card-features">
                 <?php foreach ($features_list as $item): ?>
-                  <li class="flex gap-2 items-start text-sm">
-                    <i class="bi bi-check2-circle text-accent-orange mt-0.5 shrink-0"></i>
+                  <li>
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
                     <span><?php echo $item; ?></span>
                   </li>
                 <?php endforeach; ?>
               </ul>
-              <div class="text-center mt-6">
-                <span class="text-2xl font-extrabold text-gray-900 group-hover/card:text-accent-blue transition-colors duration-300"><?php echo h($plan['price']); ?></span>
-              </div>
+              <a href="registration" class="package-card-enroll">
+                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                <span>Enroll</span>
+              </a>
             </div>
           </div>
         <?php endforeach; ?>
-      </div>
-      <div class="text-center mt-10 reveal-content reveal-delay-4">
-        <a href="registration" class="group/btn relative w-full sm:w-auto justify-center inline-flex items-center gap-2 px-8 py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-accent-orange to-accent-orange-light shadow-md overflow-hidden transition-all duration-300 hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_12px_24px_-8px_rgba(245,158,11,0.5)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98] touch-manipulation max-w-md sm:max-w-none mx-auto">
-          <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-500"></span>
-          <i class="bi bi-box-arrow-in-right text-lg relative z-10 group-hover/btn:scale-110 transition-transform duration-300"></i>
-          <span class="relative z-10">Enroll Now</span>
-        </a>
       </div>
     </div>
   </section>
@@ -392,8 +386,12 @@ $loginModalCsrf = generateCSRFToken();
             <span class="text-left">How do I register?</span>
             <i class="bi text-accent-blue text-lg shrink-0 transition-transform duration-300" :class="open === 1 ? 'bi-chevron-up rotate-0' : 'bi-chevron-down'"></i>
           </button>
-          <div x-show="open === 1" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="px-5 pb-4 text-gray-600 border-t border-gray-100 bg-gray-50/50">
-            Create your account first. After email verification, you will be directed to payment where you can upload your payment proof. Free Access requests do not require payment.
+          <div class="faq-panel" :class="open === 1 && 'is-open'">
+            <div class="faq-panel-inner">
+              <div class="px-5 pb-4 text-gray-600 border-t border-gray-100 bg-gray-50/50">
+                Create your account first. After email verification, you will be directed to payment where you can upload your payment proof. Free Access requests do not require payment.
+              </div>
+            </div>
           </div>
         </div>
         <div class="group/faq rounded-2xl border-2 border-gray-100 bg-white overflow-hidden shadow-sm transition-all duration-300 hover:border-accent-orange/50 hover:shadow-[0_8px_24px_-8px_rgba(245,158,11,0.2)]">
@@ -401,8 +399,12 @@ $loginModalCsrf = generateCSRFToken();
             <span class="text-left">Where can I see my status?</span>
             <i class="bi text-accent-orange text-lg shrink-0 transition-transform duration-300" :class="open === 2 ? 'bi-chevron-up rotate-0' : 'bi-chevron-down'"></i>
           </button>
-          <div x-show="open === 2" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="px-5 pb-4 text-gray-600 border-t border-gray-100 bg-gray-50/50">
-            After login, your status is shown in the student dashboard. You will be redirected automatically when approved.
+          <div class="faq-panel" :class="open === 2 && 'is-open'">
+            <div class="faq-panel-inner">
+              <div class="px-5 pb-4 text-gray-600 border-t border-gray-100 bg-gray-50/50">
+                After login, your status is shown in the student dashboard. You will be redirected automatically when approved.
+              </div>
+            </div>
           </div>
         </div>
         <div class="group/faq rounded-2xl border-2 border-gray-100 bg-white overflow-hidden shadow-sm transition-all duration-300 hover:border-accent-blue/50 hover:shadow-[0_8px_24px_-8px_rgba(31,88,195,0.2)]">
@@ -410,8 +412,12 @@ $loginModalCsrf = generateCSRFToken();
             <span class="text-left">What files are accepted for proof?</span>
             <i class="bi text-accent-blue text-lg shrink-0 transition-transform duration-300" :class="open === 3 ? 'bi-chevron-up rotate-0' : 'bi-chevron-down'"></i>
           </button>
-          <div x-show="open === 3" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="px-5 pb-4 text-gray-600 border-t border-gray-100 bg-gray-50/50">
-          After email verification, you will be directed to the payment page to complete your enrollment. Accepted proof of payment formats include JPG, PNG, WEBP, and PDF, subject to upload limits.
+          <div class="faq-panel" :class="open === 3 && 'is-open'">
+            <div class="faq-panel-inner">
+              <div class="px-5 pb-4 text-gray-600 border-t border-gray-100 bg-gray-50/50">
+                After email verification, you will be directed to the payment page to complete your enrollment. Accepted proof of payment formats include JPG, PNG, WEBP, and PDF, subject to upload limits.
+              </div>
+            </div>
           </div>
         </div>
       </div>
