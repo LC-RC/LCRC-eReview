@@ -224,14 +224,14 @@ $loginModalCsrf = generateCSRFToken();
       </div>
       <div class="samples-carousel reveal-content reveal-delay-2">
         <div class="samples-stage">
-          <?php
-          $sample_videos = [
-            [
+        <?php
+        $sample_videos = [
+          [
               'code' => 'FAR',
               'title' => 'Financial Accounting & Reporting',
               'desc' => 'Discover a comprehensive Financial Accounting Reporting review program, featuring expert-led discussions, practical examples, and valuable insights to strengthen your accounting skills.',
-              'instructor' => 'Expert CPA Instructor',
-              'thumbnail' => 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&q=80',
+            'instructor' => 'Expert CPA Instructor',
+            'thumbnail' => 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&q=80',
               'tone' => 'orange',
             ],
             [
@@ -255,7 +255,7 @@ $loginModalCsrf = generateCSRFToken();
               'title' => 'Regulatory Framework for Business Transactions',
               'desc' => 'Strengthen your understanding of legal concepts, business transactions, and regulatory principles through simplified discussions and board exam-focused review.',
               'instructor' => 'Legal Review Specialist',
-              'thumbnail' => 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=600&q=80',
+            'thumbnail' => 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=600&q=80',
               'tone' => 'blue',
             ],
             [
@@ -273,9 +273,9 @@ $loginModalCsrf = generateCSRFToken();
               'instructor' => 'Certified Tax Specialist',
               'thumbnail' => 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&q=80',
               'tone' => 'blue',
-            ],
-          ];
-          foreach ($sample_videos as $i => $v):
+          ],
+        ];
+        foreach ($sample_videos as $i => $v):
           ?>
           <article
             class="sample-card tone-<?php echo h($v['tone']); ?> group/card"
@@ -287,11 +287,11 @@ $loginModalCsrf = generateCSRFToken();
               <a href="#packages" class="sample-card-play" aria-label="Watch <?php echo h($v['code']); ?> sample">
                 <span>
                   <i class="bi bi-play-fill"></i>
-                </span>
-              </a>
+              </span>
+            </a>
               <span class="sample-card-instructor"><?php echo h($v['instructor']); ?></span>
               <span class="sample-card-code"><?php echo h($v['code']); ?></span>
-            </div>
+          </div>
             <div class="sample-card-body">
               <h3><?php echo h($v['title']); ?></h3>
               <p><?php echo h($v['desc']); ?></p>
@@ -299,8 +299,8 @@ $loginModalCsrf = generateCSRFToken();
                 <span class="sample-card-cta-sheen"></span>
                 <i class="bi bi-play-circle"></i>
                 <span>Watch For Free</span>
-              </a>
-            </div>
+            </a>
+          </div>
           </article>
           <?php endforeach; ?>
         </div>
@@ -314,8 +314,8 @@ $loginModalCsrf = generateCSRFToken();
             :aria-selected="active === <?php echo (int) $i; ?>"
             aria-label="<?php echo h($v['code']); ?>"
           ></button>
-          <?php endforeach; ?>
-        </div>
+        <?php endforeach; ?>
+      </div>
       </div>
     </div>
   </section>
@@ -357,15 +357,15 @@ $loginModalCsrf = generateCSRFToken();
                 <div class="package-card-top">
                   <p class="package-card-months"><?php echo h($plan['name']); ?></p>
                   <p class="package-card-price"><?php echo h($plan['price']); ?></p>
-                </div>
+            </div>
                 <ul class="package-card-features">
-                  <?php foreach ($features_list as $item): ?>
+                <?php foreach ($features_list as $item): ?>
                     <li>
                       <i class="bi bi-check2-circle" aria-hidden="true"></i>
-                      <span><?php echo $item; ?></span>
-                    </li>
-                  <?php endforeach; ?>
-                </ul>
+                    <span><?php echo $item; ?></span>
+                  </li>
+                <?php endforeach; ?>
+              </ul>
                 <a href="registration" class="package-card-enroll">
                   <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
                   <span>Enroll</span>
@@ -451,7 +451,7 @@ $loginModalCsrf = generateCSRFToken();
           <div class="faq-panel" :class="open === 1 && 'is-open'">
             <div class="faq-panel-inner">
               <div class="px-5 pb-4 text-gray-600 border-t border-gray-100 bg-gray-50/50">
-                Create your account first. After email verification, you will be directed to payment where you can upload your payment proof. Free Access requests do not require payment.
+            Create your account first. After email verification, you will be directed to payment where you can upload your payment proof. Free Access requests do not require payment.
               </div>
             </div>
           </div>
@@ -464,7 +464,7 @@ $loginModalCsrf = generateCSRFToken();
           <div class="faq-panel" :class="open === 2 && 'is-open'">
             <div class="faq-panel-inner">
               <div class="px-5 pb-4 text-gray-600 border-t border-gray-100 bg-gray-50/50">
-                After login, your status is shown in the student dashboard. You will be redirected automatically when approved.
+            After login, your status is shown in the student dashboard. You will be redirected automatically when approved.
               </div>
             </div>
           </div>
@@ -521,13 +521,12 @@ $loginModalCsrf = generateCSRFToken();
             <p class="footer-contact-text mb-4">Empowering future CPAs through flexible review programs, comprehensive review handouts, and dedicated academic support.</p>
             <div class="footer-subscribe">
               <h2 class="footer-subscribe-title">Subscribe for latest updates</h2>
-              <form class="footer-subscribe-form" action="#" method="post" onsubmit="return false;">
-                <input type="email" placeholder="Enter your email address" class="footer-subscribe-input" aria-label="Email for newsletter">
+              <form class="footer-subscribe-form" action="#" method="post" novalidate>
+                <input type="email" name="newsletter_email" placeholder="Enter your email address" class="footer-subscribe-input" aria-label="Email for newsletter" autocomplete="email">
                 <button type="submit" class="footer-subscribe-btn">Subscribe</button>
               </form>
             </div>
           </div>
-          <!-- Column 2: Company -->
           <div>
             <h3 class="footer-heading">Company</h3>
             <ul class="space-y-2">
@@ -538,25 +537,24 @@ $loginModalCsrf = generateCSRFToken();
               <li><a href="#faqs" class="footer-link">FAQs</a></li>
             </ul>
           </div>
-          <!-- Column 3: Contact -->
           <div>
             <h3 class="footer-heading">Contact</h3>
             <div class="footer-contact-text space-y-2">
               <p>LCRC eReview · Philippines</p>
               <p><a href="mailto:contact@ereview.ph" class="footer-link">contact@ereview.ph</a></p>
-              <div>
-              <a href="https://www.facebook.com/LCRCLegacyCPAResourceCenter" target="_blank" aria-label="Facebook" class="footer-social-circle"><i class="bi bi-facebook"></i></a>
-              <a href="https://www.instagram.com/lcrc.elearning/" target="_blank" aria-label="Instagram" class="footer-social-circle"><i class="bi bi-instagram"></i></a>
-              <a href="https://www.youtube.com/@LegacyCPAResourceCenter" target="_blank" aria-label="YouTube" class="footer-social-circle"><i class="bi bi-youtube"></i></a>
+              <div class="footer-socials">
+                <a href="https://www.facebook.com/LCRCLegacyCPAResourceCenter" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="footer-social-circle"><i class="bi bi-facebook"></i></a>
+                <a href="https://www.instagram.com/lcrc.elearning/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="footer-social-circle is-gold"><i class="bi bi-instagram"></i></a>
+                <a href="https://www.youtube.com/@LegacyCPAResourceCenter" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="footer-social-circle"><i class="bi bi-youtube"></i></a>
+              </div>
               <p style="margin-top: 10px">Visit and support our platform for CPA review programs!</p>
-            </div>
             </div>
           </div>
         </div>
       </div>
 
       <hr>
-      
+
       <!-- Bottom: Copyright -->
       <div class="footer-copy">
         <p>© Copyright <?php echo date('Y'); ?> LCRC eReview. All rights reserved. · Built for aspiring CPAs</p>
@@ -682,9 +680,9 @@ $loginModalCsrf = generateCSRFToken();
     <div class="chatbot-input shrink-0 p-5 border-t border-gray-100/80 bg-gradient-to-r from-white via-gray-50/50 to-white">
       <form @submit.prevent="send()" class="flex items-center gap-3">
         <div class="flex-1 relative group/input min-w-0">
-          <input type="text"
-                 x-model="input"
-                 :placeholder="plainLanguage ? 'Type your question in simple words...' : 'Type your message...'"
+          <input type="text" 
+                 x-model="input" 
+                 :placeholder="plainLanguage ? 'Type your question in simple words...' : 'Type your message...'" 
                  class="w-full h-16 px-5 rounded-2xl border-2 border-gray-200 bg-white text-[15px] focus:outline-none focus:ring-2 focus:ring-accent-orange/40 focus:border-accent-orange transition-all duration-200 placeholder:text-gray-400 group-hover/input:border-gray-300 shadow-sm"
                  maxlength="500"
                  autocomplete="off">
@@ -706,7 +704,7 @@ $loginModalCsrf = generateCSRFToken();
             <span style="height: 55%; animation-delay: 0.6s;"></span>
           </span>
         </button>
-        <button type="submit"
+        <button type="submit" 
                 class="group/send shrink-0 h-16 w-16 rounded-2xl text-white flex items-center justify-center shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300 relative overflow-hidden"
                 style="background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);">
           <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/30 to-white/0 translate-x-[-100%] group-hover/send:translate-x-[100%] transition-transform duration-700"></span>
@@ -725,7 +723,7 @@ $loginModalCsrf = generateCSRFToken();
           style="width: 3.85rem !important; height: 3.85rem !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important;">
     <!-- Sheen only (clipped inside button face) -->
     <span class="chatbot-btn-sheen" aria-hidden="true">
-      <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></span>
+    <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></span>
     </span>
     <!-- Icon -->
     <i class="bi icon relative z-10 transition-all duration-300" 
@@ -1139,18 +1137,44 @@ window.chatbot = function chatbot() {
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var section = document.querySelector('.cta-journey');
-  if (!section) return;
-  var spot = section.querySelector('.cta-journey-spot');
-  if (!spot) return;
-  section.addEventListener('mousemove', function (e) {
-    var r = section.getBoundingClientRect();
-    spot.style.setProperty('--spot-x', ((e.clientX - r.left) / r.width) * 100 + '%');
-    spot.style.setProperty('--spot-y', ((e.clientY - r.top) / r.height) * 100 + '%');
-    spot.classList.add('is-active');
-  });
-  section.addEventListener('mouseleave', function () {
-    spot.classList.remove('is-active');
-  });
+  if (section) {
+    var spot = section.querySelector('.cta-journey-spot');
+    if (spot) {
+      section.addEventListener('mousemove', function (e) {
+        var r = section.getBoundingClientRect();
+        spot.style.setProperty('--spot-x', ((e.clientX - r.left) / r.width) * 100 + '%');
+        spot.style.setProperty('--spot-y', ((e.clientY - r.top) / r.height) * 100 + '%');
+        spot.classList.add('is-active');
+      });
+      section.addEventListener('mouseleave', function () {
+        spot.classList.remove('is-active');
+      });
+    }
+  }
+
+  var subForm = document.querySelector('.footer-subscribe-form');
+  if (subForm) {
+    var subInput = subForm.querySelector('.footer-subscribe-input');
+    var emailOk = function (value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    };
+    var shakeForm = function () {
+      subForm.classList.remove('is-shake');
+      void subForm.offsetWidth;
+      subForm.classList.add('is-shake');
+    };
+    subForm.addEventListener('animationend', function () {
+      subForm.classList.remove('is-shake');
+    });
+    subForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = subInput ? String(subInput.value || '').trim() : '';
+      if (!email || !emailOk(email)) {
+        shakeForm();
+        if (subInput) subInput.focus();
+      }
+    });
+  }
 });
 </script>
 </body>
