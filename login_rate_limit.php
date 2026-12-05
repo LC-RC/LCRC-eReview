@@ -26,19 +26,23 @@ const LOGIN_CAPTCHA_AFTER_ATTEMPTS = 2;
  */
 function getLoginAttemptCount() {
     global $conn;
-    $ip = getLoginClientIp();
-    $windowStart = date('Y-m-d H:i:s', time() - LOGIN_RATE_LIMIT_WINDOW_SECONDS);
-    $stmt = @mysqli_prepare($conn, 'SELECT attempt_count FROM login_attempts WHERE ip_address = ? AND first_attempt_at >= ? LIMIT 1');
-    if (!$stmt) return 0;
-    mysqli_stmt_bind_param($stmt, 'ss', $ip, $windowStart);
-    if (!@mysqli_stmt_execute($stmt)) {
+    try {
+        $ip = getLoginClientIp();
+        $windowStart = date('Y-m-d H:i:s', time() - LOGIN_RATE_LIMIT_WINDOW_SECONDS);
+        $stmt = @mysqli_prepare($conn, 'SELECT attempt_count FROM login_attempts WHERE ip_address = ? AND first_attempt_at >= ? LIMIT 1');
+        if (!$stmt) return 0;
+        mysqli_stmt_bind_param($stmt, 'ss', $ip, $windowStart);
+        if (!@mysqli_stmt_execute($stmt)) {
+            mysqli_stmt_close($stmt);
+            return 0;
+        }
+        $result = mysqli_stmt_get_result($stmt);
+        $row = $result ? mysqli_fetch_assoc($result) : null;
         mysqli_stmt_close($stmt);
+        return $row ? (int) $row['attempt_count'] : 0;
+    } catch (Throwable $e) {
         return 0;
     }
-    $result = mysqli_stmt_get_result($stmt);
-    $row = $result ? mysqli_fetch_assoc($result) : null;
-    mysqli_stmt_close($stmt);
-    return $row ? (int) $row['attempt_count'] : 0;
 }
 
 /**
@@ -89,13 +93,17 @@ function login_rate_limit_normalize_locked_until(int $lockedUntilTs, bool $persi
     }
     if ($persist) {
         global $conn;
-        $ip = getLoginClientIp();
-        $lockoutEnd = date('Y-m-d H:i:s', $maxUntil);
-        $stmt = @mysqli_prepare($conn, 'UPDATE login_attempts SET locked_until = ? WHERE ip_address = ? LIMIT 1');
-        if ($stmt) {
-            mysqli_stmt_bind_param($stmt, 'ss', $lockoutEnd, $ip);
-            @mysqli_stmt_execute($stmt);
-            mysqli_stmt_close($stmt);
+        try {
+            $ip = getLoginClientIp();
+            $lockoutEnd = date('Y-m-d H:i:s', $maxUntil);
+            $stmt = @mysqli_prepare($conn, 'UPDATE login_attempts SET locked_until = ? WHERE ip_address = ? LIMIT 1');
+            if ($stmt) {
+                mysqli_stmt_bind_param($stmt, 'ss', $lockoutEnd, $ip);
+                @mysqli_stmt_execute($stmt);
+                mysqli_stmt_close($stmt);
+            }
+        } catch (Throwable $e) {
+            // keep in-memory cap even if table is missing
         }
     }
     return $maxUntil;
@@ -106,36 +114,40 @@ function login_rate_limit_normalize_locked_until(int $lockedUntilTs, bool $persi
  */
 function isLoginRateLimited() {
     global $conn;
-    $ip = getLoginClientIp();
-    $ip = mysqli_real_escape_string($conn, $ip);
+    try {
+        $ip = getLoginClientIp();
+        $ip = mysqli_real_escape_string($conn, $ip);
 
-    $sql = "SELECT attempt_count, first_attempt_at, locked_until FROM login_attempts WHERE ip_address = ? LIMIT 1";
-    $stmt = @mysqli_prepare($conn, $sql);
-    if (!$stmt) {
-        return [false, null];
-    }
-    mysqli_stmt_bind_param($stmt, 's', $ip);
-    if (!@mysqli_stmt_execute($stmt)) {
+        $sql = "SELECT attempt_count, first_attempt_at, locked_until FROM login_attempts WHERE ip_address = ? LIMIT 1";
+        $stmt = @mysqli_prepare($conn, $sql);
+        if (!$stmt) {
+            return [false, null];
+        }
+        mysqli_stmt_bind_param($stmt, 's', $ip);
+        if (!@mysqli_stmt_execute($stmt)) {
+            mysqli_stmt_close($stmt);
+            return [false, null];
+        }
+        $result = mysqli_stmt_get_result($stmt);
+        $row = $result ? mysqli_fetch_assoc($result) : null;
         mysqli_stmt_close($stmt);
+
+        if (!$row) {
+            return [false, null];
+        }
+
+        $now = time();
+        $lockedUntil = $row['locked_until'] ? strtotime($row['locked_until']) : null;
+
+        if ($lockedUntil !== null && $lockedUntil > $now) {
+            $lockedUntil = login_rate_limit_normalize_locked_until((int) $lockedUntil, true);
+            return [true, $lockedUntil];
+        }
+
+        return [false, null];
+    } catch (Throwable $e) {
         return [false, null];
     }
-    $result = mysqli_stmt_get_result($stmt);
-    $row = $result ? mysqli_fetch_assoc($result) : null;
-    mysqli_stmt_close($stmt);
-
-    if (!$row) {
-        return [false, null];
-    }
-
-    $now = time();
-    $lockedUntil = $row['locked_until'] ? strtotime($row['locked_until']) : null;
-
-    if ($lockedUntil !== null && $lockedUntil > $now) {
-        $lockedUntil = login_rate_limit_normalize_locked_until((int) $lockedUntil, true);
-        return [true, $lockedUntil];
-    }
-
-    return [false, null];
 }
 
 /**
@@ -144,60 +156,62 @@ function isLoginRateLimited() {
  */
 function recordFailedLoginAttempt() {
     global $conn;
-    $ip = getLoginClientIp();
-    $ipEsc = mysqli_real_escape_string($conn, $ip);
-    $now = date('Y-m-d H:i:s');
-    $windowStart = date('Y-m-d H:i:s', time() - LOGIN_RATE_LIMIT_WINDOW_SECONDS);
-    $lockoutEnd = date('Y-m-d H:i:s', time() + LOGIN_RATE_LIMIT_LOCKOUT_SECONDS);
+    try {
+        $ip = getLoginClientIp();
+        $now = date('Y-m-d H:i:s');
+        $lockoutEnd = date('Y-m-d H:i:s', time() + LOGIN_RATE_LIMIT_LOCKOUT_SECONDS);
 
-    $sql = "SELECT id, attempt_count, first_attempt_at FROM login_attempts WHERE ip_address = ? LIMIT 1";
-    $stmt = @mysqli_prepare($conn, $sql);
-    if (!$stmt) {
-        return null;
-    }
-    mysqli_stmt_bind_param($stmt, 's', $ip);
-    if (!@mysqli_stmt_execute($stmt)) {
-        mysqli_stmt_close($stmt);
-        return null;
-    }
-    $result = mysqli_stmt_get_result($stmt);
-    $row = $result ? mysqli_fetch_assoc($result) : null;
-    mysqli_stmt_close($stmt);
-
-    if (!$row) {
-        $count = 1;
-        $lockedUntil = $count >= LOGIN_RATE_LIMIT_MAX_ATTEMPTS ? $lockoutEnd : null;
-        $ins = @mysqli_prepare($conn, "INSERT INTO login_attempts (ip_address, attempt_count, first_attempt_at, locked_until) VALUES (?, 1, ?, ?)");
-        if ($ins) {
-            mysqli_stmt_bind_param($ins, 'sss', $ip, $now, $lockedUntil);
-            @mysqli_stmt_execute($ins);
-            mysqli_stmt_close($ins);
+        $sql = "SELECT id, attempt_count, first_attempt_at FROM login_attempts WHERE ip_address = ? LIMIT 1";
+        $stmt = @mysqli_prepare($conn, $sql);
+        if (!$stmt) {
+            return null;
         }
-        return $lockedUntil ? strtotime($lockedUntil) : null;
-    }
+        mysqli_stmt_bind_param($stmt, 's', $ip);
+        if (!@mysqli_stmt_execute($stmt)) {
+            mysqli_stmt_close($stmt);
+            return null;
+        }
+        $result = mysqli_stmt_get_result($stmt);
+        $row = $result ? mysqli_fetch_assoc($result) : null;
+        mysqli_stmt_close($stmt);
 
-    $firstAttempt = strtotime($row['first_attempt_at']);
-    if ($firstAttempt < time() - LOGIN_RATE_LIMIT_WINDOW_SECONDS) {
-        $count = 1;
+        if (!$row) {
+            $count = 1;
+            $lockedUntil = $count >= LOGIN_RATE_LIMIT_MAX_ATTEMPTS ? $lockoutEnd : null;
+            $ins = @mysqli_prepare($conn, "INSERT INTO login_attempts (ip_address, attempt_count, first_attempt_at, locked_until) VALUES (?, 1, ?, ?)");
+            if ($ins) {
+                mysqli_stmt_bind_param($ins, 'sss', $ip, $now, $lockedUntil);
+                @mysqli_stmt_execute($ins);
+                mysqli_stmt_close($ins);
+            }
+            return $lockedUntil ? strtotime($lockedUntil) : null;
+        }
+
+        $firstAttempt = strtotime($row['first_attempt_at']);
+        if ($firstAttempt < time() - LOGIN_RATE_LIMIT_WINDOW_SECONDS) {
+            $count = 1;
+            $lockedUntil = $count >= LOGIN_RATE_LIMIT_MAX_ATTEMPTS ? $lockoutEnd : null;
+            $stmt = @mysqli_prepare($conn, "UPDATE login_attempts SET attempt_count = 1, first_attempt_at = ?, locked_until = ? WHERE ip_address = ?");
+            if ($stmt) {
+                mysqli_stmt_bind_param($stmt, 'sss', $now, $lockedUntil, $ip);
+                @mysqli_stmt_execute($stmt);
+                mysqli_stmt_close($stmt);
+            }
+            return $lockedUntil ? strtotime($lockedUntil) : null;
+        }
+
+        $count = (int) $row['attempt_count'] + 1;
         $lockedUntil = $count >= LOGIN_RATE_LIMIT_MAX_ATTEMPTS ? $lockoutEnd : null;
-        $stmt = @mysqli_prepare($conn, "UPDATE login_attempts SET attempt_count = 1, first_attempt_at = ?, locked_until = ? WHERE ip_address = ?");
+        $stmt = @mysqli_prepare($conn, "UPDATE login_attempts SET attempt_count = ?, locked_until = ? WHERE ip_address = ?");
         if ($stmt) {
-            mysqli_stmt_bind_param($stmt, 'sss', $now, $lockedUntil, $ip);
+            mysqli_stmt_bind_param($stmt, 'iss', $count, $lockedUntil, $ip);
             @mysqli_stmt_execute($stmt);
             mysqli_stmt_close($stmt);
         }
-        return $lockedUntil ? strtotime($lockedUntil) : null;
+        return $lockedUntil ? login_rate_limit_normalize_locked_until(strtotime($lockedUntil), false) : null;
+    } catch (Throwable $e) {
+        return null;
     }
-
-    $count = (int) $row['attempt_count'] + 1;
-    $lockedUntil = $count >= LOGIN_RATE_LIMIT_MAX_ATTEMPTS ? $lockoutEnd : null;
-    $stmt = @mysqli_prepare($conn, "UPDATE login_attempts SET attempt_count = ?, locked_until = ? WHERE ip_address = ?");
-    if ($stmt) {
-        mysqli_stmt_bind_param($stmt, 'iss', $count, $lockedUntil, $ip);
-        @mysqli_stmt_execute($stmt);
-        mysqli_stmt_close($stmt);
-    }
-    return $lockedUntil ? login_rate_limit_normalize_locked_until(strtotime($lockedUntil), false) : null;
 }
 
 /**
@@ -205,11 +219,15 @@ function recordFailedLoginAttempt() {
  */
 function clearLoginAttempts() {
     global $conn;
-    $ip = getLoginClientIp();
-    $stmt = @mysqli_prepare($conn, "DELETE FROM login_attempts WHERE ip_address = ?");
-    if ($stmt) {
-        mysqli_stmt_bind_param($stmt, 's', $ip);
-        @mysqli_stmt_execute($stmt);
-        mysqli_stmt_close($stmt);
+    try {
+        $ip = getLoginClientIp();
+        $stmt = @mysqli_prepare($conn, "DELETE FROM login_attempts WHERE ip_address = ?");
+        if ($stmt) {
+            mysqli_stmt_bind_param($stmt, 's', $ip);
+            @mysqli_stmt_execute($stmt);
+            mysqli_stmt_close($stmt);
+        }
+    } catch (Throwable $e) {
+        return;
     }
 }
