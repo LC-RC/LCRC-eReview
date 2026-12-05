@@ -194,74 +194,134 @@ $loginModalCsrf = generateCSRFToken();
     </div>
   </section>
 
-  <!-- Free Sample Videos Section: content builds up when section scrolls into view -->
-  <section id="free-samples" class="scroll-reveal py-12 md:py-24 bg-white relative overflow-hidden">
+  <section
+    id="free-samples"
+    class="scroll-reveal py-12 md:py-24 bg-white relative overflow-hidden"
+    x-data="{
+      active: 0,
+      count: 6,
+      timer: null,
+      init() {
+        this.timer = setInterval(() => { this.active = (this.active + 1) % this.count; }, 4800);
+      },
+      role(index) {
+        const d = (index - this.active + this.count) % this.count;
+        if (d === 0) return 'center';
+        if (d === 1) return 'right';
+        if (d === this.count - 1) return 'left';
+        return 'hidden';
+      }
+    }"
+  >
     <div class="absolute top-0 right-0 w-48 h-48 sm:w-72 sm:h-72 md:w-96 md:h-96 bg-accent-orange/5 rounded-full blur-2xl sm:blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
     <div class="absolute bottom-0 left-0 w-44 h-44 sm:w-64 sm:h-80 md:w-80 md:h-80 bg-accent-blue/5 rounded-full blur-2xl sm:blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none"></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-      <div class="text-center mb-10 md:mb-12 reveal-content">
+      <div class="samples-header text-center reveal-content">
         <p class="text-accent-orange font-semibold text-sm uppercase tracking-wider mb-2">Free Samples</p>
         <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 text-center mb-4">Free Sample Videos</h2>
         <div class="w-20 h-1 bg-gradient-to-r from-accent-orange to-accent-blue mx-auto rounded-full mb-4"></div>
         <p class="text-gray-600 text-center max-w-2xl mx-auto text-base md:text-lg px-1">Experience our quality content with these free sample lectures. No registration required!</p>
       </div>
-      <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
-        <?php
-        $sample_videos = [
-          [
-            'title' => 'Sample Lecture: Financial Accounting',
-            'desc' => 'Get a preview of our comprehensive Financial Accounting course with expert instructors and real-world examples.',
-            'instructor' => 'Expert CPA Instructor',
-            'thumbnail' => 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&q=80',
-            'accent' => 'accent-orange',
-          ],
-          [
-            'title' => 'Sample Lecture: Taxation',
-            'desc' => 'Explore our Taxation review module with real-world examples, practice problems, and step-by-step solutions.',
-            'instructor' => 'Certified Tax Specialist',
-            'thumbnail' => 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=600&q=80',
-            'accent' => 'accent-blue',
-          ],
-          [
-            'title' => 'Sample Lecture: Auditing',
-            'desc' => 'Learn auditing principles with our engaging and easy-to-understand teaching style. Perfect for exam prep.',
-            'instructor' => 'CPA, MBA Instructor',
-            'thumbnail' => 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=600&q=80',
-            'accent' => 'accent-orange',
-          ],
-        ];
-        foreach ($sample_videos as $i => $v):
-          $delay = $i === 0 ? '0' : ($i === 1 ? '1' : '3');
-        ?>
-        <div class="reveal-content reveal-delay-<?php echo $delay; ?> group/card flex flex-col h-full rounded-2xl bg-white border-2 border-gray-100 overflow-hidden shadow-lg transition-all duration-400 <?php echo $v['accent'] === 'accent-orange' ? 'hover:border-accent-orange/50 hover:shadow-[0_20px_40px_-12px_rgba(245,158,11,0.25)]' : 'hover:border-accent-blue/50 hover:shadow-[0_20px_40px_-12px_rgba(31,88,195,0.25)]'; ?> hover:-translate-y-2 active:translate-y-0">
-          <!-- Video thumbnail with play overlay -->
-          <div class="relative aspect-video bg-gray-200 overflow-hidden">
-            <img src="<?php echo h($v['thumbnail']); ?>" alt="<?php echo h($v['title']); ?>" class="absolute inset-0 w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-500 ease-out" loading="lazy">
-            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent group-hover/card:from-black/40 transition-colors duration-400"></div>
-            <a href="#packages" class="absolute inset-0 flex items-center justify-center">
-              <span class="w-16 h-16 rounded-full bg-white/95 flex items-center justify-center shadow-xl group-hover/card:scale-125 transition-all duration-400 ease-out">
-                <i class="bi bi-play-fill text-3xl text-accent-orange ml-1 group-hover/card:scale-110 transition-transform duration-300"></i>
-              </span>
-            </a>
-            <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/60 text-white text-xs font-medium backdrop-blur-sm group-hover/card:bg-black/75 transition-colors duration-300"><?php echo h($v['instructor']); ?></span>
-          </div>
-          <div class="p-5 flex flex-col flex-1">
-            <h3 class="font-bold text-gray-900 text-lg mb-2 transition-colors duration-300 <?php echo $v['accent'] === 'accent-orange' ? 'group-hover/card:text-accent-orange' : 'group-hover/card:text-accent-blue'; ?>"><?php echo h($v['title']); ?></h3>
-            <p class="text-gray-600 text-sm leading-relaxed mb-4 group-hover/card:text-gray-700 transition-colors duration-300"><?php echo h($v['desc']); ?></p>
-            <a href="#packages" class="group/btn mt-auto self-start inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-white bg-gradient-to-r from-accent-orange to-accent-orange-light shadow-md transition-all duration-300 hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_12px_24px_-8px_rgba(245,158,11,0.5)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98] overflow-hidden relative">
-              <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-500"></span>
-              <i class="bi bi-play-circle text-lg relative z-10 group-hover/btn:scale-110 transition-transform duration-300"></i>
-              <span class="relative z-10">Watch For Free</span>
-            </a>
-          </div>
+      <div class="samples-carousel reveal-content reveal-delay-2">
+        <div class="samples-stage">
+          <?php
+          $sample_videos = [
+            [
+              'code' => 'FAR',
+              'title' => 'Financial Accounting & Reporting',
+              'desc' => 'Discover a comprehensive Financial Accounting Reporting review program, featuring expert-led discussions, practical examples, and valuable insights to strengthen your accounting skills.',
+              'instructor' => 'Expert CPA Instructor',
+              'thumbnail' => 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&q=80',
+              'tone' => 'orange',
+            ],
+            [
+              'code' => 'AUD',
+              'title' => 'Auditing',
+              'desc' => 'Master the fundamentals of auditing through clear, engaging lessons and practical explanations designed to simplify complex concepts and prepare you for the CPA board exam.',
+              'instructor' => 'CPA, MBA Instructor',
+              'thumbnail' => 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=600&q=80',
+              'tone' => 'blue',
+            ],
+            [
+              'code' => 'MS',
+              'title' => 'Management Services',
+              'desc' => 'Strengthen your MS skills with practical discussions and board exam-focused problem-solving.',
+              'instructor' => 'Expert CPA Instructor',
+              'thumbnail' => 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80',
+              'tone' => 'orange',
+            ],
+            [
+              'code' => 'RFBT',
+              'title' => 'Regulatory Framework for Business Transactions',
+              'desc' => 'Strengthen your understanding of legal concepts, business transactions, and regulatory principles through simplified discussions and board exam-focused review.',
+              'instructor' => 'Legal Review Specialist',
+              'thumbnail' => 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=600&q=80',
+              'tone' => 'blue',
+            ],
+            [
+              'code' => 'AFAR',
+              'title' => 'Advanced Financial Accounting & Reporting',
+              'desc' => 'Conquer challenging accounting problems with comprehensive discussions, step-by-step solutions, and intensive practice on advanced financial reporting topics.',
+              'instructor' => 'Expert CPA Instructor',
+              'thumbnail' => 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=80',
+              'tone' => 'orange',
+            ],
+            [
+              'code' => 'TAX',
+              'title' => 'Taxation',
+              'desc' => 'Build a strong foundation in taxation with clear discussions, practical applications, and board exam-focused problem-solving.',
+              'instructor' => 'Certified Tax Specialist',
+              'thumbnail' => 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&q=80',
+              'tone' => 'blue',
+            ],
+          ];
+          foreach ($sample_videos as $i => $v):
+          ?>
+          <article
+            class="sample-card tone-<?php echo h($v['tone']); ?> group/card"
+            :class="'is-' + role(<?php echo (int) $i; ?>)"
+          >
+            <div class="sample-card-media">
+              <img src="<?php echo h($v['thumbnail']); ?>" alt="<?php echo h($v['code'] . ' — ' . $v['title']); ?>" loading="lazy">
+              <div class="sample-card-media-shade"></div>
+              <a href="#packages" class="sample-card-play" aria-label="Watch <?php echo h($v['code']); ?> sample">
+                <span>
+                  <i class="bi bi-play-fill"></i>
+                </span>
+              </a>
+              <span class="sample-card-instructor"><?php echo h($v['instructor']); ?></span>
+              <span class="sample-card-code"><?php echo h($v['code']); ?></span>
+            </div>
+            <div class="sample-card-body">
+              <h3><?php echo h($v['title']); ?></h3>
+              <p><?php echo h($v['desc']); ?></p>
+              <a href="#packages" class="sample-card-cta group/btn">
+                <span class="sample-card-cta-sheen"></span>
+                <i class="bi bi-play-circle"></i>
+                <span>Watch For Free</span>
+              </a>
+            </div>
+          </article>
+          <?php endforeach; ?>
         </div>
-        <?php endforeach; ?>
+        <div class="samples-dots" role="tablist" aria-label="Sample subjects">
+          <?php foreach ($sample_videos as $i => $v): ?>
+          <button
+            type="button"
+            class="samples-dot"
+            :class="{ 'is-active': active === <?php echo (int) $i; ?> }"
+            @click="active = <?php echo (int) $i; ?>"
+            :aria-selected="active === <?php echo (int) $i; ?>"
+            aria-label="<?php echo h($v['code']); ?>"
+          ></button>
+          <?php endforeach; ?>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- Packages Section: content builds up when section scrolls into view; class stays so content never vanishes -->
-  <section id="packages" class="scroll-reveal py-12 md:py-24 bg-gray-50 relative overflow-hidden">
+  <section id="packages" class="scroll-reveal py-12 md:py-24 bg-gray-50 relative">
     <div class="absolute top-0 left-0 w-44 h-44 sm:w-64 sm:h-64 md:w-80 md:h-80 bg-accent-orange/5 rounded-full blur-2xl sm:blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
     <div class="absolute bottom-0 right-0 w-48 h-48 sm:w-72 sm:h-72 md:w-96 md:h-96 bg-accent-blue/5 rounded-full blur-2xl sm:blur-3xl translate-x-1/2 translate-y-1/2 pointer-events-none"></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -271,7 +331,7 @@ $loginModalCsrf = generateCSRFToken();
         <div class="w-20 h-1 bg-gradient-to-r from-accent-orange to-accent-blue mx-auto rounded-full mb-4"></div>
         <p class="text-gray-600 text-center max-w-xl mx-auto">Your CPA dream starts here!</p>
       </div>
-      <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
+      <div class="package-card-grid">
         <?php
         $plans = [
           ['name' => '6 MONTHS', 'price' => '₱2,000'],
@@ -288,27 +348,29 @@ $loginModalCsrf = generateCSRFToken();
         ];
         foreach ($plans as $i => $plan):
         ?>
-          <div class="package-card group/card<?php echo !empty($plan['badge']) ? ' is-featured' : ''; ?> reveal-content reveal-delay-<?php echo $i === 0 ? '0' : ($i === 1 ? '1' : '3'); ?>">
-            <?php if (!empty($plan['badge'])): ?>
-              <span class="package-card-badge"><?php echo h($plan['badge']); ?></span>
-            <?php endif; ?>
-            <div class="package-card-body">
-              <div class="package-card-top">
-                <p class="package-card-months"><?php echo h($plan['name']); ?></p>
-                <p class="package-card-price"><?php echo h($plan['price']); ?></p>
+          <div class="package-card-slot reveal-content reveal-delay-<?php echo $i === 0 ? '0' : ($i === 1 ? '1' : '3'); ?>">
+            <div class="package-card group/card<?php echo !empty($plan['badge']) ? ' is-featured' : ''; ?>">
+              <?php if (!empty($plan['badge'])): ?>
+                <span class="package-card-badge"><?php echo h($plan['badge']); ?></span>
+              <?php endif; ?>
+              <div class="package-card-body">
+                <div class="package-card-top">
+                  <p class="package-card-months"><?php echo h($plan['name']); ?></p>
+                  <p class="package-card-price"><?php echo h($plan['price']); ?></p>
+                </div>
+                <ul class="package-card-features">
+                  <?php foreach ($features_list as $item): ?>
+                    <li>
+                      <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                      <span><?php echo $item; ?></span>
+                    </li>
+                  <?php endforeach; ?>
+                </ul>
+                <a href="registration" class="package-card-enroll">
+                  <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                  <span>Enroll</span>
+                </a>
               </div>
-              <ul class="package-card-features">
-                <?php foreach ($features_list as $item): ?>
-                  <li>
-                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
-                    <span><?php echo $item; ?></span>
-                  </li>
-                <?php endforeach; ?>
-              </ul>
-              <a href="registration" class="package-card-enroll">
-                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
-                <span>Enroll</span>
-              </a>
             </div>
           </div>
         <?php endforeach; ?>
