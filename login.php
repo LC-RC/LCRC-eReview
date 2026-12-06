@@ -119,20 +119,11 @@ $errorTitles = [
     'session_failed' => 'Session error',
     'google_no_account' => 'No account found',
     'google_not_verified' => 'Email not verified',
-    'google_not_configured' => 'Google Sign-In not set up',
+    'google_not_configured' => 'Temporarily unavailable',
     'exam_session_active' => 'Exam in progress elsewhere',
 ];
 $errorModalTitle = $errorTitles[$errorType] ?? 'Incorrect credentials';
-$googleRedirectUri = '';
-if ($errorType === 'google_not_configured' || (strpos($error ?? '', 'Google') !== false && $errorType === 'invalid_credentials')) {
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $base = $scheme . '://' . $host . dirname($_SERVER['SCRIPT_NAME'] ?? '');
-    $base = str_replace('\\', '/', $base);
-    $googleRedirectUri = rtrim($base, '/') . '/google_callback';
-}
 if (isset($_SESSION['google_redirect_uri'])) {
-    $googleRedirectUri = $_SESSION['google_redirect_uri'];
     unset($_SESSION['google_redirect_uri']);
 }
 ?>
@@ -149,7 +140,10 @@ if (isset($_SESSION['google_redirect_uri'])) {
       <div class="login-frame8-layout">
         <div class="login-frame8-form-col login-card">
           <header class="login-frame8-header">
-            <a href="./" class="login-frame8-brand" aria-label="Back to LCRC eReview home"><span class="blue">LCRC</span> <span class="amber">eReview</span></a>
+            <a href="./" class="login-frame8-brand" aria-label="Back to LCRC eReview home">
+              <img src="image%20assets/lms-logo.png" alt="" class="login-frame8-brand-logo" width="40" height="40" loading="eager" decoding="async">
+              <span class="login-frame8-brand-text"><span class="blue">LCRC</span> <span class="amber">eReview</span></span>
+            </a>
           </header>
           <main class="login-frame8-main">
             <div class="login-frame8-stack">
@@ -267,23 +261,13 @@ if (isset($_SESSION['google_redirect_uri'])) {
           </main>
         </div>
 
-        <div class="login-frame8-detail-col">
-          <div class="login-frame8-blob login-frame8-blob-1" aria-hidden="true"></div>
-          <div class="login-frame8-blob login-frame8-blob-2" aria-hidden="true"></div>
-          <div class="login-frame8-blob login-frame8-blob-3" aria-hidden="true"></div>
-          <div class="login-frame8-bg-shape" aria-hidden="true">
-            <svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
-              <defs>
-                <linearGradient id="login-left-logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="rgba(191, 219, 254, 0.75)"/>
-                  <stop offset="100%" stop-color="rgba(96, 165, 250, 0.6)"/>
-                </linearGradient>
-              </defs>
-              <g fill="none" stroke="url(#login-left-logo-grad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path class="login-paper-body" d="M 12 8 L 12 88 L 68 88 L 68 28 L 42 28 L 42 8 Z"/>
-                <path class="login-paper-fold" d="M 42 8 L 42 28 L 68 28 Z"/>
-              </g>
-            </svg>
+        <div class="login-frame8-detail-col login-frame8-detail-paper">
+          <div class="login-warmup" aria-live="polite">
+            <p class="login-warmup-kicker">Board warm-up</p>
+            <p class="login-warmup-q">
+              <span id="login-warmup-text"></span><span class="login-warmup-caret" aria-hidden="true"></span>
+            </p>
+            <ul class="login-warmup-choices" id="login-warmup-choices" hidden></ul>
           </div>
           <footer class="login-frame8-footer">
             <img src="image%20assets/lcrc-logo-reg.png" alt="LCRC Review School &amp; Training Center" class="login-frame8-logo" width="140" height="36" loading="eager" decoding="async">
@@ -580,7 +564,9 @@ if (isset($_SESSION['google_redirect_uri'])) {
           errorMessage.textContent = normalizedMessage || defaultErrorMessage || 'The email or password you entered is incorrect. Please check your credentials and try again.';
         }
         if (errorHint) {
-          if (serverErrorType === 'google_no_account') {
+          if (serverErrorType === 'google_not_configured') {
+            errorHint.textContent = 'You can still sign in with your email and password while we finish maintenance.';
+          } else if (serverErrorType === 'google_no_account') {
             errorHint.innerHTML = 'Create an account with your email first, then you can <a href="google_auth" class="text-amber-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded">sign in with Google</a>. <a href="registration" class="text-amber-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded ml-1">Register here</a>.';
           } else if (serverErrorType === 'not_approved') {
             errorHint.textContent = 'An admin must approve your account before you can sign in. Please try again later or contact support.';
@@ -656,6 +642,197 @@ if (isset($_SESSION['google_redirect_uri'])) {
         updateCountdown();
         window.loginRateLimitTimer = setInterval(updateCountdown, 1000);
       }
+
+      // Right-column CPA warm-up typewriter
+      (function initLoginWarmup() {
+        var root = document.querySelector('.login-warmup');
+        var textEl = document.getElementById('login-warmup-text');
+        var caretEl = document.querySelector('.login-warmup-caret');
+        var choicesEl = document.getElementById('login-warmup-choices');
+        if (!root || !textEl || !choicesEl) return;
+
+        var items = [
+          {
+            q: 'An entity changes its inventory cost formula from FIFO to weighted average. How should this be accounted for?',
+            choices: [
+              'A. Prospective only',
+              'B. Retrospective restatement, unless impracticable',
+              'C. As a prior-period error',
+              'D. Through OCI only'
+            ],
+            answer: 1
+          },
+          {
+            qHtml: 'Using <span class="login-warmup-formula">BEP<sub>units</sub> = FC ÷ CM/unit</span>, if FC = ₱120,000 and CM/unit = ₱40, break-even units are:',
+            q: 'Using BEP(units) = FC / CM per unit, if FC = 120,000 and CM/unit = 40, break-even units are:',
+            choices: ['A. 2,400', 'B. 3,000', 'C. 4,800', 'D. 120,040'],
+            answer: 1
+          },
+          {
+            q: 'In an acquisition, contingent consideration classified as a liability later changes in fair value. Those changes are generally recognized in:',
+            choices: [
+              'A. Equity only',
+              'B. Profit or loss',
+              'C. Goodwill adjustment',
+              'D. OCI permanently'
+            ],
+            answer: 1
+          },
+          {
+            qHtml: 'Apply <span class="login-warmup-formula">CM ratio = CM ÷ Sales</span>. Sales ₱500,000 and variable costs ₱350,000. CM ratio is:',
+            q: 'Apply CM ratio = CM / Sales. Sales 500,000 and variable costs 350,000. CM ratio is:',
+            choices: ['A. 30%', 'B. 70%', 'C. 35%', 'D. 15%'],
+            answer: 0
+          },
+          {
+            q: 'After the audit report date but before issuance, management refuses to disclose a material subsequent event. The auditor should most likely:',
+            choices: [
+              'A. Ignore it if after report date',
+              'B. Issue an unmodified opinion anyway',
+              'C. Modify the opinion or withdraw',
+              'D. Dual-date without further action'
+            ],
+            answer: 2
+          },
+          {
+            qHtml: 'Using <span class="login-warmup-formula">ROI = Operating income ÷ Avg. assets</span>, income ₱90,000 and average assets ₱600,000 gives ROI of:',
+            q: 'Using ROI = Operating income / Average assets, income 90,000 and average assets 600,000 gives ROI of:',
+            choices: ['A. 6.7%', 'B. 15%', 'C. 66.7%', 'D. 9%'],
+            answer: 1
+          },
+          {
+            q: 'When the debtor loses the specific thing due without fault before delay, the obligation is:',
+            choices: [
+              'A. Converted to a generic obligation',
+              'B. Extinguished',
+              'C. Still demandable at cost',
+              'D. Converted to damages automatically'
+            ],
+            answer: 1
+          },
+          {
+            qHtml: 'For EOQ, <span class="login-warmup-formula">EOQ = √(2DS ÷ H)</span>. If D = 8,000, S = ₱50, H = ₱4, EOQ is closest to:',
+            q: 'For EOQ = sqrt(2DS / H). If D = 8,000, S = 50, H = 4, EOQ is closest to:',
+            choices: ['A. 200', 'B. 447', 'C. 632', 'D. 1,000'],
+            answer: 1
+          },
+          {
+            q: 'For a lessee under PFRS 16, which component is generally excluded from the lease liability at commencement?',
+            choices: [
+              'A. Fixed payments',
+              'B. In-substance fixed payments',
+              'C. Variable payments based solely on future sales',
+              'D. Residual value guarantees expected to be payable'
+            ],
+            answer: 2
+          },
+          {
+            qHtml: 'Current ratio = <span class="login-warmup-formula">CA ÷ CL</span>. CA ₱480,000 and CL ₱160,000. Current ratio is:',
+            q: 'Current ratio = CA / CL. CA 480,000 and CL 160,000. Current ratio is:',
+            choices: ['A. 0.33', 'B. 2.0', 'C. 3.0', 'D. 4.8'],
+            answer: 2
+          },
+          {
+            qHtml: 'Using <span class="login-warmup-formula">PV = FV ÷ (1 + r)<sup>n</sup></span>, which rises when the discount rate increases (other factors constant)?',
+            q: 'Using PV = FV / (1+r)^n, which rises when the discount rate increases (other factors constant)?',
+            choices: [
+              'A. Present value of a future sum',
+              'B. Discount factor',
+              'C. Interest component over the period',
+              'D. None of the cash flows'
+            ],
+            answer: 2
+          },
+          {
+            q: 'A material weakness differs from a significant deficiency primarily because a material weakness:',
+            choices: [
+              'A. Relates only to IT controls',
+              'B. Is a deficiency with reasonable possibility of material misstatement',
+              'C. Must involve fraud',
+              'D. Cannot be communicated to those charged with governance'
+            ],
+            answer: 1
+          }
+        ];
+
+        var index = 0;
+        var typingTimer = null;
+        var holdTimer = null;
+        var activeAnswer = -1;
+
+        function clearTimers() {
+          if (typingTimer) clearTimeout(typingTimer);
+          if (holdTimer) clearTimeout(holdTimer);
+          typingTimer = null;
+          holdTimer = null;
+        }
+
+        function typeText(full, i, done) {
+          textEl.textContent = full.slice(0, i);
+          if (i >= full.length) {
+            if (caretEl) caretEl.classList.add('is-paused');
+            done();
+            return;
+          }
+          if (caretEl) caretEl.classList.remove('is-paused');
+          var ch = full.charAt(i);
+          var delay = ch === ' ' ? 18 : (ch === ',' || ch === ';' ? 55 : 26 + Math.floor(Math.random() * 18));
+          typingTimer = setTimeout(function () { typeText(full, i + 1, done); }, delay);
+        }
+
+        function showChoices(item) {
+          activeAnswer = item.answer;
+          choicesEl.innerHTML = '';
+          item.choices.forEach(function (label, idx) {
+            var li = document.createElement('li');
+            li.style.animationDelay = (idx * 0.08) + 's';
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'login-warmup-choice-btn';
+            btn.setAttribute('data-choice-index', String(idx));
+            btn.innerHTML = '<span class="login-warmup-choice-label"></span><span class="login-warmup-choice-icon" aria-hidden="true"></span>';
+            btn.querySelector('.login-warmup-choice-label').textContent = label;
+            btn.addEventListener('click', function () {
+              var icon = btn.querySelector('.login-warmup-choice-icon');
+              btn.classList.remove('is-correct', 'is-wrong');
+              if (idx === activeAnswer) {
+                btn.classList.add('is-correct');
+                if (icon) icon.innerHTML = '<i class="bi bi-check-lg"></i>';
+              } else {
+                btn.classList.add('is-wrong');
+                if (icon) icon.innerHTML = '<i class="bi bi-x-lg"></i>';
+              }
+            });
+            li.appendChild(btn);
+            choicesEl.appendChild(li);
+          });
+          choicesEl.hidden = false;
+        }
+
+        function runItem(item) {
+          root.classList.remove('is-fading');
+          textEl.textContent = '';
+          choicesEl.hidden = true;
+          choicesEl.innerHTML = '';
+          activeAnswer = -1;
+          if (caretEl) caretEl.classList.remove('is-paused');
+
+          typeText(item.q, 0, function () {
+            if (item.qHtml) textEl.innerHTML = item.qHtml;
+            showChoices(item);
+            holdTimer = setTimeout(function () {
+              root.classList.add('is-fading');
+              holdTimer = setTimeout(function () {
+                index = (index + 1) % items.length;
+                runItem(items[index]);
+              }, 380);
+            }, 4200);
+          });
+        }
+
+        clearTimers();
+        runItem(items[0]);
+      })();
     });
   </script>
 </body>
