@@ -651,110 +651,153 @@ if (isset($_SESSION['google_redirect_uri'])) {
         var choicesEl = document.getElementById('login-warmup-choices');
         if (!root || !textEl || !choicesEl) return;
 
-        var items = [
+        var bank = [
           {
             q: 'An entity changes its inventory cost formula from FIFO to weighted average. How should this be accounted for?',
             choices: [
-              'A. Prospective only',
-              'B. Retrospective restatement, unless impracticable',
-              'C. As a prior-period error',
-              'D. Through OCI only'
+              'Prospective only',
+              'Retrospective restatement, unless impracticable',
+              'As a prior-period error',
+              'Through OCI only'
             ],
             answer: 1
           },
           {
             qHtml: 'Using <span class="login-warmup-formula">BEP<sub>units</sub> = FC ÷ CM/unit</span>, if FC = ₱120,000 and CM/unit = ₱40, break-even units are:',
             q: 'Using BEP(units) = FC / CM per unit, if FC = 120,000 and CM/unit = 40, break-even units are:',
-            choices: ['A. 2,400', 'B. 3,000', 'C. 4,800', 'D. 120,040'],
+            choices: ['2,400', '3,000', '4,800', '120,040'],
             answer: 1
           },
           {
             q: 'In an acquisition, contingent consideration classified as a liability later changes in fair value. Those changes are generally recognized in:',
             choices: [
-              'A. Equity only',
-              'B. Profit or loss',
-              'C. Goodwill adjustment',
-              'D. OCI permanently'
+              'Equity only',
+              'Profit or loss',
+              'Goodwill adjustment',
+              'OCI permanently'
             ],
             answer: 1
           },
           {
             qHtml: 'Apply <span class="login-warmup-formula">CM ratio = CM ÷ Sales</span>. Sales ₱500,000 and variable costs ₱350,000. CM ratio is:',
             q: 'Apply CM ratio = CM / Sales. Sales 500,000 and variable costs 350,000. CM ratio is:',
-            choices: ['A. 30%', 'B. 70%', 'C. 35%', 'D. 15%'],
+            choices: ['30%', '70%', '35%', '15%'],
             answer: 0
           },
           {
             q: 'After the audit report date but before issuance, management refuses to disclose a material subsequent event. The auditor should most likely:',
             choices: [
-              'A. Ignore it if after report date',
-              'B. Issue an unmodified opinion anyway',
-              'C. Modify the opinion or withdraw',
-              'D. Dual-date without further action'
+              'Ignore it if after report date',
+              'Issue an unmodified opinion anyway',
+              'Modify the opinion or withdraw',
+              'Dual-date without further action'
             ],
             answer: 2
           },
           {
             qHtml: 'Using <span class="login-warmup-formula">ROI = Operating income ÷ Avg. assets</span>, income ₱90,000 and average assets ₱600,000 gives ROI of:',
             q: 'Using ROI = Operating income / Average assets, income 90,000 and average assets 600,000 gives ROI of:',
-            choices: ['A. 6.7%', 'B. 15%', 'C. 66.7%', 'D. 9%'],
+            choices: ['6.7%', '15%', '66.7%', '9%'],
             answer: 1
           },
           {
             q: 'When the debtor loses the specific thing due without fault before delay, the obligation is:',
             choices: [
-              'A. Converted to a generic obligation',
-              'B. Extinguished',
-              'C. Still demandable at cost',
-              'D. Converted to damages automatically'
+              'Converted to a generic obligation',
+              'Extinguished',
+              'Still demandable at cost',
+              'Converted to damages automatically'
             ],
             answer: 1
           },
           {
             qHtml: 'For EOQ, <span class="login-warmup-formula">EOQ = √(2DS ÷ H)</span>. If D = 8,000, S = ₱50, H = ₱4, EOQ is closest to:',
             q: 'For EOQ = sqrt(2DS / H). If D = 8,000, S = 50, H = 4, EOQ is closest to:',
-            choices: ['A. 200', 'B. 447', 'C. 632', 'D. 1,000'],
+            choices: ['200', '447', '632', '1,000'],
             answer: 1
           },
           {
             q: 'For a lessee under PFRS 16, which component is generally excluded from the lease liability at commencement?',
             choices: [
-              'A. Fixed payments',
-              'B. In-substance fixed payments',
-              'C. Variable payments based solely on future sales',
-              'D. Residual value guarantees expected to be payable'
+              'Fixed payments',
+              'In-substance fixed payments',
+              'Variable payments based solely on future sales',
+              'Residual value guarantees expected to be payable'
             ],
             answer: 2
           },
           {
             qHtml: 'Current ratio = <span class="login-warmup-formula">CA ÷ CL</span>. CA ₱480,000 and CL ₱160,000. Current ratio is:',
             q: 'Current ratio = CA / CL. CA 480,000 and CL 160,000. Current ratio is:',
-            choices: ['A. 0.33', 'B. 2.0', 'C. 3.0', 'D. 4.8'],
+            choices: ['0.33', '2.0', '3.0', '4.8'],
             answer: 2
           },
           {
             qHtml: 'Using <span class="login-warmup-formula">PV = FV ÷ (1 + r)<sup>n</sup></span>, which rises when the discount rate increases (other factors constant)?',
             q: 'Using PV = FV / (1+r)^n, which rises when the discount rate increases (other factors constant)?',
             choices: [
-              'A. Present value of a future sum',
-              'B. Discount factor',
-              'C. Interest component over the period',
-              'D. None of the cash flows'
+              'Present value of a future sum',
+              'Discount factor',
+              'Interest component over the period',
+              'None of the cash flows'
             ],
             answer: 2
           },
           {
             q: 'A material weakness differs from a significant deficiency primarily because a material weakness:',
             choices: [
-              'A. Relates only to IT controls',
-              'B. Is a deficiency with reasonable possibility of material misstatement',
-              'C. Must involve fraud',
-              'D. Cannot be communicated to those charged with governance'
+              'Relates only to IT controls',
+              'Is a deficiency with reasonable possibility of material misstatement',
+              'Must involve fraud',
+              'Cannot be communicated to those charged with governance'
             ],
             answer: 1
+          },
+          {
+            q: 'Under the Conceptual Framework, which qualitative characteristic is an enhancing characteristic rather than a fundamental one?',
+            choices: [
+              'Relevance',
+              'Faithful representation',
+              'Comparability',
+              'None—all three are fundamental'
+            ],
+            answer: 2
+          },
+          {
+            qHtml: 'Gross margin = <span class="login-warmup-formula">(Sales − COGS) ÷ Sales</span>. Sales ₱800,000 and COGS ₱520,000. Gross margin is:',
+            q: 'Gross margin = (Sales - COGS) / Sales. Sales 800,000 and COGS 520,000. Gross margin is:',
+            choices: ['35%', '65%', '28%', '52%'],
+            answer: 0
           }
         ];
 
+        function shuffleInPlace(arr) {
+          for (var i = arr.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = tmp;
+          }
+          return arr;
+        }
+
+        function prepareItem(raw) {
+          var letters = ['A', 'B', 'C', 'D'];
+          var choiceTexts = raw.choices.slice();
+          var correctText = choiceTexts[raw.answer];
+          shuffleInPlace(choiceTexts);
+          return {
+            q: raw.q,
+            qHtml: raw.qHtml,
+            choices: choiceTexts.map(function (text, idx) {
+              return letters[idx] + '. ' + text;
+            }),
+            answer: choiceTexts.indexOf(correctText)
+          };
+        }
+
+        // Shuffle bank, take up to 10, and reshuffle choice order per question.
+        var deck = shuffleInPlace(bank.slice()).slice(0, Math.min(10, bank.length)).map(prepareItem);
         var index = 0;
         var typingTimer = null;
         var holdTimer = null;
@@ -823,15 +866,15 @@ if (isset($_SESSION['google_redirect_uri'])) {
             holdTimer = setTimeout(function () {
               root.classList.add('is-fading');
               holdTimer = setTimeout(function () {
-                index = (index + 1) % items.length;
-                runItem(items[index]);
+                index = (index + 1) % deck.length;
+                runItem(deck[index]);
               }, 380);
             }, 4200);
           });
         }
 
         clearTimers();
-        runItem(items[0]);
+        runItem(deck[0]);
       })();
     });
   </script>

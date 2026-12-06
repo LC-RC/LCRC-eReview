@@ -153,11 +153,18 @@ $loginModalCsrf = generateCSRFToken();
           <p class="hero-lede text-base sm:text-xl text-gray-600 mb-8 sm:mb-10 max-w-xl leading-relaxed">
             Empowering future CPAs through flexible review programs, comprehensive review handouts, and dedicated academic support.
           </p>
-          <a href="#packages" class="group relative w-full sm:w-auto justify-center inline-flex items-center gap-3 px-7 py-3.5 sm:px-8 sm:py-4 rounded-full text-base sm:text-base font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange shadow-lg shadow-accent-orange/25 hover:shadow-xl hover:shadow-accent-orange/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 ease-out touch-manipulation">
-            <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></span>
-            <span class="relative z-10">View Packages</span>
-            <i class="bi bi-arrow-right text-lg relative z-10 group-hover:translate-x-1 transition-transform duration-300"></i>
-          </a>
+          <div class="hero-cta-row">
+            <a href="#packages" class="hero-cta-packages group relative inline-flex items-center justify-center gap-2.5 px-10 py-2.5 sm:px-12 sm:py-2.5 rounded-full text-sm sm:text-[0.9375rem] font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange shadow-lg shadow-accent-orange/25 hover:shadow-xl hover:shadow-accent-orange/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 ease-out touch-manipulation">
+              <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></span>
+              <span class="relative z-10">View Packages</span>
+              <i class="bi bi-arrow-right text-base relative z-10 group-hover:translate-x-1 transition-transform duration-300"></i>
+            </a>
+            <div class="hero-socials" aria-label="LCRC social media">
+              <a href="https://www.facebook.com/LCRCLegacyCPAResourceCenter" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="hero-social-circle is-fb"><i class="bi bi-facebook"></i></a>
+              <a href="https://www.instagram.com/lcrc.elearning/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="hero-social-circle is-ig"><i class="bi bi-instagram"></i></a>
+              <a href="https://www.youtube.com/@LegacyCPAResourceCenter" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="hero-social-circle is-yt"><i class="bi bi-youtube"></i></a>
+            </div>
+          </div>
           <?php if (isset($_SESSION['message']) && !isset($_SESSION['open_modal'])): ?>
             <div class="mt-8 p-4 rounded-2xl bg-green-50/90 border border-green-200/80 flex items-center gap-3 text-green-800 backdrop-blur-sm">
               <i class="bi bi-check-circle-fill text-green-500 text-xl"></i>
@@ -588,26 +595,17 @@ $loginModalCsrf = generateCSRFToken();
       <div class="relative flex-1 min-w-0">
         <h3 class="font-bold text-lg tracking-tight">LCRC Support</h3>
         <p class="text-sm mt-1 flex items-center gap-2" style="color: rgba(255,255,255,0.9);">
-          <span class="relative flex h-2.5 w-2.5 shrink-0">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background: #4ade80;"></span>
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5" style="background: #4ade80;"></span>
-          </span>
+          <span class="inline-flex rounded-full h-2.5 w-2.5 shrink-0" style="background: #4ade80;" aria-hidden="true"></span>
           Online • Ask about packages, registration & more
         </p>
       </div>
     </div>
 
     <!-- Messages Area -->
-    <div class="chatbot-messages flex-1 min-h-0 overflow-y-auto p-6 space-y-4 bg-gradient-to-b from-gray-50/80 via-white to-gray-50/50" x-ref="messagesEl">
+    <div class="chatbot-messages flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 space-y-4 bg-gradient-to-b from-gray-50/80 via-white to-gray-50/50" x-ref="messagesEl" style="-webkit-overflow-scrolling: touch;">
       <template x-for="(msg, i) in messages" :key="i">
         <div class="message-wrapper" 
-             :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'"
-             x-data="{ show: false }"
-             x-init="$nextTick(() => { setTimeout(() => show = true, i * 50) })"
-             x-show="show"
-             x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="opacity-0 translate-y-2"
-             x-transition:enter-end="opacity-100 translate-y-0">
+             :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
           <div :class="msg.role === 'user' 
             ? 'group/user max-w-[92%] sm:max-w-[85%] px-5 py-3 rounded-2xl rounded-br-md text-white text-[15px] shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all duration-200' 
             : 'group/bot max-w-[92%] sm:max-w-[85%] px-5 py-3 rounded-2xl rounded-bl-md bg-white border-2 border-gray-100 text-gray-800 text-[15px] shadow-md hover:shadow-lg hover:border-accent-blue/30 hover:scale-[1.01] transition-all duration-200'"
@@ -627,23 +625,13 @@ $loginModalCsrf = generateCSRFToken();
                 </template>
               </div>
             </template>
-            <template x-if="msg.role !== 'user' && msg.quick_replies && msg.quick_replies.length">
-              <div class="mt-2 flex flex-wrap gap-2">
-                <template x-for="(qr, qi) in msg.quick_replies" :key="`qr-${i}-${qi}`">
-                  <button type="button" @click="onAction(qr)"
-                          class="px-2.5 py-1.5 rounded-full text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-900 hover:bg-blue-100 transition">
-                    <span x-text="qr.label"></span>
-                  </button>
-                </template>
-              </div>
-            </template>
-            <template x-if="msg.role !== 'user' && msg.actions && msg.actions.length">
+            <template x-if="msg.role !== 'user' && messageChips(msg).length">
               <div class="mt-3 flex flex-wrap gap-2">
-                <template x-for="(action, actionIdx) in msg.actions" :key="`action-${i}-${actionIdx}`">
+                <template x-for="(chip, chipIdx) in messageChips(msg)" :key="`chip-${i}-${chipIdx}`">
                   <button type="button"
-                          @click="onAction(action)"
+                          @click="onAction(chip)"
                           class="px-3 py-2 rounded-xl text-sm font-semibold border border-gray-200 bg-gray-50 hover:bg-gray-100 transition">
-                    <span x-text="action.label"></span>
+                    <span x-text="chip.label"></span>
                   </button>
                 </template>
               </div>
@@ -682,7 +670,7 @@ $loginModalCsrf = generateCSRFToken();
         <div class="flex-1 relative group/input min-w-0">
           <input type="text" 
                  x-model="input" 
-                 :placeholder="plainLanguage ? 'Type your question in simple words...' : 'Type your message...'" 
+                 placeholder="Type your question" 
                  class="w-full h-16 px-5 rounded-2xl border-2 border-gray-200 bg-white text-[15px] focus:outline-none focus:ring-2 focus:ring-accent-orange/40 focus:border-accent-orange transition-all duration-200 placeholder:text-gray-400 group-hover/input:border-gray-300 shadow-sm"
                  maxlength="500"
                  autocomplete="off">
@@ -765,15 +753,57 @@ window.chatbot = function chatbot() {
         this.recognition.onerror = () => { this.listening = false; };
         this.recognition.onend = () => { this.listening = false; };
       }
+      this.ensureWelcomeMessage();
       this.bootstrapChat();
       this.$watch('open', (isOpen) => {
         if (isOpen) {
-          this.scrollToBottom(300);
+          this.ensureWelcomeMessage();
+          this.scrollToBottom(80);
           this.postChatEvent('panel_open');
         } else {
           this.postChatEvent('panel_close');
         }
       });
+    },
+    ensureWelcomeMessage() {
+      if (this.messages.length > 0) return;
+      this.messages = [{
+        role: 'assistant',
+        text: "Hi! I'm LCRC Support. Ask about packages, registration, payments, videos, or account access.",
+        actions: [
+          { label: 'How much are the packages?', type: 'ask', value: 'How much are the packages?' },
+          { label: 'How do I register?', type: 'ask', value: 'How do I register for LCRC eReview?' },
+          { label: 'Are there free sample videos?', type: 'ask', value: 'Are there free sample videos I can watch?' },
+          { label: 'How does payment work?', type: 'ask', value: 'How does payment and enrollment work?' },
+          { label: 'FAQs', type: 'link', value: '#faqs' },
+          { label: 'Talk to Human', type: 'handoff', value: 'handoff' }
+        ],
+        quick_replies: []
+      }];
+    },
+    messageChips(msg) {
+      if (!msg || msg.role === 'user') return [];
+      const actions = Array.isArray(msg.actions) ? msg.actions : [];
+      const replies = Array.isArray(msg.quick_replies) ? msg.quick_replies : [];
+      const seen = {};
+      const out = [];
+      actions.concat(replies).forEach((chip) => {
+        if (!chip || !chip.label) return;
+        const key = String(chip.label).toLowerCase().replace(/\s+/g, ' ').trim();
+        // Merge near-duplicates (e.g. packages / register wording).
+        const soft = key
+          .replace(/view |see |compare /g, '')
+          .replace(/how (much|do i) (are the )?/, '')
+          .replace(/how to /, '')
+          .replace(/\?$/, '')
+          .trim();
+        const dedupeKey = soft.includes('package') ? 'package'
+          : (soft.includes('register') ? 'register' : key);
+        if (seen[dedupeKey]) return;
+        seen[dedupeKey] = true;
+        out.push(chip);
+      });
+      return out;
     },
     csatStorageKey() {
       return 'ereview_csat_done_' + (this.sessionId || 'none');
@@ -804,7 +834,33 @@ window.chatbot = function chatbot() {
       if (!extras || typeof extras !== 'object') return;
       if (Array.isArray(extras.cards)) msg.cards = extras.cards;
       if (Array.isArray(extras.quick_replies)) msg.quick_replies = extras.quick_replies;
-      if (extras.next_step) msg.next_step = extras.next_step;
+      // Skip greeting prompt copy like "Tap a quick question below..."
+      const step = String(extras.next_step || '');
+      if (step && !/tap a quick question/i.test(step)) {
+        msg.next_step = step;
+      } else {
+        msg.next_step = '';
+      }
+    },
+    attachExtrasToLastAssistant(quickActions, extras) {
+      let lastAssistantIdx = -1;
+      for (let i = this.messages.length - 1; i >= 0; i--) {
+        if (this.messages[i] && this.messages[i].role === 'assistant') {
+          lastAssistantIdx = i;
+          break;
+        }
+      }
+      if (lastAssistantIdx < 0) return;
+      const msg = this.messages[lastAssistantIdx];
+      if (!msg) return;
+      if (extras) this.mergeAssistantExtras(msg, extras);
+      if (Array.isArray(quickActions) && quickActions.length) {
+        msg.actions = quickActions;
+        msg.quick_replies = [];
+      } else if (Array.isArray(extras && extras.actions) && extras.actions.length) {
+        msg.actions = extras.actions;
+        msg.quick_replies = [];
+      }
     },
     async bootstrapChat() {
       try {
@@ -820,25 +876,23 @@ window.chatbot = function chatbot() {
             localStorage.setItem('ereview_chat_session', this.sessionId);
           }
           this.refreshCsatState();
-          this.messages = Array.isArray(data.messages) ? data.messages : [];
-          if (this.messages.length > 0 && Array.isArray(data.quick_actions)) {
-            const lastIdx = this.messages.length - 1;
-            this.messages[lastIdx].actions = data.quick_actions;
-          }
-          if (data.assistant_extras && this.messages.length > 0) {
-            const lastIdx = this.messages.length - 1;
-            if (this.messages[lastIdx].role === 'assistant') {
-              this.mergeAssistantExtras(this.messages[lastIdx], data.assistant_extras);
+          const loaded = Array.isArray(data.messages) ? data.messages : [];
+          this.messages = loaded.length ? loaded : [];
+          if (!this.messages.length) {
+            this.ensureWelcomeMessage();
+          } else {
+            const hasUserTurns = this.messages.some((m) => m && m.role === 'user');
+            // Greeting chips only on a fresh welcome; keep resumed agent/user history intact.
+            if (!hasUserTurns) {
+              this.attachExtrasToLastAssistant(data.quick_actions, data.assistant_extras);
             }
           }
           this.scrollToBottom(50);
+          return;
         }
+        this.ensureWelcomeMessage();
       } catch (err) {
-        this.messages = [{
-          role: 'assistant',
-          text: 'Support chat is temporarily unavailable. Please email contact@ereview.ph.',
-          actions: [{ label: 'Email Support', type: 'link', value: 'mailto:contact@ereview.ph' }]
-        }];
+        this.ensureWelcomeMessage();
       }
     },
     async submitCsat(rating) {
@@ -943,6 +997,13 @@ window.chatbot = function chatbot() {
       if (!action || !action.type) return;
       if (action.type === 'handoff') {
         this.requestHandoff();
+        return;
+      }
+      if (action.type === 'ask' || action.type === 'message') {
+        const text = String(action.value || action.label || '').trim();
+        if (!text) return;
+        this.input = text;
+        this.send();
         return;
       }
       if (action.type === 'link' && action.value) {
