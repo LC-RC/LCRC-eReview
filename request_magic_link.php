@@ -31,8 +31,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
   <?php require_once __DIR__ . '/includes/head_public.php'; ?>
   <?php require_once __DIR__ . '/includes/auth_theme_login_prototype.php'; ?>
+  <link rel="stylesheet" href="assets/css/auth-magic-link.css?v=<?php echo @filemtime(__DIR__ . '/assets/css/auth-magic-link.css') ?: time(); ?>">
 </head>
-<body class="auth-page login-prototype min-h-screen font-sans antialiased">
+<body class="auth-page login-prototype magic-link-page min-h-screen font-sans antialiased">
   <div class="animated-bg"></div>
   <div class="circuit-bg" aria-hidden="true"></div>
   <div class="login-bg-blob" aria-hidden="true"></div>
@@ -63,30 +64,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </svg>
     </div>
   </div>
-  <div class="auth-corner-decor" aria-hidden="true">
-    <span class="auth-corner-dot tl"></span><span class="auth-corner-dot tr blue"></span>
-    <span class="auth-corner-dot bl blue"></span><span class="auth-corner-dot br"></span>
-  </div>
-  <div class="login-page-layout min-h-screen flex flex-col relative z-10">
-    <div class="flex-1 flex items-center justify-center p-4">
-      <div class="login-card-wrap w-full max-w-[400px] mx-auto">
-        <div class="login-card">
-          <div class="flex flex-col items-center login-header">
-            <div class="login-logo-wrap flex items-center justify-center login-logo-hover">
-              <img src="image%20assets/lms-logo.png" alt="LCRC eReview" class="login-logo-img" width="120" height="48" loading="eager" decoding="async">
-            </div>
-            <span class="brand-text"><span class="blue">LCRC</span> <span class="amber">eReview</span></span>
-          </div>
 
-          <div class="text-center login-welcome">
-            <h1 class="text-xl font-bold tracking-tight">Email me a sign-in link</h1>
-            <p class="login-value-statement">Enter your email and we'll send you a one-time link to sign in-no password needed.</p>
+  <div class="magic-link-shell">
+    <main class="magic-link-main">
+      <div class="magic-link-card-wrap login-card-wrap">
+        <div class="magic-link-card login-card">
+          <a href="./" class="magic-link-brand" aria-label="Back to LCRC eReview home">
+            <img src="image%20assets/lms-logo.png" alt="" class="magic-link-brand-logo" width="40" height="40" loading="eager" decoding="async">
+            <span class="magic-link-brand-text"><span class="blue">LCRC</span> <span class="amber">eReview</span></span>
+          </a>
+
+          <div class="magic-link-welcome">
+            <h1 class="magic-link-title"><span class="blue">Email me a</span> <span class="amber">sign-in link</span></h1>
+            <p class="magic-link-subtitle">Enter your email and we&rsquo;ll send you a one-time link to sign in&mdash;no password needed.</p>
           </div>
 
           <?php if ($sent): ?>
-            <p class="auth-success-msg text-center mb-4">If an account exists for that address, we've sent a sign-in link. Check your email and use the link to sign in (valid for <?php echo MAGIC_LINK_EXPIRY_MINUTES; ?> minutes).</p>
-            <p class="text-center mt-4">
-              <a href="login" class="auth-back-link text-sm font-semibold">Back to login</a>
+            <p class="magic-link-success">If an account exists for that address, we&rsquo;ve sent a sign-in link. Check your email and use the link to sign in (valid for <?php echo MAGIC_LINK_EXPIRY_MINUTES; ?> minutes).</p>
+            <p class="magic-link-back">
+              <a href="login" class="auth-back-link">Back to login</a>
             </p>
           <?php else: ?>
             <?php if ($error): ?>
@@ -95,9 +91,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <span class="auth-alert-text"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></span>
               </div>
             <?php endif; ?>
-            <form method="POST" action="request_magic_link" class="space-y-4">
-              <div class="space-y-2">
-                <label for="magic-email" class="block text-sm font-medium">Email</label>
+            <form method="POST" action="request_magic_link" class="magic-link-form">
+              <div class="magic-link-field">
+                <label for="magic-email">Email</label>
                 <div class="relative">
                   <span class="auth-input-icon-wrap absolute left-0 top-0 bottom-0 flex items-center justify-center input-icon">
                     <i class="bi bi-envelope-fill text-lg" aria-hidden="true"></i>
@@ -108,24 +104,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     type="email"
                     required
                     autocomplete="email"
-                    placeholder="you@example.com"
+                    placeholder="Enter your email address"
                     class="auth-input w-full rounded-xl border pl-11 pr-4 py-3 text-sm"
                   >
                 </div>
               </div>
-              <button type="submit" class="auth-submit-btn btn-shine w-full">
+              <button type="submit" class="auth-submit-btn magic-link-submit btn-shine w-full">
                 Send sign-in link
               </button>
             </form>
-            <p class="mt-8 text-center subtext">
-              <a href="login" class="auth-back-link font-semibold">Back to login</a>
+            <p class="magic-link-back">
+              <a href="login" class="auth-back-link">Back to login</a>
             </p>
           <?php endif; ?>
         </div>
       </div>
-    </div>
-    <footer class="login-footer-copy text-center shrink-0">
-      © Copyright 2026 LCRC eReview. All rights reserved. · Built for aspiring CPAs
+    </main>
+
+    <footer class="magic-link-footer">
+      <img src="image%20assets/lcrc-logo-reg.png" alt="LCRC Review School &amp; Training Center" class="magic-link-footer-logo" width="140" height="36" loading="eager" decoding="async">
+      <p class="magic-link-footer-copy">© Copyright <?php echo date('Y'); ?> <strong>LCRC eReview</strong>. All rights reserved. · Built for aspiring CPAs</p>
     </footer>
   </div>
 </body>

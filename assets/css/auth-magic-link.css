@@ -1,0 +1,210 @@
+/* Email sign-in link page */
+body.magic-link-page {
+  margin: 0;
+  min-height: 100vh;
+}
+body.magic-link-page .auth-corner-decor,
+body.magic-link-page .auth-corner-dot {
+  display: none !important;
+}
+.magic-link-shell {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.magic-link-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  align-self: flex-start;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+.magic-link-brand:hover {
+  opacity: 0.85;
+}
+.magic-link-brand:focus-visible {
+  outline: 2px solid #1F58C3;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.magic-link-brand-logo {
+  width: 2.35rem;
+  height: 2.35rem;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 9999px;
+}
+.magic-link-brand-text .blue { color: #1F58C3; }
+.magic-link-brand-text .amber { color: #F59E0B; }
+.magic-link-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1.25rem 5.5rem;
+}
+body.magic-link-page .magic-link-card-wrap {
+  width: 100%;
+  max-width: 26rem;
+  margin: 0 auto;
+}
+body.magic-link-page .magic-link-card.login-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.15rem 1.75rem 1.75rem !important;
+}
+.magic-link-title {
+  margin: 0;
+  font-size: clamp(1.45rem, 3.5vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-align: center;
+}
+.magic-link-title .blue { color: #1F58C3; }
+.magic-link-title .amber { color: #F59E0B; }
+.magic-link-subtitle {
+  margin: 0.55rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #64748b;
+  text-align: center;
+  line-height: 1.45;
+}
+.magic-link-success {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #556274;
+  text-align: center;
+  line-height: 1.5;
+}
+.magic-link-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin: 0;
+}
+.magic-link-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.magic-link-field label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+body.magic-link-page .magic-link-card .auth-input {
+  min-height: 42px !important;
+  height: 42px !important;
+  padding: 10px 14px 10px 40px !important;
+  font-size: 0.875rem !important;
+  border-radius: 10px !important;
+  border: 1px solid #d1d5db !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+body.magic-link-page .magic-link-card .auth-input::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1;
+}
+body.magic-link-page .magic-link-card .auth-input:focus {
+  border-color: #F59E0B !important;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15) !important;
+}
+body.magic-link-page .magic-link-card .auth-submit-btn,
+body.magic-link-page .magic-link-card .magic-link-submit {
+  min-height: 42px !important;
+  height: 42px !important;
+  margin-top: 0.25rem !important;
+  padding: 0 18px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  font-size: 0.875rem !important;
+  font-weight: 700 !important;
+  color: #fff !important;
+  background: linear-gradient(to right, #F59E0B, #FCD34D) !important;
+  box-shadow: 0 4px 14px -4px rgba(245, 158, 11, 0.35) !important;
+}
+body.magic-link-page .magic-link-card .auth-submit-btn:hover:not(:disabled),
+body.magic-link-page .magic-link-card .magic-link-submit:hover:not(:disabled) {
+  background: linear-gradient(to right, #D97706, #F59E0B) !important;
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 22px -8px rgba(245, 158, 11, 0.45) !important;
+}
+.magic-link-back {
+  margin: 0.25rem 0 0;
+  text-align: center;
+}
+.magic-link-back a,
+body.magic-link-page .magic-link-card .auth-back-link {
+  color: #F59E0B !important;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.magic-link-back a:hover,
+body.magic-link-page .magic-link-card .auth-back-link:hover {
+  color: #D97706 !important;
+  text-decoration: underline;
+}
+.magic-link-footer {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: calc(100% - 3rem);
+}
+.magic-link-footer-logo {
+  height: 2rem;
+  width: auto;
+  max-width: 150px;
+  object-fit: contain;
+  object-position: right center;
+  display: block;
+  margin: 0 0 0.45rem auto;
+  filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.12));
+}
+.magic-link-footer-copy {
+  margin: 0;
+  font-size: 0.5625rem;
+  color: #94a3b8;
+  text-align: right;
+  line-height: 1.4;
+}
+.magic-link-footer-copy strong {
+  font-weight: 700;
+  color: #64748b;
+}
+body.magic-link-page .login-footer-copy {
+  display: none !important;
+}
+@media (max-width: 640px) {
+  .magic-link-brand {
+    font-size: 1.05rem;
+  }
+  .magic-link-brand-logo {
+    width: 2rem;
+    height: 2rem;
+  }
+  .magic-link-main {
+    padding: 1rem 1rem 5rem;
+  }
+  .magic-link-footer {
+    right: 1rem;
+    bottom: 0.75rem;
+  }
+}

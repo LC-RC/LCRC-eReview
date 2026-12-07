@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     ereview_chat_json_response(['ok' => false, 'error' => 'Method not allowed'], 405);
 }
 if (!ereview_chat_tables_ready($conn)) {
-    ereview_chat_json_response(['ok' => false, 'error' => 'Support chat is not initialized. Please run migration 015 first.'], 503);
+    ereview_chat_json_response(['ok' => false, 'error' => 'Support chat is not initialized. Run: php scripts/ensure_support_chat_schema.php'], 503);
 }
 
 $sessionId = (string)($_GET['session_id'] ?? '');
@@ -29,12 +29,13 @@ if (!$messages) {
     $messages = [['role' => 'assistant', 'text' => $welcome]];
 }
 
+$greetingChips = ereview_chat_starter_questions();
 $extras = ereview_chat_enrich_reply_ui(
     [
         'intent' => 'greeting',
         'cards' => [],
         'quick_replies' => [],
-        'actions' => ereview_chat_quick_actions('greeting'),
+        'actions' => $greetingChips,
     ],
     'greeting'
 );
@@ -43,6 +44,6 @@ ereview_chat_json_response([
     'ok' => true,
     'session_id' => (string)$session['session_id'],
     'messages' => $messages,
-    'quick_actions' => ereview_chat_quick_actions('general'),
+    'quick_actions' => $greetingChips,
     'assistant_extras' => $extras,
 ]);
