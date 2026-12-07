@@ -1794,7 +1794,7 @@ unset($_SESSION['error']);
     function regEnrollmentApp() {
       return {
         school: '',
-        enrollmentPath: '',
+        enrollmentPath: 'package',
         packageId: null,
         selectedLessons: {},
         freeAccessNote: '',
