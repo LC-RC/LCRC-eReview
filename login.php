@@ -136,21 +136,12 @@ $errorTitles = [
     'session_failed' => 'Session error',
     'google_no_account' => 'No account found',
     'google_not_verified' => 'Email not verified',
-    'google_not_configured' => 'Google Sign-In not set up',
+    'google_not_configured' => 'Temporarily unavailable',
     'exam_session_active' => 'Exam in progress elsewhere',
     'college_password_required' => 'College password required',
 ];
 $errorModalTitle = $errorTitles[$errorType] ?? 'Incorrect credentials';
-$googleRedirectUri = '';
-if ($errorType === 'google_not_configured' || (strpos($error ?? '', 'Google') !== false && $errorType === 'invalid_credentials')) {
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $base = $scheme . '://' . $host . dirname($_SERVER['SCRIPT_NAME'] ?? '');
-    $base = str_replace('\\', '/', $base);
-    $googleRedirectUri = rtrim($base, '/') . '/google_callback';
-}
 if (isset($_SESSION['google_redirect_uri'])) {
-    $googleRedirectUri = $_SESSION['google_redirect_uri'];
     unset($_SESSION['google_redirect_uri']);
 }
 ?>
@@ -159,183 +150,150 @@ if (isset($_SESSION['google_redirect_uri'])) {
 <head>
   <?php require_once __DIR__ . '/includes/head_public.php'; ?>
   <?php require_once __DIR__ . '/includes/auth_theme_light_glass.php'; ?>
+  <link rel="stylesheet" href="assets/css/auth-frame8-shell.css?v=<?php echo @filemtime(__DIR__ . '/assets/css/auth-frame8-shell.css') ?: time(); ?>">
 </head>
-<body class="auth-page login-prototype min-h-screen font-sans antialiased" data-login-error="<?php echo ($error && !$showRateLimitBlock) ? '1' : '0'; ?>" data-login-error-message="<?php echo ($error && !$showRateLimitBlock) ? h($error) : ''; ?>" data-login-error-title="<?php echo ($error && !$showRateLimitBlock) ? h($errorModalTitle) : ''; ?>" data-login-error-type="<?php echo ($error && !$showRateLimitBlock) ? h($errorType) : ''; ?>" data-rate-limit-until="<?php echo $showRateLimitBlock ? $rateLimitUntil : ''; ?>">
-  <div class="animated-bg"></div>
-  <div class="circuit-bg" aria-hidden="true"></div>
-  <div class="login-bg-blob" aria-hidden="true"></div>
-  <div class="login-cpa-visual" aria-hidden="true">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
-      <circle class="cpa-ring" cx="200" cy="200" r="80" stroke-dasharray="80 200" />
-      <circle class="cpa-ring" cx="1000" cy="600" r="100" stroke-dasharray="100 250" style="animation-delay: -2s" />
-      <path class="cpa-line" d="M0 400 Q300 350 600 380 T1200 360" />
-      <path class="cpa-line" d="M0 550 L400 500 L800 520 L1200 480" style="animation-delay: -8s" />
-    </svg>
-  </div>
-  <div class="login-cashflow-path" aria-hidden="true">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
-      <path class="path" d="M0 750 Q200 600 400 550 T800 350 T1200 100" stroke="rgba(245,158,11,0.35)" />
-    </svg>
-  </div>
-  <div class="login-bg-animation" aria-hidden="true">
-    <div class="login-bg-nodes absolute inset-0">
-      <span class="login-bg-node login-bg-node--blue" style="--x:12%;--y:18%;--delay:0s;--dur:22s"></span>
-      <span class="login-bg-node login-bg-node--blue" style="--x:88%;--y:22%;--delay:3s;--dur:25s"></span>
-      <span class="login-bg-node login-bg-node--blue" style="--x:25%;--y:75%;--delay:6s;--dur:24s"></span>
-      <span class="login-bg-node login-bg-node--blue" style="--x:75%;--y:80%;--delay:2s;--dur:26s"></span>
-      <span class="login-bg-node login-bg-node--gold" style="--x:8%;--y:55%;--delay:1s;--dur:28s"></span>
-      <span class="login-bg-node login-bg-node--gold" style="--x:92%;--y:45%;--delay:4s;--dur:23s"></span>
-      <span class="login-bg-node login-bg-node--gold" style="--x:50%;--y:12%;--delay:5s;--dur:27s"></span>
-      <span class="login-bg-node login-bg-node--white" style="--x:35%;--y:35%;--delay:2s;--dur:24s"></span>
-      <span class="login-bg-node login-bg-node--white" style="--x:65%;--y:60%;--delay:7s;--dur:22s"></span>
-    </div>
-    <div class="login-bg-lines">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
-        <path class="line line--blue" stroke-dasharray="120 80" d="M0 200 Q300 150 600 200 T1200 200" />
-        <path class="line line--blue" stroke-dasharray="100 60" d="M0 500 Q400 450 800 500 T1200 480" />
-        <path class="line line--gold" stroke-dasharray="80 100" d="M100 0 V800 M500 0 V800 M900 0 V800" />
-        <path class="line line--white" stroke-dasharray="150 100" d="M0 400 L1200 400 M0 600 L1200 600" />
-      </svg>
-    </div>
-  </div>
-  <div class="auth-corner-decor" aria-hidden="true">
-    <span class="auth-corner-dot tl"></span><span class="auth-corner-dot tr blue"></span>
-    <span class="auth-corner-dot bl blue"></span><span class="auth-corner-dot br"></span>
-  </div>
+<body class="auth-page login-prototype login-frame8 min-h-screen font-sans antialiased" data-login-error="<?php echo ($error && !$showRateLimitBlock) ? '1' : '0'; ?>" data-login-error-message="<?php echo ($error && !$showRateLimitBlock) ? h($error) : ''; ?>" data-login-error-title="<?php echo ($error && !$showRateLimitBlock) ? h($errorModalTitle) : ''; ?>" data-login-error-type="<?php echo ($error && !$showRateLimitBlock) ? h($errorType) : ''; ?>" data-rate-limit-until="<?php echo $showRateLimitBlock ? $rateLimitUntil : ''; ?>">
   <div class="login-page-layout relative z-10">
-    <div class="login-card-wrap w-full mx-auto">
-      <div class="login-card">
-        <div class="flex flex-col items-center login-piece login-piece-1 login-header">
-          <div class="login-logo-wrap flex items-center justify-center login-logo-hover">
-            <img src="image%20assets/lms-logo.png" alt="LCRC eReview" class="login-logo-img" width="160" height="62" loading="eager" decoding="async">
-          </div>
-          <span class="brand-text"><span class="blue">LCRC</span> <span class="amber">eReview</span></span>
+    <div class="login-card-wrap">
+      <div class="login-frame8-layout">
+        <div class="login-frame8-form-col login-card">
+          <header class="login-frame8-header">
+            <a href="./" class="login-frame8-brand" aria-label="Back to LCRC eReview home">
+              <img src="image%20assets/lms-logo.png" alt="" class="login-frame8-brand-logo" width="40" height="40" loading="eager" decoding="async">
+              <span class="login-frame8-brand-text"><span class="blue">LCRC</span> <span class="amber">eReview</span></span>
+            </a>
+          </header>
+          <main class="login-frame8-main">
+            <div class="login-frame8-stack">
+            <h1 class="login-frame8-title"><span class="blue">WELCOME</span> <span class="amber">BACK!</span></h1>
+            <p class="login-frame8-subtitle">Sign in to continue your CPA review journey.</p>
+
+            <?php if ($showRateLimitBlock): ?>
+            <div class="login-ratelimit-block login-piece login-piece-3" id="login-ratelimit-block" data-until="<?php echo (int) $rateLimitUntil; ?>">
+              <div class="login-ratelimit-block-icon-wrap">
+                <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+              </div>
+              <h2 class="login-ratelimit-block-title">Too many login attempts</h2>
+              <p class="login-ratelimit-block-desc">For your security, we've temporarily limited sign-in from this device. You can try again when the timer below reaches zero.</p>
+              <div class="login-ratelimit-countdown" id="login-ratelimit-countdown" role="timer" aria-live="polite">-</div>
+              <p class="mt-3 text-xs text-amber-700/80">Attempts are limited to <?php echo LOGIN_RATE_LIMIT_MAX_ATTEMPTS; ?> in <?php echo (int) (LOGIN_RATE_LIMIT_WINDOW_SECONDS / 60); ?> minutes. Lockout lasts <?php echo (int) (LOGIN_RATE_LIMIT_LOCKOUT_SECONDS / 60); ?> minutes.</p>
+              <p class="mt-2 text-xs"><a href="forgot_password" class="text-amber-600 hover:underline font-medium">Reset your password</a> to unlock sooner.</p>
+            </div>
+            <?php endif; ?>
+
+            <div class="login-form-wrap" id="login-form-wrap"<?php if ($showRateLimitBlock): ?> style="display: none;"<?php endif; ?>>
+              <form action="login_process" method="POST" class="login-form-fields" novalidate id="login-form"<?php if ($showRecaptcha): ?> data-recaptcha="1" data-recaptcha-key="<?php echo h($recaptchaSiteKey); ?>"<?php endif; ?>>
+                <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
+                <?php if ($showRecaptcha): ?>
+                <input type="hidden" name="g-recaptcha-response" id="g-recaptcha-response" value="">
+                <?php endif; ?>
+                <div class="login-field login-piece login-piece-4">
+                  <div class="relative float-label-wrap" id="login-email-wrap">
+                    <label for="login-email" class="float-label">Email Address</label>
+                    <span class="auth-input-icon-wrap absolute left-0 top-0 bottom-0 flex items-center justify-center input-icon" aria-hidden="true">
+                      <i class="bi bi-envelope-fill" style="color:#003865;-webkit-text-fill-color:#003865;opacity:1" aria-hidden="true"></i>
+                    </span>
+                    <input
+                      id="login-email"
+                      name="email"
+                      type="email"
+                      inputmode="email"
+                      autocomplete="email"
+                      required
+                      placeholder=" "
+                      class="auth-input"
+                      aria-describedby="email-error"
+                    >
+                  </div>
+                  <p id="email-error" class="login-field-error" role="alert" aria-live="polite"></p>
+                </div>
+
+                <div class="login-field login-piece login-piece-5">
+                  <div class="relative float-label-wrap auth-password-wrap" id="login-password-wrap">
+                    <label for="login-password" class="float-label">Password</label>
+                    <span class="auth-input-icon-wrap absolute left-0 top-0 bottom-0 flex items-center justify-center input-icon" aria-hidden="true">
+                      <i class="bi bi-lock-fill" style="color:#003865;-webkit-text-fill-color:#003865;opacity:1" aria-hidden="true"></i>
+                    </span>
+                    <input
+                      id="login-password"
+                      name="password"
+                      type="password"
+                      autocomplete="current-password"
+                      required
+                      placeholder=" "
+                      class="auth-input"
+                      aria-describedby="password-error"
+                    >
+                    <button
+                      type="button"
+                      id="toggle-password"
+                      class="auth-toggle-password"
+                      aria-label="Show password"
+                      aria-pressed="false"
+                      title="Show password"
+                    >
+                      <i id="toggle-password-icon" class="bi bi-eye-fill" style="color:#003865;-webkit-text-fill-color:#003865;opacity:1" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <p id="password-error" class="login-field-error" role="alert" aria-live="polite"></p>
+                </div>
+
+                <div class="login-forgot-row login-piece login-piece-5b">
+                  <a href="forgot_password" class="login-forgot-link">Forgot password?</a>
+                </div>
+
+                <button
+                  type="submit"
+                  name="login"
+                  id="login-submit"
+                  class="btn-shine login-piece login-piece-6 login-submit-gold"
+                  aria-label="Login"
+                >
+                  <span id="login-submit-spinner" class="login-submit-spinner hidden" aria-hidden="true"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></span>
+                  <span id="login-submit-text">LOGIN</span>
+                  <i id="login-submit-arrow" class="hidden" aria-hidden="true"></i>
+                </button>
+
+                <div class="flex items-center or-divider login-piece login-piece-7">
+                  <span class="h-px flex-1"></span>
+                  <span>OR</span>
+                  <span class="h-px flex-1"></span>
+                </div>
+
+                <div class="login-piece login-piece-8">
+                  <div class="login-social-actions">
+                    <a href="google_auth" class="login-google-btn" aria-label="Continue with Google">
+                      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" class="login-google-icon" aria-hidden="true">
+                      <span>Google</span>
+                    </a>
+                    <a href="request_magic_link" class="login-magic-btn" aria-label="Email me a sign-in link">
+                      <i class="bi bi-envelope-paper-fill" aria-hidden="true"></i>
+                      <span>Email</span>
+                    </a>
+                  </div>
+                </div>
+                <p class="login-frame8-signup">Don&rsquo;t have an account yet? <a href="registration">Sign up</a></p>
+              </form>
+            </div>
+            </div>
+          </main>
         </div>
 
-        <div class="text-center login-piece login-piece-2 login-welcome">
-          <h1>Welcome Back</h1>
-          <p class="login-value-statement">Sign in to continue your CPA review journey.</p>
-          <p class="subtext login-signup-line">Don&rsquo;t have an account yet? <a href="registration">Sign up</a></p>
-        </div>
-
-        <?php if ($showRateLimitBlock): ?>
-        <div class="login-ratelimit-block login-piece login-piece-3" id="login-ratelimit-block" data-until="<?php echo (int) $rateLimitUntil; ?>">
-          <div class="login-ratelimit-block-icon-wrap">
-            <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+        <div class="login-frame8-detail-col login-frame8-detail-paper">
+          <div class="login-warmup" aria-live="polite">
+            <p class="login-warmup-kicker">Board warm-up</p>
+            <p class="login-warmup-q">
+              <span id="login-warmup-text"></span><span class="login-warmup-caret" aria-hidden="true"></span>
+            </p>
+            <ul class="login-warmup-choices" id="login-warmup-choices" hidden></ul>
           </div>
-          <h2 class="login-ratelimit-block-title">Too many login attempts</h2>
-          <p class="login-ratelimit-block-desc">For your security, we've temporarily limited sign-in from this device. You can try again when the timer below reaches zero.</p>
-          <div class="login-ratelimit-countdown" id="login-ratelimit-countdown" role="timer" aria-live="polite">-</div>
-          <p class="mt-3 text-xs text-amber-700/80">Attempts are limited to <?php echo LOGIN_RATE_LIMIT_MAX_ATTEMPTS; ?> in <?php echo (int) (LOGIN_RATE_LIMIT_WINDOW_SECONDS / 60); ?> minutes. Lockout lasts <?php echo (int) (LOGIN_RATE_LIMIT_LOCKOUT_SECONDS / 60); ?> minutes.</p>
-          <p class="mt-2 text-xs"><a href="forgot_password" class="text-amber-600 hover:underline font-medium">Reset your password</a> to unlock sooner.</p>
-        </div>
-        <?php endif; ?>
-
-        <div class="login-form-wrap" id="login-form-wrap"<?php if ($showRateLimitBlock): ?> style="display: none;"<?php endif; ?>>
-        <form action="login_process" method="POST" class="login-form-fields" novalidate id="login-form"<?php if ($showRecaptcha): ?> data-recaptcha="1" data-recaptcha-key="<?php echo h($recaptchaSiteKey); ?>"<?php endif; ?>>
-          <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
-          <?php if ($showRecaptcha): ?>
-          <input type="hidden" name="g-recaptcha-response" id="g-recaptcha-response" value="">
-          <?php endif; ?>
-          <div class="login-field login-piece login-piece-4">
-            <div class="relative float-label-wrap" id="login-email-wrap">
-              <label for="login-email" class="float-label">Email Address</label>
-              <span class="auth-input-icon-wrap absolute left-0 top-0 bottom-0 flex items-center justify-center input-icon" aria-hidden="true">
-                <i class="bi bi-envelope-fill" style="color:#003865;-webkit-text-fill-color:#003865;opacity:1" aria-hidden="true"></i>
-              </span>
-              <input
-                id="login-email"
-                name="email"
-                type="email"
-                inputmode="email"
-                autocomplete="email"
-                required
-                placeholder=" "
-                class="auth-input"
-                aria-describedby="email-error"
-              >
-            </div>
-            <p id="email-error" class="login-field-error" role="alert" aria-live="polite"></p>
-          </div>
-
-          <div class="login-field login-piece login-piece-5">
-            <div class="relative float-label-wrap auth-password-wrap" id="login-password-wrap">
-              <label for="login-password" class="float-label">Password</label>
-              <span class="auth-input-icon-wrap absolute left-0 top-0 bottom-0 flex items-center justify-center input-icon" aria-hidden="true">
-                <i class="bi bi-lock-fill" style="color:#003865;-webkit-text-fill-color:#003865;opacity:1" aria-hidden="true"></i>
-              </span>
-              <input
-                id="login-password"
-                name="password"
-                type="password"
-                autocomplete="current-password"
-                required
-                placeholder=" "
-                class="auth-input"
-                aria-describedby="password-error"
-              >
-              <button
-                type="button"
-                id="toggle-password"
-                class="auth-toggle-password"
-                aria-label="Show password"
-                aria-pressed="false"
-                title="Show password"
-              >
-                <i id="toggle-password-icon" class="bi bi-eye-fill" style="color:#003865;-webkit-text-fill-color:#003865;opacity:1" aria-hidden="true"></i>
-              </button>
-            </div>
-            <p id="password-error" class="login-field-error" role="alert" aria-live="polite"></p>
-          </div>
-
-          <div class="login-meta-row login-piece login-piece-5b">
-            <div class="login-remember-row">
-              <input type="checkbox" id="login-remember" name="remember_me" value="1" class="login-remember-check" aria-describedby="login-remember-hint">
-              <label for="login-remember" class="login-remember-label cursor-pointer">
-                <span class="login-remember-title">Remember me</span>
-                <span id="login-remember-hint" class="sr-only">Stay signed in for 30 days on this device.</span>
-              </label>
-            </div>
-            <a href="forgot_password" class="login-forgot-link">Forgot password?</a>
-          </div>
-
-          <button
-            type="submit"
-            name="login"
-            id="login-submit"
-            class="btn-shine login-piece login-piece-6"
-            aria-label="Login"
-          >
-            <span id="login-submit-spinner" class="login-submit-spinner hidden" aria-hidden="true"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></span>
-            <span id="login-submit-text">Login</span>
-            <i id="login-submit-arrow" class="hidden" aria-hidden="true"></i>
-          </button>
-
-          <div class="flex items-center or-divider login-piece login-piece-7">
-            <span class="h-px flex-1"></span>
-            <span>OR</span>
-            <span class="h-px flex-1"></span>
-          </div>
-
-          <div class="login-piece login-piece-8">
-            <div class="login-social-actions">
-              <a href="google_auth" class="login-google-btn" aria-label="Continue with Google">
-                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" class="login-google-icon" aria-hidden="true">
-                <span>Google Sign-In</span>
-              </a>
-              <a href="request_magic_link" class="login-magic-btn" aria-label="Email me a sign-in link">
-                <i class="bi bi-envelope-paper-fill" aria-hidden="true"></i>
-                <span>Sign-in Link</span>
-              </a>
-            </div>
-          </div>
-        </form>
+          <footer class="login-frame8-footer">
+            <img src="image%20assets/lcrc-logo-reg.png" alt="LCRC Review School &amp; Training Center" class="login-frame8-logo" width="140" height="36" loading="eager" decoding="async">
+            <p class="login-frame8-footer-copy">© Copyright <?php echo date('Y'); ?> <strong>LCRC eReview</strong>. All rights reserved. Built for aspiring CPAs</p>
+          </footer>
         </div>
       </div>
     </div>
-    <footer class="login-footer-copy text-center">
-      © Copyright 2026 LCRC eReview. All rights reserved. · Built for aspiring CPAs
-    </footer>
   </div>
   <div id="login-loading" class="login-loading-backdrop" aria-hidden="true" hidden>
     <div class="login-loading-stack">
@@ -624,7 +582,9 @@ if (isset($_SESSION['google_redirect_uri'])) {
           errorMessage.textContent = normalizedMessage || defaultErrorMessage || 'The email or password you entered is incorrect. Please check your credentials and try again.';
         }
         if (errorHint) {
-          if (serverErrorType === 'google_no_account') {
+          if (serverErrorType === 'google_not_configured') {
+            errorHint.textContent = 'You can still sign in with your email and password while we finish maintenance.';
+          } else if (serverErrorType === 'google_no_account') {
             errorHint.innerHTML = 'Create an account with your email first, then you can <a href="google_auth" class="text-amber-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded">sign in with Google</a>. <a href="registration" class="text-amber-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded ml-1">Register here</a>.';
           } else if (serverErrorType === 'not_approved') {
             errorHint.textContent = 'An admin must approve your account before you can sign in. Please try again later or contact support.';
@@ -702,6 +662,240 @@ if (isset($_SESSION['google_redirect_uri'])) {
         updateCountdown();
         window.loginRateLimitTimer = setInterval(updateCountdown, 1000);
       }
+
+      // Right-column CPA warm-up typewriter
+      (function initLoginWarmup() {
+        var root = document.querySelector('.login-warmup');
+        var textEl = document.getElementById('login-warmup-text');
+        var caretEl = document.querySelector('.login-warmup-caret');
+        var choicesEl = document.getElementById('login-warmup-choices');
+        if (!root || !textEl || !choicesEl) return;
+
+        var bank = [
+          {
+            q: 'An entity changes its inventory cost formula from FIFO to weighted average. How should this be accounted for?',
+            choices: [
+              'Prospective only',
+              'Retrospective restatement, unless impracticable',
+              'As a prior-period error',
+              'Through OCI only'
+            ],
+            answer: 1
+          },
+          {
+            qHtml: 'Using <span class="login-warmup-formula">BEP<sub>units</sub> = FC ÷ CM/unit</span>, if FC = ₱120,000 and CM/unit = ₱40, break-even units are:',
+            q: 'Using BEP(units) = FC / CM per unit, if FC = 120,000 and CM/unit = 40, break-even units are:',
+            choices: ['2,400', '3,000', '4,800', '120,040'],
+            answer: 1
+          },
+          {
+            q: 'In an acquisition, contingent consideration classified as a liability later changes in fair value. Those changes are generally recognized in:',
+            choices: [
+              'Equity only',
+              'Profit or loss',
+              'Goodwill adjustment',
+              'OCI permanently'
+            ],
+            answer: 1
+          },
+          {
+            qHtml: 'Apply <span class="login-warmup-formula">CM ratio = CM ÷ Sales</span>. Sales ₱500,000 and variable costs ₱350,000. CM ratio is:',
+            q: 'Apply CM ratio = CM / Sales. Sales 500,000 and variable costs 350,000. CM ratio is:',
+            choices: ['30%', '70%', '35%', '15%'],
+            answer: 0
+          },
+          {
+            q: 'After the audit report date but before issuance, management refuses to disclose a material subsequent event. The auditor should most likely:',
+            choices: [
+              'Ignore it if after report date',
+              'Issue an unmodified opinion anyway',
+              'Modify the opinion or withdraw',
+              'Dual-date without further action'
+            ],
+            answer: 2
+          },
+          {
+            qHtml: 'Using <span class="login-warmup-formula">ROI = Operating income ÷ Avg. assets</span>, income ₱90,000 and average assets ₱600,000 gives ROI of:',
+            q: 'Using ROI = Operating income / Average assets, income 90,000 and average assets 600,000 gives ROI of:',
+            choices: ['6.7%', '15%', '66.7%', '9%'],
+            answer: 1
+          },
+          {
+            q: 'When the debtor loses the specific thing due without fault before delay, the obligation is:',
+            choices: [
+              'Converted to a generic obligation',
+              'Extinguished',
+              'Still demandable at cost',
+              'Converted to damages automatically'
+            ],
+            answer: 1
+          },
+          {
+            qHtml: 'For EOQ, <span class="login-warmup-formula">EOQ = √(2DS ÷ H)</span>. If D = 8,000, S = ₱50, H = ₱4, EOQ is closest to:',
+            q: 'For EOQ = sqrt(2DS / H). If D = 8,000, S = 50, H = 4, EOQ is closest to:',
+            choices: ['200', '447', '632', '1,000'],
+            answer: 1
+          },
+          {
+            q: 'For a lessee under PFRS 16, which component is generally excluded from the lease liability at commencement?',
+            choices: [
+              'Fixed payments',
+              'In-substance fixed payments',
+              'Variable payments based solely on future sales',
+              'Residual value guarantees expected to be payable'
+            ],
+            answer: 2
+          },
+          {
+            qHtml: 'Current ratio = <span class="login-warmup-formula">CA ÷ CL</span>. CA ₱480,000 and CL ₱160,000. Current ratio is:',
+            q: 'Current ratio = CA / CL. CA 480,000 and CL 160,000. Current ratio is:',
+            choices: ['0.33', '2.0', '3.0', '4.8'],
+            answer: 2
+          },
+          {
+            qHtml: 'Using <span class="login-warmup-formula">PV = FV ÷ (1 + r)<sup>n</sup></span>, which rises when the discount rate increases (other factors constant)?',
+            q: 'Using PV = FV / (1+r)^n, which rises when the discount rate increases (other factors constant)?',
+            choices: [
+              'Present value of a future sum',
+              'Discount factor',
+              'Interest component over the period',
+              'None of the cash flows'
+            ],
+            answer: 2
+          },
+          {
+            q: 'A material weakness differs from a significant deficiency primarily because a material weakness:',
+            choices: [
+              'Relates only to IT controls',
+              'Is a deficiency with reasonable possibility of material misstatement',
+              'Must involve fraud',
+              'Cannot be communicated to those charged with governance'
+            ],
+            answer: 1
+          },
+          {
+            q: 'Under the Conceptual Framework, which qualitative characteristic is an enhancing characteristic rather than a fundamental one?',
+            choices: [
+              'Relevance',
+              'Faithful representation',
+              'Comparability',
+              'None—all three are fundamental'
+            ],
+            answer: 2
+          },
+          {
+            qHtml: 'Gross margin = <span class="login-warmup-formula">(Sales − COGS) ÷ Sales</span>. Sales ₱800,000 and COGS ₱520,000. Gross margin is:',
+            q: 'Gross margin = (Sales - COGS) / Sales. Sales 800,000 and COGS 520,000. Gross margin is:',
+            choices: ['35%', '65%', '28%', '52%'],
+            answer: 0
+          }
+        ];
+
+        function shuffleInPlace(arr) {
+          for (var i = arr.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = tmp;
+          }
+          return arr;
+        }
+
+        function prepareItem(raw) {
+          var letters = ['A', 'B', 'C', 'D'];
+          var choiceTexts = raw.choices.slice();
+          var correctText = choiceTexts[raw.answer];
+          shuffleInPlace(choiceTexts);
+          return {
+            q: raw.q,
+            qHtml: raw.qHtml,
+            choices: choiceTexts.map(function (text, idx) {
+              return letters[idx] + '. ' + text;
+            }),
+            answer: choiceTexts.indexOf(correctText)
+          };
+        }
+
+        // Shuffle bank, take up to 10, and reshuffle choice order per question.
+        var deck = shuffleInPlace(bank.slice()).slice(0, Math.min(10, bank.length)).map(prepareItem);
+        var index = 0;
+        var typingTimer = null;
+        var holdTimer = null;
+        var activeAnswer = -1;
+
+        function clearTimers() {
+          if (typingTimer) clearTimeout(typingTimer);
+          if (holdTimer) clearTimeout(holdTimer);
+          typingTimer = null;
+          holdTimer = null;
+        }
+
+        function typeText(full, i, done) {
+          textEl.textContent = full.slice(0, i);
+          if (i >= full.length) {
+            if (caretEl) caretEl.classList.add('is-paused');
+            done();
+            return;
+          }
+          if (caretEl) caretEl.classList.remove('is-paused');
+          var ch = full.charAt(i);
+          var delay = ch === ' ' ? 18 : (ch === ',' || ch === ';' ? 55 : 26 + Math.floor(Math.random() * 18));
+          typingTimer = setTimeout(function () { typeText(full, i + 1, done); }, delay);
+        }
+
+        function showChoices(item) {
+          activeAnswer = item.answer;
+          choicesEl.innerHTML = '';
+          item.choices.forEach(function (label, idx) {
+            var li = document.createElement('li');
+            li.style.animationDelay = (idx * 0.08) + 's';
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'login-warmup-choice-btn';
+            btn.setAttribute('data-choice-index', String(idx));
+            btn.innerHTML = '<span class="login-warmup-choice-label"></span><span class="login-warmup-choice-icon" aria-hidden="true"></span>';
+            btn.querySelector('.login-warmup-choice-label').textContent = label;
+            btn.addEventListener('click', function () {
+              var icon = btn.querySelector('.login-warmup-choice-icon');
+              btn.classList.remove('is-correct', 'is-wrong');
+              if (idx === activeAnswer) {
+                btn.classList.add('is-correct');
+                if (icon) icon.innerHTML = '<i class="bi bi-check-lg"></i>';
+              } else {
+                btn.classList.add('is-wrong');
+                if (icon) icon.innerHTML = '<i class="bi bi-x-lg"></i>';
+              }
+            });
+            li.appendChild(btn);
+            choicesEl.appendChild(li);
+          });
+          choicesEl.hidden = false;
+        }
+
+        function runItem(item) {
+          root.classList.remove('is-fading');
+          textEl.textContent = '';
+          choicesEl.hidden = true;
+          choicesEl.innerHTML = '';
+          activeAnswer = -1;
+          if (caretEl) caretEl.classList.remove('is-paused');
+
+          typeText(item.q, 0, function () {
+            if (item.qHtml) textEl.innerHTML = item.qHtml;
+            showChoices(item);
+            holdTimer = setTimeout(function () {
+              root.classList.add('is-fading');
+              holdTimer = setTimeout(function () {
+                index = (index + 1) % deck.length;
+                runItem(deck[index]);
+              }, 380);
+            }, 4200);
+          });
+        }
+
+        clearTimers();
+        runItem(deck[0]);
+      })();
     });
   </script>
 </body>

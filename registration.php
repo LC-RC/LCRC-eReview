@@ -21,6 +21,7 @@ unset($_SESSION['error']);
 <html lang="en" class="scroll-smooth">
 <head>
   <?php require_once __DIR__ . '/includes/head_public.php'; ?>
+  <link rel="stylesheet" href="assets/css/auth-frame8-shell.css?v=<?php echo @filemtime(__DIR__ . '/assets/css/auth-frame8-shell.css') ?: time(); ?>">
   <style>
     /* === Modern light glass design tokens (registration) === */
     body.registration-prototype {
@@ -34,12 +35,12 @@ unset($_SESSION['error']);
       --reg-primary-hover: #2563eb;
       --reg-accent: #F59E0B;
       --reg-text: #0f172a;
-      --reg-text-label: #1e293b;
-      --reg-text-muted: #64748b;
+      --reg-text-label: #0f172a;
+      --reg-text-muted: #334155;
       --reg-radius: 0.85rem;
       --reg-radius-lg: 1.15rem;
       --reg-space: 1.5rem;
-      --reg-input-height: 2.875rem;
+      --reg-input-height: 2.625rem;
       --reg-shadow-glow: 0 24px 50px -28px rgba(31, 88, 195, 0.28);
     }
     /* === Frame 8: split-panel layout, scrollable form === */
@@ -59,184 +60,46 @@ unset($_SESSION['error']);
       width: 100%;
       min-height: 100vh;
     }
+    /* Decorative column — dotted paper + typewriter + rotating metrics/blurbs */
     .reg-frame8-left {
       flex: 0 0 50%;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2.5rem 3rem;
+      padding: 2.5rem 3rem 5.5rem;
       position: relative;
       overflow: hidden;
-      background:
-        radial-gradient(ellipse 90% 70% at 80% 10%, rgba(31, 88, 195, 0.16), transparent 50%),
-        radial-gradient(ellipse 70% 60% at 10% 90%, rgba(245, 158, 11, 0.12), transparent 50%),
-        linear-gradient(155deg, #dbeafe 0%, #e0e7ff 30%, #eff6ff 60%, #f8fafc 100%);
     }
-    .reg-frame8-left::before {
-      content: '';
-      position: absolute;
-      inset: -30%;
-      background:
-        radial-gradient(ellipse 80% 60% at 85% 10%, rgba(59, 130, 246, 0.2) 0%, transparent 45%),
-        radial-gradient(ellipse 70% 80% at 90% 55%, rgba(30, 64, 175, 0.1) 0%, transparent 50%),
-        radial-gradient(ellipse 60% 70% at 15% 85%, rgba(245, 158, 11, 0.1) 0%, transparent 45%);
-      animation: reg-left-glow-drift 20s ease-in-out infinite alternate;
-      pointer-events: none;
-      z-index: 0;
-    }
-    .reg-frame8-left::after {
-      content: '';
-      position: absolute;
-      top: -40%;
-      right: -30%;
-      width: 100%;
-      height: 100%;
-      background: radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.55) 0%, transparent 50%);
-      border-radius: 50%;
-      filter: blur(80px);
-      animation: reg-left-shine 25s ease-in-out infinite alternate;
-      pointer-events: none;
-      z-index: 0;
-    }
-    .reg-grok-blob {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(70px);
-      pointer-events: none;
-      z-index: 0;
-    }
-    .reg-grok-blob-1 {
-      width: 55%;
-      height: 55%;
-      top: 10%;
-      right: -15%;
-      background: radial-gradient(circle, rgba(71, 85, 105, 0.25) 0%, rgba(30, 41, 59, 0.1) 40%, transparent 70%);
-      animation: reg-grok-float-1 28s ease-in-out infinite;
-    }
-    .reg-grok-blob-2 {
-      width: 45%;
-      height: 45%;
-      bottom: 5%;
-      left: -10%;
-      background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, rgba(30, 64, 175, 0.04) 50%, transparent 70%);
-      animation: reg-grok-float-2 32s ease-in-out infinite;
-    }
-    .reg-grok-blob-3 {
-      width: 40%;
-      height: 40%;
-      top: 50%;
-      left: 20%;
-      background: radial-gradient(circle, rgba(148, 163, 184, 0.06) 0%, transparent 60%);
-      animation: reg-grok-float-3 24s ease-in-out infinite;
-    }
-    @keyframes reg-left-glow-drift {
-      0% { opacity: 0.9; transform: scale(1) translate(0, 0); }
-      100% { opacity: 1; transform: scale(1.1) translate(-3%, -2%); }
-    }
-    @keyframes reg-left-shine {
-      0% { opacity: 0.6; transform: translate(4%, 2%) scale(1); }
-      100% { opacity: 1; transform: translate(-4%, -4%) scale(1.08); }
-    }
-    @keyframes reg-grok-float-1 {
-      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.9; }
-      33% { transform: translate(-8%, 5%) scale(1.05); opacity: 1; }
-      66% { transform: translate(5%, -6%) scale(0.98); opacity: 0.85; }
-    }
-    @keyframes reg-grok-float-2 {
-      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.85; }
-      50% { transform: translate(6%, -8%) scale(1.08); opacity: 1; }
-    }
-    @keyframes reg-grok-float-3 {
-      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.8; }
-      50% { transform: translate(-5%, 4%) scale(1.06); opacity: 1; }
-    }
-    .reg-frame8-left-bg-shape {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 72%;
-      max-width: 420px;
-      pointer-events: none;
-      z-index: 0;
-      animation: reg-left-logo-float 45s ease-in-out infinite;
-    }
-    .reg-frame8-left-bg-shape .reg-left-logo-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      filter: drop-shadow(0 0 24px rgba(147, 197, 253, 0.12));
-    }
-    .reg-frame8-left-bg-shape .reg-left-logo-g {
-      animation: reg-left-logo-pulse 6s ease-in-out infinite;
-    }
-    .reg-frame8-left-bg-shape .reg-paper-body {
-      stroke-dasharray: 200;
-      stroke-dashoffset: 200;
-      animation: reg-paper-draw 10s ease-in-out infinite;
-    }
-    .reg-frame8-left-bg-shape .reg-paper-fold {
-      stroke-dasharray: 60;
-      stroke-dashoffset: 60;
-      animation: reg-paper-fold-draw 10s ease-in-out 0.3s infinite;
-    }
-    @keyframes reg-paper-draw {
-      0% { stroke-dashoffset: 200; }
-      25% { stroke-dashoffset: 0; }
-      75% { stroke-dashoffset: 0; }
-      100% { stroke-dashoffset: 200; }
-    }
-    @keyframes reg-paper-fold-draw {
-      0% { stroke-dashoffset: 60; }
-      25% { stroke-dashoffset: 0; }
-      75% { stroke-dashoffset: 0; }
-      100% { stroke-dashoffset: 60; }
-    }
-    @keyframes reg-left-logo-float {
-      0%, 100% { transform: translate(-50%, -50%) scale(0.98) rotate(0deg); opacity: 0.5; }
-      12.5%    { transform: translate(-75%, -65%) scale(1) rotate(-3deg); opacity: 0.52; }
-      25%      { transform: translate(-80%, -50%) scale(1.02) rotate(2deg); opacity: 0.55; }
-      37.5%    { transform: translate(-70%, -30%) scale(0.98) rotate(-2deg); opacity: 0.52; }
-      50%      { transform: translate(-50%, -45%) scale(1.04) rotate(1deg); opacity: 0.5; }
-      62.5%    { transform: translate(-25%, -35%) scale(1) rotate(-1deg); opacity: 0.52; }
-      75%      { transform: translate(-20%, -55%) scale(0.98) rotate(3deg); opacity: 0.55; }
-      87.5%    { transform: translate(-35%, -70%) scale(1.02) rotate(-2deg); opacity: 0.52; }
-    }
-    @keyframes reg-left-logo-pulse {
-      0%, 100% { opacity: 0.9; }
-      50% { opacity: 1; }
-    }
-    .reg-frame8-left .reg-frame8-hero {
+    .reg-offers {
       position: relative;
       z-index: 1;
-    }
-    .reg-frame8-hero {
-      max-width: 420px;
-      color: #0f172a;
-    }
-    .reg-left-statement {
       width: 100%;
-      max-width: 380px;
+      max-width: 28rem;
+      margin-left: 0;
     }
-    .reg-left-statement-inner {
-      padding: 1.75rem 1.5rem;
-      background: rgba(255, 255, 255, 0.62);
-      backdrop-filter: blur(22px) saturate(1.3);
-      -webkit-backdrop-filter: blur(22px) saturate(1.3);
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      border-radius: 1rem;
-      box-shadow: 0 20px 48px -24px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255,255,255,0.9);
-    }
-    .reg-left-statement-headline {
-      margin: 0 0 1rem;
-      font-size: 1.0625rem;
-      font-weight: 700;
-      line-height: 1.5;
-      color: #0f172a;
-      letter-spacing: -0.015em;
-    }
-    .reg-left-statement-metrics {
+    .reg-offers-kicker {
       margin: 0 0 0.5rem;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #8b8578;
+    }
+    .reg-offers-headline {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      min-height: 0;
+    }
+    .reg-offers .login-warmup-caret[hidden] {
+      display: none !important;
+    }
+    .reg-offers-metrics {
+      margin: 0 0 0.4rem;
       font-size: 0.9375rem;
       font-weight: 700;
       letter-spacing: 0.01em;
@@ -244,7 +107,10 @@ unset($_SESSION['error']);
       line-height: 1.4;
       min-height: 1.5em;
     }
-    .reg-left-statement-blurb {
+    .reg-offers-metrics .login-warmup-caret {
+      background: #1F58C3;
+    }
+    .reg-offers-blurb {
       margin: 0;
       font-size: 0.8125rem;
       font-weight: 500;
@@ -252,23 +118,22 @@ unset($_SESSION['error']);
       line-height: 1.5;
       min-height: 1.5em;
     }
+    .reg-offers-blurb .login-warmup-caret {
+      background: #94a3b8;
+    }
     @media (max-width: 768px) {
       .reg-frame8-left {
-        padding: 1.5rem 1.25rem;
+        padding: 1.5rem 1.25rem 4.5rem;
         align-items: center;
         justify-content: center;
       }
-      .reg-left-statement-inner { padding: 1.5rem 1.25rem; }
-      .reg-left-statement-headline { font-size: 1rem; margin-bottom: 1rem; }
-      .reg-left-statement-metrics { font-size: 0.9375rem; }
-      .reg-left-statement-blurb { font-size: 0.8125rem; }
+      .reg-offers-headline { font-size: 1.05rem; }
+      .reg-offers-metrics { font-size: 0.875rem; }
+      .reg-offers-blurb { font-size: 0.75rem; }
     }
     .reg-frame8-right {
       flex: 0 0 50%;
-      background: transparent;
-      background-image:
-        radial-gradient(ellipse 120% 80% at 50% -20%, rgba(31, 88, 195, 0.1) 0%, transparent 50%),
-        linear-gradient(180deg, rgba(248, 251, 255, 0.75) 0%, rgba(238, 244, 251, 0.9) 100%);
+      background: #ffffff;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -279,27 +144,64 @@ unset($_SESSION['error']);
     .reg-frame8-header {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 1rem 1.5rem 0.6rem;
+      justify-content: flex-start;
+      padding: 1.5rem 1.8rem 0.75rem;
       flex-shrink: 0;
     }
     .reg-frame8-brand {
-      font-size: 0.8125rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
       color: var(--reg-text-muted);
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+    .reg-frame8-brand:hover { opacity: 0.85; }
+    .reg-frame8-brand:focus-visible {
+      outline: 2px solid #1F58C3;
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+    .reg-frame8-brand-logo {
+      width: 1.85rem;
+      height: 1.85rem;
+      object-fit: contain;
+      flex-shrink: 0;
+      border-radius: 9999px;
     }
     .reg-frame8-brand .blue { color: #1F58C3; }
     .reg-frame8-brand .amber { color: #F59E0B; }
     @media (max-width: 480px) {
-      .reg-frame8-brand { font-size: 0.875rem; font-weight: 700; }
+      .reg-frame8-brand { font-size: 1.1rem; }
+      .reg-frame8-brand-logo { width: 1.65rem; height: 1.65rem; }
     }
-    .reg-frame8-logo-right {
-      height: 28px;
+    .reg-frame8-left-footer {
+      position: absolute;
+      left: 1.5rem;
+      right: auto;
+      bottom: 1rem;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      max-width: calc(100% - 3rem);
+    }
+    .reg-frame8-left-footer .reg-frame8-logo-right {
+      height: 2rem;
       width: auto;
-      max-width: 110px;
+      max-width: 150px;
       object-fit: contain;
-      object-position: right center;
+      object-position: left center;
+      display: block;
+      margin: 0 0 0.45rem 0;
+      filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.12));
+    }
+    .reg-frame8-left-footer .reg-frame8-footer-copy {
+      text-align: left;
     }
     .reg-frame8-main {
       flex: 1;
@@ -311,18 +213,20 @@ unset($_SESSION['error']);
       width: 100%;
     }
     .reg-frame8-title {
-      font-size: clamp(1.4rem, 3.5vw, 1.75rem);
+      font-size: clamp(1.2rem, 2.8vw, 1.5rem);
       font-weight: 800;
-      color: var(--reg-text);
+      color: #1F58C3;
       margin: 0 0 0.35rem;
       letter-spacing: -0.025em;
       line-height: 1.25;
       text-align: center;
     }
+    .reg-frame8-title .blue { color: #1F58C3; }
+    .reg-frame8-title .amber { color: #F59E0B; }
     .reg-frame8-subtitle {
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
       color: var(--reg-text-muted);
-      margin: 0 0 1.5rem;
+      margin: 0 0 1.15rem;
       text-align: center;
       line-height: 1.4;
     }
@@ -381,47 +285,204 @@ unset($_SESSION['error']);
       min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 1.75rem 0.5rem 0.25rem 0;
+      padding: 1.25rem 1.25rem 1.35rem;
       -webkit-overflow-scrolling: touch;
-      background: rgba(255, 255, 255, 0.45);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
+      background: #ffffff;
       border-radius: var(--reg-radius-lg);
-      border: 1px solid rgba(31, 88, 195, 0.1);
+      border: 1px solid #e5e7eb;
     }
     .reg-frame8-form-scroll::-webkit-scrollbar { width: 6px; }
     .reg-frame8-form-scroll::-webkit-scrollbar-track { background: rgba(31, 88, 195, 0.1); border-radius: 3px; }
     .reg-frame8-form-scroll::-webkit-scrollbar-thumb { background: rgba(31, 88, 195, 0.4); border-radius: 3px; }
     .reg-frame8-form-scroll::-webkit-scrollbar-thumb:hover { background: rgba(31, 88, 195, 0.6); }
+    /* Title (+ optional desc) stay tight; 16px only before content */
+    .reg-section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+    }
+    .reg-section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .reg-section-block__body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+    }
+    .reg-frame8-form-scroll > .reg-section-block ~ .reg-section-block,
+    .reg-frame8-form-scroll > *:not(.reg-section-block):not(.reg-flow-steps) + .reg-section-block {
+      margin-top: 2rem;
+    }
+    .reg-section-block + .reg-section.reg-frame8-full {
+      margin-top: 14px !important;
+    }
     .reg-section-label {
-      font-size: 0.75rem;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      font-size: 0.875rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
+      color: #1e293b;
+      line-height: 1;
+      margin: 0 !important;
+      padding: 0 0 0 9px !important; /* 4px bar + 5px before text */
+      border-left: none;
+      transition: color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+      border-radius: 0;
+      box-sizing: content-box;
+      flex-shrink: 0;
+    }
+    .reg-section-label::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 1em;
+      border-radius: 999px;
+      background: rgba(31, 88, 195, 0.65);
+      pointer-events: none;
+    }
+    .reg-section-label:not(:first-child) { margin-top: 0 !important; }
+    /* Fallback spacer if a title sits outside a block */
+    .reg-section-gap {
+      display: block !important;
+      flex-shrink: 0 !important;
+      height: 16px !important;
+      min-height: 16px !important;
+      width: 100%;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      overflow: hidden;
+      pointer-events: none;
+      font-size: 0;
+      line-height: 0;
+    }
+    .reg-section-desc {
+      margin: 0 !important;
+      padding: 0;
+      font-size: 0.9375rem;
       color: var(--reg-text-muted);
-      margin: 0 0 0.5rem;
-      padding: 0.4rem 0 0.4rem 0.75rem;
-      border-left: 3px solid rgba(31, 88, 195, 0.4);
+      line-height: 1.45;
+    }
+    /* Enrollment accordion — FAQ-style reveal (no nested card) */
+    .reg-enroll-options {
       display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      line-height: 1.4;
-      transition: color 0.3s ease, border-left-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
-      border-radius: 0 0.375rem 0.375rem 0;
+      flex-direction: column;
+      gap: 0.65rem;
     }
-    .reg-section-label:not(:first-child) { margin-top: 2rem; }
+    .reg-enroll-option {
+      border: 2px solid #e5e7eb;
+      border-radius: 1rem;
+      background: #fff;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .reg-enroll-option:hover {
+      border-color: rgba(31, 88, 195, 0.45);
+      box-shadow: 0 8px 24px -8px rgba(31, 88, 195, 0.18);
+    }
+    .reg-enroll-option--open {
+      border-color: rgba(31, 88, 195, 0.55);
+      box-shadow: 0 8px 24px -8px rgba(31, 88, 195, 0.2);
+    }
     .reg-enroll-card {
-      border-color: rgba(31, 88, 195, 0.18);
-      background: rgba(255,255,255,0.85);
+      position: relative;
+      display: block;
+      width: 100%;
+      min-height: 3.25rem;
+      border: 0 !important;
+      border-radius: 0;
+      background: transparent !important;
+      box-shadow: none !important;
       color: #0f172a;
+      font-size: 0.9375rem;
+      padding: 1rem 2.75rem 1rem 1.25rem;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.2s ease;
     }
-    .reg-enroll-card:hover { border-color: rgba(31, 88, 195, 0.45); }
+    .reg-enroll-card:hover,
     .reg-enroll-card--active {
+      background: rgba(31, 88, 195, 0.04) !important;
+    }
+    .reg-enroll-card__title {
+      display: block;
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 0.975rem;
+      line-height: 1.3;
+    }
+    .reg-enroll-card__sub {
+      display: block;
+      margin-top: 0.3rem;
+      padding-right: 0.25rem;
+      font-size: 0.8125rem !important;
+      color: #475569 !important;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+    .reg-enroll-card__chevron {
+      position: absolute;
+      right: 1.15rem;
+      top: 1.15rem;
+      font-size: 1.05rem;
+      color: #1F58C3;
+      transition: transform 0.3s ease;
+    }
+    .reg-enroll-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s ease;
+    }
+    .reg-enroll-option--open .reg-enroll-panel {
+      grid-template-rows: 1fr;
+    }
+    .reg-enroll-panel__inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+    .reg-enroll-panel__body {
+      margin: 0;
+      padding: 0.85rem 1.25rem 1.15rem;
+      border-top: 1px solid #e5e7eb;
+      background: rgba(248, 250, 252, 0.7);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .reg-enroll-option--open .reg-enroll-panel__body {
+      opacity: 1;
+      transition-delay: 0.05s;
+    }
+    .reg-enroll-option:not(.reg-enroll-option--open) .reg-enroll-panel {
+      pointer-events: none;
+    }
+    .reg-package-card { border-color: rgba(15, 23, 42, 0.12); background: #fff; }
+    .reg-package-card.reg-enroll-card--active {
       border-color: #1F58C3 !important;
       background: rgba(31, 88, 195, 0.08) !important;
       box-shadow: 0 8px 24px -12px rgba(31, 88, 195, 0.45);
     }
-    .reg-package-card { border-color: rgba(15, 23, 42, 0.12); background: #fff; }
+    @media (prefers-reduced-motion: reduce) {
+      .reg-enroll-panel,
+      .reg-enroll-panel__body { transition: none; }
+      .reg-enroll-option--open .reg-enroll-panel__body { opacity: 1; }
+    }
     .reg-topic-browser {
       border: 1px solid rgba(15, 23, 42, 0.12);
       border-radius: 1rem;
@@ -441,7 +502,7 @@ unset($_SESSION['error']);
     .reg-topic-search-wrap > .bi-search {
       position: absolute;
       left: 0.85rem;
-      color: #64748b;
+      color: #475569;
       pointer-events: none;
     }
     .reg-topic-search {
@@ -463,7 +524,7 @@ unset($_SESSION['error']);
       right: 0.45rem;
       border: 0;
       background: transparent;
-      color: #64748b;
+      color: #475569;
       width: 2rem;
       height: 2rem;
       border-radius: 999px;
@@ -478,8 +539,8 @@ unset($_SESSION['error']);
       flex-wrap: wrap;
       gap: 0.35rem;
       margin-top: 0.55rem;
-      font-size: 0.75rem;
-      color: #64748b;
+      font-size: 0.8125rem;
+      color: var(--reg-text-muted);
     }
     .reg-topic-subject-chips {
       display: flex;
@@ -491,10 +552,10 @@ unset($_SESSION['error']);
     .reg-topic-chip {
       border: 1px solid rgba(15, 23, 42, 0.12);
       background: #fff;
-      color: #334155;
+      color: #1e293b;
       border-radius: 999px;
       padding: 0.3rem 0.7rem;
-      font-size: 0.75rem;
+      font-size: 0.8125rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -547,8 +608,8 @@ unset($_SESSION['error']);
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      font-size: 0.72rem;
-      color: #64748b;
+      font-size: 0.8rem;
+      color: var(--reg-text-muted);
       white-space: nowrap;
     }
     .reg-topic-selected-badge {
@@ -575,11 +636,11 @@ unset($_SESSION['error']);
       background: #f8fafc;
     }
     .reg-topic-selected-summary__title {
-      font-size: 0.75rem;
+      font-size: 0.8125rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: #64748b;
+      color: var(--reg-text-muted);
       margin-bottom: 0.5rem;
     }
     .reg-topic-selected-group { margin-bottom: 0.65rem; }
@@ -627,31 +688,49 @@ unset($_SESSION['error']);
       white-space: nowrap;
       border: 0;
     }
-    #reg-label-account { margin-bottom: 1.5rem; }
+    #reg-label-account { margin-bottom: 0 !important; padding-bottom: 0 !important; }
     .reg-section-label--complete {
       color: #15803d;
-      border-left-color: #22c55e;
       background: rgba(34, 197, 94, 0.1);
       box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.18);
+      gap: 0.3rem;
+      padding-right: 0.35rem;
+    }
+    .reg-section-label--complete::before {
+      background: #22c55e;
     }
     .reg-section-label--complete .reg-section-label-check {
+      width: 0.8125rem;
+      margin: 0;
       opacity: 1;
       color: #22c55e;
     }
     .reg-section-label-check {
       font-size: 0.875rem;
+      line-height: 1;
+      width: 0;
+      margin: 0;
+      overflow: hidden;
       opacity: 0;
       color: #22c55e;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.3s ease, width 0.3s ease;
     }
     /* Unified top labels for selects and file upload (not float labels) */
     .reg-top-label {
       display: block;
       font-size: 0.875rem;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--reg-text-label);
-      margin-bottom: 0.35rem;
-      line-height: 1.4;
+      margin: 0 0 10px;
+      line-height: 1.3;
+    }
+    .reg-field {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .reg-password-field-wrap {
+      position: relative;
     }
     .reg-inline-error {
       display: block;
@@ -673,17 +752,19 @@ unset($_SESSION['error']);
     .reg-confirm-success.hidden { display: none !important; }
     .reg-confirm-success i { font-size: 0.875rem; flex-shrink: 0; }
     .reg-security-subheading {
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
       color: var(--reg-text-muted);
-      margin: 0 0 0.5rem;
+      margin: 0;
+      padding: 0;
       font-weight: 500;
       line-height: 1.5;
     }
     .reg-security-hint {
-      font-size: 0.75rem;
+      font-size: 0.8125rem;
       color: var(--reg-text-muted);
-      margin: 0 0 0.75rem;
-      opacity: 0.9;
+      margin: 0;
+      padding: 0;
+      opacity: 1;
       line-height: 1.5;
     }
     .reg-frame8-grid { display: grid; gap: var(--reg-space); }
@@ -695,22 +776,18 @@ unset($_SESSION['error']);
     .reg-frame8-footer {
       flex-shrink: 0;
       display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
+      justify-content: center;
       width: 100%;
-      padding: 0.5rem 1.5rem 0.75rem;
+      padding: 0.5rem 1.5rem 1rem;
     }
     .reg-frame8-footer-terms {
-      font-size: 0.5625rem;
-      color: #94a3b8;
+      font-size: 0.6875rem;
+      color: #64748b;
       line-height: 1.4;
       margin: 0;
-      text-align: left;
-      flex-shrink: 0;
-      white-space: nowrap;
+      text-align: center;
+      max-width: 36rem;
     }
     body.registration-prototype .reg-frame8-footer-terms a {
       color: #F59E0B;
@@ -730,25 +807,28 @@ unset($_SESSION['error']);
     .reg-frame8-footer-copy strong { font-weight: 700; }
     .reg-frame8-footer-copy {
       font-size: 0.5625rem;
-      color: #94a3b8;
+      color: #64748b;
       margin: 0;
       text-align: right;
-      flex-shrink: 0;
-      white-space: nowrap;
+      line-height: 1.4;
     }
     @media (max-width: 900px) {
-      .reg-frame8-footer { flex-wrap: wrap; }
-      .reg-frame8-footer-terms, .reg-frame8-footer-copy { white-space: normal; }
+      .reg-frame8-footer-terms { white-space: normal; }
     }
     @media (max-width: 640px) {
-      .reg-frame8-footer { flex-direction: column; align-items: flex-start; padding: 0.5rem 1rem 0.75rem; gap: 0.25rem; }
+      .reg-frame8-footer { padding: 0.5rem 1rem 0.75rem; }
+      .reg-frame8-left-footer {
+        left: 1rem;
+        right: auto;
+        bottom: 0.75rem;
+      }
     }
     @media (max-width: 768px) {
       .reg-frame8-layout { flex-direction: column; }
-      .reg-frame8-left { flex: 0 0 100px; min-height: 100px; }
-      .reg-frame8-right { flex: 1; min-height: 0; }
-      .reg-frame8-main { padding: 0 1.25rem 1rem 11rem 1rem; }
-      .reg-frame8-form-scroll { max-height: 65vh; padding-bottom: 1.5rem; }
+      .reg-frame8-left { flex: 0 0 auto; min-height: 220px; order: 2; }
+      .reg-frame8-right { flex: 1; min-height: 0; order: 1; }
+      .reg-frame8-main { padding: 0 1.25rem 1rem; }
+      .reg-frame8-form-scroll { max-height: 65vh; padding: 1.15rem 1.1rem 1.35rem; }
       .reg-frame8-form-fixed-bottom {
         position: fixed;
         bottom: 0;
@@ -907,8 +987,17 @@ unset($_SESSION['error']);
     body.registration-prototype .login-card:focus-within {
       box-shadow: 0 32px 70px -28px rgba(31, 88, 195, 0.25), 0 0 0 1px rgba(31, 88, 195, 0.14), 0 0 36px rgba(31, 88, 195, 0.1), inset 0 1px 0 rgba(255,255,255,0.98) !important;
     }
-    body.registration-prototype .reg-section { margin-top: 1.25rem !important; }
+    body.registration-prototype .reg-section { margin-top: 0 !important; }
     body.registration-prototype .reg-section:first-of-type { margin-top: 0 !important; }
+    body.registration-prototype .reg-frame8-form-scroll .reg-frame8-grid {
+      gap: 14px;
+    }
+    body.registration-prototype .reg-frame8-form-scroll .reg-section.space-y-2 > :not([hidden]) + :not([hidden]) {
+      margin-top: 14px;
+    }
+    body.registration-prototype .reg-frame8-form-scroll .reg-section.space-y-2 {
+      gap: 0;
+    }
     .reg-section-divider {
       height: 1px;
       background: rgba(31, 88, 195, 0.12);
@@ -929,9 +1018,22 @@ unset($_SESSION['error']);
     body.registration-prototype .login-card .brand-text .blue { color: #1F58C3; }
     body.registration-prototype .login-card .brand-text .amber { color: #F59E0B; }
     body.registration-prototype .login-welcome { margin-bottom: 1rem !important; }
-    body.registration-prototype .login-card .subtext { color: #64748b; font-size: 0.8125rem; }
-    body.registration-prototype .login-card .subtext a { color: #F59E0B !important; }
-    body.registration-prototype .login-card .subtext a:hover { color: #d97706 !important; }
+    body.registration-prototype .login-card .subtext,
+    body.registration-prototype .reg-frame8-form-fixed-bottom .subtext {
+      color: var(--reg-text-muted);
+      font-size: 0.875rem;
+    }
+    body.registration-prototype .login-card .subtext a,
+    body.registration-prototype .reg-frame8-form-fixed-bottom .subtext a {
+      color: #1F58C3 !important;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    body.registration-prototype .login-card .subtext a:hover,
+    body.registration-prototype .reg-frame8-form-fixed-bottom .subtext a:hover {
+      color: #F59E0B !important;
+      text-decoration: underline;
+    }
     body.registration-prototype .login-card h1 {
       color: #0f172a !important; font-size: 1.25rem !important; font-weight: 800;
       letter-spacing: -0.025em;
@@ -940,28 +1042,29 @@ unset($_SESSION['error']);
     /* Registration form fields - light glass inputs */
     body.registration-prototype .login-card .auth-input,
     body.registration-prototype .reg-frame8-main .auth-input {
-      background: rgba(255, 255, 255, 0.82) !important;
-      background-image: linear-gradient(180deg, rgba(255,255,255,0.5) 0%, transparent 100%) !important;
-      border: 1px solid rgba(31, 88, 195, 0.18) !important;
+      background: #ffffff !important;
+      background-image: none !important;
+      border: 1px solid #d1d5db !important;
       color: #0f172a !important;
       -webkit-text-fill-color: #0f172a !important;
       caret-color: #1F58C3 !important;
-      border-radius: var(--reg-radius) !important;
-      padding: 0.75rem 1.25rem !important;
+      border-radius: 10px !important;
+      padding: 0.625rem 0.9rem !important;
       min-height: var(--reg-input-height) !important;
+      height: var(--reg-input-height) !important;
       font-size: 0.9375rem !important;
       font-weight: 500 !important;
       letter-spacing: 0.01em !important;
-      line-height: 1.45 !important;
-      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04) !important;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      line-height: 1.35 !important;
+      box-shadow: none !important;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease !important;
     }
     body.registration-prototype .login-card .auth-input::placeholder,
     body.registration-prototype .reg-frame8-main .auth-input::placeholder {
-      color: #94a3b8 !important;
-      -webkit-text-fill-color: #94a3b8 !important;
+      color: #64748b !important;
+      -webkit-text-fill-color: #64748b !important;
       opacity: 1;
     }
     body.registration-prototype .login-card .auth-input:-webkit-autofill,
@@ -977,15 +1080,15 @@ unset($_SESSION['error']);
     }
     body.registration-prototype .login-card .auth-input:hover,
     body.registration-prototype .reg-frame8-main .auth-input:hover {
-      border-color: rgba(31, 88, 195, 0.35) !important;
-      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04), 0 0 0 1px rgba(31, 88, 195, 0.1) !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: none !important;
     }
     body.registration-prototype .login-card .auth-input:focus,
     body.registration-prototype .reg-frame8-main .auth-input:focus {
-      border-color: var(--reg-border-focus) !important;
+      border-color: #F59E0B !important;
       outline: none !important;
-      background: rgba(255, 255, 255, 0.95) !important;
-      box-shadow: 0 0 0 3px rgba(31, 88, 195, 0.16), inset 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+      background: #ffffff !important;
+      box-shadow: none !important;
     }
     body.registration-prototype .login-card .auth-input[aria-invalid="true"],
     body.registration-prototype .login-card .auth-input.is-invalid,
@@ -1002,36 +1105,37 @@ unset($_SESSION['error']);
       border-color: #ef4444 !important;
       box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22), inset 0 1px 2px rgba(15, 23, 42, 0.03) !important;
     }
-    body.registration-prototype .login-card #reg-password-confirm-wrap:has(~ .reg-confirm-success:not(.hidden)) .auth-input,
-    body.registration-prototype .reg-frame8-main #reg-password-confirm-wrap:has(~ .reg-confirm-success:not(.hidden)) .auth-input {
+    body.registration-prototype .login-card .reg-field:has(#reg-confirm-success:not(.hidden)) #reg-password-confirm-wrap .auth-input,
+    body.registration-prototype .reg-frame8-main .reg-field:has(#reg-confirm-success:not(.hidden)) #reg-password-confirm-wrap .auth-input {
       border-color: rgba(34, 197, 94, 0.55) !important;
       background: rgba(220, 252, 231, 0.55) !important;
-      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.18), inset 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.18) !important;
     }
     body.registration-prototype .login-card select.auth-input,
     body.registration-prototype .reg-frame8-main select.auth-input {
       appearance: none;
       -webkit-appearance: none;
       cursor: pointer;
-      padding-right: 2.75rem;
-      padding-left: 1.25rem;
-      padding-top: 0.75rem;
-      padding-bottom: 0.75rem;
+      padding-right: 2.5rem !important;
+      padding-left: 0.9rem !important;
+      padding-top: 0.5rem !important;
+      padding-bottom: 0.5rem !important;
       min-height: var(--reg-input-height) !important;
-      background-color: rgba(255, 255, 255, 0.85) !important;
+      height: var(--reg-input-height) !important;
+      background-color: #ffffff !important;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E") !important;
       background-repeat: no-repeat !important;
-      background-position: right 1rem center !important;
+      background-position: right 0.85rem center !important;
       background-size: 1rem !important;
     }
     body.registration-prototype .login-card select.auth-input:hover,
     body.registration-prototype .reg-frame8-main select.auth-input:hover {
-      border-color: rgba(31, 88, 195, 0.35) !important;
+      border-color: #cbd5e1 !important;
     }
     body.registration-prototype .login-card select.auth-input:focus,
     body.registration-prototype .reg-frame8-main select.auth-input:focus {
-      border-color: var(--reg-border-focus) !important;
-      box-shadow: 0 0 0 3px rgba(31, 88, 195, 0.16), inset 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+      border-color: #F59E0B !important;
+      box-shadow: none !important;
     }
     body.registration-prototype .login-card select.auth-input[aria-invalid="true"],
     body.registration-prototype .login-card select.auth-input.is-invalid,
@@ -1060,11 +1164,15 @@ unset($_SESSION['error']);
     body.registration-prototype .login-card #toggle-register-password:hover,
     body.registration-prototype .reg-frame8-main #toggle-register-password:hover { color: #F59E0B !important; }
     body.registration-prototype .login-card .auth-input:focus-visible,
-    body.registration-prototype .login-card .reg-submit:focus-visible,
-    body.registration-prototype .login-card .subtext a:focus-visible,
     body.registration-prototype .reg-frame8-main .auth-input:focus-visible {
       outline: none;
-      box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1F58C3 !important;
+      border-color: #F59E0B !important;
+      box-shadow: none !important;
+    }
+    body.registration-prototype .login-card .reg-submit:focus-visible,
+    body.registration-prototype .login-card .subtext a:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px #F59E0B !important;
     }
     body.registration-prototype .reg-frame8-main #toggle-register-password-confirm {
       position: absolute !important; right: 0.5rem !important; top: 50% !important;
@@ -1112,30 +1220,33 @@ unset($_SESSION['error']);
     body.registration-prototype .login-card .reg-submit,
     body.registration-prototype #reg-submit-btn,
     body.registration-prototype .reg-frame8-form-fixed-bottom .reg-submit {
-      background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 50%), linear-gradient(180deg, var(--reg-primary) 0%, #1E40AF 100%) !important;
+      background: linear-gradient(to right, #F59E0B, #FCD34D) !important;
       color: #fff !important;
-      padding: 0.75rem 1.25rem !important;
-      border-radius: var(--reg-radius);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      font-size: 0.8125rem;
-      min-height: var(--reg-input-height) !important;
+      padding: 0 1.125rem !important;
+      border-radius: 10px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: -0.01em;
+      font-size: 0.875rem;
+      min-height: 42px !important;
+      height: 42px !important;
       border: none;
-      box-shadow: 0 4px 16px rgba(31, 88, 195, 0.4), 0 1px 0 rgba(255,255,255,0.1) inset;
-      transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 14px -4px rgba(245, 158, 11, 0.35);
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     }
     body.registration-prototype .reg-frame8-form-fixed-bottom .reg-submit {
-      min-height: 2.75rem !important;
-      padding: 0.5rem 1rem !important;
-      font-size: 0.75rem !important;
+      min-height: 42px !important;
+      height: 42px !important;
+      padding: 0 1.125rem !important;
+      font-size: 0.875rem !important;
     }
     body.registration-prototype .login-card .reg-submit:hover,
     body.registration-prototype #reg-submit-btn:hover,
     body.registration-prototype .reg-frame8-form-fixed-bottom .reg-submit:hover {
-      filter: brightness(1.08);
-      transform: translateY(-2px);
-      box-shadow: var(--reg-shadow-glow), 0 6px 24px rgba(31, 88, 195, 0.45), 0 1px 0 rgba(255,255,255,0.12) inset;
+      filter: none;
+      background: linear-gradient(to right, #D97706, #F59E0B) !important;
+      transform: translateY(-1.5px);
+      box-shadow: 0 10px 22px -8px rgba(245, 158, 11, 0.45);
     }
     body.registration-prototype .login-card .reg-submit:active,
     body.registration-prototype #reg-submit-btn:active,
@@ -1165,8 +1276,8 @@ unset($_SESSION['error']);
       transform: none;
     }
     .reg-submit-hint {
-      font-size: 0.75rem;
-      color: #64748b;
+      font-size: 0.8125rem;
+      color: var(--reg-text-muted);
       margin: 0 0 0.5rem;
       text-align: center;
       min-height: 1.25rem;
@@ -1191,14 +1302,14 @@ unset($_SESSION['error']);
       border-top-color: rgba(31, 88, 195, 0.12);
     }
     .reg-frame8-form-fixed-bottom .login-blurb {
-      font-size: 0.6875rem !important;
+      font-size: 0.8125rem !important;
       min-height: 1.25rem !important;
-      color: #64748b;
+      color: var(--reg-text-muted);
     }
     .reg-frame8-form-fixed-bottom .subtext {
       margin-top: 0.5rem !important;
-      font-size: 0.75rem !important;
-      color: #64748b;
+      font-size: 0.875rem !important;
+      color: var(--reg-text-muted);
     }
     .reg-frame8-form-fixed-bottom .subtext a { color: #1F58C3 !important; }
     body.registration-prototype .login-card .subtext a {
@@ -1247,19 +1358,43 @@ unset($_SESSION['error']);
     }
     body.registration-prototype .login-card .reg-dashboard-preview span { display: inline-flex; align-items: center; gap: 0.25rem; }
     body.registration-prototype .login-card .reg-dashboard-preview .score { color: #1F58C3; font-weight: 600; }
-    body.registration-prototype .login-card .float-label-wrap { position: relative; }
-    body.registration-prototype .reg-frame8-main .float-label-wrap { position: relative; }
+    body.registration-prototype .login-card .float-label-wrap,
+    body.registration-prototype .reg-frame8-main .float-label-wrap {
+      position: relative;
+      overflow: visible;
+    }
     body.registration-prototype .login-card .float-label-wrap .float-label,
     body.registration-prototype .reg-frame8-main .float-label-wrap .float-label {
-      position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
-      font-size: 0.875rem; font-weight: 500; color: #94a3b8; pointer-events: none;
-      transition: top 0.2s ease, font-size 0.2s ease, color 0.2s ease; z-index: 1;
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #94a3b8;
+      pointer-events: none;
+      transition: top 0.2s ease, transform 0.2s ease, font-size 0.2s ease, color 0.2s ease, background 0.2s ease, padding 0.2s ease;
+      z-index: 2;
+      max-width: calc(100% - 1.75rem);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     body.registration-prototype .login-card .float-label-wrap.focused .float-label,
     body.registration-prototype .login-card .float-label-wrap.has-value .float-label,
     body.registration-prototype .reg-frame8-main .float-label-wrap.focused .float-label,
-    body.registration-prototype .reg-frame8-main .float-label-wrap.has-value .float-label {
-      top: -0.35rem; font-size: 0.75rem; color: #1F58C3;
+    body.registration-prototype .reg-frame8-main .float-label-wrap.has-value .float-label,
+    body.registration-prototype .reg-frame8-main .float-label-wrap:has(.auth-input:focus) .float-label,
+    body.registration-prototype .reg-frame8-main .float-label-wrap:has(.auth-input:not(:placeholder-shown)) .float-label {
+      top: 0;
+      transform: translateY(-70%);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: #1F58C3 !important;
+      background: #ffffff;
+      padding: 0 0.35rem;
+      border-radius: 4px;
+      z-index: 5;
     }
     body.registration-prototype .login-card .reg-pw-strength-wrap,
     body.registration-prototype .reg-frame8-main .reg-pw-strength-wrap {
@@ -1302,7 +1437,7 @@ unset($_SESSION['error']);
     body.registration-prototype .reg-frame8-main .reg-pw-strength-fill.very-strong { width: 100%; background: linear-gradient(90deg, #16a34a, #22c55e); }
     body.registration-prototype .login-card .reg-pw-strength-label,
     body.registration-prototype .reg-frame8-main .reg-pw-strength-label {
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.05em;
       text-transform: uppercase;
@@ -1310,7 +1445,7 @@ unset($_SESSION['error']);
       padding: 0.35rem 0.6rem;
       border-radius: 999px;
       text-align: center;
-      color: #64748b;
+      color: var(--reg-text-muted);
       background: rgba(255, 255, 255, 0.75);
       border: 1px solid rgba(31, 88, 195, 0.14);
       transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease;
@@ -1327,11 +1462,11 @@ unset($_SESSION['error']);
     body.registration-prototype .reg-frame8-main .reg-pw-strength-label.very-strong { color: #166534; background: rgba(187, 247, 208, 0.95); border-color: rgba(34, 197, 94, 0.4); }
     body.registration-prototype .reg-frame8-main .reg-pw-checklist-heading {
       margin: 0.75rem 0 0.5rem;
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: #64748b;
+      color: var(--reg-text-muted);
     }
     body.registration-prototype .login-card .reg-pw-checklist,
     body.registration-prototype .reg-frame8-main .reg-pw-checklist {
@@ -1350,8 +1485,8 @@ unset($_SESSION['error']);
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      font-size: 0.75rem;
-      color: #64748b;
+      font-size: 0.8125rem;
+      color: var(--reg-text-muted);
       padding: 0.5rem 0.65rem;
       border-radius: 0.5rem;
       background: rgba(255, 255, 255, 0.7);
@@ -1379,15 +1514,20 @@ unset($_SESSION['error']);
       color: #22c55e;
       transform: scale(1.05);
     }
-    body.registration-prototype .login-card .reg-confirm-error {
+    body.registration-prototype .login-card .reg-confirm-error,
+    body.registration-prototype .reg-frame8-main .reg-confirm-error {
+      display: block;
       font-size: 0.75rem;
       color: #dc2626;
       margin-top: 0.25rem;
+      min-height: 1.25rem;
     }
-    body.registration-prototype .login-card .reg-confirm-error.hidden { display: none !important; }
-    body.registration-prototype .login-card .login-security-hint { color: #64748b !important; }
-    body.registration-prototype .login-card .file-hint { color: #64748b; font-size: 0.6875rem; }
-    body.registration-prototype .login-card .file-feedback { color: #64748b; font-size: 0.75rem; margin-top: 0.25rem; }
+    body.registration-prototype .login-card .reg-confirm-error.hidden,
+    body.registration-prototype .reg-frame8-main .reg-confirm-error.hidden { display: none !important; }
+    body.registration-prototype .login-card .login-security-hint,
+    body.registration-prototype .reg-frame8-main .login-security-hint { color: var(--reg-text-muted) !important; font-size: 0.8125rem !important; }
+    body.registration-prototype .login-card .file-hint { color: var(--reg-text-muted); font-size: 0.75rem; }
+    body.registration-prototype .login-card .file-feedback { color: var(--reg-text-muted); font-size: 0.8125rem; margin-top: 0.25rem; }
     body.registration-prototype .login-card input[type="file"] {
       color: #334155;
     }
@@ -1426,28 +1566,138 @@ unset($_SESSION['error']);
     }
     body.registration-prototype .reg-frame8-main .reg-file-zone .file-hint,
     body.registration-prototype .login-card .reg-file-zone .file-hint {
-      font-size: 0.6875rem;
-      color: #64748b;
+      font-size: 0.75rem;
+      color: var(--reg-text-muted);
       letter-spacing: 0.03em;
       line-height: 1.4;
       text-transform: uppercase;
+    }
+    /* Form container: bump common Tailwind greys + sizes for readability */
+    body.registration-prototype .reg-frame8-form-scroll,
+    body.registration-prototype .reg-frame8-form-fixed-bottom {
+      color: var(--reg-text);
+      font-size: 0.9375rem;
+    }
+    body.registration-prototype .reg-frame8-form-scroll .text-slate-400,
+    body.registration-prototype .reg-frame8-form-scroll .text-slate-500,
+    body.registration-prototype .reg-frame8-form-fixed-bottom .text-slate-400,
+    body.registration-prototype .reg-frame8-form-fixed-bottom .text-slate-500 {
+      color: #475569 !important;
+    }
+    body.registration-prototype .reg-frame8-form-scroll .text-slate-600,
+    body.registration-prototype .reg-frame8-form-fixed-bottom .text-slate-600 {
+      color: #334155 !important;
+    }
+    body.registration-prototype .reg-frame8-form-scroll .text-xs {
+      font-size: 0.8125rem !important;
+    }
+    body.registration-prototype .reg-frame8-form-scroll .text-sm {
+      font-size: 0.9375rem !important;
     }
     .reg-upload-box-wrap {
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
     }
-    .reg-avatar-default-toggle {
-      justify-content: flex-end;
+    /* Large circular avatar preview (Account section) */
+    .reg-avatar-field {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 0.35rem;
     }
-    #reg-avatar-preview .text-left {
-      max-width: min(100%, 320px);
-      min-width: 0;
+    .reg-avatar-field .reg-top-label {
+      align-self: stretch;
+      text-align: left;
     }
-    #reg-avatar-name {
-      word-break: break-all;
-      overflow-wrap: anywhere;
-      line-height: 1.25;
+    .reg-avatar-circle {
+      position: relative;
+      width: 6.5rem;
+      height: 6.5rem;
+      border-radius: 50%;
+      border: 2px dashed rgba(31, 88, 195, 0.4);
+      background: rgba(31, 88, 195, 0.06);
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .reg-avatar-circle:hover,
+    .reg-avatar-circle:focus-visible {
+      border-color: #1F58C3;
+      background: rgba(31, 88, 195, 0.1);
+      box-shadow: 0 0 0 4px rgba(31, 88, 195, 0.12);
+      outline: none;
+    }
+    .reg-avatar-circle.has-file {
+      border-style: solid;
+      border-color: #1F58C3;
+      background: #fff;
+      box-shadow: 0 10px 28px -14px rgba(31, 88, 195, 0.45);
+    }
+    .reg-avatar-circle.is-invalid {
+      border-color: rgba(239, 68, 68, 0.7) !important;
+      background: rgba(239, 68, 68, 0.06);
+    }
+    .reg-avatar-circle.dragover {
+      border-color: #1F58C3;
+      background: rgba(31, 88, 195, 0.14);
+      box-shadow: 0 0 0 4px rgba(31, 88, 195, 0.18);
+    }
+    .reg-avatar-circle__empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      padding: 0.75rem;
+      color: #334155;
+    }
+    .reg-avatar-circle__empty.hidden { display: none !important; }
+    .reg-avatar-circle__empty .bi-person {
+      font-size: 1.65rem;
+      color: #1F58C3;
+      line-height: 1;
+    }
+    .reg-avatar-circle__cta {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .reg-avatar-circle__img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 50%;
+    }
+    .reg-avatar-circle__img.hidden { display: none !important; }
+    .reg-avatar-circle__clear {
+      position: absolute;
+      top: 0.25rem;
+      right: 0.25rem;
+      width: 1.4rem;
+      height: 1.4rem;
+      font-size: 0.7rem;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+      transition: background 0.15s ease;
+    }
+    .reg-avatar-circle__clear:hover { background: #b91c1c; }
+    .reg-avatar-circle__clear.hidden { display: none !important; }
+    .reg-avatar-field .reg-inline-error {
+      align-self: stretch;
+      text-align: left;
     }
     body.registration-prototype .login-card .login-blurbs {
       margin-top: 1.5rem !important;
@@ -1485,23 +1735,22 @@ unset($_SESSION['error']);
     .reg-flow-steps { margin-bottom: 1.25rem; }
     .reg-flow-steps__list {
       list-style: none; margin: 0; padding: 0;
-      display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem;
-      align-items: center;
+      display: flex; flex-wrap: wrap; gap: 0.625rem 1rem;
+      align-items: center; justify-content: center;
     }
     .reg-flow-steps__item {
-      display: inline-flex; align-items: center; gap: 0.35rem;
-      font-size: 0.72rem; font-weight: 600; color: #94a3b8;
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      font-size: 0.9rem; font-weight: 600; color: #64748b;
     }
     .reg-flow-steps__item.is-current { color: #1F58C3; }
     .reg-flow-steps__item.is-done { color: #15803d; }
     .reg-flow-steps__num {
-      width: 1.25rem; height: 1.25rem; border-radius: 999px;
+      width: 1.5rem; height: 1.5rem; border-radius: 999px;
       display: inline-flex; align-items: center; justify-content: center;
-      background: #e2e8f0; color: #475569; font-size: 0.65rem; font-weight: 800;
+      background: #e2e8f0; color: #475569; font-size: 0.75rem; font-weight: 800;
     }
     .reg-flow-steps__item.is-current .reg-flow-steps__num { background: #1F58C3; color: #fff; }
     .reg-flow-steps__item.is-done .reg-flow-steps__num { background: #15803d; color: #fff; }
-    .reg-flow-steps__hint { margin: 0.5rem 0 0; font-size: 0.75rem; color: #64748b; line-height: 1.4; }
     .reg-flow-steps__modal-steps { font-size: 0.8rem !important; color: #334155 !important; font-weight: 600; }
     .reg-loading-orb {
       width: 56px; height: 56px; margin: 0 auto 1rem; border-radius: 50%;
@@ -1556,56 +1805,52 @@ unset($_SESSION['error']);
       transform: translateY(0) scale(1); opacity: 1;
     }
     .reg-error-icon {
-      width: 56px; height: 56px; margin: 0 auto 1rem; border-radius: 50%;
-      border: 2px solid rgba(239, 68, 68, 0.25);
-      background: rgba(254, 226, 226, 0.9);
+      margin: 0 auto 1rem;
       display: flex; align-items: center; justify-content: center;
+      background: none; border: 0; width: auto; height: auto;
     }
-    .reg-error-icon i { font-size: 1.5rem; color: #dc2626; }
+    .reg-error-icon i { font-size: 2.35rem; color: #dc2626; line-height: 1; }
     .reg-error-card h2 { color: #0f172a; font-size: 1.125rem; margin: 0 0 0.5rem; font-weight: 800; }
     .reg-error-card .reg-error-message { color: #64748b; font-size: 0.875rem; line-height: 1.5; margin: 0 0 1.25rem; text-align: left; }
     .reg-error-card .reg-error-list { list-style: none; padding: 0; margin: 0 0 1.25rem; }
     .reg-error-card .reg-error-list li { padding: 0.35rem 0 0.35rem 1.25rem; position: relative; }
     .reg-error-card .reg-error-list li::before { content: ''; position: absolute; left: 0; top: 0.55rem; width: 4px; height: 4px; border-radius: 50%; background: #f87171; }
-    .reg-error-card .btn-primary { cursor: pointer; border: none; }
+    .reg-error-card .reg-error-close-btn {
+      cursor: pointer;
+      border: none;
+      width: 100%;
+    }
   </style>
 </head>
 <body class="auth-page registration-prototype min-h-screen font-sans antialiased" x-data="regEnrollmentApp()">
   <div class="reg-frame8-layout">
-    <div class="reg-frame8-left" aria-hidden="true">
-        <div class="reg-grok-blob reg-grok-blob-1" aria-hidden="true"></div>
-        <div class="reg-grok-blob reg-grok-blob-2" aria-hidden="true"></div>
-        <div class="reg-grok-blob reg-grok-blob-3" aria-hidden="true"></div>
-        <div class="reg-frame8-left-bg-shape" aria-hidden="true">
-          <svg class="reg-left-logo-svg" viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
-            <defs>
-              <linearGradient id="reg-left-logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="rgba(191, 219, 254, 0.75)"/>
-                <stop offset="100%" stop-color="rgba(96, 165, 250, 0.6)"/>
-              </linearGradient>
-            </defs>
-            <g class="reg-left-logo-g" fill="none" stroke="url(#reg-left-logo-grad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <!-- Paper / document shape: body + folded corner -->
-              <path class="reg-paper-body" d="M 12 8 L 12 88 L 68 88 L 68 28 L 42 28 L 42 8 Z"/>
-              <path class="reg-paper-fold" d="M 42 8 L 42 28 L 68 28 Z"/>
-            </g>
-          </svg>
+    <div class="reg-frame8-left login-frame8-detail-paper">
+        <div class="reg-offers" id="reg-offers" aria-live="polite">
+          <p class="reg-offers-kicker">LCRC eReview</p>
+          <p class="reg-offers-headline">
+            <span id="reg-offers-text"></span><span class="login-warmup-caret" id="reg-offers-caret" aria-hidden="true"></span>
+          </p>
+          <p class="reg-offers-metrics" id="reg-left-metrics" hidden>
+            <span id="reg-left-metrics-text"></span><span class="login-warmup-caret" id="reg-left-metrics-caret" aria-hidden="true" hidden></span>
+          </p>
+          <p class="reg-offers-blurb" id="reg-left-blurb" hidden>
+            <span id="reg-left-blurb-text"></span><span class="login-warmup-caret" id="reg-left-blurb-caret" aria-hidden="true" hidden></span>
+          </p>
         </div>
-        <div class="reg-frame8-hero reg-left-statement" aria-live="polite">
-          <div class="reg-left-statement-inner">
-            <p class="reg-left-statement-headline">Track your scores, drills, and mock exams in one place.</p>
-            <p class="reg-left-statement-metrics reg-info-rotating" id="reg-left-metrics">Mock exam cohort 1 71% · Drill sets 69%</p>
-            <p class="reg-left-statement-blurb reg-info-rotating" id="reg-left-blurb">Benchmarked vs national pass rates.</p>
-          </div>
-        </div>
+        <footer class="reg-frame8-left-footer">
+          <img src="image%20assets/lcrc-logo-reg.png" alt="LCRC Review School &amp; Training Center" class="reg-frame8-logo-right" width="140" height="36" loading="eager" decoding="async">
+          <p class="reg-frame8-footer-copy">© Copyright <?php echo date('Y'); ?> <strong>LCRC eReview</strong>. All rights reserved. Built for aspiring CPAs</p>
+        </footer>
       </div>
     <div class="reg-frame8-right">
       <header class="reg-frame8-header">
-        <span class="reg-frame8-brand"><span class="blue">LCRC</span> <span class="amber">eReview</span></span>
-        <img src="image%20assets/lcrc-logo-reg.png" alt="LCRC Review School &amp; Training Center" class="reg-frame8-logo-right" width="140" height="36" loading="eager" decoding="async">
+        <a href="./" class="reg-frame8-brand" aria-label="Back to LCRC eReview home">
+          <img src="image%20assets/lms-logo.png" alt="" class="reg-frame8-brand-logo" width="40" height="40" loading="eager" decoding="async">
+          <span class="reg-frame8-brand-text"><span class="blue">LCRC</span> <span class="amber">eReview</span></span>
+        </a>
       </header>
       <main class="reg-frame8-main">
-        <h1 class="reg-frame8-title">Create your Account</h1>
+        <h1 class="reg-frame8-title"><span class="blue">Create your</span> <span class="amber">Account</span></h1>
         <p class="reg-frame8-subtitle">One step closer to your CPA journey.</p>
 
         <form action="register_process" method="POST" enctype="multipart/form-data" novalidate id="reg-form">
@@ -1630,79 +1875,86 @@ unset($_SESSION['error']);
                 <li class="reg-flow-steps__item" x-show="enrollmentPath === 'free_access'" x-cloak><span class="reg-flow-steps__num">3</span><span class="reg-flow-steps__label">Admin review</span></li>
                 <li class="reg-flow-steps__item"><span class="reg-flow-steps__num">4</span><span class="reg-flow-steps__label">Access</span></li>
               </ol>
-              <p class="reg-flow-steps__hint" x-show="enrollmentPath !== 'free_access'">First create your account → verify your email → then pay.</p>
-              <p class="reg-flow-steps__hint" x-show="enrollmentPath === 'free_access'" x-cloak>First create your account → verify your email → then admin review. No payment.</p>
-              <p class="reg-flow-steps__hint" x-show="!enrollmentPath">First create your account, then verify your email to continue.</p>
             </nav>
 
-            <span class="reg-section-label" id="reg-label-account"><i class="bi bi-check-circle-fill reg-section-label-check" aria-hidden="true"></i>Account</span>
-            <div class="reg-section reg-frame8-grid reg-frame8-grid-2">
-              <div class="space-y-1">
-                <div class="float-label-wrap" data-float-wrap>
-                  <label class="float-label" for="reg-full_name">Your full name</label>
-                  <input type="text" name="full_name" id="reg-full_name" required placeholder=" " class="auth-input w-full rounded-xl border px-4 py-3 text-sm" aria-describedby="reg-error-full_name">
+            <div class="reg-section-block">
+              <span class="reg-section-label" id="reg-label-account"><i class="bi bi-check-circle-fill reg-section-label-check" aria-hidden="true"></i>Account</span>
+              <div class="reg-section reg-frame8-grid reg-frame8-grid-2">
+                <div class="reg-field reg-frame8-full reg-avatar-field">
+                  <label class="reg-top-label" for="register-profile-picture">Profile picture</label>
+                  <div class="reg-avatar-circle" id="reg-avatar-zone" role="button" tabindex="0" aria-label="Upload profile picture" aria-describedby="reg-error-profile_picture">
+                    <input type="file" name="profile_picture" id="register-profile-picture" required accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" aria-describedby="reg-error-profile_picture">
+                    <div class="reg-avatar-circle__empty" id="reg-avatar-placeholder">
+                      <i class="bi bi-person" aria-hidden="true"></i>
+                      <span class="reg-avatar-circle__cta">Add photo</span>
+                    </div>
+                    <img id="reg-avatar-thumb" class="reg-avatar-circle__img hidden" src="" alt="Profile preview">
+                    <button type="button" class="reg-avatar-circle__clear hidden" id="reg-avatar-clear" aria-label="Remove photo">
+                      <i class="bi bi-x-lg" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <span id="reg-error-profile_picture" class="reg-inline-error" role="alert" aria-live="polite"></span>
                 </div>
-                <span id="reg-error-full_name" class="reg-inline-error" role="alert" aria-live="polite"></span>
-              </div>
-              <div class="space-y-1">
-                <div class="float-label-wrap" data-float-wrap>
-                  <label class="float-label" for="reg-email">Email address</label>
-                  <input type="email" name="email" id="reg-email" required placeholder=" " class="auth-input w-full rounded-xl border px-4 py-3 text-sm" aria-describedby="reg-error-email">
+                <div class="reg-field">
+                  <label class="reg-top-label" for="reg-full_name">Full name</label>
+                  <input type="text" name="full_name" id="reg-full_name" required placeholder="Enter your full name" class="auth-input w-full rounded-xl border px-4 py-3 text-sm" aria-describedby="reg-error-full_name">
+                  <span id="reg-error-full_name" class="reg-inline-error" role="alert" aria-live="polite"></span>
                 </div>
-                <span id="reg-error-email" class="reg-inline-error" role="alert" aria-live="polite"></span>
-              </div>
-            </div>
-
-            <div class="reg-section reg-frame8-grid reg-frame8-grid-2">
-              <div class="space-y-1">
-                <label class="reg-top-label" for="reg-school">School</label>
-                <select name="school" id="reg-school" x-model="school" required class="auth-input w-full rounded-xl border px-4 py-3 text-sm" aria-describedby="reg-error-school" data-school-dynamic="1">
-                  <option value="" selected disabled>Select school</option>
-                  <?php foreach ($schoolDropdownOptions as $schoolOpt): ?>
-                    <?php if ($schoolOpt === 'Other') { continue; } ?>
-                    <option value="<?php echo h($schoolOpt); ?>"><?php echo h($schoolOpt); ?></option>
-                  <?php endforeach; ?>
-                  <option value="Other">Other</option>
-                </select>
-                <span id="reg-error-school" class="reg-inline-error" role="alert" aria-live="polite"></span>
-              </div>
-              <div class="space-y-1">
-                <label class="reg-top-label" for="reg-review_type">Review Type</label>
-                <select name="review_type" id="reg-review_type" required class="auth-input w-full rounded-xl border px-4 py-3 text-sm" aria-describedby="reg-error-review_type">
-                  <option value="" selected disabled>Select type</option>
-                  <option value="reviewee">Reviewee</option>
-                  <option value="undergrad">Undergrad</option>
-                </select>
-                <span id="reg-error-review_type" class="reg-inline-error" role="alert" aria-live="polite"></span>
+                <div class="reg-field">
+                  <label class="reg-top-label" for="reg-email">Email address</label>
+                  <input type="email" name="email" id="reg-email" required placeholder="Enter your email address" class="auth-input w-full rounded-xl border px-4 py-3 text-sm" aria-describedby="reg-error-email">
+                  <span id="reg-error-email" class="reg-inline-error" role="alert" aria-live="polite"></span>
+                </div>
+                <div class="reg-field">
+                  <label class="reg-top-label" for="reg-school">School</label>
+                  <select name="school" id="reg-school" x-model="school" required class="auth-input w-full rounded-xl border px-4 py-3 text-sm" aria-describedby="reg-error-school" data-school-dynamic="1">
+                    <option value="" selected disabled>Select school</option>
+                    <?php foreach ($schoolDropdownOptions as $schoolOpt): ?>
+                      <?php if ($schoolOpt === 'Other') { continue; } ?>
+                      <option value="<?php echo h($schoolOpt); ?>"><?php echo h($schoolOpt); ?></option>
+                    <?php endforeach; ?>
+                    <option value="Other">Other</option>
+                  </select>
+                  <span id="reg-error-school" class="reg-inline-error" role="alert" aria-live="polite"></span>
+                </div>
+                <div class="reg-field">
+                  <label class="reg-top-label" for="reg-review_type">Reviewee type</label>
+                  <select name="review_type" id="reg-review_type" required class="auth-input w-full rounded-xl border px-4 py-3 text-sm" aria-describedby="reg-error-review_type">
+                    <option value="" selected disabled>Select type</option>
+                    <option value="reviewee">Reviewee</option>
+                    <option value="undergrad">Undergrad</option>
+                  </select>
+                  <span id="reg-error-review_type" class="reg-inline-error" role="alert" aria-live="polite"></span>
+                </div>
               </div>
             </div>
 
             <div class="reg-section reg-frame8-full" x-show="school === 'Other'" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0">
-              <div class="float-label-wrap" data-float-wrap>
-                <label class="float-label" for="reg-school_other">Your school name</label>
-                <input type="text" name="school_other" id="reg-school_other" placeholder=" " class="auth-input w-full rounded-xl border px-4 py-3 text-sm">
+              <div class="reg-field">
+                <label class="reg-top-label" for="reg-school_other">School name</label>
+                <input type="text" name="school_other" id="reg-school_other" placeholder="Enter your school name" class="auth-input w-full rounded-xl border px-4 py-3 text-sm">
               </div>
             </div>
 
             <?php require __DIR__ . '/includes/registration_enrollment_section.php'; ?>
-            <div class="text-sm text-slate-600 mb-4 rounded-lg bg-blue-50 border border-blue-100 px-3 py-2 space-y-1"
-                 x-show="enrollmentPath === 'package' || enrollmentPath === 'by_topic'" x-cloak>
-              <p class="font-semibold text-slate-800">Payment comes after email verification.</p>
-              <p>After creating your account, verify your email. You'll then be redirected to the payment page where you can complete your GCash payment and upload your proof of payment.</p>
-            </div>
 
-            <span class="reg-section-label" id="reg-label-security"><i class="bi bi-check-circle-fill reg-section-label-check" aria-hidden="true"></i>Security</span>
-            <p class="reg-security-subheading" id="reg-security-subheading">Choose a strong password.</p>
-            <p class="reg-security-hint" id="reg-security-hint">Scroll down to see password and confirm fields.</p>
-            <div class="reg-section reg-frame8-full space-y-2">
-              <div class="float-label-wrap auth-password-wrap" data-float-wrap id="reg-password-wrap">
-                <label class="float-label" for="register-password">Password</label>
-                <input type="password" name="password" id="register-password" required minlength="8" placeholder=" " class="auth-input w-full rounded-xl border px-4 pr-12 py-3 text-sm" autocomplete="new-password" aria-describedby="reg-error-password reg-pw-strength-label reg-pw-checklist">
-                <button type="button" id="toggle-register-password" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 transition-colors" aria-label="Show password">
-                  <i id="toggle-register-password-icon" class="bi bi-eye-fill text-lg"></i>
-                </button>
+            <div class="reg-section-block">
+              <div class="reg-section-head">
+                <span class="reg-section-label" id="reg-label-security"><i class="bi bi-check-circle-fill reg-section-label-check" aria-hidden="true"></i>Security</span>
+                <p class="reg-security-subheading" id="reg-security-subheading">Choose a strong password. Scroll down to view the password requirements and confirmation field.</p>
               </div>
-              <span id="reg-error-password" class="reg-inline-error" role="alert" aria-live="polite"></span>
+              <div class="reg-section-block__body">
+              <div class="reg-section reg-frame8-full space-y-2">
+              <div class="reg-field">
+                <label class="reg-top-label" for="register-password">Password</label>
+                <div class="reg-password-field-wrap auth-password-wrap" id="reg-password-wrap">
+                  <input type="password" name="password" id="register-password" required minlength="8" placeholder="Enter password" class="auth-input w-full rounded-xl border px-4 pr-12 py-3 text-sm" autocomplete="new-password" aria-describedby="reg-error-password reg-pw-strength-label reg-pw-checklist">
+                  <button type="button" id="toggle-register-password" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 transition-colors" aria-label="Show password">
+                    <i id="toggle-register-password-icon" class="bi bi-eye-fill text-lg"></i>
+                  </button>
+                </div>
+                <span id="reg-error-password" class="reg-inline-error" role="alert" aria-live="polite"></span>
+              </div>
               <div class="reg-pw-strength-wrap" id="reg-pw-strength-wrap" aria-live="polite">
                 <div class="reg-pw-strength-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="5" aria-label="Password strength">
                   <div class="reg-pw-strength-fill" id="reg-pw-strength-fill"></div>
@@ -1732,46 +1984,25 @@ unset($_SESSION['error']);
                   <span>One symbol (e.g. !@#$%)</span>
                 </div>
               </div>
-              <div class="float-label-wrap auth-password-wrap" data-float-wrap id="reg-password-confirm-wrap">
-                <label class="float-label" for="register-password-confirm">Confirm password</label>
-                <input type="password" name="password_confirm" id="register-password-confirm" required minlength="8" placeholder=" " class="auth-input w-full rounded-xl border px-4 pr-12 py-3 text-sm" autocomplete="new-password" aria-describedby="reg-confirm-error reg-confirm-success">
-                <button type="button" id="toggle-register-password-confirm" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 transition-colors" aria-label="Show confirm password">
-                  <i id="toggle-register-password-confirm-icon" class="bi bi-eye-fill text-lg"></i>
-                </button>
+              <div class="reg-field">
+                <label class="reg-top-label" for="register-password-confirm">Confirm password</label>
+                <div class="reg-password-field-wrap auth-password-wrap" id="reg-password-confirm-wrap">
+                  <input type="password" name="password_confirm" id="register-password-confirm" required minlength="8" placeholder="Confirm password" class="auth-input w-full rounded-xl border px-4 pr-12 py-3 text-sm" autocomplete="new-password" aria-describedby="reg-confirm-error reg-confirm-success">
+                  <button type="button" id="toggle-register-password-confirm" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 transition-colors" aria-label="Show confirm password">
+                    <i id="toggle-register-password-confirm-icon" class="bi bi-eye-fill text-lg"></i>
+                  </button>
+                </div>
+                <span class="reg-inline-error reg-confirm-error hidden" id="reg-confirm-error" role="alert"></span>
+                <p class="reg-confirm-success hidden" id="reg-confirm-success" role="status" aria-live="polite"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Passwords match</p>
               </div>
-              <p class="reg-confirm-error hidden" id="reg-confirm-error" role="alert"></p>
-              <p class="reg-confirm-success hidden" id="reg-confirm-success" role="status" aria-live="polite"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Passwords match</p>
               <p class="login-security-hint text-xs">Secure sign-in. We never share your data.</p>
+              </div>
+              </div>
             </div>
 
-            <span class="reg-section-label" id="reg-label-profile"><i class="bi bi-check-circle-fill reg-section-label-check" aria-hidden="true"></i>Profile</span>
-            <div class="reg-section reg-frame8-full">
-              <div class="reg-upload-box-wrap max-w-md">
-                <label class="reg-top-label" for="register-profile-picture">Profile Picture</label>
-                <div class="reg-file-zone border-2 border-dashed rounded-xl p-4 text-center transition-colors" id="reg-avatar-zone" aria-describedby="reg-error-profile_picture">
-                  <input type="file" name="profile_picture" id="register-profile-picture" required accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" aria-describedby="reg-error-profile_picture">
-                  <div id="reg-avatar-placeholder">
-                    <p class="text-sm text-slate-400 mb-2"><i class="bi bi-person-circle text-lg text-[#1F58C3] mr-1.5" aria-hidden="true"></i>Upload your photo or <button type="button" class="text-[#1F58C3] hover:underline" id="reg-avatar-browse">browse</button></p>
-                    <p class="file-hint text-xs">Accepted: JPG, PNG, WEBP, GIF only. Videos and audio are not allowed.</p>
-                  </div>
-                  <div id="reg-avatar-preview" class="hidden">
-                    <div class="flex items-center gap-3 justify-center flex-wrap">
-                      <img id="reg-avatar-thumb" src="" alt="" class="w-14 h-14 object-cover rounded-full border border-slate-600 hidden">
-                      <div class="text-left">
-                        <p class="text-sm font-medium text-slate-200" id="reg-avatar-name"></p>
-                        <p class="text-xs text-slate-500" id="reg-avatar-size"></p>
-                      </div>
-                      <button type="button" id="reg-avatar-clear" class="text-slate-400 hover:text-white text-sm" aria-label="Remove image">Remove</button>
-                    </div>
-                  </div>
-                </div>
-                <span id="reg-error-profile_picture" class="reg-inline-error" role="alert" aria-live="polite"></span>
-              </div>
-            </div>
           </div>
 
           <div class="reg-frame8-form-fixed-bottom">
-            <p class="reg-submit-hint" id="reg-submit-hint" aria-live="polite">Complete the fields above to continue.</p>
             <button type="submit" class="reg-submit btn-shine w-full inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F58C3] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:opacity-70 disabled:cursor-not-allowed" id="reg-submit-btn">
               <span id="reg-submit-text">Create Account</span>
               <span id="reg-submit-spinner" class="hidden" aria-hidden="true"><i class="bi bi-arrow-repeat animate-spin text-lg"></i></span>
@@ -1785,7 +2016,6 @@ unset($_SESSION['error']);
       </main>
       <footer class="reg-frame8-footer">
         <p class="reg-frame8-footer-terms">By continuing, you agree to LCRC <a href="terms_of_service" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="privacy_policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</p>
-        <p class="reg-frame8-footer-copy">© Copyright 2026 <strong>LCRC eReview</strong>. All rights reserved. Built for aspiring CPAs</p>
       </footer>
     </div>
   </div>
@@ -1988,7 +2218,9 @@ unset($_SESSION['error']);
       </div>
       <h2 id="reg-error-title">Registration issue</h2>
       <p id="reg-error-message" class="reg-error-message" role="alert"></p>
-      <button type="button" id="reg-error-close" class="btn-primary">OK, try again</button>
+      <button type="button" id="reg-error-close" class="reg-error-close-btn btn-shine inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#1F58C3] shadow-md shadow-[#1F58C3]/30 transition-all duration-200 hover:bg-[#1E40AF] hover:-translate-y-0.5 active:translate-y-0">
+        <span>OK, try again</span>
+      </button>
     </div>
   </div>
 
@@ -2000,12 +2232,9 @@ unset($_SESSION['error']);
       var avatarInput = document.getElementById('register-profile-picture');
       var avatarZone = document.getElementById('reg-avatar-zone');
       var avatarPlaceholder = document.getElementById('reg-avatar-placeholder');
-      var avatarPreview = document.getElementById('reg-avatar-preview');
       var avatarThumb = document.getElementById('reg-avatar-thumb');
-      var avatarNameEl = document.getElementById('reg-avatar-name');
-      var avatarSizeEl = document.getElementById('reg-avatar-size');
-      var avatarBrowse = document.getElementById('reg-avatar-browse');
       var avatarClear = document.getElementById('reg-avatar-clear');
+      var avatarObjectUrl = null;
       var regForm = document.getElementById('reg-form');
       var regSubmitBtn = document.getElementById('reg-submit-btn');
       var regSubmitText = document.getElementById('reg-submit-text');
@@ -2150,8 +2379,8 @@ unset($_SESSION['error']);
           if (!firstInvalid) firstInvalid = school;
         }
         if (!reviewType || !reviewType.value) {
-          setInlineError('review_type', 'Select review type.');
-          messages.push('Select review type.');
+          setInlineError('review_type', 'Select reviewee type.');
+          messages.push('Select reviewee type.');
           if (!firstInvalid) firstInvalid = reviewType;
         }
         if (!pwRaw || !pwRaw.trim()) {
@@ -2163,8 +2392,8 @@ unset($_SESSION['error']);
           messages.push('Password cannot be only spaces.');
           if (!firstInvalid) firstInvalid = passwordInput;
         } else if (!allPasswordChecksMet(pw)) {
-          setInlineError('password', 'Password must meet all requirements above.');
-          messages.push('Password must meet all requirements above.');
+          setInlineError('password', 'Password must meet all requirements below.');
+          messages.push('Password must meet all requirements below.');
           if (!firstInvalid) firstInvalid = passwordInput;
         }
         if (pw !== confirm) {
@@ -2534,39 +2763,76 @@ unset($_SESSION['error']);
           errModal.classList.add('is-active');
         }
       }
-      function syncAvatarZoneState() {
-        if (!avatarInput || !avatarZone) return;
-        avatarZone.classList.remove('opacity-70');
+      function resetAvatarPreview() {
+        if (avatarObjectUrl) {
+          try { URL.revokeObjectURL(avatarObjectUrl); } catch (err) {}
+          avatarObjectUrl = null;
+        }
+        if (avatarPlaceholder) avatarPlaceholder.classList.remove('hidden');
+        if (avatarThumb) {
+          avatarThumb.classList.add('hidden');
+          avatarThumb.removeAttribute('src');
+          avatarThumb.alt = 'Profile preview';
+        }
+        if (avatarClear) avatarClear.classList.add('hidden');
+        if (avatarZone) avatarZone.classList.remove('has-file');
       }
-      if (avatarBrowse && avatarInput) avatarBrowse.addEventListener('click', function () { avatarInput.click(); });
+      function showAvatarPreview(file) {
+        if (avatarObjectUrl) {
+          try { URL.revokeObjectURL(avatarObjectUrl); } catch (err) {}
+          avatarObjectUrl = null;
+        }
+        if (avatarPlaceholder) avatarPlaceholder.classList.add('hidden');
+        if (avatarClear) avatarClear.classList.remove('hidden');
+        if (avatarZone) avatarZone.classList.add('has-file');
+        if (avatarThumb && file && file.type.indexOf('image/') === 0) {
+          avatarObjectUrl = URL.createObjectURL(file);
+          avatarThumb.src = avatarObjectUrl;
+          avatarThumb.alt = file.name || 'Profile preview';
+          avatarThumb.classList.remove('hidden');
+        }
+      }
       if (avatarZone && avatarInput) {
+        avatarZone.addEventListener('click', function (e) {
+          if (e.target.closest('#reg-avatar-clear')) return;
+          avatarInput.click();
+        });
+        avatarZone.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            avatarInput.click();
+          }
+        });
         avatarZone.addEventListener('dragover', function (e) { e.preventDefault(); avatarZone.classList.add('dragover'); });
         avatarZone.addEventListener('dragleave', function () { avatarZone.classList.remove('dragover'); });
         avatarZone.addEventListener('drop', function (e) {
           e.preventDefault();
           avatarZone.classList.remove('dragover');
-          if (e.dataTransfer.files.length) avatarInput.files = e.dataTransfer.files;
-          avatarInput.dispatchEvent(new Event('change', { bubbles: true }));
+          if (e.dataTransfer.files.length) {
+            try {
+              var dt = new DataTransfer();
+              dt.items.add(e.dataTransfer.files[0]);
+              avatarInput.files = dt.files;
+            } catch (err) {
+              try { avatarInput.files = e.dataTransfer.files; } catch (err2) {}
+            }
+            avatarInput.dispatchEvent(new Event('change', { bubbles: true }));
+          }
         });
       }
-      if (avatarInput && avatarPlaceholder && avatarPreview && avatarThumb && avatarNameEl && avatarSizeEl && avatarClear) {
+      if (avatarInput && avatarPlaceholder && avatarThumb && avatarClear) {
         avatarInput.addEventListener('change', function () {
           var file = this.files[0];
           if (!file) {
-            avatarPlaceholder.classList.remove('hidden');
-            avatarPreview.classList.add('hidden');
-            if (avatarZone) avatarZone.classList.remove('has-file');
+            resetAvatarPreview();
             setInlineError('profile_picture', '');
-            syncAvatarZoneState();
             updateSubmitState();
             return;
           }
           var ext = (file.name.split('.').pop() || '').toLowerCase();
           if (allowedAvatarTypes.indexOf(file.type) === -1 || allowedAvatarExt.indexOf(ext) === -1) {
             this.value = '';
-            avatarPlaceholder.classList.remove('hidden');
-            avatarPreview.classList.add('hidden');
-            if (avatarZone) avatarZone.classList.remove('has-file');
+            resetAvatarPreview();
             setInlineError('profile_picture', 'Please upload JPG, PNG, WEBP, or GIF only.');
             if (avatarZone) avatarZone.classList.add('is-invalid');
             showInvalidAvatarModal();
@@ -2575,27 +2841,16 @@ unset($_SESSION['error']);
           }
           setInlineError('profile_picture', '');
           if (avatarZone) avatarZone.classList.remove('is-invalid');
-          if (avatarZone) avatarZone.classList.add('has-file');
-          avatarPlaceholder.classList.add('hidden');
-          avatarPreview.classList.remove('hidden');
-          avatarNameEl.textContent = file.name;
-          avatarSizeEl.textContent = formatSize(file.size);
-          avatarThumb.classList.add('hidden');
-          if (file.type.indexOf('image/') === 0) {
-            var aurl = URL.createObjectURL(file);
-            avatarThumb.src = aurl;
-            avatarThumb.alt = file.name;
-            avatarThumb.classList.remove('hidden');
-          }
-          syncAvatarZoneState();
+          showAvatarPreview(file);
           updateSubmitState();
         });
-        avatarClear.addEventListener('click', function () {
+        avatarClear.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
           avatarInput.value = '';
           avatarInput.dispatchEvent(new Event('change', { bubbles: true }));
         });
       }
-      syncAvatarZoneState();
 
       if (regForm && regSubmitBtn && regSubmitText && regSubmitSpinner && regSubmitArrow) {
         regForm.addEventListener('submit', function (e) {
@@ -2615,9 +2870,8 @@ unset($_SESSION['error']);
             scrollToFirstError(v.firstInvalid);
             if (v.firstInvalid) {
               if (typeof v.firstInvalid.focus === 'function') v.firstInvalid.focus();
-              else if (v.firstInvalid.id === 'reg-avatar-zone') {
-                var browse = document.getElementById('reg-avatar-browse');
-                if (browse) browse.focus();
+              else if (v.firstInvalid.id === 'reg-avatar-zone' && avatarZone) {
+                avatarZone.focus();
               }
             }
             return;
@@ -2760,7 +3014,8 @@ unset($_SESSION['error']);
         var accountComplete = fullName && fullName.value.trim() &&
           email && email.value.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) &&
           school && school.value && reviewType && reviewType.value &&
-          (school.value !== 'Other' || (schoolOther && schoolOther.value.trim()));
+          (school.value !== 'Other' || (schoolOther && schoolOther.value.trim())) &&
+          avatar && avatar.files && avatar.files.length > 0;
         var securityComplete = pw && allPasswordChecksMet(pw) && confirm === pw;
         var enrollPath = document.getElementById('reg-enrollment_path');
         var enrollComplete = enrollPath && ['package', 'by_topic', 'free_access'].indexOf(String(enrollPath.value || '')) !== -1;
@@ -2771,15 +3026,12 @@ unset($_SESSION['error']);
         if (enrollComplete && String(enrollPath.value) === 'by_topic') {
           enrollComplete = !!(regForm && regForm.querySelectorAll('input[name="lesson_ids[]"]').length > 0);
         }
-        var paymentComplete = avatar && avatar.files && avatar.files.length > 0;
         var accountEl = document.getElementById('reg-label-account');
         var securityEl = document.getElementById('reg-label-security');
         var enrollEl = document.getElementById('reg-label-enrollment');
-        var paymentEl = document.getElementById('reg-label-payment');
         if (accountEl) accountEl.classList.toggle('reg-section-label--complete', !!accountComplete);
         if (securityEl) securityEl.classList.toggle('reg-section-label--complete', !!securityComplete);
         if (enrollEl) enrollEl.classList.toggle('reg-section-label--complete', !!enrollComplete);
-        if (paymentEl) paymentEl.classList.toggle('reg-section-label--complete', !!paymentComplete);
       }
       function updateRegProgress() {
         var bar = document.getElementById('reg-form-progress-bar');
@@ -2814,43 +3066,145 @@ unset($_SESSION['error']);
       });
       updateRegProgress();
 
-      var blurbEl = document.getElementById('reg-blurb-text');
-      var leftBlurbEl = document.getElementById('reg-left-blurb');
-      var blurbs = ['Master simulations with timed drills.', 'Benchmarked vs national pass rates.', 'Track your weakest topics in real time.'];
-      if ((blurbEl || leftBlurbEl) && blurbs.length) {
-        var blurbIndex = 0;
-        setInterval(function () {
-          if (blurbEl) blurbEl.style.opacity = '0';
-          if (leftBlurbEl) leftBlurbEl.style.opacity = '0';
-          setTimeout(function () {
-            blurbIndex = (blurbIndex + 1) % blurbs.length;
-            var t = blurbs[blurbIndex];
-            if (blurbEl) { blurbEl.textContent = t; blurbEl.style.opacity = '1'; }
-            if (leftBlurbEl) { leftBlurbEl.textContent = t; leftBlurbEl.style.opacity = '1'; }
-          }, 450);
-        }, 6000);
-      }
+      // Left-column: typewriter headline → metrics → blurb, then re-type on rotate
+      (function initRegOffers() {
+        var headlineTextEl = document.getElementById('reg-offers-text');
+        var headlineCaretEl = document.getElementById('reg-offers-caret');
+        var metricsWrap = document.getElementById('reg-left-metrics');
+        var metricsTextEl = document.getElementById('reg-left-metrics-text');
+        var metricsCaretEl = document.getElementById('reg-left-metrics-caret');
+        var blurbWrap = document.getElementById('reg-left-blurb');
+        var blurbTextEl = document.getElementById('reg-left-blurb-text');
+        var blurbCaretEl = document.getElementById('reg-left-blurb-caret');
+        if (!headlineTextEl || !metricsWrap || !metricsTextEl || !blurbWrap || !blurbTextEl) return;
 
-      var regMetricsEl = document.getElementById('reg-metrics-text');
-      var leftMetricsEl = document.getElementById('reg-left-metrics');
-      var regMetricsSlides = [
-        'FAR 78% · REG 82% · AUD 65%',
-        'Mock exam cohort 1 71% · Drill sets 69%',
-        'Tax intensive 74% · Practice quizzes 80%'
-      ];
-      if ((regMetricsEl || leftMetricsEl) && regMetricsSlides.length) {
-        var regMetricsIndex = 0;
-        setInterval(function () {
-          if (regMetricsEl) regMetricsEl.style.opacity = '0';
-          if (leftMetricsEl) leftMetricsEl.style.opacity = '0';
-          setTimeout(function () {
-            regMetricsIndex = (regMetricsIndex + 1) % regMetricsSlides.length;
-            var m = regMetricsSlides[regMetricsIndex];
-            if (regMetricsEl) { regMetricsEl.textContent = m; regMetricsEl.style.opacity = '1'; }
-            if (leftMetricsEl) { leftMetricsEl.textContent = m; leftMetricsEl.style.opacity = '1'; }
-          }, 450);
-        }, 7000);
-      }
+        var headline = 'Track. Practice. Improve. All in one place.';
+        var metricsSlides = [
+          'Mock exam cohort 71% · Drill sets 69%',
+          'FAR 78% · RFBT 82% · AUD 65%',
+          'Tax intensive 74% · Practice quizzes 80%'
+        ];
+        var blurbs = [
+          'Benchmarked vs national pass rates.',
+          'Master simulations with timed drills.',
+          'Track your weakest topics in real time.'
+        ];
+        var metricsIndex = 0;
+        var blurbIndex = 0;
+        var headlineTimer = null;
+        var metricsTimer = null;
+        var blurbTimer = null;
+        var metricsRotateTimer = null;
+        var blurbRotateTimer = null;
+        var metricsBusy = false;
+        var blurbBusy = false;
+
+        function setCaret(caretEl, on) {
+          if (!caretEl) return;
+          if (on) {
+            caretEl.hidden = false;
+            caretEl.classList.remove('is-paused');
+          } else {
+            caretEl.classList.add('is-paused');
+            caretEl.hidden = true;
+          }
+        }
+
+        function typeInto(textEl, caretEl, full, getTimer, setTimer, done) {
+          if (getTimer()) clearTimeout(getTimer());
+          var i = 0;
+          textEl.textContent = '';
+          setCaret(caretEl, true);
+          function step() {
+            textEl.textContent = full.slice(0, i);
+            if (i >= full.length) {
+              setTimer(null);
+              setCaret(caretEl, false);
+              if (done) done();
+              return;
+            }
+            var ch = full.charAt(i);
+            var delay = ch === ' ' ? 18 : (ch === '.' || ch === '·' ? 70 : 22 + Math.floor(Math.random() * 14));
+            i += 1;
+            setTimer(setTimeout(step, delay));
+          }
+          step();
+        }
+
+        function typeMetrics(index, done) {
+          metricsBusy = true;
+          metricsWrap.hidden = false;
+          typeInto(
+            metricsTextEl,
+            metricsCaretEl,
+            metricsSlides[index],
+            function () { return metricsTimer; },
+            function (t) { metricsTimer = t; },
+            function () {
+              metricsBusy = false;
+              if (done) done();
+            }
+          );
+        }
+
+        function typeBlurb(index, done) {
+          blurbBusy = true;
+          blurbWrap.hidden = false;
+          typeInto(
+            blurbTextEl,
+            blurbCaretEl,
+            blurbs[index],
+            function () { return blurbTimer; },
+            function (t) { blurbTimer = t; },
+            function () {
+              blurbBusy = false;
+              if (done) done();
+            }
+          );
+        }
+
+        function rotateMetrics() {
+          if (metricsBusy) return;
+          metricsIndex = (metricsIndex + 1) % metricsSlides.length;
+          typeMetrics(metricsIndex);
+        }
+
+        function rotateBlurb() {
+          if (blurbBusy) return;
+          blurbIndex = (blurbIndex + 1) % blurbs.length;
+          typeBlurb(blurbIndex);
+        }
+
+        if (headlineTimer) clearTimeout(headlineTimer);
+        if (metricsTimer) clearTimeout(metricsTimer);
+        if (blurbTimer) clearTimeout(blurbTimer);
+        if (metricsRotateTimer) clearInterval(metricsRotateTimer);
+        if (blurbRotateTimer) clearInterval(blurbRotateTimer);
+        headlineTextEl.textContent = '';
+        metricsTextEl.textContent = '';
+        blurbTextEl.textContent = '';
+        metricsWrap.hidden = true;
+        blurbWrap.hidden = true;
+        setCaret(headlineCaretEl, true);
+        setCaret(metricsCaretEl, false);
+        setCaret(blurbCaretEl, false);
+
+        typeInto(
+          headlineTextEl,
+          headlineCaretEl,
+          headline,
+          function () { return headlineTimer; },
+          function (t) { headlineTimer = t; },
+          function () {
+            typeMetrics(0, function () {
+              typeBlurb(0, function () {
+                metricsRotateTimer = setInterval(rotateMetrics, 7000);
+                blurbRotateTimer = setInterval(rotateBlurb, 8500);
+              });
+            });
+          }
+        );
+      })();
     });
   </script>
 </body>

@@ -91,7 +91,6 @@ if ($useBuiltCss): ?>
     transform: rotate(-9deg);
     animation: bg-card-left 26s ease-in-out infinite alternate;
   }
-  /* Floating study dashboard / video card on the right */
   .animated-bg::after {
     width: 420px;
     height: 260px;
@@ -175,7 +174,6 @@ if ($useBuiltCss): ?>
     border-radius: 1.5rem;
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
   }
-  /* Scroll reveal: content stays hidden until section is in view; once revealed it stays visible (no Alpine state reset) */
   .scroll-reveal .reveal-content { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease-out, transform 0.7s ease-out; }
   .scroll-reveal.revealed .reveal-content { opacity: 1; transform: translateY(0); }
   .scroll-reveal.revealed .reveal-delay-0 { transition-delay: 0ms; }
@@ -187,11 +185,9 @@ if ($useBuiltCss): ?>
     .scroll-reveal .reveal-content { opacity: 1 !important; transform: none !important; transition: none !important; }
   }
 
-  /* Chatbot visibility - ensure it's always visible */
   #chatbot-container { position: fixed !important; bottom: max(1.5rem, env(safe-area-inset-bottom, 0px)) !important; right: max(1.5rem, env(safe-area-inset-right, 0px)) !important; z-index: 9999 !important; }
   #chatbot-container button { display: flex !important; visibility: visible !important; opacity: 1 !important; }
   
-  /* Chatbox positioning and size - properly big but constrained height */
   #chatbot-container > div[x-show] { 
     height: 600px !important;
     max-height: min(600px, calc(100vh - 8rem)) !important;
@@ -242,7 +238,6 @@ if ($useBuiltCss): ?>
     --tw-ring-color: rgba(31, 88, 195, 0.5);
   }
   
-  /* Enhanced Chatbot Animations & Styles */
   @keyframes pulse-slow {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.05); }
@@ -292,7 +287,6 @@ if ($useBuiltCss): ?>
     100% { left: 100%; }
   }
   
-  /* Enhanced Messages Area - Constrained height with scrolling */
   .chatbot-messages {
     flex: 1 1 0;
     min-height: 0;
@@ -351,38 +345,24 @@ if ($useBuiltCss): ?>
     }
   }
   
-  /* Enhanced Chatbot Button */
   .chatbot-button {
     position: relative;
+    overflow: visible !important;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     transform: translateZ(0);
   }
-  .chatbot-button::after {
-    content: '';
+  .chatbot-button .chatbot-btn-sheen {
     position: absolute;
-    inset: -2px;
-    border-radius: 1rem;
-    padding: 2px;
-    background: linear-gradient(45deg, rgba(245, 158, 11, 0.5), rgba(31, 88, 195, 0.5));
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0;
-    transition: opacity 0.3s;
-  }
-  .chatbot-button:hover::after {
-    opacity: 1;
-    animation: rotate-border 3s linear infinite;
-  }
-  @keyframes rotate-border {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
   }
   .chatbot-button:hover {
-    transform: translateY(-6px) scale(1.06);
+    transform: translateY(-4px) scale(1.04);
   }
   .chatbot-button:active {
-    transform: translateY(-2px) scale(0.98);
+    transform: translateY(-1px) scale(0.98);
   }
   .chatbot-button .icon {
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -394,12 +374,56 @@ if ($useBuiltCss): ?>
   .chatbot-button.is-closed .icon {
     transform: rotate(0deg) scale(1);
   }
+  .chatbot-button .notify-dot {
+    top: 1px !important;
+    right: 1px !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform-origin: center;
+  }
   .chatbot-button:not(.is-open) .notify-dot {
     animation: dot-pulse 2.5s ease-in-out infinite;
   }
   @keyframes dot-pulse {
     0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.3); opacity: 0.75; }
+    50% { transform: scale(1.12); opacity: 0.85; }
+  }
+
+  /* Chatbot cards + mic listening (moved from index.php page <style>) */
+  .chatbot-card-link {
+    display: block;
+    border-radius: 0.75rem;
+    border: 1px solid #e5e7eb;
+    padding: 0.65rem 0.75rem;
+    background: #fafafa;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .chatbot-card-link:hover {
+    border-color: #93c5fd;
+    background: #f8fafc;
+  }
+  .chatbot-mic.is-listening {
+    border-color: #fca5a5;
+    box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.35);
+  }
+  .chatbot-mic-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    height: 20px;
+  }
+  .chatbot-mic-bars span {
+    width: 4px;
+    border-radius: 9999px;
+    background: #ef4444;
+    transform-origin: bottom;
+    animation: chatbot-listen-bounce 0.9s ease-in-out infinite;
+  }
+  @keyframes chatbot-listen-bounce {
+    0%, 100% { transform: scaleY(0.45); }
+    50% { transform: scaleY(1); }
   }
   
   /* Input Focus Effects */
@@ -465,8 +489,8 @@ if ($useBuiltCss): ?>
       min-height: 380px !important;
     }
     .chatbot-button {
-      width: 4rem !important;
-      height: 4rem !important;
+      width: 3.5rem !important;
+      height: 3.5rem !important;
     }
   }
   .login-card,
