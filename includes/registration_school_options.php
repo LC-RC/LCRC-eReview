@@ -28,6 +28,135 @@ if (!function_exists('ereview_ensure_registration_school_catalog')) {
     }
 
     /**
+     * Drop section/year codes and other non-school labels that contain digits
+     * (e.g. "4BSA", "4th Year | 4A3 | CCC").
+     */
+    function ereview_registration_school_is_displayable(string $name): bool {
+        $t = trim($name);
+        if ($t === '' || strcasecmp($t, 'Other') === 0) {
+            return false;
+        }
+        if (preg_match('/\d/u', $t)) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Path to the curated school list. Edit this file to change registration options.
+     */
+    function ereview_registration_school_seed_path(): string {
+        return dirname(__DIR__) . '/data/registration_schools.txt';
+    }
+
+    /**
+     * Baseline school names from data/registration_schools.txt (source of truth).
+     *
+     * @return array<int,string>
+     */
+    function ereview_registration_school_seed_list(): array {
+        static $cached = null;
+        static $cachedMtime = null;
+        $path = ereview_registration_school_seed_path();
+        $mtime = is_file($path) ? (@filemtime($path) ?: 0) : 0;
+        if (is_array($cached) && $cachedMtime === $mtime) {
+            return $cached;
+        }
+        $cachedMtime = $mtime;
+        if (!is_file($path)) {
+            $cached = [];
+            return $cached;
+        }
+        $lines = file($path, FILE_IGNORE_NEW_LINES);
+        if (!is_array($lines)) {
+            $cached = [];
+            return $cached;
+        }
+        $names = [];
+        foreach ($lines as $line) {
+            $t = trim((string) $line);
+            if ($t === '' || str_starts_with($t, '#')) {
+                continue;
+            }
+            if (!ereview_registration_school_is_displayable($t)) {
+                continue;
+            }
+            $names[] = $t;
+        }
+        $cached = ereview_registration_school_merge_unique($names);
+        return $cached;
+    }
+
+    /**
+     * Keep registration_school_catalog aligned with the curated text file.
+     * Adds missing seed names and removes digit/junk labels. Does not delete
+     * extra legitimate schools that students added via "Other".
+     */
+    function ereview_registration_school_catalog_seed($conn): void {
+        if (!$conn) {
+            return;
+        }
+        ereview_ensure_registration_school_catalog($conn);
+
+        // Drop numbered / section-code junk from the catalog table.
+        @mysqli_query(
+            $conn,
+            "DELETE FROM registration_school_catalog
+             WHERE school_name REGEXP '[0-9]'
+                OR TRIM(school_name) = ''
+                OR LOWER(TRIM(school_name)) = 'other'"
+        );
+
+        $seed = ereview_registration_school_seed_list();
+        if ($seed === []) {
+            return;
+        }
+
+        // Case-insensitive map of seed names → canonical spelling from the file.
+        $seedMap = [];
+        foreach ($seed as $name) {
+            $seedMap[mb_strtolower($name, 'UTF-8')] = $name;
+        }
+
+        // Rewrite catalog spellings that match a seed name case-insensitively.
+        $res = @mysqli_query($conn, 'SELECT id, school_name FROM registration_school_catalog');
+        if ($res) {
+            while ($row = mysqli_fetch_assoc($res)) {
+                $id = (int) ($row['id'] ?? 0);
+                $existing = trim((string) ($row['school_name'] ?? ''));
+                if ($id <= 0 || $existing === '') {
+                    continue;
+                }
+                $lk = mb_strtolower($existing, 'UTF-8');
+                if (!isset($seedMap[$lk])) {
+                    continue;
+                }
+                $canonical = $seedMap[$lk];
+                if ($canonical === $existing) {
+                    continue;
+                }
+                $upd = mysqli_prepare($conn, 'UPDATE registration_school_catalog SET school_name = ? WHERE id = ?');
+                if ($upd) {
+                    mysqli_stmt_bind_param($upd, 'si', $canonical, $id);
+                    @mysqli_stmt_execute($upd);
+                    mysqli_stmt_close($upd);
+                }
+            }
+            mysqli_free_result($res);
+        }
+
+        $stmt = @mysqli_prepare($conn, 'INSERT IGNORE INTO registration_school_catalog (school_name) VALUES (?)');
+        if (!$stmt) {
+            return;
+        }
+        foreach ($seed as $name) {
+            mysqli_stmt_bind_param($stmt, 's', $name);
+            mysqli_stmt_execute($stmt);
+        }
+        mysqli_stmt_close($stmt);
+    }
+
+    /**
      * Case-insensitive unique merge of school display names.
      *
      * @param array<int,string> $names
@@ -38,7 +167,7 @@ if (!function_exists('ereview_ensure_registration_school_catalog')) {
         $out = [];
         foreach ($names as $n) {
             $t = trim((string) $n);
-            if ($t === '' || strcasecmp($t, 'Other') === 0) {
+            if (!ereview_registration_school_is_displayable($t)) {
                 continue;
             }
             $k = mb_strtolower($t, 'UTF-8');
@@ -136,10 +265,13 @@ if (!function_exists('ereview_ensure_registration_school_catalog')) {
      * @return array<int,string>
      */
     function ereview_get_registration_school_dropdown_options($conn): array {
+        ereview_registration_school_catalog_seed($conn);
         $presets = ereview_registration_school_presets();
+        // Curated file is the source of truth for labels/casing/removals.
+        // Student "Other" values may still appear if they pass the display filter.
+        $fromSeed = ereview_registration_school_seed_list();
         $fromDb = ereview_registration_school_collect_from_students($conn);
-        $fromCatalog = ereview_registration_school_collect_from_catalog($conn);
-        $merged = ereview_registration_school_merge_unique(array_merge($fromDb, $fromCatalog));
+        $merged = ereview_registration_school_merge_unique(array_merge($fromSeed, $fromDb));
 
         $presetSet = [];
         foreach ($presets as $p) {
@@ -178,7 +310,7 @@ if (!function_exists('ereview_ensure_registration_school_catalog')) {
         } else {
             $label = trim($school);
         }
-        if ($label === '' || strcasecmp($label, 'Other') === 0) {
+        if (!ereview_registration_school_is_displayable($label)) {
             return;
         }
         $stmt = @mysqli_prepare($conn, 'INSERT IGNORE INTO registration_school_catalog (school_name) VALUES (?)');
