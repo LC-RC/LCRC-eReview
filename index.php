@@ -21,6 +21,52 @@ if (isset($_SESSION['open_modal']) && $_SESSION['open_modal'] === 'registerModal
 
 $pageTitle = 'Home';
 $loginModalCsrf = generateCSRFToken();
+$landingOpenModal = isset($_SESSION['open_modal']) ? (string) $_SESSION['open_modal'] : '';
+
+$aboutBookletChapters = [
+    [
+        'title' => '<span class="blue">Legacy CPA</span> <span class="gold">Resource Center</span>',
+        'paragraphs' => [
+            'Legacy CPA Resource Center (LCRC) is founded in June 18, 2017 by the managing partner of Manaig, Manaig & Co., CPAs., Mr. Raymund J. Manaig, CPA, MBA.',
+        ],
+    ],
+    [
+        'title' => '<span class="blue">Our</span> <span class="gold">mission</span>',
+        'paragraphs' => [
+            'Its corporate mission is to provide accessible, competent & comprehensive CPA review classes & integrated accounting subject courses through partnership with reputable and highly competent individual reviewers from Manila CRC Ace Review to interested BSA students, BSA graduates, & CPA Candidates who are living or working in CALABARZON.',
+        ],
+    ],
+    [
+        'title' => '<span class="blue">Our</span> <span class="gold">vision</span>',
+        'paragraphs' => [
+            'Mr. Raymund J. Manaig envisions helping students, who took up or are taking up Bachelor of Science in Accountancy (BSA) course within the CALABARZON area, to be at par with students coming from schools in the NCR/Manila area in terms of getting ready to take the Certified Public Accountant (CPA) Board Examinations. He believes that a student from the province should be standing on equal footing vis-a-vis other students who come from other prestigious schools in the Manila areas. When a BSA student goes to take the CPA board exam, he should take a Review Course of at least 5 - 6 months in order to be equally be equipped vis-à-vis other reviewees.',
+        ],
+    ],
+    [
+        'title' => '<span class="blue">INTEGRA</span> <span class="gold">program</span>',
+        'paragraphs' => [
+            'Additionally, he envisions to provide a program to conduct the Integration (INTEGRA) of review courses/subjects, which is part of the B.S. Accountancy curriculum submitted by schools to and duly approved by Commission on Higher Education (CHED). INTEGRA is an integrated review of all Certified Public Accountant (CPA) Licensure Examination subjects, to wit, Regulatory Framework for Business Transactions, Taxation, Management Advisory Services, Auditing, Financial Accounting Reporting Theory and Problems, and Advance Financial Accounting Reporting Theory and Problems. The program will focus on enhancing the skills of the students required to hurdle the CPA Licensure Examinations and be efficient as well in the work place and therefore ensure producing competitive Professional Accountants.',
+        ],
+    ],
+    [
+        'title' => '<span class="blue">Our</span> <span class="gold">programs</span>',
+        'paragraphs' => [
+            'Our face-to-face (F2F) and Online CPA Review Programs are geared towards boosting and equipping the students to be more ready in taking the CPA board examinations. We help to accelerate their knowledge and appreciation from concepts, principles, computations and appreciation of the 6 CPALE subjects. Not only that, an added value is to also share with them some "unwritten-in-books" (yet) experiences of the lectures in the actual practice of the accountancy profession. By telling these examples and stories, the students are able to connect with the concepts and principles and visualize the actual scenarios within the practice of the profession. Through the practical understanding of the "whats", "whys" and the "hows" of concepts to practical applications, the computation and analytics come straightforwardly.',
+        ],
+    ],
+    [
+        'title' => '<span class="blue">Live</span> <span class="gold">webinars</span>',
+        'paragraphs' => [
+            'Whenever, we conduct online webinars, our reviewers take the extra mile to clarify salient matters in the review subjects. Moreover, the evaluations to all the webinars, speak for itself and such evaluation results reflect the manner on how our lectures were delivered and appreciated by the students.',
+            'These live webinars, we believe, make positive effects the student\'s confidence and willingness to strive harder for the furtherance of their goal to move forward to achieve their dream of becoming a Certified Public Accountant (CPA).',
+            'We, at LCRC, hope and pray that aside from our enrollees, those schools who partner with us for undergraduate reviews, shall be able to produce more CPAs through these programs.',
+        ],
+    ],
+];
+$aboutBookletChaptersJson = json_encode(
+    $aboutBookletChapters,
+    JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+);
 ?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth overflow-x-hidden">
@@ -30,15 +76,362 @@ $loginModalCsrf = generateCSRFToken();
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/landing-hero.css?v=<?php echo @filemtime(__DIR__ . '/assets/css/landing-hero.css') ?: time(); ?>">
+    <link rel="stylesheet" href="assets/css/about-booklet.css?v=<?php echo @filemtime(__DIR__ . '/assets/css/about-booklet.css') ?: time(); ?>">
+    <script>
+    window.__LCRC_ABOUT_CHAPTERS__ = <?php echo $aboutBookletChaptersJson ?: '[]'; ?>;
+    window.__LCRC_LANDING_OPEN_MODAL__ = <?php echo json_encode($landingOpenModal, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+    function landingApp() {
+      var aboutChapters = Array.isArray(window.__LCRC_ABOUT_CHAPTERS__) ? window.__LCRC_ABOUT_CHAPTERS__ : [];
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function bodyHtml(paras) {
+        return (paras || []).map(function (p) {
+          return '<p>' + escapeHtml(p) + '</p>';
+        }).join('');
+      }
+
+      function splitSentences(text) {
+        var parts = String(text || '').match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g);
+        if (!parts || !parts.length) return [String(text || '')];
+        return parts.map(function (p) { return p.trim(); }).filter(Boolean);
+      }
+
+      function chaptersToPages(chapters) {
+        var pages = [];
+        (chapters || []).forEach(function (chapter) {
+          pages.push({
+            title: chapter.title || '',
+            body: bodyHtml(chapter.paragraphs || []),
+            continued: false
+          });
+        });
+        if (pages.length % 2 === 1) {
+          pages.push({
+            continued: true,
+            title: '<span class="blue">To be</span> <span class="gold">continued</span>',
+            body: '<p>More of our story is on the way. Check back soon for the next chapter of LCRC eReview.</p>'
+          });
+        }
+        return pages;
+      }
+
+      return {
+        openModal: window.__LCRC_LANDING_OPEN_MODAL__ || '',
+        showLoginPass: false,
+        mobileMenuOpen: false,
+        aboutBookletOpen: false,
+        aboutFlip: 0,
+        aboutFlipping: false,
+        aboutFlipAnim: null,
+        aboutChapters: aboutChapters,
+        // Seed immediately so slide 1 = pages 1+2 right away
+        aboutPages: chaptersToPages(aboutChapters),
+        aboutResizeTimer: null,
+        aboutLeftHold: null,
+        aboutRightHold: null,
+        aboutLeafFront: null,
+        aboutLeafBack: null,
+        get aboutSpreadCount() {
+          return Math.max(1, Math.ceil((this.aboutPages || []).length / 2));
+        },
+        get aboutSpreadIndexes() {
+          var n = this.aboutSpreadCount;
+          var out = [];
+          for (var i = 0; i < n; i++) out.push(i);
+          return out;
+        },
+        get aboutLeftPage() {
+          if (this.aboutLeftHold) return this.aboutLeftHold.page;
+          return this.aboutPages[this.aboutFlip * 2] || null;
+        },
+        get aboutRightPage() {
+          if (this.aboutRightHold) return this.aboutRightHold.page;
+          return this.aboutPages[this.aboutFlip * 2 + 1] || null;
+        },
+        get aboutLeftPageNum() {
+          if (this.aboutLeftHold) return this.aboutLeftHold.num;
+          return this.aboutFlip * 2 + 1;
+        },
+        get aboutRightPageNum() {
+          if (this.aboutRightHold) return this.aboutRightHold.num;
+          return this.aboutFlip * 2 + 2;
+        },
+        aboutPageLabel: function (n) {
+          return 'Page ' + String(n).padStart(2, '0');
+        },
+        aboutPageSlot: function (index) {
+          var page = this.aboutPages[index] || null;
+          if (!page) return null;
+          return { page: page, num: index + 1 };
+        },
+        aboutClearFlipHolds: function () {
+          this.aboutLeftHold = null;
+          this.aboutRightHold = null;
+          this.aboutLeafFront = null;
+          this.aboutLeafBack = null;
+        },
+        aboutEscapeHtml: escapeHtml,
+        aboutBodyHtml: bodyHtml,
+        aboutSplitSentences: splitSentences,
+        aboutMeasurePageHeight: function (titleHtml, bodyHtmlVal) {
+          var measure = this.$refs.aboutMeasure;
+          if (!measure) return 0;
+          var titleEl = measure.querySelector('.about-book-title');
+          var bodyEl = measure.querySelector('.about-book-body-stack');
+          if (titleEl) {
+            titleEl.style.display = titleHtml ? '' : 'none';
+            titleEl.innerHTML = titleHtml || '';
+          }
+          if (bodyEl) bodyEl.innerHTML = bodyHtmlVal || '';
+          return measure.querySelector('.about-book-face-inner').scrollHeight;
+        },
+        aboutMaxContentHeight: function () {
+          var sample = this.$refs.aboutBook
+            ? this.$refs.aboutBook.querySelector('.about-book-left .about-book-face-inner')
+            : null;
+          if (!sample) return 0;
+          return sample.clientHeight;
+        },
+        aboutSyncMeasureWidth: function () {
+          var measure = this.$refs.aboutMeasure;
+          var paper = this.$refs.aboutBook
+            ? this.$refs.aboutBook.querySelector('.about-book-left .about-book-paper')
+            : null;
+          if (!measure || !paper) return;
+          measure.style.width = paper.clientWidth + 'px';
+        },
+        paginateAboutPages: function () {
+          var chapters = this.aboutChapters || [];
+          this.aboutSyncMeasureWidth();
+          var maxH = this.aboutMaxContentHeight();
+          // If layout is not ready, keep the seeded chapter pages (already paired into slides of 2).
+          if (!maxH || maxH < 220) {
+            this.aboutPages = chaptersToPages(chapters);
+            return;
+          }
+
+          var pages = [];
+          var self = this;
+
+          var flush = function (titleHtml, paras) {
+            if (!paras.length && !titleHtml) return;
+            pages.push({
+              title: titleHtml || '',
+              body: self.aboutBodyHtml(paras),
+              continued: false
+            });
+          };
+
+          var fits = function (titleHtml, paras) {
+            return self.aboutMeasurePageHeight(titleHtml, self.aboutBodyHtml(paras)) <= (maxH + 1);
+          };
+
+          chapters.forEach(function (chapter) {
+            var titleHtml = chapter.title || '';
+            var queue = (chapter.paragraphs || []).slice();
+            var currentParas = [];
+            var titleForPage = titleHtml;
+
+            while (queue.length) {
+              var nextPara = queue.shift();
+              var trial = currentParas.concat([nextPara]);
+              if (fits(titleForPage, trial)) {
+                currentParas = trial;
+                continue;
+              }
+
+              if (currentParas.length) {
+                flush(titleForPage, currentParas);
+                titleForPage = '';
+                currentParas = [];
+                queue.unshift(nextPara);
+                continue;
+              }
+
+              var sentences = self.aboutSplitSentences(nextPara);
+              var chunk = [];
+              sentences.forEach(function (sentence) {
+                var trialChunk = chunk.concat([sentence]);
+                var trialText = trialChunk.join(' ');
+                if (fits(titleForPage, [trialText])) {
+                  chunk = trialChunk;
+                  return;
+                }
+                if (chunk.length) {
+                  flush(titleForPage, [chunk.join(' ')]);
+                  titleForPage = '';
+                  chunk = [sentence];
+                  if (!fits('', [sentence])) {
+                    flush('', [sentence]);
+                    chunk = [];
+                  }
+                } else {
+                  flush(titleForPage, [sentence]);
+                  titleForPage = '';
+                }
+              });
+              if (chunk.length) currentParas = [chunk.join(' ')];
+            }
+
+            if (currentParas.length || titleForPage) {
+              flush(titleForPage, currentParas);
+            }
+          });
+
+          if (!pages.length) pages = chaptersToPages(chapters);
+
+          if (pages.length % 2 === 1) {
+            pages.push({
+              continued: true,
+              title: '<span class="blue">To be</span> <span class="gold">continued</span>',
+              body: '<p>More of our story is on the way. Check back soon for the next chapter of LCRC eReview.</p>'
+            });
+          }
+
+          this.aboutPages = pages;
+          if (this.aboutFlip > this.aboutSpreadCount - 1) {
+            this.aboutFlip = Math.max(0, this.aboutSpreadCount - 1);
+          }
+        },
+        openAboutBooklet: function () {
+          this.aboutBookletOpen = true;
+          this.aboutFlip = 0;
+          this.aboutFlipping = false;
+          // Ensure slide 1 is pages 1+2 before measuring refinements
+          this.aboutPages = chaptersToPages(this.aboutChapters);
+          document.body.classList.add('about-booklet-open');
+          var self = this;
+          this.$nextTick(function () {
+            if (self.$refs.aboutFlipLeaf) {
+              self.$refs.aboutFlipLeaf.style.transform = 'perspective(2000px) rotateY(0deg)';
+            }
+            requestAnimationFrame(function () {
+              self.paginateAboutPages();
+            });
+          });
+        },
+        closeAboutBooklet: function () {
+          if (this.aboutFlipAnim) {
+            try { this.aboutFlipAnim.cancel(); } catch (e) {}
+            this.aboutFlipAnim = null;
+          }
+          if (this.$refs.aboutFlipLeaf) this.$refs.aboutFlipLeaf.style.transform = '';
+          this.aboutClearFlipHolds();
+          this.aboutBookletOpen = false;
+          this.aboutFlip = 0;
+          this.aboutFlipping = false;
+          document.body.classList.remove('about-booklet-open');
+        },
+        goAboutSpread: function (n) {
+          if (this.aboutFlipping || !this.aboutBookletOpen) return;
+          var max = Math.max(0, this.aboutSpreadCount - 1);
+          var next = Math.max(0, Math.min(max, n));
+          if (next === this.aboutFlip) return;
+
+          var cur = this.aboutFlip;
+          var forward = next > cur;
+          var curLeft = this.aboutPageSlot(cur * 2);
+          var curRight = this.aboutPageSlot(cur * 2 + 1);
+          var newLeft = this.aboutPageSlot(next * 2);
+          var newRight = this.aboutPageSlot(next * 2 + 1);
+          var leaf = this.$refs.aboutFlipLeaf;
+          var self = this;
+
+          if (forward) {
+            // Leaf carries outgoing right page, then reveals incoming left page.
+            this.aboutLeafFront = curRight;
+            this.aboutLeafBack = newLeft;
+            this.aboutRightHold = newRight; // already waiting under the leaf
+            this.aboutLeftHold = null;
+          } else {
+            // Leaf starts over the left page and swings back to the right.
+            this.aboutLeafFront = newRight;
+            this.aboutLeafBack = curLeft;
+            this.aboutLeftHold = newLeft; // already waiting under the leaf
+            this.aboutRightHold = null;
+          }
+
+          this.aboutFlipping = true;
+
+          var runAnim = function () {
+            if (!(leaf && typeof leaf.animate === 'function')) {
+              self.aboutFlip = next;
+              self.aboutClearFlipHolds();
+              self.aboutFlipping = false;
+              return;
+            }
+            if (self.aboutFlipAnim) {
+              try { self.aboutFlipAnim.cancel(); } catch (e) {}
+            }
+            leaf.style.transform = forward
+              ? 'perspective(2000px) rotateY(0deg)'
+              : 'perspective(2000px) rotateY(-180deg)';
+            var toDeg = forward ? -180 : 0;
+            var anim = leaf.animate(
+              [
+                { transform: leaf.style.transform },
+                { transform: 'perspective(2000px) rotateY(' + toDeg + 'deg)' }
+              ],
+              {
+                duration: 1100,
+                easing: 'cubic-bezier(0.45, 0.05, 0.2, 1)',
+                fill: 'forwards'
+              }
+            );
+            self.aboutFlipAnim = anim;
+            var mid = setTimeout(function () {
+              // Swap the newly covered side once the leaf is past the spine.
+              if (forward) self.aboutLeftHold = newLeft;
+              else self.aboutRightHold = newRight;
+            }, 520);
+            var finish = function () {
+              clearTimeout(mid);
+              self.aboutFlip = next;
+              self.aboutClearFlipHolds();
+              try { anim.cancel(); } catch (e) {}
+              leaf.style.transform = 'perspective(2000px) rotateY(0deg)';
+              self.aboutFlipping = false;
+              self.aboutFlipAnim = null;
+            };
+            anim.finished.then(finish).catch(finish);
+          };
+
+          // Paint leaf text first, then flip so content never blanks out.
+          this.$nextTick(function () {
+            requestAnimationFrame(runAnim);
+          });
+        },
+        flipAbout: function (dir) {
+          this.goAboutSpread(this.aboutFlip + dir);
+        },
+        init: function () {
+          var self = this;
+          window.addEventListener('resize', function () {
+            if (!self.aboutBookletOpen) return;
+            clearTimeout(self.aboutResizeTimer);
+            self.aboutResizeTimer = setTimeout(function () {
+              self.paginateAboutPages();
+            }, 180);
+          });
+        }
+      };
+    }
+    </script>
 </head>
 <body class="min-h-screen bg-gray-50 font-sans antialiased overflow-x-hidden"
-      x-data="{
-        openModal: '<?php echo isset($_SESSION['open_modal']) ? h($_SESSION['open_modal']) : ''; ?>',
-        showLoginPass: false,
-        mobileMenuOpen: false
-      }"
+      x-data="landingApp()"
       x-init="if (openModal === 'loginModal') { $nextTick(() => { $dispatch('open-modal', openModal); }); } openModal = ''"
-      @keydown.escape.window="mobileMenuOpen = false">
+      @keydown.escape.window="if (aboutBookletOpen) { closeAboutBooklet(); } else { mobileMenuOpen = false; }"
+      @keydown.arrowright.window="if (aboutBookletOpen) flipAbout(1)"
+      @keydown.arrowleft.window="if (aboutBookletOpen) flipAbout(-1)">
 <div class="min-h-screen flex flex-col overflow-x-hidden min-w-0">
   <!-- Top Navigation Bar (glassy) -->
   <nav class="sticky top-0 z-40 border-b border-white/20 bg-white/60 backdrop-blur-xl shadow-[0_1px_0_0_rgba(255,255,255,0.5)_inset,0_4px_20px_-2px_rgba(0,0,0,0.08)]">
@@ -436,6 +829,133 @@ $loginModalCsrf = generateCSRFToken();
           </div>
         </div>
       </div>
+
+      <div class="about-read-more-wrap reveal-content">
+        <button type="button" class="about-read-more-btn" @click="openAboutBooklet()" aria-haspopup="dialog" :aria-expanded="aboutBookletOpen">
+          <span>Read More</span>
+          <i class="bi bi-book" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- About flip booklet -->
+    <div class="about-booklet-overlay"
+         :class="aboutBookletOpen ? 'is-open' : ''"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="about-booklet-title"
+         @click.self="closeAboutBooklet()">
+      <div class="about-booklet-stage">
+        <div class="about-book" x-ref="aboutBook" aria-live="polite">
+          <button type="button" class="about-booklet-close" @click="closeAboutBooklet()" aria-label="Close booklet">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+
+          <div class="about-book-measure" x-ref="aboutMeasure" aria-hidden="true">
+            <div class="about-book-paper">
+              <div class="about-book-face-inner">
+                <h3 class="about-book-title"></h3>
+                <div class="about-book-body-stack"></div>
+                <span class="about-book-page-num">Page 00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-book-shell">
+            <div class="about-book-cover" aria-hidden="true"></div>
+
+            <div class="about-book-spread">
+              <div class="about-book-left">
+                <div class="about-book-paper">
+                  <div class="about-book-face-inner"
+                       :class="aboutLeftPage && aboutLeftPage.continued ? 'about-book-face-inner--continued' : ''">
+                    <template x-if="aboutLeftPage && aboutLeftPage.continued">
+                      <div class="about-book-back-ornament" aria-hidden="true"><i class="bi bi-bookmark-fill"></i></div>
+                    </template>
+                    <h3 class="about-book-title" id="about-booklet-title"
+                        x-show="aboutLeftPage && aboutLeftPage.title"
+                        x-html="aboutLeftPage && aboutLeftPage.title ? aboutLeftPage.title : ''"></h3>
+                    <div class="about-book-body-stack" x-html="aboutLeftPage ? aboutLeftPage.body : ''"></div>
+                    <span class="about-book-page-num" x-text="aboutPageLabel(aboutLeftPageNum)"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="about-book-right">
+                <div class="about-book-paper">
+                  <div class="about-book-face-inner"
+                       :class="aboutRightPage && aboutRightPage.continued ? 'about-book-face-inner--continued' : ''">
+                    <template x-if="aboutRightPage && aboutRightPage.continued">
+                      <div class="about-book-back-ornament" aria-hidden="true"><i class="bi bi-bookmark-fill"></i></div>
+                    </template>
+                    <h3 class="about-book-title"
+                        x-show="aboutRightPage && aboutRightPage.title"
+                        x-html="aboutRightPage && aboutRightPage.title ? aboutRightPage.title : ''"></h3>
+                    <div class="about-book-body-stack" x-html="aboutRightPage ? aboutRightPage.body : ''"></div>
+                    <span class="about-book-page-num about-book-page-num--right" x-show="aboutRightPage" x-text="aboutPageLabel(aboutRightPageNum)"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Flip leaf carries real page content so text never blanks mid-turn -->
+              <div class="about-book-leaf"
+                   x-ref="aboutFlipLeaf"
+                   :class="{ 'is-flipping': aboutFlipping }"
+                   aria-hidden="true">
+                <div class="about-book-face about-book-face--front">
+                  <div class="about-book-face-inner"
+                       :class="aboutLeafFront && aboutLeafFront.page && aboutLeafFront.page.continued ? 'about-book-face-inner--continued' : ''">
+                    <template x-if="aboutLeafFront && aboutLeafFront.page && aboutLeafFront.page.continued">
+                      <div class="about-book-back-ornament" aria-hidden="true"><i class="bi bi-bookmark-fill"></i></div>
+                    </template>
+                    <h3 class="about-book-title"
+                        x-show="aboutLeafFront && aboutLeafFront.page && aboutLeafFront.page.title"
+                        x-html="aboutLeafFront && aboutLeafFront.page && aboutLeafFront.page.title ? aboutLeafFront.page.title : ''"></h3>
+                    <div class="about-book-body-stack" x-html="aboutLeafFront && aboutLeafFront.page ? aboutLeafFront.page.body : ''"></div>
+                    <span class="about-book-page-num about-book-page-num--right"
+                          x-show="aboutLeafFront"
+                          x-text="aboutLeafFront ? aboutPageLabel(aboutLeafFront.num) : ''"></span>
+                  </div>
+                </div>
+                <div class="about-book-face about-book-face--back">
+                  <div class="about-book-face-inner"
+                       :class="aboutLeafBack && aboutLeafBack.page && aboutLeafBack.page.continued ? 'about-book-face-inner--continued' : ''">
+                    <template x-if="aboutLeafBack && aboutLeafBack.page && aboutLeafBack.page.continued">
+                      <div class="about-book-back-ornament" aria-hidden="true"><i class="bi bi-bookmark-fill"></i></div>
+                    </template>
+                    <h3 class="about-book-title"
+                        x-show="aboutLeafBack && aboutLeafBack.page && aboutLeafBack.page.title"
+                        x-html="aboutLeafBack && aboutLeafBack.page && aboutLeafBack.page.title ? aboutLeafBack.page.title : ''"></h3>
+                    <div class="about-book-body-stack" x-html="aboutLeafBack && aboutLeafBack.page ? aboutLeafBack.page.body : ''"></div>
+                    <span class="about-book-page-num"
+                          x-show="aboutLeafBack"
+                          x-text="aboutLeafBack ? aboutPageLabel(aboutLeafBack.num) : ''"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-booklet-controls">
+          <button type="button" class="about-booklet-nav" @click="flipAbout(-1)" :disabled="aboutFlip <= 0 || aboutFlipping" aria-label="Previous page">
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+          </button>
+          <div class="about-booklet-dots" role="tablist" aria-label="Booklet spreads">
+            <template x-for="i in aboutSpreadIndexes" :key="'spread-dot-' + i">
+              <button type="button"
+                      class="about-booklet-dot"
+                      :class="aboutFlip === i ? 'is-active' : ''"
+                      @click="goAboutSpread(i)"
+                      :aria-label="'Spread ' + (i + 1)"></button>
+            </template>
+          </div>
+          <button type="button" class="about-booklet-nav" @click="flipAbout(1)" :disabled="aboutFlip >= aboutSpreadCount - 1 || aboutFlipping" aria-label="Next page">
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+        <p class="about-booklet-hint">Flip the page · Esc to close</p>
+      </div>
     </div>
   </section>
 
@@ -515,46 +1035,51 @@ $loginModalCsrf = generateCSRFToken();
     </div>
   </section>
 
-  <!-- Footer: LCRC LMS - card style, subscribe + 3 columns + copyright (reference design, LCRC theme) -->
+  <!-- Footer: brand columns + logo/copyright bar (same mark as registration) -->
   <footer class="w-full" style="margin-top: 0px;">
     <div class="footer-card w-full overflow-hidden">
       <div class="footer-body">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
-          <!-- Column 1: Brand + about + subscribe -->
-          <div>
+        <div class="footer-grid">
+          <div class="footer-brand-col">
             <a href="#home" class="inline-block mb-3">
               <span class="font-extrabold text-xl" style="color:#1F58C3">LCRC</span><span class="font-extrabold text-xl" style="color:#F59E0B"> eReview</span>
             </a>
             <p class="footer-contact-text mb-4">Empowering future CPAs through flexible review programs, comprehensive review handouts, and dedicated academic support.</p>
-            <div class="footer-subscribe">
-              <h2 class="footer-subscribe-title">Subscribe for latest updates</h2>
-              <form class="footer-subscribe-form" action="#" method="post" novalidate>
-                <input type="email" name="newsletter_email" placeholder="Enter your email address" class="footer-subscribe-input" aria-label="Email for newsletter" autocomplete="email">
-                <button type="submit" class="footer-subscribe-btn">Subscribe</button>
-              </form>
-            </div>
+            <img src="image%20assets/lcrc-logo-reg.png?v=<?php echo @filemtime(__DIR__ . '/image assets/lcrc-logo-reg.png') ?: time(); ?>"
+                 alt="LCRC Review School &amp; Training Center"
+                 class="footer-brand-logo"
+                 width="220"
+                 height="56"
+                 loading="lazy"
+                 decoding="async">
           </div>
-          <div>
+          <div class="footer-company-col">
             <h3 class="footer-heading">Company</h3>
-            <ul class="space-y-2">
-              <li><a href="#home" class="footer-link">Home</a></li>
-              <li><a href="#free-samples" class="footer-link">Free Samples</a></li>
-              <li><a href="#packages" class="footer-link">Packages</a></li>
-              <li><a href="#about" class="footer-link">About</a></li>
-              <li><a href="#faqs" class="footer-link">FAQs</a></li>
-            </ul>
+            <div class="footer-company-links">
+              <ul class="space-y-2">
+                <li><a href="#home" class="footer-link">Home</a></li>
+                <li><a href="#free-samples" class="footer-link">Free Samples</a></li>
+                <li><a href="#packages" class="footer-link">Packages</a></li>
+                <li><a href="#about" class="footer-link">About</a></li>
+              </ul>
+              <ul class="space-y-2">
+                <li><a href="#faqs" class="footer-link">FAQs</a></li>
+                <li><a href="terms_of_service" class="footer-link">Terms of Service</a></li>
+                <li><a href="privacy_policy" class="footer-link">Privacy Policy</a></li>
+              </ul>
+            </div>
           </div>
           <div>
             <h3 class="footer-heading">Contact</h3>
             <div class="footer-contact-text space-y-2">
               <p>LCRC eReview · Philippines</p>
-              <p><a href="mailto:contact@ereview.ph" class="footer-link">contact@ereview.ph</a></p>
+              <p><a href="mailto:lcrc.mmco.elearning@gmail.com" class="footer-link">lcrc.mmco.elearning@gmail.com</a></p>
               <div class="footer-socials">
                 <a href="https://www.facebook.com/LCRCLegacyCPAResourceCenter" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="footer-social-circle"><i class="bi bi-facebook"></i></a>
                 <a href="https://www.instagram.com/lcrc.elearning/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="footer-social-circle is-gold"><i class="bi bi-instagram"></i></a>
                 <a href="https://www.youtube.com/@LegacyCPAResourceCenter" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="footer-social-circle"><i class="bi bi-youtube"></i></a>
               </div>
-              <p style="margin-top: 10px">Visit and support our platform for CPA review programs!</p>
+              <p style="margin-top: 10px">Visit and support our platforms for CPA review programs!</p>
             </div>
           </div>
         </div>
@@ -562,9 +1087,8 @@ $loginModalCsrf = generateCSRFToken();
 
       <hr>
 
-      <!-- Bottom: Copyright -->
       <div class="footer-copy">
-        <p>© Copyright <?php echo date('Y'); ?> LCRC eReview. All rights reserved. · Built for aspiring CPAs</p>
+        <p>© Copyright <?php echo date('Y'); ?> <strong>LCRC eReview</strong>. All rights reserved. Built for aspiring CPAs</p>
       </div>
     </div>
   </footer>
@@ -962,7 +1486,7 @@ window.chatbot = function chatbot() {
         this.messages.push({
           role: 'assistant',
           text: 'Connection issue detected. Please retry in a moment.',
-          actions: [{ label: 'Email Support', type: 'link', value: 'mailto:contact@ereview.ph' }]
+          actions: [{ label: 'Email Support', type: 'link', value: 'mailto:lcrc.mmco.elearning@gmail.com' }]
         });
       }
       this.scrollToBottom(120);
@@ -983,7 +1507,7 @@ window.chatbot = function chatbot() {
           this.messages.push({
             role: 'assistant',
             text: `? Ticket #${data.ticket_id} created. Our support team will reach out soon.`,
-            actions: [{ label: 'Email Support', type: 'link', value: 'mailto:contact@ereview.ph' }]
+            actions: [{ label: 'Email Support', type: 'link', value: 'mailto:lcrc.mmco.elearning@gmail.com' }]
           });
         } else {
           this.messages.push({ role: 'assistant', text: 'Could not create a ticket right now. Please try again in a minute.' });
@@ -1213,29 +1737,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  var subForm = document.querySelector('.footer-subscribe-form');
-  if (subForm) {
-    var subInput = subForm.querySelector('.footer-subscribe-input');
-    var emailOk = function (value) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-    };
-    var shakeForm = function () {
-      subForm.classList.remove('is-shake');
-      void subForm.offsetWidth;
-      subForm.classList.add('is-shake');
-    };
-    subForm.addEventListener('animationend', function () {
-      subForm.classList.remove('is-shake');
-    });
-    subForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var email = subInput ? String(subInput.value || '').trim() : '';
-      if (!email || !emailOk(email)) {
-        shakeForm();
-        if (subInput) subInput.focus();
-      }
-    });
-  }
 });
 </script>
 </body>

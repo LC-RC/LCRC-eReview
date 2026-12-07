@@ -16,6 +16,8 @@ if (isLoggedIn() && verifySession()) {
 $pageTitle = 'Register';
 $error = $_SESSION['error'] ?? null;
 unset($_SESSION['error']);
+
+$regUiForceStep = 1;
 ?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
@@ -311,6 +313,93 @@ unset($_SESSION['error']);
       padding: 0;
       flex-shrink: 0;
     }
+    .reg-section-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+    .reg-section-help {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.05rem;
+      height: 1.05rem;
+      margin: 0;
+      padding: 0;
+      border: 1px solid rgba(31, 88, 195, 0.42);
+      border-radius: 999px;
+      background: transparent;
+      color: #1F58C3;
+      font-size: 0.625rem;
+      font-weight: 700;
+      font-family: inherit;
+      line-height: 1;
+      cursor: help;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+    .reg-section-help:hover,
+    .reg-section-help:focus-visible {
+      border-color: rgba(31, 88, 195, 0.75);
+      background: rgba(31, 88, 195, 0.06);
+      outline: none;
+    }
+    .reg-section-help::after,
+    .reg-hover-tip::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 0;
+      top: calc(100% + 0.45rem);
+      z-index: 40;
+      width: max-content;
+      max-width: min(18.5rem, 72vw);
+      padding: 0.55rem 0.7rem;
+      border-radius: 0.65rem;
+      border: 1px solid rgba(31, 88, 195, 0.18);
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1.45;
+      text-align: left;
+      text-transform: none;
+      letter-spacing: normal;
+      white-space: normal;
+      box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.55);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(0.2rem);
+      transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+    }
+    .reg-section-help:hover::after,
+    .reg-section-help:focus-visible::after,
+    .reg-hover-tip:hover::after,
+    .reg-hover-tip:focus-visible::after {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .reg-hover-tip {
+      position: relative;
+      cursor: help;
+    }
+    .reg-enroll-card .reg-hover-tip::after,
+    .reg-package-card .reg-hover-tip::after {
+      left: 0;
+      right: auto;
+      top: auto;
+      bottom: calc(100% + 0.4rem);
+      transform: translateY(-0.15rem);
+    }
+    .reg-enroll-card .reg-hover-tip:hover::after,
+    .reg-enroll-card .reg-hover-tip:focus-visible::after,
+    .reg-package-card .reg-hover-tip:hover::after,
+    .reg-package-card .reg-hover-tip:focus-visible::after {
+      transform: translateY(0);
+    }
     .reg-section-block__body {
       display: flex;
       flex-direction: column;
@@ -320,11 +409,16 @@ unset($_SESSION['error']);
       min-width: 0;
     }
     .reg-frame8-form-scroll > .reg-section-block ~ .reg-section-block,
-    .reg-frame8-form-scroll > *:not(.reg-section-block):not(.reg-flow-steps) + .reg-section-block {
+    .reg-frame8-form-scroll > *:not(.reg-section-block):not(.reg-flow-steps) + .reg-section-block,
+    #reg-step-1 > .reg-section-block ~ .reg-section-block,
+    #reg-step-1 > *:not(.reg-section-block) + .reg-section-block {
       margin-top: 2rem;
     }
     .reg-section-block + .reg-section.reg-frame8-full {
       margin-top: 14px !important;
+    }
+    #reg-step-1 > .reg-section.reg-frame8-full + .reg-section-block {
+      margin-top: 2rem;
     }
     .reg-section-label {
       position: relative;
@@ -373,6 +467,7 @@ unset($_SESSION['error']);
       line-height: 0;
     }
     .reg-section-desc {
+      display: none;
       margin: 0 !important;
       padding: 0;
       font-size: 0.9375rem;
@@ -389,7 +484,7 @@ unset($_SESSION['error']);
       border: 2px solid #e5e7eb;
       border-radius: 1rem;
       background: #fff;
-      overflow: hidden;
+      overflow: visible;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
@@ -689,32 +784,6 @@ unset($_SESSION['error']);
       border: 0;
     }
     #reg-label-account { margin-bottom: 0 !important; padding-bottom: 0 !important; }
-    .reg-section-label--complete {
-      color: #15803d;
-      background: rgba(34, 197, 94, 0.1);
-      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.18);
-      gap: 0.3rem;
-      padding-right: 0.35rem;
-    }
-    .reg-section-label--complete::before {
-      background: #22c55e;
-    }
-    .reg-section-label--complete .reg-section-label-check {
-      width: 0.8125rem;
-      margin: 0;
-      opacity: 1;
-      color: #22c55e;
-    }
-    .reg-section-label-check {
-      font-size: 0.875rem;
-      line-height: 1;
-      width: 0;
-      margin: 0;
-      overflow: hidden;
-      opacity: 0;
-      color: #22c55e;
-      transition: opacity 0.3s ease, width 0.3s ease;
-    }
     /* Unified top labels for selects and file upload (not float labels) */
     .reg-top-label {
       display: block;
@@ -752,6 +821,7 @@ unset($_SESSION['error']);
     .reg-confirm-success.hidden { display: none !important; }
     .reg-confirm-success i { font-size: 0.875rem; flex-shrink: 0; }
     .reg-security-subheading {
+      display: none;
       font-size: 0.875rem;
       color: var(--reg-text-muted);
       margin: 0;
@@ -1398,25 +1468,21 @@ unset($_SESSION['error']);
     }
     body.registration-prototype .login-card .reg-pw-strength-wrap,
     body.registration-prototype .reg-frame8-main .reg-pw-strength-wrap {
-      margin-top: 0.5rem;
+      margin-top: 0.35rem;
       display: flex;
       align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
+      gap: 0.45rem;
+      flex-wrap: nowrap;
     }
     body.registration-prototype .login-card .reg-pw-strength-bar,
     body.registration-prototype .reg-frame8-main .reg-pw-strength-bar {
       flex: 1;
-      min-width: 80px;
-      height: 6px;
+      min-width: 0;
+      height: 5px;
       border-radius: 999px;
       background: rgba(31, 88, 195, 0.12);
       overflow: hidden;
       transition: background 0.2s ease;
-    }
-    body.registration-prototype .reg-frame8-main .reg-pw-strength-bar {
-      height: 8px;
-      background: rgba(31, 88, 195, 0.12);
     }
     body.registration-prototype .login-card .reg-pw-strength-fill,
     body.registration-prototype .reg-frame8-main .reg-pw-strength-fill {
@@ -1437,44 +1503,48 @@ unset($_SESSION['error']);
     body.registration-prototype .reg-frame8-main .reg-pw-strength-fill.very-strong { width: 100%; background: linear-gradient(90deg, #16a34a, #22c55e); }
     body.registration-prototype .login-card .reg-pw-strength-label,
     body.registration-prototype .reg-frame8-main .reg-pw-strength-label {
-      font-size: 0.75rem;
+      margin: 0;
+      font-size: 0.6875rem;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      min-width: 4.5rem;
-      padding: 0.35rem 0.6rem;
+      min-width: 0;
+      padding: 0.15rem 0.4rem;
       border-radius: 999px;
       text-align: center;
+      line-height: 1.2;
       color: var(--reg-text-muted);
-      background: rgba(255, 255, 255, 0.75);
-      border: 1px solid rgba(31, 88, 195, 0.14);
+      background: transparent;
+      border: 1px solid transparent;
       transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+      white-space: nowrap;
     }
     body.registration-prototype .login-card .reg-pw-strength-label.weak,
-    body.registration-prototype .reg-frame8-main .reg-pw-strength-label.weak { color: #b91c1c; background: rgba(254, 226, 226, 0.95); border-color: rgba(239, 68, 68, 0.3); }
+    body.registration-prototype .reg-frame8-main .reg-pw-strength-label.weak { color: #b91c1c; background: rgba(254, 226, 226, 0.9); border-color: rgba(239, 68, 68, 0.22); }
     body.registration-prototype .login-card .reg-pw-strength-label.fair,
-    body.registration-prototype .reg-frame8-main .reg-pw-strength-label.fair { color: #c2410c; background: rgba(255, 237, 213, 0.95); border-color: rgba(249, 115, 22, 0.3); }
+    body.registration-prototype .reg-frame8-main .reg-pw-strength-label.fair { color: #c2410c; background: rgba(255, 237, 213, 0.9); border-color: rgba(249, 115, 22, 0.22); }
     body.registration-prototype .login-card .reg-pw-strength-label.good,
-    body.registration-prototype .reg-frame8-main .reg-pw-strength-label.good { color: #a16207; background: rgba(254, 249, 195, 0.95); border-color: rgba(234, 179, 8, 0.35); }
+    body.registration-prototype .reg-frame8-main .reg-pw-strength-label.good { color: #a16207; background: rgba(254, 249, 195, 0.9); border-color: rgba(234, 179, 8, 0.28); }
     body.registration-prototype .login-card .reg-pw-strength-label.strong,
-    body.registration-prototype .reg-frame8-main .reg-pw-strength-label.strong { color: #15803d; background: rgba(220, 252, 231, 0.95); border-color: rgba(34, 197, 94, 0.3); }
+    body.registration-prototype .reg-frame8-main .reg-pw-strength-label.strong { color: #15803d; background: rgba(220, 252, 231, 0.9); border-color: rgba(34, 197, 94, 0.22); }
     body.registration-prototype .login-card .reg-pw-strength-label.very-strong,
-    body.registration-prototype .reg-frame8-main .reg-pw-strength-label.very-strong { color: #166534; background: rgba(187, 247, 208, 0.95); border-color: rgba(34, 197, 94, 0.4); }
+    body.registration-prototype .reg-frame8-main .reg-pw-strength-label.very-strong { color: #166534; background: rgba(187, 247, 208, 0.9); border-color: rgba(34, 197, 94, 0.3); }
     body.registration-prototype .reg-frame8-main .reg-pw-checklist-heading {
-      margin: 0.75rem 0 0.5rem;
-      font-size: 0.75rem;
+      margin: 0.45rem 0 0.2rem;
+      font-size: 0.6875rem;
       font-weight: 600;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--reg-text-muted);
+      line-height: 1.2;
     }
     body.registration-prototype .login-card .reg-pw-checklist,
     body.registration-prototype .reg-frame8-main .reg-pw-checklist {
-      margin-top: 0.5rem;
-      margin-bottom: 1.25rem;
+      margin: 0 0 0.65rem;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.5rem;
+      column-gap: 0.75rem;
+      row-gap: 0.15rem;
     }
     @media (max-width: 480px) {
       body.registration-prototype .login-card .reg-pw-checklist,
@@ -1484,35 +1554,37 @@ unset($_SESSION['error']);
     body.registration-prototype .reg-frame8-main .reg-pw-check-item {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      font-size: 0.8125rem;
+      gap: 0.35rem;
+      font-size: 0.75rem;
       color: var(--reg-text-muted);
-      padding: 0.5rem 0.65rem;
-      border-radius: 0.5rem;
-      background: rgba(255, 255, 255, 0.7);
-      border: 1px solid rgba(31, 88, 195, 0.12);
-      transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+      padding: 0.1rem 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      line-height: 1.35;
+      transition: color 0.2s ease;
     }
     body.registration-prototype .reg-frame8-main .reg-pw-check-item:hover {
-      background: rgba(255, 255, 255, 0.9);
+      background: transparent;
+      color: #334155;
     }
     body.registration-prototype .login-card .reg-pw-check-item i,
     body.registration-prototype .reg-frame8-main .reg-pw-check-item i {
-      font-size: 0.875rem;
+      font-size: 0.7rem;
       flex-shrink: 0;
-      transition: color 0.25s ease, transform 0.2s ease;
+      transition: color 0.2s ease;
       color: #94a3b8;
     }
     body.registration-prototype .login-card .reg-pw-check-item.met,
     body.registration-prototype .reg-frame8-main .reg-pw-check-item.met {
       color: #15803d;
-      background: rgba(220, 252, 231, 0.85);
-      border-color: rgba(34, 197, 94, 0.28);
+      background: transparent;
+      border-color: transparent;
     }
     body.registration-prototype .login-card .reg-pw-check-item.met i,
     body.registration-prototype .reg-frame8-main .reg-pw-check-item.met i {
       color: #22c55e;
-      transform: scale(1.05);
+      transform: none;
     }
     body.registration-prototype .login-card .reg-confirm-error,
     body.registration-prototype .reg-frame8-main .reg-confirm-error {
@@ -1727,11 +1799,55 @@ unset($_SESSION['error']);
     .reg-modal-card h2 { color: #0f172a; font-size: 1.125rem; margin: 0 0 0.75rem; font-weight: 800; }
     .reg-modal-card p { color: #64748b; font-size: 0.875rem; line-height: 1.6; margin: 0 0 1.25rem; }
     .reg-modal-card .btn-primary {
-      display: inline-block; background: #1F58C3; color: #fff; padding: 0.625rem 1.25rem;
+      display: inline-block; background: #1F58C3; color: #fff; padding: 0.75rem 1.25rem;
       border-radius: 0.75rem; font-weight: 600; font-size: 0.875rem; border: none; cursor: pointer;
-      transition: background 0.2s, transform 0.2s; text-decoration: none;
+      transition: background 0.2s, transform 0.2s; text-decoration: none; width: 100%;
+      text-align: center; box-sizing: border-box;
     }
     .reg-modal-card .btn-primary:hover { background: #1E40AF; transform: translateY(-2px); }
+    .reg-access-cta {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      width: auto;
+      min-width: 10.5rem;
+      max-width: 100%;
+      margin: 0.35rem auto 0;
+      padding: 0.65rem 1.35rem;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(to right, #F59E0B, #FBBF24);
+      color: #fff;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 10px 20px -8px rgba(245, 158, 11, 0.45);
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      box-sizing: border-box;
+    }
+    .reg-access-cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,0.22), rgba(255,255,255,0));
+      transform: translateX(-100%);
+      transition: transform 0.5s ease;
+    }
+    .reg-access-cta:hover {
+      background: linear-gradient(to right, #D97706, #F59E0B);
+      box-shadow: 0 14px 28px -10px rgba(245, 158, 11, 0.5);
+      transform: translateY(-2px);
+      color: #fff;
+    }
+    .reg-access-cta:hover::before { transform: translateX(100%); }
+    .reg-access-cta:active { transform: translateY(0); }
+    .reg-access-cta > span,
+    .reg-access-cta > i { position: relative; z-index: 1; }
+    .reg-access-cta > i { transition: transform 0.25s ease; }
+    .reg-access-cta:hover > i { transform: translateX(3px); }
     .reg-flow-steps { margin-bottom: 1.25rem; }
     .reg-flow-steps__list {
       list-style: none; margin: 0; padding: 0;
@@ -1752,25 +1868,6 @@ unset($_SESSION['error']);
     .reg-flow-steps__item.is-current .reg-flow-steps__num { background: #1F58C3; color: #fff; }
     .reg-flow-steps__item.is-done .reg-flow-steps__num { background: #15803d; color: #fff; }
     .reg-flow-steps__modal-steps { font-size: 0.8rem !important; color: #334155 !important; font-weight: 600; }
-    .reg-loading-orb {
-      width: 56px; height: 56px; margin: 0 auto 1rem; border-radius: 50%;
-      background: conic-gradient(from 200deg, #f59e0b, #1f58c3, #f59e0b);
-      padding: 3px; animation: reg-orb-spin 900ms linear infinite;
-    }
-    .reg-loading-orb-inner {
-      width: 100%; height: 100%; border-radius: inherit;
-      background: #ffffff; display: flex; align-items: center; justify-content: center;
-    }
-    .reg-loading-orb-inner span {
-      width: 10px; height: 10px; border-radius: 50%;
-      background: linear-gradient(135deg, #f59e0b, #f97316);
-      animation: reg-orb-pulse 1.1s ease-out infinite;
-    }
-    @keyframes reg-orb-spin { to { transform: rotate(360deg); } }
-    @keyframes reg-orb-pulse {
-      0%, 100% { transform: scale(0.9); opacity: 0.8; }
-      50% { transform: scale(1.15); opacity: 1; }
-    }
     .reg-success-check {
       width: 64px; height: 64px; margin: 0 auto 1rem; border-radius: 50%;
       background: rgba(34, 197, 94, 0.2); border: 2px solid #22c55e;
@@ -1783,6 +1880,151 @@ unset($_SESSION['error']);
       70% { transform: scale(1.08); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
+    .reg-verify-step {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 16rem;
+      padding: 1.25rem 0.5rem 1.5rem;
+    }
+    .reg-verify-step__card {
+      width: 100%;
+      max-width: 26rem;
+      text-align: center;
+      margin: 0 auto;
+    }
+    .reg-verify-step__title {
+      margin: 0 0 0.65rem;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .reg-verify-step__body {
+      margin: 0 0 0.75rem;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #64748b;
+    }
+    .reg-verify-step__email {
+      margin: 0 0 0.85rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #1F58C3;
+      word-break: break-all;
+    }
+    .reg-verify-step__hint {
+      margin: 0;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #94a3b8;
+    }
+    .reg-pay-step { padding: 0.25rem 0 1rem; }
+    .reg-pay-step__block {
+      border: 1px solid rgba(31, 88, 195, 0.14);
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 1rem 1.05rem;
+      margin-bottom: 0.85rem;
+    }
+    .reg-pay-step__block h3 {
+      margin: 0 0 0.65rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .reg-pay-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      font-size: 0.875rem;
+      color: #334155;
+    }
+    .reg-pay-row:last-child { border-bottom: 0; }
+    .reg-pay-row .muted { color: #94a3b8; }
+    .reg-pay-row .total { color: #1F58C3; font-weight: 800; font-size: 1.05rem; }
+    .reg-pay-proof-square {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: min(100vw, 22rem);
+      border-radius: 1rem;
+      border: 1.5px dashed rgba(31, 88, 195, 0.35);
+      background: rgba(31, 88, 195, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+    .reg-pay-proof-square:hover,
+    .reg-pay-proof-square:focus-visible {
+      border-color: #1F58C3;
+      background: rgba(31, 88, 195, 0.08);
+      box-shadow: 0 0 0 3px rgba(31, 88, 195, 0.12);
+      outline: none;
+    }
+    .reg-pay-proof-square input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .reg-pay-proof-square__icon {
+      font-size: 2.25rem;
+      color: #1F58C3;
+      line-height: 1;
+    }
+    .reg-pay-proof-square__label {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #64748b;
+      text-align: center;
+      padding: 0 0.75rem;
+      line-height: 1.25;
+    }
+    .reg-pay-proof-square.has-file {
+      border-style: solid;
+      border-color: rgba(31, 88, 195, 0.45);
+    }
+    .reg-pay-proof-square__preview {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .reg-pay-proof-square.has-file .reg-pay-proof-square__preview { display: block; }
+    .reg-pay-proof-square.has-file .reg-pay-proof-square__icon,
+    .reg-pay-proof-square.has-file .reg-pay-proof-square__label { display: none; }
+    .reg-loading-orb {
+      position: relative;
+      width: 64px; height: 64px; margin: 0 auto 1rem;
+    }
+    .reg-loading-orb-spinner {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(from 200deg, #f59e0b, #1f58c3, #f59e0b);
+      animation: reg-orb-spin 900ms linear infinite;
+    }
+    .reg-loading-orb-inner {
+      position: absolute; inset: 3px; border-radius: 50%;
+      background: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; z-index: 1;
+    }
+    .reg-loading-orb-logo {
+      width: 78%; height: 78%;
+      object-fit: cover; border-radius: 50%;
+      display: block;
+    }
+    @keyframes reg-orb-spin { to { transform: rotate(360deg); } }
     /* Validation error modal (matches login error modal style) */
     .reg-error-backdrop {
       position: fixed; inset: 0; z-index: 90;
@@ -1811,7 +2053,7 @@ unset($_SESSION['error']);
     }
     .reg-error-icon i { font-size: 2.35rem; color: #dc2626; line-height: 1; }
     .reg-error-card h2 { color: #0f172a; font-size: 1.125rem; margin: 0 0 0.5rem; font-weight: 800; }
-    .reg-error-card .reg-error-message { color: #64748b; font-size: 0.875rem; line-height: 1.5; margin: 0 0 1.25rem; text-align: left; }
+    .reg-error-card .reg-error-message { color: #64748b; font-size: 0.875rem; line-height: 1.5; margin: 0 0 1.25rem; text-align: center; }
     .reg-error-card .reg-error-list { list-style: none; padding: 0; margin: 0 0 1.25rem; }
     .reg-error-card .reg-error-list li { padding: 0.35rem 0 0.35rem 1.25rem; position: relative; }
     .reg-error-card .reg-error-list li::before { content: ''; position: absolute; left: 0; top: 0.55rem; width: 4px; height: 4px; border-radius: 50%; background: #f87171; }
@@ -1838,7 +2080,7 @@ unset($_SESSION['error']);
           </p>
         </div>
         <footer class="reg-frame8-left-footer">
-          <img src="image%20assets/lcrc-logo-reg.png" alt="LCRC Review School &amp; Training Center" class="reg-frame8-logo-right" width="140" height="36" loading="eager" decoding="async">
+          <img src="image%20assets/lcrc-logo-reg.png?v=<?php echo @filemtime(__DIR__ . '/image assets/lcrc-logo-reg.png') ?: time(); ?>" alt="LCRC Review School &amp; Training Center" class="reg-frame8-logo-right" width="140" height="36" loading="eager" decoding="async">
           <p class="reg-frame8-footer-copy">© Copyright <?php echo date('Y'); ?> <strong>LCRC eReview</strong>. All rights reserved. Built for aspiring CPAs</p>
         </footer>
       </div>
@@ -1850,12 +2092,18 @@ unset($_SESSION['error']);
         </a>
       </header>
       <main class="reg-frame8-main">
-        <h1 class="reg-frame8-title"><span class="blue">Create your</span> <span class="amber">Account</span></h1>
-        <p class="reg-frame8-subtitle">One step closer to your CPA journey.</p>
+        <h1 class="reg-frame8-title" x-show="regStep === 1" x-cloak><span class="blue">Create your</span> <span class="amber">Account</span></h1>
+        <h1 class="reg-frame8-title" x-show="regStep === 2" x-cloak><span class="blue">Verify your</span> <span class="amber">Email</span></h1>
+        <h1 class="reg-frame8-title" x-show="regStep === 3" x-cloak><span class="blue">Complete</span> <span class="amber">Payment</span></h1>
+        <h1 class="reg-frame8-title" x-show="regStep === 4" x-cloak><span class="blue">Submission</span> <span class="amber">Received</span></h1>
+        <p class="reg-frame8-subtitle" x-show="regStep === 1" x-cloak>One step closer to your CPA journey.</p>
+        <p class="reg-frame8-subtitle" x-show="regStep === 2" x-cloak>Check your inbox to continue enrollment.</p>
+        <p class="reg-frame8-subtitle" x-show="regStep === 3" x-cloak>Pay via GCash, then upload your proof of payment.</p>
+        <p class="reg-frame8-subtitle" x-show="regStep === 4" x-cloak>Your enrollment is awaiting admin approval.</p>
 
         <form action="register_process" method="POST" enctype="multipart/form-data" novalidate id="reg-form">
           <input type="hidden" name="csrf_token" value="<?php echo h(generateCSRFToken()); ?>">
-          <div class="reg-form-progress" aria-hidden="true" id="reg-form-progress">
+          <div class="reg-form-progress" aria-hidden="true" id="reg-form-progress" x-show="regStep === 1" x-cloak>
             <div class="reg-form-progress-bar" id="reg-form-progress-bar"></div>
           </div>
 
@@ -1869,16 +2117,16 @@ unset($_SESSION['error']);
 
             <nav class="reg-flow-steps mb-4" aria-label="Enrollment steps">
               <ol class="reg-flow-steps__list">
-                <li class="reg-flow-steps__item is-current"><span class="reg-flow-steps__num">1</span><span class="reg-flow-steps__label">Create Account</span></li>
-                <li class="reg-flow-steps__item"><span class="reg-flow-steps__num">2</span><span class="reg-flow-steps__label">Verify Email</span></li>
-                <li class="reg-flow-steps__item" x-show="enrollmentPath !== 'free_access'" x-cloak><span class="reg-flow-steps__num">3</span><span class="reg-flow-steps__label">Payment</span></li>
-                <li class="reg-flow-steps__item" x-show="enrollmentPath === 'free_access'" x-cloak><span class="reg-flow-steps__num">3</span><span class="reg-flow-steps__label">Admin review</span></li>
-                <li class="reg-flow-steps__item"><span class="reg-flow-steps__num">4</span><span class="reg-flow-steps__label">Access</span></li>
+                <li class="reg-flow-steps__item" :class="regStep === 1 ? 'is-current' : (regStep > 1 ? 'is-done' : '')"><span class="reg-flow-steps__num">1</span><span class="reg-flow-steps__label">Create Account</span></li>
+                <li class="reg-flow-steps__item" :class="regStep === 2 ? 'is-current' : (regStep > 2 ? 'is-done' : '')"><span class="reg-flow-steps__num">2</span><span class="reg-flow-steps__label">Verify Email</span></li>
+                <li class="reg-flow-steps__item" x-show="enrollmentPath !== 'free_access'" x-cloak :class="regStep === 3 ? 'is-current' : (regStep > 3 ? 'is-done' : '')"><span class="reg-flow-steps__num">3</span><span class="reg-flow-steps__label">Payment</span></li>
+                <li class="reg-flow-steps__item" :class="regStep === 4 ? 'is-current' : ''"><span class="reg-flow-steps__num">4</span><span class="reg-flow-steps__label">Access</span></li>
               </ol>
             </nav>
 
+            <div id="reg-step-1" x-show="regStep === 1" x-cloak>
             <div class="reg-section-block">
-              <span class="reg-section-label" id="reg-label-account"><i class="bi bi-check-circle-fill reg-section-label-check" aria-hidden="true"></i>Account</span>
+              <span class="reg-section-label" id="reg-label-account">Account</span>
               <div class="reg-section reg-frame8-grid reg-frame8-grid-2">
                 <div class="reg-field reg-frame8-full reg-avatar-field">
                   <label class="reg-top-label" for="register-profile-picture">Profile picture</label>
@@ -1940,8 +2188,13 @@ unset($_SESSION['error']);
 
             <div class="reg-section-block">
               <div class="reg-section-head">
-                <span class="reg-section-label" id="reg-label-security"><i class="bi bi-check-circle-fill reg-section-label-check" aria-hidden="true"></i>Security</span>
-                <p class="reg-security-subheading" id="reg-security-subheading">Choose a strong password. Scroll down to view the password requirements and confirmation field.</p>
+                <div class="reg-section-title-row">
+                  <span class="reg-section-label" id="reg-label-security">Security</span>
+                  <button type="button"
+                          class="reg-section-help"
+                          aria-label="Security help"
+                          data-tip="Choose a strong password. Scroll down to view the password requirements and confirmation field.">?</button>
+                </div>
               </div>
               <div class="reg-section-block__body">
               <div class="reg-section reg-frame8-full space-y-2">
@@ -1981,7 +2234,7 @@ unset($_SESSION['error']);
                 </div>
                 <div class="reg-pw-check-item" id="reg-pw-check-symbol" data-check="symbol">
                   <i class="bi bi-circle" aria-hidden="true"></i>
-                  <span>One symbol (e.g. !@#$%)</span>
+                  <span>One symbol (!@#$%)</span>
                 </div>
               </div>
               <div class="reg-field">
@@ -1999,10 +2252,76 @@ unset($_SESSION['error']);
               </div>
               </div>
             </div>
+            </div><!-- /#reg-step-1 -->
+
+            <div id="reg-step-2" class="reg-verify-step" x-show="regStep === 2" x-cloak>
+              <div class="reg-verify-step__card">
+                <div class="reg-loading-orb" aria-hidden="true">
+                  <div class="reg-loading-orb-spinner"></div>
+                  <div class="reg-loading-orb-inner">
+                    <img src="assets/branding/lcrc-logo.png" alt="" class="reg-loading-orb-logo" width="48" height="48" decoding="async">
+                  </div>
+                </div>
+                <p class="reg-verify-step__body">Open the verification email and click the link. This page will update automatically when verification is complete.</p>
+                <p class="reg-verify-step__email" x-show="pendingEmail" x-text="pendingEmail"></p>
+                <p class="reg-verify-step__hint">After verification, paid enrollments continue to payment. Free Access waits for admin approval.</p>
+              </div>
+            </div>
+
+            <div id="reg-step-3" class="reg-pay-step" x-show="regStep === 3 && enrollmentPath !== 'free_access'" x-cloak>
+              <div class="reg-pay-step__block">
+                <h3>Order summary</h3>
+                <div class="reg-pay-row">
+                  <div>
+                    <div x-text="(selectedPackage && selectedPackage.name) ? selectedPackage.name : '6 Months'"></div>
+                    <div class="muted" style="font-size:0.78rem;margin-top:0.15rem;">Full LMS · package access</div>
+                  </div>
+                  <div x-text="(selectedPackage && selectedPackage.price_display) ? selectedPackage.price_display : '₱2,000.00'"></div>
+                </div>
+                <div class="reg-pay-row">
+                  <div class="muted">Total</div>
+                  <div class="total" x-text="(selectedPackage && selectedPackage.price_display) ? selectedPackage.price_display : '₱2,000.00'"></div>
+                </div>
+              </div>
+              <div class="reg-pay-step__block">
+                <h3>Pay with GCash</h3>
+                <div class="reg-pay-row"><span class="muted">Account name</span><span>RA****D M*****</span></div>
+                <div class="reg-pay-row"><span class="muted">G-Cash number</span><span>0917 500 3920</span></div>
+              </div>
+              <div class="reg-pay-step__block">
+                <div class="reg-field">
+                  <label class="reg-top-label" for="reg-gcash-reference">GCash reference number</label>
+                  <input type="text" id="reg-gcash-reference" class="auth-input w-full rounded-xl border px-4 py-3 text-sm" placeholder="Enter the reference from your GCash receipt" autocomplete="off">
+                </div>
+                <div class="reg-field" style="margin-top:0.85rem;">
+                  <span class="reg-top-label" id="reg-payment-proof-label">Payment proof</span>
+                  <div class="reg-pay-proof-square" id="reg-pay-proof-zone" role="button" tabindex="0" aria-labelledby="reg-payment-proof-label">
+                    <input type="file" id="reg-payment-proof" name="payment_proof" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" aria-labelledby="reg-payment-proof-label">
+                    <i class="bi bi-cloud-upload reg-pay-proof-square__icon" aria-hidden="true"></i>
+                    <span class="reg-pay-proof-square__label">Click to upload</span>
+                    <img class="reg-pay-proof-square__preview" id="reg-pay-proof-preview" alt="Payment proof preview">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="reg-step-4" class="reg-verify-step" x-show="regStep === 4" x-cloak>
+              <div class="reg-verify-step__card">
+                <div class="reg-success-check" aria-hidden="true">
+                  <i class="bi bi-check-lg"></i>
+                </div>
+                <h2 class="reg-verify-step__title" id="reg-access-title">Submission received</h2>
+                <p class="reg-verify-step__body" id="reg-access-body">Please wait for an administrator to review and approve your enrollment. You will be notified once access is ready.</p>
+                <a href="login" class="reg-access-cta" id="reg-access-login">
+                  <span>Go to Login</span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+              </div>
+            </div>
 
           </div>
 
-          <div class="reg-frame8-form-fixed-bottom">
+          <div class="reg-frame8-form-fixed-bottom" x-show="regStep === 1" x-cloak>
             <button type="submit" class="reg-submit btn-shine w-full inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F58C3] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:opacity-70 disabled:cursor-not-allowed" id="reg-submit-btn">
               <span id="reg-submit-text">Create Account</span>
               <span id="reg-submit-spinner" class="hidden" aria-hidden="true"><i class="bi bi-arrow-repeat animate-spin text-lg"></i></span>
@@ -2011,6 +2330,11 @@ unset($_SESSION['error']);
             <p class="text-center text-xs subtext mt-3">
               Already have an account? <a href="login">Login</a>
             </p>
+          </div>
+          <div class="reg-frame8-form-fixed-bottom" x-show="regStep === 3 && enrollmentPath !== 'free_access'" x-cloak>
+            <button type="button" class="reg-submit btn-shine w-full inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm" id="reg-pay-submit-btn">
+              <span>Submit Payment</span>
+            </button>
           </div>
         </form>
       </main>
@@ -2027,57 +2351,52 @@ unset($_SESSION['error']);
         enrollmentPath: '',
         packageId: null,
         freeAccessNote: '',
-        packages: <?php echo json_encode($regPackages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>
+        regStep: <?php echo (int) $regUiForceStep; ?>,
+        pendingEmail: '',
+        packages: <?php echo json_encode($regPackages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>,
+        get selectedPackage() {
+          var id = this.packageId;
+          if (!id) return (this.packages && this.packages[0]) ? this.packages[0] : null;
+          var found = null;
+          (this.packages || []).forEach(function (p) {
+            if (String(p.package_id) === String(id)) found = p;
+          });
+          return found || ((this.packages && this.packages[0]) ? this.packages[0] : null);
+        },
+        goToVerifyStep: function (email) {
+          this.pendingEmail = String(email || '').trim();
+          this.regStep = 2;
+          var scrollEl = document.getElementById('reg-form-scroll');
+          if (scrollEl) scrollEl.scrollTop = 0;
+        },
+        goToPaymentStep: function () {
+          this.regStep = 3;
+          var scrollEl = document.getElementById('reg-form-scroll');
+          if (scrollEl) scrollEl.scrollTop = 0;
+        },
+        goToAccessStep: function (title, body) {
+          var titleEl = document.getElementById('reg-access-title');
+          var bodyEl = document.getElementById('reg-access-body');
+          if (titleEl && title) titleEl.textContent = title;
+          if (bodyEl && body) bodyEl.textContent = body;
+          this.regStep = 4;
+          var scrollEl = document.getElementById('reg-form-scroll');
+          if (scrollEl) scrollEl.scrollTop = 0;
+        }
       };
     }
   </script>
   <div id="reg-modal-loading" class="reg-modal-backdrop" aria-hidden="true">
     <div class="reg-modal-card">
-      <div class="reg-loading-orb">
-        <div class="reg-loading-orb-inner"><span></span></div>
+      <div class="reg-loading-orb" aria-hidden="true">
+        <div class="reg-loading-orb-spinner"></div>
+        <div class="reg-loading-orb-inner">
+          <img src="assets/branding/lcrc-logo.png" alt="" class="reg-loading-orb-logo" width="48" height="48" decoding="async">
+        </div>
       </div>
       <p style="margin:0;color:#64748b;">Creating your account. Please wait...</p>
     </div>
   </div>
-  <div id="reg-modal-email-sent" class="reg-modal-backdrop" aria-hidden="true">
-    <div class="reg-modal-card">
-      <div style="width:56px;height:56px;margin:0 auto 1rem;border-radius:50%;background:rgba(31,88,195,0.2);display:flex;align-items:center;justify-content:center;">
-        <i class="bi bi-envelope-check-fill" style="font-size:1.75rem;color:#1F58C3;"></i>
-      </div>
-      <h2>Registration successful!</h2>
-      <p class="reg-flow-steps__modal-steps"><strong>STEP 1 COMPLETE</strong> - Create Account ✓</p>
-      <p>We've sent a verification link to your email address.</p>
-      <p><strong>NEXT:</strong> Check your email to verify your account.</p>
-      <button type="button" id="reg-modal-email-sent-ok" class="btn-primary">OK, I'll check my email</button>
-    </div>
-  </div>
-  <div id="reg-modal-waiting" class="reg-modal-backdrop" aria-hidden="true">
-    <div class="reg-modal-card">
-      <div class="reg-loading-orb">
-        <div class="reg-loading-orb-inner"><span></span></div>
-      </div>
-      <h2>Waiting for email verification</h2>
-      <p>Open the verification email and click the link. This page will update automatically when verification is complete.</p>
-      <p class="text-sm" style="color:#64748b;margin-top:0.75rem;">After verification, paid enrollments continue to payment. Free Access does not require payment.</p>
-    </div>
-  </div>
-  <div id="reg-modal-success" class="reg-modal-backdrop" aria-hidden="true">
-    <div class="reg-modal-card">
-      <div class="reg-success-check"><i class="bi bi-check-lg" aria-hidden="true"></i></div>
-      <h2 id="reg-success-title">Email verified successfully!</h2>
-      <p id="reg-success-body">Your account has been verified.</p>
-      <div id="reg-success-paid-actions" class="hidden">
-        <p class="reg-flow-steps__modal-steps">STEP 1 ✓ Create Account<br>STEP 2 ✓ Verify Email<br>STEP 3 → Payment</p>
-        <a href="payment_checkout" class="btn-primary" id="reg-success-pay-cta">Continue to Payment</a>
-        <p class="text-center text-xs subtext mt-3"><a href="payment_checkout_resume">Resume checkout</a> · <a href="login">Sign in later</a></p>
-      </div>
-      <div id="reg-success-free-actions" class="hidden">
-        <p>Your Free Access request is ready for admin review. No payment or payment proof is required.</p>
-        <a href="login" class="btn-primary">Sign in</a>
-      </div>
-    </div>
-  </div>
-
   <div id="reg-modal-error" class="reg-error-backdrop" aria-hidden="true">
     <div class="reg-error-card">
       <div class="reg-error-icon">
@@ -2102,6 +2421,42 @@ unset($_SESSION['error']);
       var avatarThumb = document.getElementById('reg-avatar-thumb');
       var avatarClear = document.getElementById('reg-avatar-clear');
       var avatarObjectUrl = null;
+      var payProofInput = document.getElementById('reg-payment-proof');
+      var payProofZone = document.getElementById('reg-pay-proof-zone');
+      var payProofPreview = document.getElementById('reg-pay-proof-preview');
+      var payProofObjectUrl = null;
+      if (payProofZone && payProofInput) {
+        payProofZone.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            payProofInput.click();
+          }
+        });
+        payProofInput.addEventListener('change', function () {
+          if (payProofObjectUrl) {
+            URL.revokeObjectURL(payProofObjectUrl);
+            payProofObjectUrl = null;
+          }
+          var file = payProofInput.files && payProofInput.files[0] ? payProofInput.files[0] : null;
+          var label = payProofZone.querySelector('.reg-pay-proof-square__label');
+          if (!file) {
+            payProofZone.classList.remove('has-file');
+            if (payProofPreview) payProofPreview.removeAttribute('src');
+            if (label) label.textContent = 'Click to upload';
+            return;
+          }
+          if (file.type && file.type.indexOf('image/') === 0 && payProofPreview) {
+            payProofObjectUrl = URL.createObjectURL(file);
+            payProofPreview.src = payProofObjectUrl;
+            payProofZone.classList.add('has-file');
+            if (label) label.textContent = 'Click to upload';
+          } else {
+            payProofZone.classList.remove('has-file');
+            if (payProofPreview) payProofPreview.removeAttribute('src');
+            if (label) label.textContent = file.name;
+          }
+        });
+      }
       var regForm = document.getElementById('reg-form');
       var regSubmitBtn = document.getElementById('reg-submit-btn');
       var regSubmitText = document.getElementById('reg-submit-text');
@@ -2734,12 +3089,13 @@ unset($_SESSION['error']);
           }
 
           var loadingModal = document.getElementById('reg-modal-loading');
-          var emailSentModal = document.getElementById('reg-modal-email-sent');
-          var waitingModal = document.getElementById('reg-modal-waiting');
-          var successModal = document.getElementById('reg-modal-success');
-          var emailSentOk = document.getElementById('reg-modal-email-sent-ok');
           var emailInput = document.getElementById('reg-email');
           var pendingEmail = emailInput ? emailInput.value.trim() : '';
+          var getRegApp = function () {
+            var root = document.body;
+            if (root && root._x_dataStack && root._x_dataStack[0]) return root._x_dataStack[0];
+            return null;
+          };
 
           regSubmitBtn.disabled = true;
           regSubmitText.textContent = 'Submitting...';
@@ -2774,39 +3130,29 @@ unset($_SESSION['error']);
             if (loadingModal) loadingModal.classList.remove('is-active');
             if (data.success) {
               pendingEmail = data.email || pendingEmail;
-              if (emailSentModal) emailSentModal.classList.add('is-active');
-              if (emailSentOk) emailSentOk.addEventListener('click', function goNext() {
-                emailSentOk.removeEventListener('click', goNext);
-                if (emailSentModal) emailSentModal.classList.remove('is-active');
-                if (waitingModal) waitingModal.classList.add('is-active');
-                var pollUrl = 'check_verification?email=' + encodeURIComponent(pendingEmail);
-                var pollInterval = setInterval(function () {
-                  fetch(pollUrl).then(function (r) { return r.json(); }).then(function (res) {
-                    if (res.verified) {
-                      clearInterval(pollInterval);
-                      if (waitingModal) waitingModal.classList.remove('is-active');
-                      var pathEl = document.getElementById('reg-enrollment_path');
-                      var path = pathEl ? String(pathEl.value || '') : '';
-                      var successTitle = document.getElementById('reg-success-title');
-                      var successBody = document.getElementById('reg-success-body');
-                      var successPaid = document.getElementById('reg-success-paid-actions');
-                      var successFree = document.getElementById('reg-success-free-actions');
-                      if (path === 'package') {
-                        if (successTitle) successTitle.textContent = 'Email verified successfully!';
-                        if (successBody) successBody.textContent = 'Your account has been verified. Continue to payment to complete your enrollment.';
-                        if (successPaid) successPaid.classList.remove('hidden');
-                        if (successFree) successFree.classList.add('hidden');
-                      } else {
-                        if (successTitle) successTitle.textContent = 'Email verified successfully!';
-                        if (successBody) successBody.textContent = 'Your account has been verified. Free Access does not require payment.';
-                        if (successPaid) successPaid.classList.add('hidden');
-                        if (successFree) successFree.classList.remove('hidden');
-                      }
-                      if (successModal) successModal.classList.add('is-active');
+              var app = getRegApp();
+              if (app && typeof app.goToVerifyStep === 'function') {
+                app.goToVerifyStep(pendingEmail);
+              }
+              var pollUrl = 'check_verification?email=' + encodeURIComponent(pendingEmail);
+              var pollInterval = setInterval(function () {
+                fetch(pollUrl).then(function (r) { return r.json(); }).then(function (res) {
+                  if (res.verified) {
+                    clearInterval(pollInterval);
+                    var pathEl = document.getElementById('reg-enrollment_path');
+                    var path = pathEl ? String(pathEl.value || '') : '';
+                    var appAfter = getRegApp();
+                    if (path === 'package' && appAfter && typeof appAfter.goToPaymentStep === 'function') {
+                      appAfter.goToPaymentStep();
+                    } else if (appAfter && typeof appAfter.goToAccessStep === 'function') {
+                      appAfter.goToAccessStep(
+                        'Request submitted',
+                        'Please wait for an administrator to review and approve your Free Access request. You will be notified once access is ready.'
+                      );
                     }
-                  }).catch(function () {});
-                }, 2500);
-              }, { once: true });
+                  }
+                }).catch(function () {});
+              }, 2500);
             } else {
               regSubmitText.textContent = 'Create Account';
               regSubmitSpinner.classList.add('hidden');
@@ -2845,6 +3191,19 @@ unset($_SESSION['error']);
         });
       }
 
+      var paySubmitBtn = document.getElementById('reg-pay-submit-btn');
+      if (paySubmitBtn) {
+        paySubmitBtn.addEventListener('click', function () {
+          var appPay = (document.body && document.body._x_dataStack) ? document.body._x_dataStack[0] : null;
+          if (appPay && typeof appPay.goToAccessStep === 'function') {
+            appPay.goToAccessStep(
+              'Payment submitted',
+              'Please wait for an administrator to review and approve your enrollment. You will be notified once access is ready.'
+            );
+          }
+        });
+      }
+
       var regErrorClose = document.getElementById('reg-error-close');
       var regErrorModal = document.getElementById('reg-modal-error');
       if (regErrorClose && regErrorModal) {
@@ -2858,34 +3217,6 @@ unset($_SESSION['error']);
         });
       }
 
-      function updateSectionLabels() {
-        var fullName = document.getElementById('reg-full_name');
-        var email = document.getElementById('reg-email');
-        var school = document.querySelector('select[name="school"]');
-        var reviewType = document.querySelector('select[name="review_type"]');
-        var schoolOther = document.getElementById('reg-school_other');
-        var pw = passwordInput ? passwordInput.value : '';
-        var confirm = confirmInput ? confirmInput.value : '';
-        var avatar = document.getElementById('register-profile-picture');
-        var accountComplete = fullName && fullName.value.trim() &&
-          email && email.value.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) &&
-          school && school.value && reviewType && reviewType.value &&
-          (school.value !== 'Other' || (schoolOther && schoolOther.value.trim())) &&
-          avatar && avatar.files && avatar.files.length > 0;
-        var securityComplete = pw && allPasswordChecksMet(pw) && confirm === pw;
-        var enrollPath = document.getElementById('reg-enrollment_path');
-        var enrollComplete = enrollPath && ['package', 'free_access'].indexOf(String(enrollPath.value || '')) !== -1;
-        if (enrollComplete && String(enrollPath.value) === 'package') {
-          var p = document.getElementById('reg-package_id');
-          enrollComplete = !!(p && String(p.value || '').trim());
-        }
-        var accountEl = document.getElementById('reg-label-account');
-        var securityEl = document.getElementById('reg-label-security');
-        var enrollEl = document.getElementById('reg-label-enrollment');
-        if (accountEl) accountEl.classList.toggle('reg-section-label--complete', !!accountComplete);
-        if (securityEl) securityEl.classList.toggle('reg-section-label--complete', !!securityComplete);
-        if (enrollEl) enrollEl.classList.toggle('reg-section-label--complete', !!enrollComplete);
-      }
       function updateRegProgress() {
         var bar = document.getElementById('reg-form-progress-bar');
         var fullName = document.getElementById('reg-full_name');
@@ -2908,7 +3239,6 @@ unset($_SESSION['error']);
         var pct = n >= 8 ? 100 : Math.round((n / 8) * 100);
         if (bar) bar.style.width = pct + '%';
         updateSubmitState();
-        updateSectionLabels();
       }
       ['reg-full_name', 'reg-email', 'register-password', 'register-password-confirm'].forEach(function (id) {
         var el = document.getElementById(id);

@@ -292,13 +292,13 @@ function ereview_chat_openai_grounded_reply(
         . "Plain text only. No markdown.\n\n"
         . "STRICT GROUNDING:\n"
         . "- You may ONLY state prices, durations, policies, deadlines, or program facts that appear in KNOWLEDGE BASE below.\n"
-        . "- If the user's question is not answered by KNOWLEDGE BASE, reply that you are not sure about that specific detail and tell them to use Talk to Human in chat or email contact@ereview.ph.\n"
+        . "- If the user's question is not answered by KNOWLEDGE BASE, reply that you are not sure about that specific detail and tell them to use Talk to Human in chat or email lcrc.mmco.elearning@gmail.com.\n"
         . "- Never invent prices, promos, guarantees, legal outcomes, or personal account status.\n"
         . "- For chit-chat (thanks, hello) you may respond briefly without KB.\n"
         . "- {$langInstr}\n"
         . "- {$flowInstr}\n";
     if ($accountSensitive) {
-        $system .= "- This message may involve personal account, refund, or dispute: keep reply short and strongly encourage Talk to Human + contact@ereview.ph.\n";
+        $system .= "- This message may involve personal account, refund, or dispute: keep reply short and strongly encourage Talk to Human + lcrc.mmco.elearning@gmail.com.\n";
     }
 
     $userPayload = "KNOWLEDGE BASE:\n" . ($kbContext !== '' ? $kbContext : '(empty)') . "\n\n"
@@ -385,14 +385,14 @@ function ereview_chat_generate_reply(mysqli $conn, string $message, string $sess
             $low = array_map(static fn ($x) => mb_strtolower($x), $parts);
             if (ereview_chat_message_hits_banned_phrases($message, $low)) {
                 return [
-                    'text' => 'That topic needs a direct reply from our team. Please use Talk to Human or email contact@ereview.ph.',
+                    'text' => 'That topic needs a direct reply from our team. Please use Talk to Human or email lcrc.mmco.elearning@gmail.com.',
                     'intent' => 'blocked_article',
                     'confidence' => 0.95,
                     'matched_article_id' => (int) ($row['doc']['article_id'] ?? 0),
                     'needs_human' => 1,
                     'actions' => [
                         ['label' => 'Talk to Human', 'type' => 'handoff', 'value' => 'handoff'],
-                        ['label' => 'Email', 'type' => 'link', 'value' => 'mailto:contact@ereview.ph'],
+                        ['label' => 'Email', 'type' => 'link', 'value' => 'mailto:lcrc.mmco.elearning@gmail.com'],
                     ],
                     'auto_create_ticket' => false,
                 ];
@@ -402,14 +402,14 @@ function ereview_chat_generate_reply(mysqli $conn, string $message, string $sess
 
     if (ereview_chat_message_hits_banned_phrases($message, $globalBanned)) {
         return [
-            'text' => 'I cannot help with that topic here. Please email contact@ereview.ph or use Talk to Human so our team can assist you properly.',
+            'text' => 'I cannot help with that topic here. Please email lcrc.mmco.elearning@gmail.com or use Talk to Human so our team can assist you properly.',
             'intent' => 'blocked',
             'confidence' => 0.99,
             'matched_article_id' => 0,
             'needs_human' => 1,
             'actions' => [
                 ['label' => 'Talk to Human', 'type' => 'handoff', 'value' => 'handoff'],
-                ['label' => 'Email', 'type' => 'link', 'value' => 'mailto:contact@ereview.ph'],
+                ['label' => 'Email', 'type' => 'link', 'value' => 'mailto:lcrc.mmco.elearning@gmail.com'],
             ],
             'auto_create_ticket' => false,
         ];
@@ -448,7 +448,7 @@ function ereview_chat_generate_reply(mysqli $conn, string $message, string $sess
             'needs_human' => 1,
             'actions' => [
                 ['label' => 'Talk to Human', 'type' => 'handoff', 'value' => 'handoff'],
-                ['label' => 'Email Support', 'type' => 'link', 'value' => 'mailto:contact@ereview.ph'],
+                ['label' => 'Email Support', 'type' => 'link', 'value' => 'mailto:lcrc.mmco.elearning@gmail.com'],
             ],
             'auto_create_ticket' => false,
         ];
@@ -460,8 +460,8 @@ function ereview_chat_generate_reply(mysqli $conn, string $message, string $sess
             $message
         );
         $text = $asksName
-            ? "I'm LCRC Support Assistant-an automated helper for LCRC eReview (not a human staff member). You can still reach our team anytime through Talk to Human or email contact@ereview.ph."
-            : "I'm an automated assistant for LCRC eReview-not a human-but I'm here to help with packages, registration, video lessons, enrollment, and common questions. For anything sensitive or account-specific, tap Talk to Human or email contact@ereview.ph.";
+            ? "I'm LCRC Support Assistant-an automated helper for LCRC eReview (not a human staff member). You can still reach our team anytime through Talk to Human or email lcrc.mmco.elearning@gmail.com."
+            : "I'm an automated assistant for LCRC eReview-not a human-but I'm here to help with packages, registration, video lessons, enrollment, and common questions. For anything sensitive or account-specific, tap Talk to Human or email lcrc.mmco.elearning@gmail.com.";
         return [
             'text' => $text,
             'intent' => $intent,
@@ -474,7 +474,7 @@ function ereview_chat_generate_reply(mysqli $conn, string $message, string $sess
     }
     if ($intent === 'meta_language') {
         return [
-            'text' => "Yes-you can ask in Tagalog or Filipino. I will do my best to answer in Tagalog. For official details (packages, prices, payments), I may repeat important lines in English so nothing gets lost in translation. For account-specific help, Talk to Human or contact@ereview.ph works best.\n\nOo, puwede kang magtanong sa Tagalog. Susubukan kong sumagot sa Tagalog. Para sa presyo, bayad, at enrollment, puwede kong isama ang English sa mahahalagang detalye. Kung kailangan ng staff, gamitin ang Talk to Human.",
+            'text' => "Yes-you can ask in Tagalog or Filipino. I will do my best to answer in Tagalog. For official details (packages, prices, payments), I may repeat important lines in English so nothing gets lost in translation. For account-specific help, Talk to Human or lcrc.mmco.elearning@gmail.com works best.\n\nOo, puwede kang magtanong sa Tagalog. Susubukan kong sumagot sa Tagalog. Para sa presyo, bayad, at enrollment, puwede kong isama ang English sa mahahalagang detalye. Kung kailangan ng staff, gamitin ang Talk to Human.",
             'intent' => $intent,
             'confidence' => 0.94,
             'matched_article_id' => 0,
@@ -588,7 +588,7 @@ function ereview_chat_generate_reply(mysqli $conn, string $message, string $sess
         ];
     }
 
-    $fallback = "I'm not sure about that specific detail from our published information. For accurate help with your situation, please use Talk to Human (we can attach this chat) or email contact@ereview.ph.";
+    $fallback = "I'm not sure about that specific detail from our published information. For accurate help with your situation, please use Talk to Human (we can attach this chat) or email lcrc.mmco.elearning@gmail.com.";
     if ($lang === 'tl' || $lang === 'mixed') {
         $fallback .= ' Puwede rin sa Tagalog: hindi ako sigurado sa eksaktong detalyeng iyan; pakiusap Talk to Human o email.';
     }

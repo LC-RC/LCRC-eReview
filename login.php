@@ -280,7 +280,7 @@ if (isset($_SESSION['google_redirect_uri'])) {
             <ul class="login-warmup-choices" id="login-warmup-choices" hidden></ul>
           </div>
           <footer class="login-frame8-footer">
-            <img src="image%20assets/lcrc-logo-reg.png" alt="LCRC Review School &amp; Training Center" class="login-frame8-logo" width="140" height="36" loading="eager" decoding="async">
+            <img src="image%20assets/lcrc-logo-reg.png?v=<?php echo @filemtime(__DIR__ . '/image assets/lcrc-logo-reg.png') ?: time(); ?>" alt="LCRC Review School &amp; Training Center" class="login-frame8-logo" width="140" height="36" loading="eager" decoding="async">
             <p class="login-frame8-footer-copy">© Copyright <?php echo date('Y'); ?> <strong>LCRC eReview</strong>. All rights reserved. Built for aspiring CPAs</p>
           </footer>
         </div>

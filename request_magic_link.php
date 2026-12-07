@@ -122,7 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </main>
 
     <footer class="magic-link-footer">
-      <img src="image%20assets/lcrc-logo-reg.png" alt="LCRC Review School &amp; Training Center" class="magic-link-footer-logo" width="140" height="36" loading="eager" decoding="async">
+      <img src="image%20assets/lcrc-logo-reg.png?v=<?php echo @filemtime(__DIR__ . '/image assets/lcrc-logo-reg.png') ?: time(); ?>" alt="LCRC Review School &amp; Training Center" class="magic-link-footer-logo" width="140" height="36" loading="eager" decoding="async">
       <p class="magic-link-footer-copy">© Copyright <?php echo date('Y'); ?> <strong>LCRC eReview</strong>. All rights reserved. · Built for aspiring CPAs</p>
     </footer>
   </div>

@@ -94,7 +94,7 @@ $regJsFile = dirname(__DIR__) . '/assets/js/college-student-registration.js';
     <div class="reg-frame8-right">
       <header class="reg-frame8-header">
         <span class="reg-frame8-brand"><span class="blue">LCRC</span> <span class="amber">eReview</span></span>
-        <img src="image%20assets/lcrc-logo-reg.png" alt="LCRC Review School &amp; Training Center" class="reg-frame8-logo-right" width="140" height="36" loading="eager" decoding="async">
+        <img src="image%20assets/lcrc-logo-reg.png?v=<?php echo @filemtime(__DIR__ . '/../image assets/lcrc-logo-reg.png') ?: time(); ?>" alt="LCRC Review School &amp; Training Center" class="reg-frame8-logo-right" width="140" height="36" loading="eager" decoding="async">
       </header>
 
       <main class="reg-frame8-main">

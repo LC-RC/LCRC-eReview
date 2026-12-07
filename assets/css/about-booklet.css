@@ -1,0 +1,542 @@
+/* About landing — Read More flip booklet (open two-page spread) */
+
+.about-read-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.about-read-more-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.45rem;
+  border-radius: 0.85rem;
+  border: 0;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #fff;
+  background: linear-gradient(to right, #F59E0B, #FCD34D);
+  box-shadow: 0 4px 14px -3px rgba(245, 158, 11, 0.35), 0 10px 28px -12px rgba(245, 158, 11, 0.45);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.about-read-more-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.5s ease;
+  pointer-events: none;
+}
+
+.about-read-more-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(to right, #D97706, #F59E0B);
+  box-shadow: 0 10px 40px -10px rgba(245, 158, 11, 0.45);
+}
+
+.about-read-more-btn:hover::after {
+  transform: translateX(100%);
+}
+
+.about-read-more-btn:focus-visible {
+  outline: 2px solid #F59E0B;
+  outline-offset: 3px;
+}
+
+.about-read-more-btn i {
+  position: relative;
+  z-index: 1;
+  font-size: 1rem;
+  transition: transform 0.25s ease;
+}
+
+.about-read-more-btn span {
+  position: relative;
+  z-index: 1;
+}
+
+.about-read-more-btn:hover i {
+  transform: translateX(2px);
+}
+
+.about-booklet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  /* No backdrop-filter — it flattens 3D page flips in Chromium */
+  background: rgba(15, 23, 42, 0.72);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.about-booklet-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.about-booklet-stage {
+  position: relative;
+  width: min(100%, 58rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  transform: translateY(0.85rem) scale(0.96);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-booklet-overlay.is-open .about-booklet-stage {
+  transform: translateY(0) scale(1);
+}
+
+.about-booklet-close {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  z-index: 12;
+  width: 2.1rem;
+  height: 2.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(15, 23, 42, 0.62);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.about-booklet-close:hover {
+  background: rgba(15, 23, 42, 0.85);
+  transform: scale(1.05);
+}
+
+.about-booklet-close:focus-visible {
+  outline: 2px solid #F59E0B;
+  outline-offset: 2px;
+}
+
+.about-book {
+  --book-w: min(96vw, 54rem);
+  --book-h: min(72vh, calc(var(--book-w) * 0.62));
+  position: relative;
+  width: var(--book-w);
+  height: var(--book-h);
+  /* No filter here — filter flattens 3D page flips */
+}
+
+.about-book-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+/* Open hard cover — spine in the center */
+.about-book-cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.45rem;
+  background:
+    linear-gradient(90deg, rgba(15, 23, 42, 0.16) 0%, transparent 4%, transparent 96%, rgba(15, 23, 42, 0.16) 100%),
+    linear-gradient(145deg, #1e3a8a 0%, #1F58C3 45%, #163e8a 100%);
+  box-shadow:
+    0 32px 48px rgba(15, 23, 42, 0.42),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 0 24px rgba(0, 0, 0, 0.18);
+}
+
+.about-book-cover::before {
+  content: none;
+  display: none;
+}
+
+.about-book-cover::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.22), transparent 45%, transparent 55%, rgba(0, 0, 0, 0.18));
+  pointer-events: none;
+  z-index: 1;
+}
+
+.about-book-spread {
+  position: absolute;
+  inset: 1.15rem;
+  display: flex;
+  transform-style: preserve-3d;
+}
+
+.about-book-left,
+.about-book-right {
+  position: relative;
+  flex: 1 1 50%;
+  width: 50%;
+  min-width: 0;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.about-book-left {
+  padding-right: 5px;
+  z-index: 1;
+}
+
+.about-book-right {
+  padding-left: 5px;
+  z-index: 2;
+}
+
+.about-book-paper {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(148, 140, 120, 0.28);
+  overflow: hidden;
+  background-color: #fbfaf7;
+  background-image: radial-gradient(rgba(176, 172, 162, 0.38) 1.1px, transparent 1.1px);
+  background-size: 18px 18px;
+  background-position: 0 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+.about-book-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    transparent 16%,
+    transparent 84%,
+    rgba(245, 242, 235, 0.4) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.about-book-left .about-book-paper {
+  border-radius: 0.35rem 0.1rem 0.1rem 0.35rem;
+  box-shadow:
+    inset -10px 0 18px -12px rgba(15, 23, 42, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+.about-book-right .about-book-paper {
+  border-radius: 0.1rem 0.35rem 0.35rem 0.1rem;
+  box-shadow:
+    inset 10px 0 18px -12px rgba(15, 23, 42, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+/* Static under-page (page 03) on the right */
+.about-book-under {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Flippable leaf — only visible while animating, otherwise it would cover the right page */
+.about-book-leaf {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 50%;
+  width: 50%;
+  z-index: 8;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: perspective(2000px) rotateY(0deg);
+  will-change: transform;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.about-book-leaf.is-flipping {
+  z-index: 12;
+  opacity: 1;
+  visibility: visible;
+}
+
+.about-book-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1px solid rgba(148, 140, 120, 0.28);
+  overflow: hidden;
+  background-color: #fbfaf7;
+  background-image: radial-gradient(rgba(176, 172, 162, 0.38) 1.1px, transparent 1.1px);
+  background-size: 18px 18px;
+  background-position: 0 0;
+}
+
+.about-book-face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    transparent 16%,
+    transparent 84%,
+    rgba(245, 242, 235, 0.4) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.about-book-face--front {
+  border-radius: 0.1rem 0.35rem 0.35rem 0.1rem;
+  box-shadow:
+    inset 10px 0 18px -12px rgba(15, 23, 42, 0.16),
+    4px 0 18px rgba(15, 23, 42, 0.08);
+}
+
+.about-book-face--back {
+  transform: rotateY(180deg);
+  border-radius: 0.35rem 0.1rem 0.1rem 0.35rem;
+  box-shadow:
+    inset -10px 0 18px -12px rgba(15, 23, 42, 0.16),
+    -4px 0 18px rgba(15, 23, 42, 0.08);
+}
+
+.about-book-leaf.is-flipping .about-book-face--front {
+  box-shadow:
+    inset 14px 0 28px -8px rgba(15, 23, 42, 0.35),
+    8px 0 24px rgba(15, 23, 42, 0.18);
+}
+
+.about-book-leaf.is-flipping .about-book-face--back {
+  box-shadow:
+    inset -14px 0 28px -8px rgba(15, 23, 42, 0.35),
+    -8px 0 24px rgba(15, 23, 42, 0.18);
+}
+
+.about-book-face-inner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding: 2.25rem 2rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.about-book-face-inner--continued {
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.about-book-face-inner--verso {
+  justify-content: flex-end;
+}
+
+.about-book-title {
+  margin: 0;
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: #1e293b;
+}
+
+.about-book-title .blue { color: #1F58C3; }
+.about-book-title .gold { color: #D97706; }
+
+.about-book-body,
+.about-book-body-stack {
+  margin: 0;
+  font-size: clamp(0.875rem, 1.35vw, 1rem);
+  line-height: 1.65;
+  color: #475569;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Offscreen measurer used to paginate content into pages that fit */
+.about-book-measure {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.about-book-measure .about-book-face-inner {
+  height: auto;
+  min-height: 0;
+}
+
+.about-book-body-stack p {
+  margin: 0 0 0.85rem;
+}
+
+.about-book-body-stack p:last-child {
+  margin-bottom: 0;
+}
+
+.about-book-page-num {
+  margin-top: auto;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  text-align: left;
+  flex-shrink: 0;
+}
+
+.about-book-page-num--right,
+.about-book-right .about-book-page-num {
+  text-align: right;
+}
+
+.about-book-face--back .about-book-face-inner {
+  justify-content: flex-start;
+}
+
+.about-book-back-ornament {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 88, 195, 0.25);
+  display: grid;
+  place-items: center;
+  color: #1F58C3;
+  font-size: 0.95rem;
+  background: rgba(255, 255, 255, 0.55);
+  flex-shrink: 0;
+}
+
+.about-booklet-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.about-booklet-nav {
+  width: 2.4rem;
+  height: 2.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.about-booklet-nav:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.about-booklet-nav:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.about-booklet-nav:focus-visible {
+  outline: 2px solid #F59E0B;
+  outline-offset: 2px;
+}
+
+.about-booklet-dots {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.about-booklet-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.about-booklet-dot.is-active {
+  width: 1.15rem;
+  background: linear-gradient(90deg, #1F58C3, #F59E0B);
+}
+
+.about-booklet-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: rgba(248, 250, 252, 0.72);
+  text-align: center;
+}
+
+body.about-booklet-open {
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+  .about-book {
+    --book-w: min(96vw, 34rem);
+    --book-h: min(68vh, calc(var(--book-w) * 0.78));
+  }
+
+  .about-book-spread {
+    inset: 0.7rem;
+  }
+
+  .about-book-face-inner {
+    padding: 1.25rem 1rem 1.2rem;
+    gap: 0.55rem;
+  }
+
+  .about-book-title {
+    font-size: clamp(0.95rem, 3.2vw, 1.15rem);
+  }
+
+  .about-book-body,
+  .about-book-body-stack {
+    font-size: clamp(0.78rem, 2.6vw, 0.9rem);
+    line-height: 1.55;
+  }
+}
+
+  .about-booklet-close {
+    top: 0.4rem;
+    right: 0.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-booklet-overlay,
+  .about-booklet-stage,
+  .about-read-more-btn {
+    transition: none !important;
+  }
+}

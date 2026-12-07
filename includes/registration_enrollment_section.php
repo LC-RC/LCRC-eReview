@@ -4,14 +4,19 @@
  * Expects $regPackages from commerce helpers.
  */
 $regPackages = $regPackages ?? [];
+$enrollHelp = 'Choose how you want to enroll. Package prices are based on the current catalog. Payment follows email verification. Complete your GCash payment and upload your proof of payment to finalize your request.';
+$packageHelp = 'Full CPA Online Review packages with duration and features. Prices match the current catalog.';
+$freeAccessHelp = 'No payment, GCash QR code, proof of payment, or reference number is required. Once you verify your email, an administrator will review your request and assign your package access, including its duration.';
 ?>
 <div class="reg-section-block">
 <div class="reg-section-head">
-<span class="reg-section-label" id="reg-label-enrollment"><i class="bi bi-check-circle-fill reg-section-label-check" aria-hidden="true"></i>Enrollment</span>
-<p class="reg-section-desc">
-  Choose how you want to enroll. Package prices are based on the current catalog.
-  Payment follows email verification. Complete your GCash payment and upload your proof of payment to finalize your request.
-</p>
+  <div class="reg-section-title-row">
+    <span class="reg-section-label" id="reg-label-enrollment">Enrollment</span>
+    <button type="button"
+            class="reg-section-help"
+            aria-label="Enrollment help"
+            data-tip="<?php echo htmlspecialchars($enrollHelp, ENT_QUOTES, 'UTF-8'); ?>">?</button>
+  </div>
 </div>
 <div class="reg-section-block__body">
 
@@ -30,7 +35,8 @@ $regPackages = $regPackages ?? [];
             :aria-pressed="enrollmentPath === 'package'"
             :aria-expanded="enrollmentPath === 'package'">
       <span class="reg-enroll-card__title">Package</span>
-      <span class="reg-enroll-card__sub">Full CPA Online Review packages with duration and features. Prices match the current catalog.</span>
+      <span class="reg-enroll-card__sub reg-hover-tip"
+            data-tip="<?php echo htmlspecialchars($packageHelp, ENT_QUOTES, 'UTF-8'); ?>">Full CPA Online Review packages · catalog pricing</span>
       <i class="bi reg-enroll-card__chevron"
          :class="enrollmentPath === 'package' ? 'bi-chevron-up' : 'bi-chevron-down'"
          aria-hidden="true"></i>
@@ -49,7 +55,9 @@ $regPackages = $regPackages ?? [];
                     <span class="font-bold text-slate-900" x-text="pkg.name"></span>
                     <span class="font-extrabold text-[#1F58C3]" x-text="pkg.price_display"></span>
                   </div>
-                  <p class="text-sm text-slate-600 mt-2" x-text="'CPA Online Review Package — full LMS access for ' + pkg.duration_value + ' months.'"></p>
+                  <p class="text-sm text-slate-600 mt-2 reg-hover-tip"
+                     :data-tip="pkg.description || ('CPA Online Review Package — full LMS access for ' + pkg.duration_value + ' months.')"
+                     x-text="'Full LMS access · ' + pkg.duration_value + ' months'"></p>
                   <p class="mt-2 text-xs font-semibold text-emerald-700">Full LMS access included</p>
                 </div>
               </div>
@@ -71,7 +79,8 @@ $regPackages = $regPackages ?? [];
             :aria-pressed="enrollmentPath === 'free_access'"
             :aria-expanded="enrollmentPath === 'free_access'">
       <span class="reg-enroll-card__title">Free Access</span>
-      <span class="reg-enroll-card__sub">No payment, GCash QR code, proof of payment, or reference number is required. Once you verify your email, an administrator will review your request and assign your package access, including its duration.</span>
+      <span class="reg-enroll-card__sub reg-hover-tip"
+            data-tip="<?php echo htmlspecialchars($freeAccessHelp, ENT_QUOTES, 'UTF-8'); ?>">No payment · admin assigns access after email verify</span>
       <i class="bi reg-enroll-card__chevron"
          :class="enrollmentPath === 'free_access' ? 'bi-chevron-up' : 'bi-chevron-down'"
          aria-hidden="true"></i>

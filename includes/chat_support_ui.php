@@ -102,7 +102,7 @@ function ereview_chat_payment_hint_cards(): array
             'title' => 'Billing questions',
             'subtitle' => 'For receipt or payment issues, email or talk to staff.',
             'cta_label' => 'Email',
-            'href' => 'mailto:contact@ereview.ph',
+            'href' => 'mailto:lcrc.mmco.elearning@gmail.com',
         ],
     ];
 }
