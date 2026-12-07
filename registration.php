@@ -5,8 +5,8 @@ require_once __DIR__ . '/includes/registration_school_options.php';
 require_once __DIR__ . '/includes/commerce_catalog.php';
 
 $schoolDropdownOptions = ereview_get_registration_school_dropdown_options($conn);
+commerce_ensure_default_registration_packages($conn);
 $regPackages = commerce_schema_ready($conn) ? commerce_catalog_packages_for_registration($conn) : [];
-$regTopicGroups = commerce_schema_ready($conn) ? commerce_catalog_topics_for_registration($conn) : [];
 
 if (isLoggedIn() && verifySession()) {
     header('Location: ' . dashboardUrlForRole(getCurrentUserRole()));
@@ -2026,141 +2026,8 @@ unset($_SESSION['error']);
         school: '',
         enrollmentPath: '',
         packageId: null,
-        selectedLessons: {},
         freeAccessNote: '',
-        topicSearch: '',
-        topicSubjectFilter: null,
-        openSubjects: {},
-        packages: <?php echo json_encode($regPackages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>,
-        topicGroups: <?php echo json_encode($regTopicGroups, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>,
-        init: function () {
-          this.ensureTopicBrowserOpen();
-        },
-        get selectedLessonIds() {
-          return Object.keys(this.selectedLessons)
-            .filter(function (k) { return !!this.selectedLessons[k]; }.bind(this))
-            .map(function (k) { return parseInt(k, 10); });
-        },
-        get topicTotalCentavos() {
-          var total = 0;
-          var self = this;
-          (this.topicGroups || []).forEach(function (g) {
-            (g.topics || []).forEach(function (topic) {
-              if (self.selectedLessons[topic.lesson_id]) total += topic.price_centavos | 0;
-            });
-          });
-          return total;
-        },
-        get topicTotalDisplay() {
-          return '₱' + (this.topicTotalCentavos / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        },
-        get filteredTopicGroups() {
-          var q = String(this.topicSearch || '').trim().toLowerCase();
-          var filterSid = this.topicSubjectFilter;
-          var out = [];
-          (this.topicGroups || []).forEach(function (g) {
-            if (filterSid !== null && filterSid !== '' && String(g.subject_id) !== String(filterSid)) {
-              return;
-            }
-            var subjectName = String(g.subject_name || '');
-            var topics = (g.topics || []).filter(function (topic) {
-              if (!q) return true;
-              var title = String(topic.title || '').toLowerCase();
-              return title.indexOf(q) !== -1 || subjectName.toLowerCase().indexOf(q) !== -1;
-            });
-            if (topics.length) {
-              out.push({
-                subject_id: g.subject_id,
-                subject_name: g.subject_name,
-                topics: topics
-              });
-            }
-          });
-          return out;
-        },
-        get filteredTopicCount() {
-          var n = 0;
-          this.filteredTopicGroups.forEach(function (g) { n += (g.topics || []).length; });
-          return n;
-        },
-        get filteredSubjectCount() {
-          return this.filteredTopicGroups.length;
-        },
-        get selectedTopicGroups() {
-          var self = this;
-          var out = [];
-          (this.topicGroups || []).forEach(function (g) {
-            var topics = (g.topics || []).filter(function (topic) {
-              return !!self.selectedLessons[topic.lesson_id];
-            });
-            if (topics.length) {
-              out.push({
-                subject_id: g.subject_id,
-                subject_name: g.subject_name,
-                topics: topics
-              });
-            }
-          });
-          return out;
-        },
-        ensureTopicBrowserOpen: function () {
-          var next = Object.assign({}, this.openSubjects);
-          var groups = this.topicGroups || [];
-          if (groups.length === 1) {
-            next[groups[0].subject_id] = true;
-          } else if (groups.length > 0 && Object.keys(next).length === 0) {
-            // First visit: open first subject so students immediately see topics
-            next[groups[0].subject_id] = true;
-          }
-          this.openSubjects = next;
-        },
-        isSubjectOpen: function (subjectId) {
-          return !!this.openSubjects[subjectId];
-        },
-        openSubject: function (subjectId) {
-          var next = Object.assign({}, this.openSubjects);
-          next[subjectId] = true;
-          this.openSubjects = next;
-        },
-        toggleSubject: function (subjectId) {
-          var next = Object.assign({}, this.openSubjects);
-          next[subjectId] = !next[subjectId];
-          this.openSubjects = next;
-        },
-        onTopicSearchInput: function () {
-          var q = String(this.topicSearch || '').trim();
-          if (!q) return;
-          var next = Object.assign({}, this.openSubjects);
-          this.filteredTopicGroups.forEach(function (g) {
-            next[g.subject_id] = true;
-          });
-          this.openSubjects = next;
-        },
-        selectedCountInGroup: function (group) {
-          var self = this;
-          var n = 0;
-          (group.topics || []).forEach(function (topic) {
-            // Count against full catalog group when possible
-            if (self.selectedLessons[topic.lesson_id]) n += 1;
-          });
-          // Prefer full-group count so badge stays accurate while filtering
-          var full = null;
-          (this.topicGroups || []).forEach(function (g) {
-            if (String(g.subject_id) === String(group.subject_id)) full = g;
-          });
-          if (!full) return n;
-          n = 0;
-          (full.topics || []).forEach(function (topic) {
-            if (self.selectedLessons[topic.lesson_id]) n += 1;
-          });
-          return n;
-        },
-        toggleLesson: function (id, on) {
-          var next = Object.assign({}, this.selectedLessons);
-          if (on) next[id] = true;
-          else delete next[id];
-          this.selectedLessons = next;
-        }
+        packages: <?php echo json_encode($regPackages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>
       };
     }
   </script>
@@ -2407,8 +2274,8 @@ unset($_SESSION['error']);
         }
         var enrollPathEl = document.getElementById('reg-enrollment_path');
         var enrollPath = enrollPathEl ? String(enrollPathEl.value || '').trim() : '';
-        if (!enrollPath || ['package', 'by_topic', 'free_access'].indexOf(enrollPath) === -1) {
-          setInlineError('enrollment_path', 'Select Package, By Topic, or Free Access.');
+        if (!enrollPath || ['package', 'free_access'].indexOf(enrollPath) === -1) {
+          setInlineError('enrollment_path', 'Select Package or Free Access.');
           messages.push('Select an enrollment type.');
           if (!firstInvalid) firstInvalid = document.getElementById('reg-label-enrollment') || enrollPathEl;
         } else if (enrollPath === 'package') {
@@ -2416,13 +2283,6 @@ unset($_SESSION['error']);
           if (!pkgId || !String(pkgId.value || '').trim()) {
             setInlineError('package_id', 'Select a package from the catalog.');
             messages.push('Select a package.');
-            if (!firstInvalid) firstInvalid = document.getElementById('reg-label-enrollment');
-          }
-        } else if (enrollPath === 'by_topic') {
-          var lessonInputs = regForm ? regForm.querySelectorAll('input[name="lesson_ids[]"]') : [];
-          if (!lessonInputs || lessonInputs.length === 0) {
-            setInlineError('lesson_ids', 'Select at least one topic.');
-            messages.push('Select at least one topic.');
             if (!firstInvalid) firstInvalid = document.getElementById('reg-label-enrollment');
           }
         }
@@ -2471,14 +2331,10 @@ unset($_SESSION['error']);
         if (pw !== confirm) return false;
         var enrollPathEl = document.getElementById('reg-enrollment_path');
         var enrollPath = enrollPathEl ? String(enrollPathEl.value || '').trim() : '';
-        if (!enrollPath || ['package', 'by_topic', 'free_access'].indexOf(enrollPath) === -1) return false;
+        if (!enrollPath || ['package', 'free_access'].indexOf(enrollPath) === -1) return false;
         if (enrollPath === 'package') {
           var pkgId = document.getElementById('reg-package_id');
           if (!pkgId || !String(pkgId.value || '').trim()) return false;
-        }
-        if (enrollPath === 'by_topic') {
-          var lessonInputs = regForm ? regForm.querySelectorAll('input[name="lesson_ids[]"]') : [];
-          if (!lessonInputs || lessonInputs.length === 0) return false;
         }
         if (avatarInputEl && avatarInputEl.files && avatarInputEl.files.length > 0) {
           var af = avatarInputEl.files[0];
@@ -2935,7 +2791,7 @@ unset($_SESSION['error']);
                       var successBody = document.getElementById('reg-success-body');
                       var successPaid = document.getElementById('reg-success-paid-actions');
                       var successFree = document.getElementById('reg-success-free-actions');
-                      if (path === 'package' || path === 'by_topic') {
+                      if (path === 'package') {
                         if (successTitle) successTitle.textContent = 'Email verified successfully!';
                         if (successBody) successBody.textContent = 'Your account has been verified. Continue to payment to complete your enrollment.';
                         if (successPaid) successPaid.classList.remove('hidden');
@@ -3018,13 +2874,10 @@ unset($_SESSION['error']);
           avatar && avatar.files && avatar.files.length > 0;
         var securityComplete = pw && allPasswordChecksMet(pw) && confirm === pw;
         var enrollPath = document.getElementById('reg-enrollment_path');
-        var enrollComplete = enrollPath && ['package', 'by_topic', 'free_access'].indexOf(String(enrollPath.value || '')) !== -1;
+        var enrollComplete = enrollPath && ['package', 'free_access'].indexOf(String(enrollPath.value || '')) !== -1;
         if (enrollComplete && String(enrollPath.value) === 'package') {
           var p = document.getElementById('reg-package_id');
           enrollComplete = !!(p && String(p.value || '').trim());
-        }
-        if (enrollComplete && String(enrollPath.value) === 'by_topic') {
-          enrollComplete = !!(regForm && regForm.querySelectorAll('input[name="lesson_ids[]"]').length > 0);
         }
         var accountEl = document.getElementById('reg-label-account');
         var securityEl = document.getElementById('reg-label-security');

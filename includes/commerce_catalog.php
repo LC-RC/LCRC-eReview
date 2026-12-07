@@ -84,6 +84,219 @@ function commerce_schema_ready(mysqli $conn): bool
     return $ok;
 }
 
+/**
+ * Create core package catalog tables when migration 026 has not been applied yet.
+ * Safe to call repeatedly (IF NOT EXISTS).
+ */
+function commerce_ensure_package_tables(mysqli $conn): void
+{
+    if (commerce_schema_ready($conn)) {
+        return;
+    }
+    @mysqli_query(
+        $conn,
+        "CREATE TABLE IF NOT EXISTS `sellable_packages` (
+          `package_id` INT NOT NULL AUTO_INCREMENT,
+          `code` VARCHAR(64) NOT NULL,
+          `name` VARCHAR(150) NOT NULL,
+          `description` TEXT NULL,
+          `price_centavos` INT NOT NULL,
+          `currency` CHAR(3) NOT NULL DEFAULT 'PHP',
+          `duration_value` INT NOT NULL,
+          `duration_unit` ENUM('day','month') NOT NULL,
+          `access_scope` ENUM('full_lms','mapped') NOT NULL DEFAULT 'full_lms',
+          `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+          `is_purchasable` TINYINT(1) NOT NULL DEFAULT 1,
+          `sort_order` INT NOT NULL DEFAULT 0,
+          `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          PRIMARY KEY (`package_id`),
+          UNIQUE KEY `uq_sellable_package_code` (`code`),
+          KEY `idx_sellable_pkg_catalog` (`is_active`, `is_purchasable`, `sort_order`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci"
+    );
+    @mysqli_query(
+        $conn,
+        "CREATE TABLE IF NOT EXISTS `package_feature_items` (
+          `package_feature_item_id` BIGINT NOT NULL AUTO_INCREMENT,
+          `package_id` INT NOT NULL,
+          `feature_key` VARCHAR(64) NOT NULL,
+          `feature_label` VARCHAR(150) NOT NULL,
+          `feature_description` TEXT NULL,
+          `is_included` TINYINT(1) NOT NULL DEFAULT 1,
+          `sort_order` INT NOT NULL DEFAULT 0,
+          `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY (`package_feature_item_id`),
+          UNIQUE KEY `uq_package_feature` (`package_id`, `feature_key`),
+          KEY `idx_package_feature_pkg` (`package_id`, `sort_order`),
+          CONSTRAINT `fk_pfi_package`
+            FOREIGN KEY (`package_id`) REFERENCES `sellable_packages` (`package_id`)
+            ON DELETE CASCADE ON UPDATE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci"
+    );
+    @mysqli_query(
+        $conn,
+        "CREATE TABLE IF NOT EXISTS `package_content_items` (
+          `package_content_item_id` BIGINT NOT NULL AUTO_INCREMENT,
+          `package_id` INT NOT NULL,
+          `content_type` VARCHAR(32) NOT NULL,
+          `content_id` INT NOT NULL DEFAULT 0,
+          `sort_order` INT NOT NULL DEFAULT 0,
+          `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY (`package_content_item_id`),
+          UNIQUE KEY `uq_package_content` (`package_id`, `content_type`, `content_id`),
+          KEY `idx_package_content_pkg` (`package_id`, `sort_order`),
+          CONSTRAINT `fk_pci_package`
+            FOREIGN KEY (`package_id`) REFERENCES `sellable_packages` (`package_id`)
+            ON DELETE CASCADE ON UPDATE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci"
+    );
+}
+
+/**
+ * Restore the three CPA Online Review packages (6 / 9 / 14 months) when the
+ * purchasable catalog is empty — matching the landing page plans.
+ */
+function commerce_ensure_default_registration_packages(mysqli $conn): void
+{
+    commerce_ensure_package_tables($conn);
+    if (!commerce_schema_ready($conn)) {
+        return;
+    }
+
+    $res = @mysqli_query(
+        $conn,
+        'SELECT COUNT(*) AS c FROM sellable_packages WHERE is_active = 1 AND is_purchasable = 1'
+    );
+    $row = $res ? mysqli_fetch_assoc($res) : null;
+    if ($res) {
+        mysqli_free_result($res);
+    }
+    if ($row && (int) ($row['c'] ?? 0) > 0) {
+        return;
+    }
+
+    $features = [
+        ['feature_key' => 'lecture_videos', 'feature_label' => '1,000+ Hours of Lecture videos', 'is_included' => 1],
+        ['feature_key' => 'handouts', 'feature_label' => 'Downloadable Handouts', 'is_included' => 1],
+        ['feature_key' => 'topical_quizzers', 'feature_label' => '8,000+ Topical Quizzers', 'is_included' => 1],
+        ['feature_key' => 'test_banks', 'feature_label' => '12,000+ Test Banks', 'is_included' => 1],
+        ['feature_key' => 'preboards', 'feature_label' => '5 Sets of Pre-boards', 'is_included' => 1],
+        ['feature_key' => 'preweek_live', 'feature_label' => '2025 Pre-week LIVE Lectures', 'is_included' => 1],
+    ];
+
+    $defaults = [
+        [
+            'code' => 'sf6ma',
+            'name' => '6 Months',
+            'description' => 'CPA Online Review Package — full LMS access for 6 months.',
+            'price_centavos' => 200000,
+            'duration_value' => 6,
+            'sort_order' => 10,
+        ],
+        [
+            'code' => 'sf9ma',
+            'name' => '9 Months',
+            'description' => 'CPA Online Review Package — full LMS access for 9 months. Best value.',
+            'price_centavos' => 250000,
+            'duration_value' => 9,
+            'sort_order' => 20,
+        ],
+        [
+            'code' => 'sf14ma',
+            'name' => '14 Months',
+            'description' => 'CPA Online Review Package — full LMS access for 14 months.',
+            'price_centavos' => 300000,
+            'duration_value' => 14,
+            'sort_order' => 30,
+        ],
+    ];
+
+    foreach ($defaults as $pkg) {
+        $code = $pkg['code'];
+        $existing = null;
+        $stmt = mysqli_prepare($conn, 'SELECT package_id FROM sellable_packages WHERE code = ? LIMIT 1');
+        if ($stmt) {
+            mysqli_stmt_bind_param($stmt, 's', $code);
+            mysqli_stmt_execute($stmt);
+            $q = mysqli_stmt_get_result($stmt);
+            $existing = $q ? mysqli_fetch_assoc($q) : null;
+            mysqli_stmt_close($stmt);
+        }
+
+        $name = (string) $pkg['name'];
+        $description = (string) $pkg['description'];
+        $priceCentavos = (int) $pkg['price_centavos'];
+        $durationValue = (int) $pkg['duration_value'];
+        $sortOrder = (int) $pkg['sort_order'];
+
+        if ($existing) {
+            $pid = (int) $existing['package_id'];
+            $upd = mysqli_prepare(
+                $conn,
+                'UPDATE sellable_packages
+                 SET name = ?, description = ?, price_centavos = ?, duration_value = ?, duration_unit = \'month\',
+                     access_scope = \'full_lms\', is_active = 1, is_purchasable = 1, sort_order = ?
+                 WHERE package_id = ?'
+            );
+            if ($upd) {
+                mysqli_stmt_bind_param(
+                    $upd,
+                    'ssiiii',
+                    $name,
+                    $description,
+                    $priceCentavos,
+                    $durationValue,
+                    $sortOrder,
+                    $pid
+                );
+                mysqli_stmt_execute($upd);
+                mysqli_stmt_close($upd);
+            }
+        } else {
+            $ins = mysqli_prepare(
+                $conn,
+                'INSERT INTO sellable_packages
+                 (code, name, description, price_centavos, currency, duration_value, duration_unit, access_scope, is_active, is_purchasable, sort_order)
+                 VALUES (?, ?, ?, ?, \'PHP\', ?, \'month\', \'full_lms\', 1, 1, ?)'
+            );
+            if (!$ins) {
+                continue;
+            }
+            mysqli_stmt_bind_param(
+                $ins,
+                'sssiii',
+                $code,
+                $name,
+                $description,
+                $priceCentavos,
+                $durationValue,
+                $sortOrder
+            );
+            mysqli_stmt_execute($ins);
+            $pid = (int) mysqli_insert_id($conn);
+            mysqli_stmt_close($ins);
+            if ($pid <= 0) {
+                continue;
+            }
+        }
+
+        $featCount = 0;
+        $fc = mysqli_prepare($conn, 'SELECT COUNT(*) AS c FROM package_feature_items WHERE package_id = ?');
+        if ($fc) {
+            mysqli_stmt_bind_param($fc, 'i', $pid);
+            mysqli_stmt_execute($fc);
+            $fr = mysqli_stmt_get_result($fc);
+            $featRow = $fr ? mysqli_fetch_assoc($fr) : null;
+            mysqli_stmt_close($fc);
+            $featCount = (int) ($featRow['c'] ?? 0);
+        }
+        if ($featCount === 0) {
+            commerce_save_package_features($conn, $pid, $features);
+        }
+    }
+}
+
 /** @return list<array<string,mixed>> */
 function commerce_list_packages(mysqli $conn, bool $purchasableOnly = false): array
 {
