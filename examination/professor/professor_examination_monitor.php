@@ -69,6 +69,8 @@ if ($scope === null) {
         'status' => $filterStatus,
         'q' => $filterQ,
     ]);
+    require_once dirname(__DIR__) . '/includes/professor_admin_answer_release.php';
+    $assessments = professor_admin_withhold_monitor_list_scores($conn, $uid, $assessments);
     $monitorFlash = $_SESSION['message'] ?? null;
     unset($_SESSION['message']);
     require dirname(__DIR__) . '/includes/examination_monitor_list_view.php';
@@ -129,6 +131,33 @@ if ($ctx['exam_type'] === 'diagnostic') {
     $subjectAvgs = diagnostic_exam_monitor_subject_averages($conn, $batchId);
     $individualRows = diagnostic_exam_monitor_individual_rows($conn, $batchId);
     $assignmentMode = diagnostic_exam_normalize_assignment_mode((string)($ctx['row']['assignment_mode'] ?? 'sections'));
+}
+
+require_once dirname(__DIR__) . '/includes/professor_admin_answer_release.php';
+$delegatedAnswerKeysReleased = false;
+try {
+    $delegatedAnswerKeysReleased = professor_admin_monitor_scores_released(
+        $conn,
+        $uid,
+        (string) ($ctx['exam_type'] ?? ''),
+        (int) $scope['assessment_id'],
+        is_array($ctx['row'] ?? null) ? $ctx['row'] : []
+    );
+} catch (Throwable $e) {
+    $delegatedAnswerKeysReleased = false;
+}
+if (($ctx['exam_type'] ?? '') === 'diagnostic' && !$delegatedAnswerKeysReleased) {
+    $diagnosticScores = professor_admin_apply_diagnostic_score_release($metrics, $subjectAvgs, false);
+    $metrics = $diagnosticScores['metrics'];
+    $subjectAvgs = $diagnosticScores['subject_averages'];
+}
+if (!$delegatedAnswerKeysReleased) {
+    $metrics['avg_score'] = null;
+    $metrics['pass_count'] = null;
+    $metrics['fail_count'] = null;
+    foreach ($students as $studentIndex => $studentRow) {
+        unset($students[$studentIndex]['score'], $students[$studentIndex]['correct_count'], $students[$studentIndex]['correct_live']);
+    }
 }
 
 $liveUrl = examination_monitor_live_url($scope);

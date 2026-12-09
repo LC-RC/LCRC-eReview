@@ -232,7 +232,7 @@ function examination_monitor_list_assessments(mysqli $conn, int $professorId, ar
     if ($typeFilter === '' || $typeFilter === 'college_exam') {
         require_once __DIR__ . '/professor_admin_permissions.php';
         $collegeViewSql = professor_admin_exam_view_sql($conn, $professorId, 'created_by', 'regular', 'exam_id');
-        $sql = 'SELECT exam_id AS assessment_id, title, is_published, available_from, deadline, created_at, updated_at FROM college_exams WHERE 1=1' . $collegeViewSql;
+        $sql = 'SELECT exam_id AS assessment_id, title, is_published, available_from, deadline, created_at, updated_at, review_sheet_available_from, review_sheet_available_until FROM college_exams WHERE 1=1' . $collegeViewSql;
         if ($q !== '') {
             $esc = '%' . mysqli_real_escape_string($conn, $q) . '%';
             $sql .= " AND title LIKE '{$esc}'";
@@ -255,6 +255,8 @@ function examination_monitor_list_assessments(mysqli $conn, int $professorId, ar
                     'taking_count' => (int)($metrics['taking_count'] ?? 0),
                     'submitted_count' => (int)($metrics['submitted_count'] ?? 0),
                     'avg_score' => $metrics['avg_score'] ?? null,
+                    'review_sheet_available_from' => $r['review_sheet_available_from'] ?? null,
+                    'review_sheet_available_until' => $r['review_sheet_available_until'] ?? null,
                     'scope' => examination_monitor_scoped_url(['exam_type' => 'college_exam', 'assessment_id' => $aid]),
                     'window_state' => examination_monitor_window_state($r, $now),
                 ];
@@ -852,7 +854,7 @@ function examination_monitor_live_payload(mysqli $conn, array $ctx): array
         ];
     }
 
-    return [
+    $payload = [
         'ok' => true,
         'exam_type' => $ctx['exam_type'],
         'assessment_id' => (int)$ctx['assessment_id'],
@@ -869,6 +871,26 @@ function examination_monitor_live_payload(mysqli $conn, array $ctx): array
         'disconnected_seconds' => examination_monitor_disconnected_threshold_seconds(),
         'students' => $students,
     ];
+    require_once __DIR__ . '/professor_admin_answer_release.php';
+    $actorId = examination_monitor_actor_id();
+    $examRow = is_array($ctx['row'] ?? null) ? $ctx['row'] : [];
+    $scoresReleased = false;
+    try {
+        $scoresReleased = professor_admin_monitor_scores_released(
+            $conn,
+            $actorId,
+            (string) ($ctx['exam_type'] ?? ''),
+            (int) ($ctx['assessment_id'] ?? 0),
+            $examRow
+        );
+    } catch (Throwable $e) {
+        $scoresReleased = false;
+    }
+    if ($scoresReleased !== true) {
+        $payload = professor_admin_withhold_live_monitor($payload);
+    }
+
+    return $payload;
 }
 
 function examination_monitor_examinee_type_label(string $reviewType): string

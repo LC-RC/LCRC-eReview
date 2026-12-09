@@ -133,9 +133,10 @@ if ($qNextTasks) {
 // --- Recent activity (from professor_monitor) ---
 $attemptRows = [];
 $recentAttempts = @mysqli_query($conn, "
-  SELECT a.attempt_id, a.score, a.submitted_at, a.status,
+  SELECT a.attempt_id, a.exam_id, a.score, a.submitted_at, a.status,
          u.full_name, u.email,
-         e.title AS exam_title
+         e.title AS exam_title,
+         e.review_sheet_available_from, e.review_sheet_available_until
   FROM college_exam_attempts a
   INNER JOIN users u ON u.user_id=a.user_id AND u.role='college_student'
   INNER JOIN college_exams e ON e.exam_id=a.exam_id
@@ -150,6 +151,8 @@ if ($recentAttempts) {
   }
   mysqli_free_result($recentAttempts);
 }
+require_once dirname(__DIR__) . '/includes/professor_admin_answer_release.php';
+$attemptRows = professor_admin_withhold_college_activity_scores($conn, (int) $uid, $attemptRows);
 
 $subRows = [];
 $recentSubs = @mysqli_query($conn, "
