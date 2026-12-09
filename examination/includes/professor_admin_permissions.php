@@ -1417,30 +1417,145 @@ function professor_admin_delete_owned_tables(): array
     ];
 }
 
+/**
+ * A failed probe or a null selected database is an error.
+ * No row means the table is absent. Only a base table is present.
+ */
+function professor_admin_delete_table_presence_result(bool $probeOk, ?string $databaseName, ?string $tableType): string
+{
+    if (!$probeOk || $databaseName === null || trim($databaseName) === '') {
+        return 'error';
+    }
+    if ($tableType === null) {
+        return 'absent';
+    }
+    if (strtoupper(trim($tableType)) !== 'BASE TABLE') {
+        return 'error';
+    }
+
+    return 'present';
+}
+
+/**
+ * Skip only a confirmed absence, or errno 1146 after a present table disappears.
+ * Every other failure rolls back.
+ *
+ * @return 'skip'|'deleted'|'rollback'
+ */
+function professor_admin_delete_owned_row_decision(string $presence, bool $deleteExecuted, int $deleteErrno): string
+{
+    if ($presence === 'absent') {
+        return 'skip';
+    }
+    if ($presence !== 'present') {
+        return 'rollback';
+    }
+    if ($deleteExecuted) {
+        return 'deleted';
+    }
+
+    return $deleteErrno === 1146 ? 'skip' : 'rollback';
+}
+
 function professor_admin_delete_owned_rows(mysqli $conn, string $table, int $userId): bool
 {
     $allowed = array_fill_keys(professor_admin_delete_owned_tables(), true);
     if ($userId <= 0 || !isset($allowed[$table])) {
         return false;
     }
-    $sql = 'DELETE FROM `' . $table . '` WHERE `user_id` = ?';
-    try {
-        $stmt = mysqli_prepare($conn, $sql);
-    } catch (Throwable $e) {
-        return false;
-    }
-    if (!$stmt) {
-        return false;
-    }
-    try {
-        mysqli_stmt_bind_param($stmt, 'i', $userId);
-        $ok = mysqli_stmt_execute($stmt);
-    } catch (Throwable $e) {
-        $ok = false;
-    }
-    mysqli_stmt_close($stmt);
 
-    return $ok;
+    $probeOk = false;
+    $databaseName = null;
+    $tableType = null;
+    $probe = false;
+    try {
+        $schema = mysqli_query($conn, 'SELECT DATABASE() AS schema_name');
+        if ($schema instanceof mysqli_result) {
+            $schemaRow = mysqli_fetch_assoc($schema);
+            mysqli_free_result($schema);
+            $probeOk = true;
+            if (is_array($schemaRow) && array_key_exists('schema_name', $schemaRow) && $schemaRow['schema_name'] !== null) {
+                $databaseName = (string) $schemaRow['schema_name'];
+            }
+        }
+    } catch (Throwable $e) {
+        $probeOk = false;
+    }
+
+    if ($probeOk && $databaseName !== null && trim($databaseName) !== '') {
+        try {
+            $probe = mysqli_prepare(
+                $conn,
+                'SELECT TABLE_TYPE AS table_type FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? LIMIT 1'
+            );
+            if (!$probe) {
+                $probeOk = false;
+            } else {
+                mysqli_stmt_bind_param($probe, 's', $table);
+                $executed = mysqli_stmt_execute($probe);
+                $found = $executed ? mysqli_stmt_get_result($probe) : false;
+                if (!$executed || !$found instanceof mysqli_result) {
+                    $probeOk = false;
+                } else {
+                    $row = mysqli_fetch_assoc($found);
+                    mysqli_free_result($found);
+                    if ($row === null) {
+                        $tableType = null;
+                    } elseif (!is_array($row) || !array_key_exists('table_type', $row) || $row['table_type'] === null) {
+                        $probeOk = false;
+                    } else {
+                        $tableType = (string) $row['table_type'];
+                    }
+                }
+            }
+        } catch (Throwable $e) {
+            $probeOk = false;
+        }
+        if ($probe instanceof mysqli_stmt) {
+            mysqli_stmt_close($probe);
+        }
+    }
+
+    $presence = professor_admin_delete_table_presence_result($probeOk, $databaseName, $tableType);
+    if ($presence !== 'present') {
+        return professor_admin_delete_owned_row_decision($presence, false, 0) === 'skip';
+    }
+
+    $deleteExecuted = false;
+    $deleteErrno = 0;
+    $delete = false;
+    try {
+        $delete = mysqli_prepare($conn, 'DELETE FROM `' . $table . '` WHERE `user_id` = ?');
+    } catch (Throwable $e) {
+        $deleteErrno = (int) $e->getCode();
+        $delete = false;
+    }
+    if (!$delete && $deleteErrno === 0) {
+        $deleteErrno = (int) mysqli_errno($conn);
+    }
+    if ($delete instanceof mysqli_stmt) {
+        try {
+            mysqli_stmt_bind_param($delete, 'i', $userId);
+            $deleteExecuted = mysqli_stmt_execute($delete) === true;
+            if (!$deleteExecuted) {
+                $deleteErrno = (int) mysqli_stmt_errno($delete);
+                if ($deleteErrno === 0) {
+                    $deleteErrno = (int) mysqli_errno($conn);
+                }
+            }
+        } catch (Throwable $e) {
+            $deleteExecuted = false;
+            $deleteErrno = (int) $e->getCode();
+            if ($deleteErrno === 0) {
+                $deleteErrno = (int) mysqli_errno($conn);
+            }
+        }
+        mysqli_stmt_close($delete);
+    }
+
+    $decision = professor_admin_delete_owned_row_decision('present', $deleteExecuted, $deleteErrno);
+
+    return $decision === 'skip' || $decision === 'deleted';
 }
 
 /**
