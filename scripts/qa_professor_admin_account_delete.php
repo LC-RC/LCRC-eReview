@@ -134,6 +134,13 @@ if (is_string($permissions) && is_string($accounts)) {
         'college_auth_credentials',
     ]);
     paa_delete_check('rollback is used for a failed delete', strpos($deleteBody, 'mysqli_rollback') !== false);
+    $ownedStart = strpos($permissions, 'function professor_admin_delete_owned_rows');
+    $ownedEnd = strpos($permissions, 'function professor_admin_delete_delegated');
+    $ownedBody = $ownedStart !== false && $ownedEnd !== false ? substr($permissions, $ownedStart, $ownedEnd - $ownedStart) : '';
+    paa_delete_check('cleanup probes information_schema by exact table name', $ownedBody !== '' && strpos($ownedBody, 'information_schema.TABLES') !== false && strpos($ownedBody, 'TABLE_SCHEMA = DATABASE()') !== false && strpos($ownedBody, 'TABLE_NAME = ?') !== false);
+    paa_delete_check('cleanup uses the pure delete decision', strpos($ownedBody, 'professor_admin_delete_owned_row_decision') !== false);
+    paa_delete_check('cleanup does not delete the users row', strpos($ownedBody, 'DELETE FROM `users`') === false && strpos($ownedBody, 'DELETE FROM users') === false);
+    paa_delete_check('only errno 1146 skips a present table', strpos($permissions, 'return $deleteErrno === 1146 ? \'skip\' : \'rollback\';') !== false);
 
     $csrfAt = strpos($accounts, 'verifyCSRFToken');
     $deleteCallAt = strpos($accounts, 'professor_admin_delete_delegated');
@@ -149,6 +156,18 @@ if (is_string($permissions) && is_string($accounts)) {
     paa_delete_check('full accounts still show Not editable', strpos($accounts, 'Not editable') !== false);
     paa_delete_check('disable and enable action is unchanged', strpos($accounts, "name=\"action\" value=\"set_enabled\"") !== false);
 }
+
+paa_delete_check('absent table is skipped', professor_admin_delete_table_presence_result(true, 'ereview', null) === 'absent' && professor_admin_delete_owned_row_decision('absent', false, 0) === 'skip');
+paa_delete_check('present table with a successful delete is cleaned', professor_admin_delete_table_presence_result(true, 'ereview', 'BASE TABLE') === 'present' && professor_admin_delete_owned_row_decision('present', true, 0) === 'deleted');
+paa_delete_check('successful delete of zero rows is cleaned', professor_admin_delete_owned_row_decision('present', true, 0) === 'deleted');
+paa_delete_check('failed probe rolls back', professor_admin_delete_table_presence_result(false, 'ereview', null) === 'error' && professor_admin_delete_owned_row_decision('error', false, 1146) === 'rollback');
+paa_delete_check('null database rolls back', professor_admin_delete_table_presence_result(true, null, null) === 'error' && professor_admin_delete_owned_row_decision('error', false, 0) === 'rollback');
+paa_delete_check('view or other non-table object rolls back', professor_admin_delete_table_presence_result(true, 'ereview', 'VIEW') === 'error' && professor_admin_delete_owned_row_decision('error', true, 0) === 'rollback');
+paa_delete_check('errno 1146 after a present table is skipped', professor_admin_delete_owned_row_decision('present', false, 1146) === 'skip');
+paa_delete_check('errno 1054 rolls back', professor_admin_delete_owned_row_decision('present', false, 1054) === 'rollback');
+paa_delete_check('errno 1205 rolls back', professor_admin_delete_owned_row_decision('present', false, 1205) === 'rollback');
+paa_delete_check('errno 1213 rolls back', professor_admin_delete_owned_row_decision('present', false, 1213) === 'rollback');
+paa_delete_check('failed execute with errno 0 rolls back', professor_admin_delete_owned_row_decision('present', false, 0) === 'rollback');
 
 echo "Pure checks: {$passes} passed, {$fails} failed.\n";
 
