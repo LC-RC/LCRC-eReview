@@ -90,6 +90,10 @@ if (!empty($_GET['magic'])) {
 $pageTitle = 'Login';
 $error = $_SESSION['error'] ?? null;
 $errorType = $_SESSION['error_type'] ?? 'invalid_credentials';
+if (!$error && (($_GET['reason'] ?? '') === 'timeout')) {
+    $error = 'You were automatically logged out because your account was inactive for a while. Please sign in again to continue.';
+    $errorType = 'session_timeout';
+}
 $rateLimitUntil = isset($_SESSION['rate_limit_until']) ? (int) $_SESSION['rate_limit_until'] : null;
 unset($_SESSION['error'], $_SESSION['error_type']);
 
@@ -131,6 +135,7 @@ $errorTitles = [
     'google_not_verified' => 'Email not verified',
     'google_not_configured' => 'Temporarily unavailable',
     'exam_session_active' => 'Exam in progress elsewhere',
+    'session_timeout' => 'Session timed out',
 ];
 $errorModalTitle = $errorTitles[$errorType] ?? 'Incorrect credentials';
 if (isset($_SESSION['google_redirect_uri'])) {
@@ -310,7 +315,7 @@ if (isset($_SESSION['google_redirect_uri'])) {
         The email or password you entered is incorrect. Please check your credentials and try again.
       </p>
       <div id="login-error-hint" class="text-xs text-gray-400 mb-4">Check your email and password, or <a href="forgot_password" id="login-error-forgot-link" class="text-amber-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded">reset your password</a>.</div>
-      <button id="login-error-close" class="btn-shine inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#1F58C3] shadow-md shadow-[#1F58C3]/30 transition-all duration-200 hover:bg-[#1E40AF] hover:-translate-y-0.5 active:translate-y-0">
+      <button id="login-error-close" class="btn-shine inline-flex items-center justify-center px-8 py-2.5 rounded-xl text-sm font-semibold text-white border-0 outline-none focus:outline-none shadow-md transition-all duration-200 hover:brightness-105 hover:-translate-y-0.5 active:translate-y-0" style="background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%); border: 0; outline: none; min-width: 11rem; width: 100%; max-width: 14rem;">
         <span>OK, try again</span>
       </button>
     </div>
@@ -582,6 +587,10 @@ if (isset($_SESSION['google_redirect_uri'])) {
             errorHint.textContent = 'An admin must approve your account before you can sign in. Please try again later or contact support.';
           } else if (serverErrorType === 'exam_session_active') {
             errorHint.textContent = 'Finish or submit the exam in the browser where you started it, or log out there first. Starting the same exam on two devices is not allowed.';
+          } else if (serverErrorType === 'session_timeout') {
+            errorHint.textContent = 'For your security, inactive sessions end automatically.';
+            var closeSpan = errorClose ? errorClose.querySelector('span') : null;
+            if (closeSpan) closeSpan.textContent = 'Got it';
           } else {
             errorHint.innerHTML = 'Check your email and password, or <a href="forgot_password" id="login-error-forgot-link" class="text-amber-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded">reset your password</a>.';
           }
@@ -591,7 +600,7 @@ if (isset($_SESSION['google_redirect_uri'])) {
           errorModal.removeAttribute('hidden');
           errorModal.setAttribute('aria-hidden', 'false');
         }
-        if (loginCard) {
+        if (loginCard && serverErrorType !== 'session_timeout') {
           loginCard.classList.remove('login-card--shake');
           void loginCard.offsetWidth;
           loginCard.classList.add('login-card--shake');

@@ -176,9 +176,10 @@ $ereviewLogoutModalThemeClass = $ereviewLogoutModalVariant === 'student'
   box-shadow: 0 20px 50px rgba(20, 61, 89, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
 }
 .ereview-logout-root--student .ereview-logout-icon {
-  background: rgba(22, 101, 160, 0.1);
-  border: 1px solid rgba(22, 101, 160, 0.2);
-  color: #1665a0;
+  background: transparent;
+  border: 0;
+  color: #dc2626;
+  font-size: 2rem;
 }
 .ereview-logout-root--student .ereview-logout-title {
   color: #0f172a;
@@ -196,13 +197,13 @@ $ereviewLogoutModalThemeClass = $ereviewLogoutModalVariant === 'student'
   border-color: #cbd5e1;
 }
 .ereview-logout-root--student .ereview-logout-btn--confirm {
-  background: linear-gradient(135deg, #1665a0 0%, #145a8f 100%);
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(22, 101, 160, 0.35);
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
 }
 .ereview-logout-root--student .ereview-logout-btn--confirm:hover {
   filter: brightness(1.05);
-  box-shadow: 0 6px 20px rgba(22, 101, 160, 0.4);
+  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.42);
 }
 @media (prefers-reduced-motion: reduce) {
   .ereview-logout-dialog-wrap {

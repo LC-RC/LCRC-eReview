@@ -82,12 +82,18 @@ function hasRole($role) {
 }
 
 /**
- * Require login - redirect to index if not logged in
+ * Require login - redirect to login with session timeout notice if not logged in
  */
 function requireLogin() {
+    if (!headers_sent()) {
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+    }
     if (!isLoggedIn()) {
-        $_SESSION['error'] = 'Please login to access this page.';
-        ereview_redirect('index');
+        $_SESSION['error'] = 'You were automatically logged out because your account was inactive for a while. Please sign in again to continue.';
+        $_SESSION['error_type'] = 'session_timeout';
+        ereview_redirect('login');
     }
     if ((string) ($_SESSION['role'] ?? '') === 'professor_admin') {
         require_once __DIR__ . '/examination/includes/professor_admin_permissions.php';

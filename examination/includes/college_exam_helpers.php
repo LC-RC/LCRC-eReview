@@ -2027,7 +2027,11 @@ function college_exam_clear_exam_lock_cookies_for_user(mysqli $conn, int $userId
     if ($uid <= 0) {
         return;
     }
-    $q = mysqli_query($conn, 'SELECT attempt_id FROM college_exam_attempts WHERE user_id=' . $uid . " AND status='in_progress'");
+    try {
+        $q = @mysqli_query($conn, 'SELECT attempt_id FROM college_exam_attempts WHERE user_id=' . $uid . " AND status='in_progress'");
+    } catch (\Throwable $e) {
+        return;
+    }
     if (!$q) {
         return;
     }
@@ -2049,10 +2053,14 @@ function college_exam_release_exam_session_locks(mysqli $conn, int $userId): voi
     if ($uid <= 0) {
         return;
     }
-    $stmt = mysqli_prepare($conn, "UPDATE college_exam_attempts SET exam_session_lock=NULL WHERE user_id=? AND status='in_progress'");
-    if ($stmt) {
-        mysqli_stmt_bind_param($stmt, 'i', $uid);
-        mysqli_stmt_execute($stmt);
-        mysqli_stmt_close($stmt);
+    try {
+        $stmt = @mysqli_prepare($conn, "UPDATE college_exam_attempts SET exam_session_lock=NULL WHERE user_id=? AND status='in_progress'");
+        if ($stmt) {
+            mysqli_stmt_bind_param($stmt, 'i', $uid);
+            mysqli_stmt_execute($stmt);
+            mysqli_stmt_close($stmt);
+        }
+    } catch (\Throwable $e) {
+        return;
     }
 }
