@@ -79,6 +79,10 @@ $loadStudentTheme = !empty($loadStudentTheme)
 </script>
 <link rel="stylesheet" href="<?php echo h($base); ?>/assets/css/student-tokens.css<?php echo is_file($studentTokensFile) ? '?v=' . filemtime($studentTokensFile) : ''; ?>">
 <link rel="stylesheet" href="<?php echo h($base); ?>/assets/css/student-saas.css<?php echo is_file($studentSaasFile) ? '?v=' . filemtime($studentSaasFile) : ''; ?>">
+<?php
+  $studentFramedShellFile = __DIR__ . '/../assets/css/student-framed-shell.css';
+?>
+<link rel="stylesheet" href="<?php echo h($base); ?>/assets/css/student-framed-shell.css<?php echo is_file($studentFramedShellFile) ? '?v=' . filemtime($studentFramedShellFile) : ''; ?>">
 <script src="<?php echo h($base); ?>/assets/js/student-theme.js<?php echo is_file($studentThemeJsFile) ? '?v=' . filemtime($studentThemeJsFile) : ''; ?>" defer></script>
 <?php endif; ?>
 <?php if (is_file($autoFilterFormsJsFile)): ?>

@@ -113,5 +113,11 @@ if ($action === 'delete') {
     exit;
 }
 
+if ($action === 'delete_all') {
+    $ok = notifications_delete_all($conn, (int) $userId);
+    echo json_encode(['ok' => $ok, 'unread_count' => 0]);
+    exit;
+}
+
 http_response_code(400);
 echo json_encode(['ok' => false, 'error' => 'Unknown action']);

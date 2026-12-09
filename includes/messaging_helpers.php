@@ -568,6 +568,96 @@ function ereview_msg_attachments_table_ready(mysqli $conn): bool
     return $ready;
 }
 
+/**
+ * Strip codec/params from MIME (e.g. audio/webm;codecs=opus → audio/webm).
+ */
+function ereview_msg_normalize_upload_mime(string $mime): string
+{
+    $mime = strtolower(trim($mime));
+    if ($mime === '') {
+        return '';
+    }
+    $semi = strpos($mime, ';');
+    if ($semi !== false) {
+        $mime = trim(substr($mime, 0, $semi));
+    }
+    return $mime;
+}
+
+/**
+ * Validate uploaded attachment by detected MIME + filename extension.
+ * Browser voice recordings often arrive as video/webm or application/octet-stream.
+ *
+ * @return array{ok:bool,mime:string,error?:string}
+ */
+function ereview_msg_validate_attachment_upload(string $detectedMime, string $origName): array
+{
+    $mime = ereview_msg_normalize_upload_mime($detectedMime);
+    $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+    $ext = preg_replace('/[^a-z0-9]/', '', $ext) ?: '';
+
+    $allowedExact = [
+        'image/jpeg', 'image/png', 'image/webp',
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'text/plain',
+        'audio/webm', 'audio/ogg', 'audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/aac',
+        'audio/wav', 'audio/x-wav', 'audio/wave', 'audio/x-m4a', 'audio/m4a',
+        // Chrome MediaRecorder / finfo often label audio-only WebM as video/webm
+        'video/webm',
+    ];
+
+    $extToMime = [
+        'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp',
+        'pdf' => 'application/pdf',
+        'doc' => 'application/msword',
+        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'xls' => 'application/vnd.ms-excel',
+        'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'ppt' => 'application/vnd.ms-powerpoint',
+        'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'txt' => 'text/plain',
+        'webm' => 'audio/webm',
+        'ogg' => 'audio/ogg', 'oga' => 'audio/ogg',
+        'mp3' => 'audio/mpeg',
+        'wav' => 'audio/wav',
+        'm4a' => 'audio/mp4', 'aac' => 'audio/aac', 'mp4' => 'audio/mp4',
+    ];
+
+    if ($mime !== '' && in_array($mime, $allowedExact, true)) {
+        // Prefer a stable audio/* label for stored voice notes
+        if (($mime === 'video/webm' || $mime === 'application/octet-stream') && $ext === 'webm') {
+            $mime = 'audio/webm';
+        }
+        return ['ok' => true, 'mime' => $mime];
+    }
+
+    if ($ext !== '' && isset($extToMime[$ext])) {
+        // Allow octet-stream / empty / generic when extension is trusted
+        if ($mime === '' || $mime === 'application/octet-stream' || str_starts_with($mime, 'audio/') || $mime === 'video/webm') {
+            return ['ok' => true, 'mime' => $extToMime[$ext]];
+        }
+        // Image/docs: if extension matches family, accept
+        $mapped = $extToMime[$ext];
+        $mimeFamily = explode('/', $mime)[0] ?? '';
+        $mapFamily = explode('/', $mapped)[0] ?? '';
+        if ($mimeFamily !== '' && $mimeFamily === $mapFamily) {
+            return ['ok' => true, 'mime' => $mapped];
+        }
+    }
+
+    return [
+        'ok' => false,
+        'mime' => $mime,
+        'error' => 'Only images, PDF/docs, plain text, and audio files are allowed.',
+    ];
+}
+
 function ereview_msg_pins_table_ready(mysqli $conn): bool
 {
     static $ready = null;

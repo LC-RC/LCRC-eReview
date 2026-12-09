@@ -19,9 +19,15 @@ function ereview_student_dashboard_aggregate(mysqli $conn, int $uid, callable $t
 
     $counts = [];
     $unionParts = [];
-    $unionParts[] = "SELECT 'subjects' AS k, COUNT(*) AS c FROM subjects WHERE status = 'active'";
-    $unionParts[] = "SELECT 'lessons', COUNT(*) FROM lessons l INNER JOIN subjects s ON s.subject_id = l.subject_id WHERE s.status = 'active'";
-    $unionParts[] = "SELECT 'quizzes', COUNT(*) FROM quizzes q INNER JOIN subjects s ON s.subject_id = q.subject_id WHERE s.status = 'active'";
+    if ($tableExists($conn, 'subjects')) {
+        $unionParts[] = "SELECT 'subjects' AS k, COUNT(*) AS c FROM subjects WHERE status = 'active'";
+        if ($tableExists($conn, 'lessons')) {
+            $unionParts[] = "SELECT 'lessons', COUNT(*) FROM lessons l INNER JOIN subjects s ON s.subject_id = l.subject_id WHERE s.status = 'active'";
+        }
+        if ($tableExists($conn, 'quizzes')) {
+            $unionParts[] = "SELECT 'quizzes', COUNT(*) FROM quizzes q INNER JOIN subjects s ON s.subject_id = q.subject_id WHERE s.status = 'active'";
+        }
+    }
     if ($tableExists($conn, 'quiz_attempts')) {
         $unionParts[] = 'SELECT \'quiz_submitted\', COUNT(*) FROM quiz_attempts WHERE user_id = ' . (int)$uid . " AND status = 'submitted'";
         $unionParts[] = 'SELECT \'quiz_distinct\', COUNT(DISTINCT quiz_id) FROM quiz_attempts WHERE user_id = ' . (int)$uid . " AND status = 'submitted'";
@@ -37,10 +43,16 @@ function ereview_student_dashboard_aggregate(mysqli $conn, int $uid, callable $t
         $unionParts[] = 'SELECT \'preboards_submitted\', COUNT(*) FROM preboards_attempts WHERE user_id = ' . (int)$uid . " AND status = 'submitted'";
         $unionParts[] = 'SELECT \'preboards_sets_done\', COUNT(DISTINCT preboards_set_id) FROM preboards_attempts WHERE user_id = ' . (int)$uid . " AND status = 'submitted'";
     }
-    $uq = @mysqli_query($conn, implode(' UNION ALL ', $unionParts));
-    if ($uq) {
-        while ($row = mysqli_fetch_assoc($uq)) {
-            $counts[(string)($row['k'] ?? '')] = (int)($row['c'] ?? 0);
+    if ($unionParts !== []) {
+        try {
+            $uq = @mysqli_query($conn, implode(' UNION ALL ', $unionParts));
+            if ($uq) {
+                while ($row = mysqli_fetch_assoc($uq)) {
+                    $counts[(string)($row['k'] ?? '')] = (int)($row['c'] ?? 0);
+                }
+            }
+        } catch (Throwable $e) {
+            // Incomplete/corrupt local schemas should not hard-fail the dashboard shell.
         }
     }
 

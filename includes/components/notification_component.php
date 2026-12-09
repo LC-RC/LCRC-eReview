@@ -19,19 +19,15 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
   <button type="button" class="ere-notif__backdrop" data-notification-close tabindex="-1" aria-hidden="true"></button>
   <section class="ere-notif__panel" role="dialog" aria-modal="true" aria-labelledby="ereviewNotificationTitle">
     <header class="ere-notif__header">
-      <div class="ere-notif__header-main">
-        <p class="ere-notif__eyebrow"><?php echo h($notificationRoleLabel); ?></p>
-        <h2 class="ere-notif__title" id="ereviewNotificationTitle">Notifications</h2>
-      </div>
+      <h2 class="ere-notif__title" id="ereviewNotificationTitle"><i class="bi bi-bell" aria-hidden="true"></i> Notifications</h2>
       <button type="button" class="ere-notif__close" data-notification-close aria-label="Close notifications">
         <i class="bi bi-x-lg" aria-hidden="true"></i>
       </button>
     </header>
 
     <div class="ere-notif__meta">
-      <span class="ere-notif__meta-pill">Inbox</span>
-      <span class="ere-notif__meta-muted" data-notification-count>0 items</span>
-      <button type="button" class="ere-notif__markall" data-mark-all-read>Mark all as read</button>
+      <button type="button" class="ere-notif__action ere-notif__action--danger" data-delete-all>Delete all</button>
+      <button type="button" class="ere-notif__action ere-notif__markall" data-mark-all-read>Mark all as read</button>
     </div>
 
     <div class="ere-notif__list" data-notification-list role="list">
@@ -42,27 +38,25 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
 <div id="ereviewNotificationToasts" class="ere-notif-toasts" aria-live="polite" aria-atomic="true" hidden></div>
 
 <template id="ereviewNotificationItemTemplate">
-  <article class="ere-notif__item" role="listitem">
-    <div class="ere-notif__actor">
-      <span class="ere-notif__avatar" data-actor-avatar>U</span>
-      <div class="ere-notif__actor-meta">
-        <p class="ere-notif__actor-name" data-actor-name></p>
-        <p class="ere-notif__actor-sub" data-actor-sub></p>
-      </div>
+  <div class="ere-notif__swipe-wrap" role="listitem">
+    <div class="ere-notif__swipe-bg" aria-hidden="true">
+      <button type="button" class="ere-notif__swipe-delete-btn" data-swipe-delete tabindex="-1" aria-label="Delete notification">
+        <i class="bi bi-trash3" aria-hidden="true"></i>
+        <span>Delete</span>
+      </button>
     </div>
-    <div class="ere-notif__item-head">
+    <article class="ere-notif__item">
+      <div class="ere-notif__actor">
+        <span class="ere-notif__avatar" data-actor-avatar>U</span>
+        <div class="ere-notif__actor-meta">
+          <p class="ere-notif__actor-name" data-actor-name></p>
+          <p class="ere-notif__actor-sub" data-actor-time></p>
+        </div>
+      </div>
       <h3 class="ere-notif__item-title"></h3>
-      <span class="ere-notif__dot" aria-label="Unread notification"></span>
-    </div>
-    <p class="ere-notif__item-message"></p>
-    <div class="ere-notif__item-foot">
-      <p class="ere-notif__item-time"></p>
-      <div class="ere-notif__item-actions">
-        <button type="button" class="ere-notif__item-mark">Mark read</button>
-        <button type="button" class="ere-notif__item-delete" title="Delete notification"><i class="bi bi-trash3"></i></button>
-      </div>
-    </div>
-  </article>
+      <p class="ere-notif__item-message"></p>
+    </article>
+  </div>
 </template>
 
 <style>
@@ -115,8 +109,9 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
     display: flex;
     flex-direction: column;
     background: #fff;
-    color: #102a43;
-    box-shadow: -22px 0 44px rgba(6, 18, 40, 0.16);
+    color: #0f172a;
+    box-shadow: -22px 0 44px rgba(6, 18, 40, 0.18);
+    overflow: hidden;
     /* translateX for slide; when open use transform:none + will-change:auto so text isn't stuck on a blurry GPU layer (Chromium) */
     transform: translateX(100%);
     transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.18, 1);
@@ -142,100 +137,197 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 1rem 1rem 0.65rem;
-    border-bottom: 1px solid rgba(18, 59, 90, 0.08);
-  }
-  .ere-notif__eyebrow {
-    margin: 0;
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-weight: 700;
-    color: rgba(16, 42, 67, 0.52);
+    padding: 0.9rem 1rem;
+    border: 0;
+    border-bottom: 1px solid rgba(217, 119, 6, 0.28);
+    background: linear-gradient(115deg, #F59E0B 0%, #FBBF24 48%, #FCD34D 100%);
+    color: #fff;
+    box-sizing: border-box;
+    flex-shrink: 0;
   }
   .ere-notif__title {
-    margin: 0.15rem 0 0;
-    font-size: 1.1rem;
+    margin: 0;
+    font-size: 1rem;
     line-height: 1.25;
     font-weight: 800;
-    color: #102a43;
-  }
-  .ere-notif__close {
-    width: 2.2rem;
-    height: 2.2rem;
-    border: 1px solid rgba(22, 101, 160, 0.14);
-    border-radius: 0.65rem;
-    background: #fff;
-    color: rgba(16, 42, 67, 0.72);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.16s ease;
-  }
-  .ere-notif__close:hover {
-    color: #1665A0;
-    border-color: rgba(22, 101, 160, 0.28);
-    background: rgba(22, 101, 160, 0.06);
-  }
-
-  .ere-notif__meta {
-    padding: 0.65rem 1rem 0.85rem;
+    color: #fff;
     display: flex;
     align-items: center;
     gap: 0.55rem;
-    border-bottom: 1px solid rgba(18, 59, 90, 0.06);
+    text-shadow: 0 1px 0 rgba(146, 64, 14, 0.18);
   }
-  .ere-notif__meta-pill {
+  .ere-notif__title i {
+    font-size: 1.05rem;
+    opacity: 0.95;
+    line-height: 1;
+  }
+  .ere-notif__close {
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
     display: inline-flex;
     align-items: center;
-    border-radius: 999px;
-    padding: 0.25rem 0.62rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    background: rgba(22, 101, 160, 0.1);
-    color: #125688;
-  }
-  .ere-notif__meta-muted {
-    font-size: 0.78rem;
-    color: rgba(16, 42, 67, 0.55);
-    font-weight: 600;
-  }
-  .ere-notif__markall {
-    margin-left: auto;
-    border: 1px solid rgba(22, 101, 160, 0.2);
-    background: #fff;
-    color: #125688;
-    border-radius: 0.58rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 0.34rem 0.56rem;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    line-height: 0;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: transform 0.18s ease, background-color 0.18s ease;
   }
-  .ere-notif__markall:hover {
-    border-color: rgba(22, 101, 160, 0.36);
-    background: rgba(22, 101, 160, 0.08);
+  .ere-notif__close i,
+  .ere-notif__close .bi {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1em;
+    height: 1em;
+    line-height: 1;
+    font-size: 0.92rem;
+    margin: 0;
+    padding: 0;
+  }
+  .ere-notif__close:hover {
+    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .ere-notif__meta {
+    padding: 0.65rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    flex-shrink: 0;
+  }
+  .ere-notif__action {
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #334155;
+    border-radius: 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.36rem 0.68rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  }
+  .ere-notif__action:hover:not(:disabled) {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+  .ere-notif__action--danger {
+    color: #dc2626;
+    border-color: rgba(239, 68, 68, 0.26);
+  }
+  .ere-notif__action--danger:hover:not(:disabled) {
+    background: #fef2f2;
+    border-color: rgba(239, 68, 68, 0.48);
+    color: #b91c1c;
+  }
+  .ere-notif__action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
   .ere-notif__list {
-    overflow: auto;
-    padding: 0.8rem 0.85rem 1rem;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0.85rem 0.9rem 1rem;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 0.65rem;
+    background: #fff;
+  }
+  .ere-notif__swipe-wrap {
+    position: relative;
+    border-radius: 0.8rem;
+    overflow: hidden;
+    flex-shrink: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+    transition: opacity 0.2s ease, max-height 0.22s ease, margin 0.22s ease;
+  }
+  .ere-notif__swipe-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-end;
+    background: #ef4444;
+    border-radius: 0.8rem;
+    transition: background-color 0.15s ease;
+  }
+  .ere-notif__swipe-wrap.is-swipe-commit .ere-notif__swipe-bg {
+    background: #dc2626;
+  }
+  .ere-notif__swipe-delete-btn {
+    border: 0;
+    background: transparent;
+    color: #fff;
+    min-width: 92px;
+    padding: 0 1rem;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.22rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ere-notif__swipe-delete-btn i {
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .ere-notif__item {
+    position: relative;
+    z-index: 1;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.8rem;
+    background: #fff;
+    padding: 0.82rem 0.9rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+    cursor: grab;
+  }
+  .ere-notif__item.is-dragging {
+    transition: none;
+    cursor: grabbing;
+  }
+  .ere-notif__item.is-unread {
+    background: #fff;
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.14);
+  }
+  .ere-notif__item.is-read {
+    background: #f8fafc;
+    border-color: #eef2f6;
+    box-shadow: none;
+  }
+  .ere-notif__item.is-read .ere-notif__actor,
+  .ere-notif__item.is-read .ere-notif__item-title,
+  .ere-notif__item.is-read .ere-notif__item-message {
+    opacity: 0.54;
   }
   .ere-notif__actor {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
-    margin-bottom: 0.5rem;
+    gap: 0.6rem;
+    margin-bottom: 0.55rem;
   }
   .ere-notif__avatar {
-    width: 2rem;
-    height: 2rem;
+    width: 2.05rem;
+    height: 2.05rem;
     border-radius: 999px;
-    background: #334155;
+    background: #1e293b;
     color: #fff;
     font-weight: 800;
     font-size: 0.78rem;
@@ -243,7 +335,7 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.24);
+    border: 1px solid rgba(15, 23, 42, 0.08);
     flex-shrink: 0;
   }
   .ere-notif__avatar img {
@@ -254,127 +346,57 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
   .ere-notif__actor-meta { min-width: 0; }
   .ere-notif__actor-name {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 800;
     color: #0f172a;
-    line-height: 1.2;
+    line-height: 1.25;
   }
   .ere-notif__actor-sub {
     margin: 0.1rem 0 0;
-    font-size: 0.7rem;
+    font-size: 0.71rem;
     font-weight: 600;
-    color: rgba(15, 23, 42, 0.6);
+    color: #64748b;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 240px;
   }
   .ere-notif__state {
     text-align: center;
-    color: rgba(16, 42, 67, 0.56);
-    font-size: 0.86rem;
-    border: 1px dashed rgba(22, 101, 160, 0.2);
-    border-radius: 0.7rem;
-    padding: 1rem 0.75rem;
-    background: rgba(232, 242, 250, 0.35);
-  }
-  .ere-notif__item {
-    border: 1px solid rgba(22, 101, 160, 0.11);
+    color: #64748b;
+    font-size: 0.84rem;
+    border: 1px dashed #cbd5e1;
     border-radius: 0.75rem;
-    background: linear-gradient(160deg, #fff 0%, #f8fbff 100%);
-    padding: 0.75rem 0.78rem;
-  }
-  .ere-notif__item.is-unread {
-    border-color: rgba(22, 101, 160, 0.2);
-    box-shadow: 0 2px 10px rgba(18, 72, 115, 0.09);
-  }
-  .ere-notif__item-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.55rem;
+    padding: 1.2rem 0.85rem;
+    background: #f8fafc;
   }
   .ere-notif__item-title {
     margin: 0;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     font-weight: 800;
-    color: #102a43;
-  }
-  .ere-notif__dot {
-    width: 0.54rem;
-    height: 0.54rem;
-    border-radius: 999px;
-    flex-shrink: 0;
-    background: #2f80ed;
-    box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.16);
+    color: #0f172a;
+    line-height: 1.3;
   }
   .ere-notif__item-message {
-    margin: 0.45rem 0 0;
-    color: rgba(16, 42, 67, 0.75);
-    font-size: 0.83rem;
-    line-height: 1.45;
-  }
-  .ere-notif__item-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-top: 0.45rem;
-  }
-  .ere-notif__item-actions {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
-  .ere-notif__item-time {
-    margin: 0;
-    color: rgba(16, 42, 67, 0.52);
-    font-size: 0.72rem;
-    font-weight: 700;
-  }
-  .ere-notif__item-mark {
-    border: 0;
-    background: transparent;
-    color: #1665A0;
-    font-size: 0.72rem;
-    font-weight: 700;
-    cursor: pointer;
-    padding: 0.2rem 0;
-  }
-  .ere-notif__item-delete {
-    width: 1.7rem;
-    height: 1.7rem;
-    border-radius: 0.45rem;
-    border: 1px solid rgba(239, 68, 68, 0.28);
-    color: #ef4444;
-    background: rgba(239, 68, 68, 0.08);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.15s ease;
-  }
-  .ere-notif__item-delete:hover {
-    background: rgba(239, 68, 68, 0.16);
-    border-color: rgba(239, 68, 68, 0.44);
-  }
-  .ere-notif__item.is-read .ere-notif__item-mark,
-  .ere-notif__item.is-read .ere-notif__dot {
-    display: none;
+    margin: 0.32rem 0 0;
+    color: #475569;
+    font-size: 0.82rem;
+    line-height: 1.48;
   }
 
   .ere-notif--admin .ere-notif__panel {
     background: #0d1117;
     color: #e6edf3;
   }
-  .ere-notif--admin .ere-notif__header,
-  .ere-notif--admin .ere-notif__meta {
-    border-color: rgba(230, 237, 243, 0.1);
+  .ere-notif--admin .ere-notif__header {
+    background: linear-gradient(115deg, #0f172a 0%, #111827 100%);
+    border-bottom-color: rgba(230, 237, 243, 0.12);
   }
-  .ere-notif--admin .ere-notif__eyebrow,
-  .ere-notif--admin .ere-notif__meta-muted,
-  .ere-notif--admin .ere-notif__item-time {
-    color: rgba(230, 237, 243, 0.58);
+  .ere-notif--admin .ere-notif__meta {
+    background: #0d1117;
+    border-bottom-color: rgba(230, 237, 243, 0.1);
+  }
+  .ere-notif--admin .ere-notif__list {
+    background: #0d1117;
   }
   .ere-notif--admin .ere-notif__title,
   .ere-notif--admin .ere-notif__item-title {
@@ -384,175 +406,58 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
     color: rgba(230, 237, 243, 0.82);
   }
   .ere-notif--admin .ere-notif__actor-name { color: #f8fafc; }
-  .ere-notif--admin .ere-notif__actor-sub { color: rgba(226, 232, 240, 0.7); }
-  .ere-notif--admin .ere-notif__meta-pill {
-    color: #93c5fd;
-    background: rgba(96, 165, 250, 0.16);
-  }
+  .ere-notif--admin .ere-notif__actor-sub { color: rgba(226, 232, 240, 0.65); }
   .ere-notif--admin .ere-notif__close,
-  .ere-notif--admin .ere-notif__markall {
+  .ere-notif--admin .ere-notif__action {
     border-color: rgba(230, 237, 243, 0.16);
     background: #0f1722;
-    color: rgba(230, 237, 243, 0.8);
+    color: rgba(230, 237, 243, 0.85);
   }
   .ere-notif--admin .ere-notif__close:hover,
-  .ere-notif--admin .ere-notif__markall:hover {
+  .ere-notif--admin .ere-notif__action:hover:not(:disabled) {
     color: #bfdbfe;
     border-color: rgba(147, 197, 253, 0.42);
     background: rgba(147, 197, 253, 0.12);
   }
+  .ere-notif--admin .ere-notif__action--danger {
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.35);
+  }
+  .ere-notif--admin .ere-notif__action--danger:hover:not(:disabled) {
+    background: rgba(127, 29, 29, 0.35);
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #fecaca;
+  }
   .ere-notif--admin .ere-notif__item {
     border-color: rgba(230, 237, 243, 0.13);
-    background: linear-gradient(170deg, #111827 0%, #0b1220 100%);
+    background: #111827;
   }
   .ere-notif--admin .ere-notif__item.is-unread {
-    border-color: rgba(147, 197, 253, 0.3);
+    border-color: rgba(147, 197, 253, 0.32);
+    background: #131c2e;
     box-shadow: 0 4px 14px rgba(2, 6, 23, 0.45);
+  }
+  .ere-notif--admin .ere-notif__item.is-read {
+    background: #0b111d;
+    border-color: rgba(230, 237, 243, 0.08);
+  }
+  .ere-notif--admin .ere-notif__state {
+    background: #111827;
+    border-color: rgba(230, 237, 243, 0.18);
+    color: rgba(230, 237, 243, 0.65);
   }
   .ere-notif--admin [data-notification-badge] {
     border-color: rgba(13, 17, 23, 0.95);
   }
 
-  /* Reviewee / student - blue shell, crisp contrast (no glass blur on panel) */
+  /* Student / reviewee uses the shared gold-header + white-body design */
   .ere-notif--student .ere-notif__backdrop {
-    background: rgba(8, 20, 40, 0.55);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-  .ere-notif--student .ere-notif__panel {
-    background: linear-gradient(180deg, #1b6fb8 0%, #155a94 38%, #0f4a78 100%);
-    color: #f0f9ff;
-    box-shadow:
-      -1px 0 0 rgba(255, 255, 255, 0.12),
-      -16px 0 48px rgba(8, 30, 60, 0.45);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-  .ere-notif--student .ere-notif__header {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-    padding-bottom: 0.75rem;
-  }
-  .ere-notif--student .ere-notif__eyebrow {
-    color: rgba(224, 242, 254, 0.72);
-    letter-spacing: 0.1em;
-  }
-  .ere-notif--student .ere-notif__title {
-    color: #ffffff;
-  }
-  .ere-notif--student .ere-notif__close {
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(255, 255, 255, 0.12);
-    color: #f0f9ff;
-  }
-  .ere-notif--student .ere-notif__close:hover {
-    color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.55);
-    background: rgba(255, 255, 255, 0.22);
-  }
-  .ere-notif--student .ere-notif__meta {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-    padding-bottom: 0.9rem;
-  }
-  .ere-notif--student .ere-notif__meta-pill {
-    background: rgba(255, 255, 255, 0.2);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  }
-  .ere-notif--student .ere-notif__meta-muted {
-    color: rgba(224, 242, 254, 0.82);
-    font-weight: 700;
-  }
-  .ere-notif--student .ere-notif__markall {
-    border: 1px solid rgba(255, 255, 255, 0.38);
-    background: rgba(15, 74, 120, 0.45);
-    color: #e0f2fe;
-  }
-  .ere-notif--student .ere-notif__markall:hover {
-    border-color: rgba(255, 255, 255, 0.55);
-    background: rgba(15, 74, 120, 0.65);
-    color: #ffffff;
-  }
-  .ere-notif--student .ere-notif__list {
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.14) 100%);
-  }
-  .ere-notif--student .ere-notif__state {
-    color: rgba(224, 242, 254, 0.88);
-    border: 1px dashed rgba(255, 255, 255, 0.35);
-    background: rgba(15, 50, 90, 0.5);
-    font-weight: 600;
-  }
-  .ere-notif--student .ere-notif__item {
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: linear-gradient(165deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 100%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      0 2px 8px rgba(0, 20, 45, 0.2);
-  }
-  .ere-notif--student .ere-notif__item.is-unread {
-    border-color: rgba(125, 211, 252, 0.55);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.2),
-      0 4px 16px rgba(0, 30, 65, 0.35);
-  }
-  .ere-notif--student .ere-notif__avatar {
-    background: #0c4a6e;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    color: #f0f9ff;
-  }
-  .ere-notif--student .ere-notif__actor-name {
-    color: #ffffff;
-    font-weight: 800;
-  }
-  .ere-notif--student .ere-notif__actor-sub {
-    color: rgba(186, 230, 253, 0.88);
-    font-weight: 600;
-  }
-  .ere-notif--student .ere-notif__item-title {
-    color: #ffffff;
-    font-weight: 800;
-  }
-  .ere-notif--student .ere-notif__item-message {
-    color: rgba(224, 242, 254, 0.92);
-    font-weight: 500;
-    line-height: 1.5;
-  }
-  .ere-notif--student .ere-notif__item-time {
-    color: rgba(186, 230, 253, 0.85);
-    font-weight: 700;
-  }
-  .ere-notif--student .ere-notif__item-mark {
-    color: #bae6fd;
-  }
-  .ere-notif--student .ere-notif__item-mark:hover {
-    color: #ffffff;
-    text-decoration: underline;
-  }
-  .ere-notif--student .ere-notif__item-delete {
-    border: 1px solid rgba(252, 165, 165, 0.55);
-    background: rgba(127, 29, 29, 0.35);
-    color: #fecaca;
-  }
-  .ere-notif--student .ere-notif__item-delete:hover {
-    background: rgba(153, 27, 27, 0.5);
-    border-color: rgba(252, 165, 165, 0.75);
-    color: #ffffff;
-  }
-  .ere-notif--student .ere-notif__dot {
-    background: #38bdf8;
-    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
+    background: rgba(2, 6, 23, 0.56);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
   }
   .ere-notif--student [data-notification-badge] {
-    border-color: rgba(22, 101, 160, 0.95);
-  }
-
-  .ere-notif--professor .ere-notif__meta-pill {
-    background: rgba(22, 163, 74, 0.13);
-    color: #15803d;
-  }
-  .ere-notif--professor .ere-notif__dot {
-    background: #22c55e;
-    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+    border-color: rgba(255, 255, 255, 0.95);
   }
 
   .ere-notif-toasts {
@@ -629,7 +534,7 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
     panel.hidden = false;
     var closeButtons = panel.querySelectorAll('[data-notification-close]');
     var listEl = panel.querySelector('[data-notification-list]');
-    var countEl = panel.querySelector('[data-notification-count]');
+    var deleteAllBtn = panel.querySelector('[data-delete-all]');
     var markAllBtn = panel.querySelector('[data-mark-all-read]');
     var tpl = document.getElementById('ereviewNotificationItemTemplate');
     var toastWrap = document.getElementById('ereviewNotificationToasts');
@@ -642,6 +547,7 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
     var inFlight = false;
     var toastQueue = [];
     var toastActive = false;
+    var openSwipeWrap = null;
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, function(ch) {
@@ -672,6 +578,174 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
       return [school, rt, email].filter(Boolean).join(' • ');
     }
 
+    function formatNotifTime(createdAt, fallback) {
+      var raw = String(createdAt || '').trim();
+      if (!raw) return fallback || 'Just now';
+      var d = new Date(raw.replace(' ', 'T'));
+      if (isNaN(d.getTime())) return fallback || 'Just now';
+      var diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
+      if (diffSec < 60) return 'Just now';
+      if (diffSec < 3600) {
+        var mins = Math.floor(diffSec / 60);
+        return mins + (mins === 1 ? ' min ago' : ' mins ago');
+      }
+      if (diffSec < 86400) {
+        var hrs = Math.floor(diffSec / 3600);
+        return hrs + (hrs === 1 ? ' hr ago' : ' hrs ago');
+      }
+      return d.toLocaleString([], {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+    }
+
+    function closeOpenSwipe(exceptWrap) {
+      if (!openSwipeWrap || openSwipeWrap === exceptWrap) return;
+      var card = openSwipeWrap.querySelector('.ere-notif__item');
+      var del = openSwipeWrap.querySelector('[data-swipe-delete]');
+      if (card) card.style.transform = 'translate3d(0, 0, 0)';
+      openSwipeWrap.classList.remove('is-swipe-open', 'is-swipe-commit');
+      if (del) del.setAttribute('tabindex', '-1');
+      openSwipeWrap = null;
+    }
+
+    function bindSwipe(wrap, card, delBtn, item) {
+      var REVEAL_W = 92;
+      var startX = 0;
+      var startY = 0;
+      var baseOffset = 0;
+      var currentX = 0;
+      var pointerId = null;
+      var dragging = false;
+      var lockedHorizontal = false;
+      var wasDragged = false;
+
+      function setTranslate(x, immediate) {
+        currentX = x;
+        card.classList.toggle('is-dragging', !!immediate);
+        card.style.transform = 'translate3d(' + x + 'px, 0, 0)';
+        var w = wrap.offsetWidth || 320;
+        var commitThresh = Math.max(w * 0.58, 175);
+        wrap.classList.toggle('is-swipe-commit', x <= -commitThresh);
+      }
+
+      function snapOpen() {
+        closeOpenSwipe(wrap);
+        setTranslate(-REVEAL_W, false);
+        wrap.classList.add('is-swipe-open');
+        wrap.classList.remove('is-swipe-commit');
+        if (delBtn) delBtn.setAttribute('tabindex', '0');
+        openSwipeWrap = wrap;
+      }
+
+      function snapClosed() {
+        setTranslate(0, false);
+        wrap.classList.remove('is-swipe-open', 'is-swipe-commit');
+        if (delBtn) delBtn.setAttribute('tabindex', '-1');
+        if (openSwipeWrap === wrap) openSwipeWrap = null;
+      }
+
+      function commitDelete() {
+        var w = wrap.offsetWidth || 360;
+        wrap.classList.remove('is-swipe-open');
+        setTranslate(-w - 24, false);
+        if (openSwipeWrap === wrap) openSwipeWrap = null;
+        deleteNotification(item.id, wrap, true);
+      }
+
+      card.addEventListener('pointerdown', function(ev) {
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        closeOpenSwipe(wrap);
+        pointerId = ev.pointerId;
+        startX = ev.clientX;
+        startY = ev.clientY;
+        baseOffset = wrap.classList.contains('is-swipe-open') ? -REVEAL_W : 0;
+        currentX = baseOffset;
+        dragging = true;
+        lockedHorizontal = false;
+        wasDragged = false;
+      });
+
+      card.addEventListener('pointermove', function(ev) {
+        if (!dragging || ev.pointerId !== pointerId) return;
+        var dx = ev.clientX - startX;
+        var dy = ev.clientY - startY;
+        if (!lockedHorizontal) {
+          if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+            dragging = false;
+            return;
+          }
+          if (Math.abs(dx) > 6) {
+            lockedHorizontal = true;
+            wasDragged = true;
+            try { card.setPointerCapture(pointerId); } catch (e1) {}
+          } else {
+            return;
+          }
+        }
+        var w = wrap.offsetWidth || 320;
+        var nextX = baseOffset + dx;
+        if (nextX > 0) nextX = 0;
+        if (nextX < -w) nextX = -w;
+        setTranslate(nextX, true);
+      });
+
+      function endDrag(ev) {
+        if (!dragging || (ev && ev.pointerId !== pointerId)) return;
+        dragging = false;
+        card.classList.remove('is-dragging');
+        if (lockedHorizontal) {
+          try { card.releasePointerCapture(pointerId); } catch (e1) {}
+          var w = wrap.offsetWidth || 320;
+          var commitThresh = Math.max(w * 0.58, 175);
+          if (currentX <= -commitThresh) {
+            commitDelete();
+          } else if (currentX <= -44) {
+            snapOpen();
+          } else {
+            snapClosed();
+          }
+        }
+        lockedHorizontal = false;
+        pointerId = null;
+      }
+
+      card.addEventListener('pointerup', endDrag);
+      card.addEventListener('pointercancel', endDrag);
+
+      card.addEventListener('click', function(ev) {
+        if (wasDragged) {
+          wasDragged = false;
+          ev.preventDefault();
+          ev.stopPropagation();
+          return;
+        }
+        if (wrap.classList.contains('is-swipe-open')) {
+          snapClosed();
+          return;
+        }
+        if (!item.is_read) {
+          item.is_read = true;
+          card.classList.remove('is-unread');
+          card.classList.add('is-read');
+          markRead(item.id, card);
+        }
+        if (item.link_url) {
+          window.location.href = item.link_url;
+        }
+      });
+
+      if (delBtn) {
+        delBtn.addEventListener('click', function(ev) {
+          ev.stopPropagation();
+          commitDelete();
+        });
+      }
+    }
+
     function setState(text) {
       if (!listEl) return;
       listEl.innerHTML = '<div class="ere-notif__state">' + escapeHtml(text) + '</div>';
@@ -693,64 +767,46 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
 
     function renderList(items, unreadCount, totalCount) {
       if (!listEl) return;
+      openSwipeWrap = null;
       updateBadge(unreadCount);
-      if (countEl) countEl.textContent = (totalCount || 0) + ' item' + ((totalCount || 0) === 1 ? '' : 's');
-      if (!Array.isArray(items) || items.length === 0) {
+      var hasItems = Array.isArray(items) && items.length > 0;
+      if (deleteAllBtn) deleteAllBtn.disabled = !hasItems;
+      if (markAllBtn) markAllBtn.disabled = !hasItems || unreadCount <= 0;
+      if (!hasItems) {
         setState('No notifications yet.');
-        if (markAllBtn) markAllBtn.disabled = true;
         return;
       }
       listEl.innerHTML = '';
-      if (markAllBtn) markAllBtn.disabled = unreadCount <= 0;
 
       items.forEach(function(item) {
-        var node;
-        if (tpl && 'content' in tpl) node = tpl.content.firstElementChild.cloneNode(true);
+        var wrap;
+        if (tpl && 'content' in tpl) wrap = tpl.content.firstElementChild.cloneNode(true);
         else {
-          node = document.createElement('article');
-          node.className = 'ere-notif__item';
-          node.innerHTML = '<div class="ere-notif__item-head"><h3 class="ere-notif__item-title"></h3><span class="ere-notif__dot"></span></div><p class="ere-notif__item-message"></p><div class="ere-notif__item-foot"><p class="ere-notif__item-time"></p><button type="button" class="ere-notif__item-mark">Mark read</button></div>';
+          wrap = document.createElement('div');
+          wrap.className = 'ere-notif__swipe-wrap';
+          wrap.setAttribute('role', 'listitem');
+          wrap.innerHTML = '<div class="ere-notif__swipe-bg" aria-hidden="true"><button type="button" class="ere-notif__swipe-delete-btn" data-swipe-delete tabindex="-1" aria-label="Delete notification"><i class="bi bi-trash3" aria-hidden="true"></i><span>Delete</span></button></div><article class="ere-notif__item"><div class="ere-notif__actor"><span class="ere-notif__avatar" data-actor-avatar>U</span><div class="ere-notif__actor-meta"><p class="ere-notif__actor-name" data-actor-name></p><p class="ere-notif__actor-sub" data-actor-time></p></div></div><h3 class="ere-notif__item-title"></h3><p class="ere-notif__item-message"></p></article>';
         }
 
+        var card = wrap.querySelector('.ere-notif__item');
+        var delBtn = wrap.querySelector('[data-swipe-delete]');
         var isRead = !!item.is_read;
-        node.setAttribute('data-id', String(item.id || '0'));
-        node.classList.toggle('is-unread', !isRead);
-        node.classList.toggle('is-read', isRead);
-        node.querySelector('.ere-notif__item-title').textContent = item.title || 'Notification';
-        node.querySelector('.ere-notif__item-message').textContent = item.message || '';
-        node.querySelector('.ere-notif__item-time').textContent = item.time_label || 'Just now';
+        wrap.setAttribute('data-id', String(item.id || '0'));
+        card.classList.toggle('is-unread', !isRead);
+        card.classList.toggle('is-read', isRead);
+        card.querySelector('.ere-notif__item-title').textContent = item.title || 'Notification';
+        card.querySelector('.ere-notif__item-message').textContent = item.message || '';
+
         var actor = item.actor || null;
-        var avatar = node.querySelector('[data-actor-avatar]');
-        var actorName = node.querySelector('[data-actor-name]');
-        var actorSubEl = node.querySelector('[data-actor-sub]');
+        var avatar = card.querySelector('[data-actor-avatar]');
+        var actorName = card.querySelector('[data-actor-name]');
+        var actorTimeEl = card.querySelector('[data-actor-time]');
         if (avatar) avatar.innerHTML = avatarHtml(actor);
         if (actorName) actorName.textContent = actor && actor.name ? actor.name : 'System';
-        if (actorSubEl) actorSubEl.textContent = actorSub(actor);
+        if (actorTimeEl) actorTimeEl.textContent = formatNotifTime(item.created_at, item.time_label);
 
-        var markBtn = node.querySelector('.ere-notif__item-mark');
-        var delBtn = node.querySelector('.ere-notif__item-delete');
-        if (markBtn) {
-          markBtn.style.display = isRead ? 'none' : '';
-          markBtn.addEventListener('click', function() {
-            markRead(item.id, node);
-          });
-        }
-        if (delBtn) {
-          delBtn.addEventListener('click', function(ev) {
-            ev.stopPropagation();
-            deleteNotification(item.id, node);
-          });
-        }
-
-        if (item.link_url) {
-          node.style.cursor = 'pointer';
-          node.addEventListener('click', function(ev) {
-            if (ev.target.closest('button')) return;
-            window.location.href = item.link_url;
-          });
-        }
-
-        listEl.appendChild(node);
+        bindSwipe(wrap, card, delBtn, item);
+        listEl.appendChild(wrap);
       });
     }
 
@@ -848,13 +904,9 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
           if (rowEl) {
             rowEl.classList.remove('is-unread');
             rowEl.classList.add('is-read');
-            var btn = rowEl.querySelector('.ere-notif__item-mark');
-            var dot = rowEl.querySelector('.ere-notif__dot');
-            if (btn) btn.style.display = 'none';
-            if (dot) dot.style.display = 'none';
           }
           updateBadge(data.unread_count || 0);
-          fetchList(true);
+          if (markAllBtn) markAllBtn.disabled = (data.unread_count || 0) <= 0;
         });
     }
 
@@ -867,19 +919,35 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
         });
     }
 
-    function deleteNotification(notificationId, rowEl) {
+    function deleteNotification(notificationId, wrapEl, alreadySlid) {
       if (!notificationId) return;
+      if (wrapEl && wrapEl.parentNode) {
+        var h = wrapEl.offsetHeight;
+        wrapEl.style.maxHeight = h + 'px';
+        wrapEl.style.opacity = '0';
+        setTimeout(function() {
+          wrapEl.style.maxHeight = '0';
+          wrapEl.style.marginTop = '0';
+          wrapEl.style.marginBottom = '0';
+        }, alreadySlid ? 140 : 40);
+        setTimeout(function() {
+          if (wrapEl.parentNode) wrapEl.parentNode.removeChild(wrapEl);
+        }, alreadySlid ? 320 : 220);
+      }
       postAction('delete', { notification_id: notificationId })
         .then(function(data) {
           if (!data || !data.ok) return;
-          if (rowEl && rowEl.parentNode) {
-            rowEl.style.opacity = '0';
-            rowEl.style.transform = 'translateY(-6px)';
-            setTimeout(function() {
-              if (rowEl.parentNode) rowEl.parentNode.removeChild(rowEl);
-            }, 180);
-          }
           updateBadge(data.unread_count || 0);
+          fetchList(true);
+        });
+    }
+
+    function deleteAllNotifications() {
+      if (deleteAllBtn) deleteAllBtn.disabled = true;
+      postAction('delete_all', {})
+        .then(function(data) {
+          if (!data || !data.ok) return;
+          updateBadge(0);
           fetchList(true);
         });
     }
@@ -892,11 +960,21 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
       panel.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
     }
 
+    function syncOverlayBodyClass() {
+      var msgOpen = !!document.querySelector('.ere-msg.ere-msg--open');
+      var notifOpen = !!document.querySelector('.ere-notif.is-open');
+      document.body.classList.toggle('ereview-overlay-open', msgOpen || notifOpen);
+      if (msgOpen || notifOpen) {
+        document.body.classList.remove('student-shell-rail-open');
+      }
+    }
+
     function openPanel(btn) {
       activeToggle = btn || null;
       panel.classList.add('is-open');
       syncButtonState(true);
       document.body.style.overflow = 'hidden';
+      syncOverlayBodyClass();
       if (!hasLoaded) fetchList(false);
     }
 
@@ -904,6 +982,7 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
       panel.classList.remove('is-open');
       syncButtonState(false);
       document.body.style.overflow = '';
+      syncOverlayBodyClass();
       if (restoreFocus && activeToggle && typeof activeToggle.focus === 'function') {
         activeToggle.focus();
       }
@@ -925,6 +1004,9 @@ $notificationCsrfToken = function_exists('generateCSRFToken') ? generateCSRFToke
     panel.querySelectorAll('[data-notification-close-link]').forEach(function(a) {
       a.addEventListener('click', function() { closePanel(false); });
     });
+    if (deleteAllBtn) {
+      deleteAllBtn.addEventListener('click', function() { deleteAllNotifications(); });
+    }
     if (markAllBtn) {
       markAllBtn.addEventListener('click', function() { markAllRead(); });
     }

@@ -444,11 +444,15 @@ if (!function_exists('notifications_time_label')) {
         if (!$ts) return 'Just now';
         $diff = time() - $ts;
         if ($diff < 60) return 'Just now';
-        if ($diff < 3600) return floor($diff / 60) . ' min ago';
-        if ($diff < 86400) return floor($diff / 3600) . ' hr ago';
-        if ($diff < 172800) return 'Yesterday';
-        if ($diff < 604800) return floor($diff / 86400) . ' days ago';
-        return date('M j', $ts);
+        if ($diff < 3600) {
+            $m = (int)floor($diff / 60);
+            return $m . ($m === 1 ? ' min ago' : ' mins ago');
+        }
+        if ($diff < 86400) {
+            $h = (int)floor($diff / 3600);
+            return $h . ($h === 1 ? ' hr ago' : ' hrs ago');
+        }
+        return date('M j, Y, g:i A', $ts);
     }
 }
 
@@ -575,6 +579,19 @@ if (!function_exists('notifications_delete')) {
         $stmt = mysqli_prepare($conn, "DELETE FROM notifications WHERE notification_id = ? AND user_id = ? LIMIT 1");
         if (!$stmt) return false;
         mysqli_stmt_bind_param($stmt, 'ii', $notificationId, $userId);
+        $ok = mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+        return $ok ? true : false;
+    }
+}
+
+if (!function_exists('notifications_delete_all')) {
+    function notifications_delete_all(mysqli $conn, int $userId): bool {
+        if ($userId <= 0) return false;
+        if (!notifications_ensure_table($conn)) return false;
+        $stmt = mysqli_prepare($conn, "DELETE FROM notifications WHERE user_id = ?");
+        if (!$stmt) return false;
+        mysqli_stmt_bind_param($stmt, 'i', $userId);
         $ok = mysqli_stmt_execute($stmt);
         mysqli_stmt_close($stmt);
         return $ok ? true : false;

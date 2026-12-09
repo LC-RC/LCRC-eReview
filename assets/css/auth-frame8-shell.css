@@ -361,7 +361,7 @@ body.login-prototype.login-frame8 .login-frame8-title .amber {
 .login-frame8-subtitle {
   font-size: 0.8125rem;
   color: var(--reg-text-muted);
-  margin: 0 0 1rem;
+  margin: 0 0 3rem;
   text-align: center;
   line-height: 1.4;
 }

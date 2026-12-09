@@ -74,16 +74,27 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
         <div id="ereMsgTyping" class="ere-msg__typing" hidden aria-live="polite"></div>
         <form class="ere-msg__composer" id="ereMsgComposer">
           <div class="ere-msg__composer-box">
-            <textarea id="ereMsgInput" class="ere-msg__input" rows="2" maxlength="15000" placeholder="Type your message..."></textarea>
-            <div class="ere-msg__toolbar" id="ereMsgToolbar">
-              <div class="ere-msg__toolbar-left">
-                <button type="button" id="ereMsgFmtBtn" class="ere-msg__tool-btn" aria-label="Formatting options" title="Formatting">A</button>
-                <button type="button" id="ereMsgEmojiBtn" class="ere-msg__tool-btn" aria-label="Add emoji" title="Emoji">☺</button>
-                <button type="button" id="ereMsgGifBtn" class="ere-msg__tool-btn" aria-label="Add GIF or sticker" title="GIF / Sticker">▣</button>
-                <button type="button" id="ereMsgAttachBtn" class="ere-msg__tool-btn" aria-label="Upload file" title="Upload file">⇪</button>
-                <button type="button" id="ereMsgVoiceBtn" class="ere-msg__tool-btn" aria-label="Record voice message" title="Voice message">🎤</button>
-              </div>
-              <div class="ere-msg__toolbar-right">
+            <div class="ere-msg__composer-main">
+              <div id="ereMsgInput" class="ere-msg__input is-empty" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Message" data-placeholder="Type your message..."></div>
+              <div class="ere-msg__toolbar" id="ereMsgToolbar">
+                <button type="button" id="ereMsgFmtBtn" class="ere-msg__tool-btn" aria-label="Text formatting" title="Formatting" aria-haspopup="menu" aria-expanded="false">A</button>
+                <div class="ere-msg__plus" id="ereMsgPlusWrap">
+                  <button type="button" id="ereMsgPlusBtn" class="ere-msg__tool-btn ere-msg__plus-btn" aria-label="More message options" title="More" aria-haspopup="menu" aria-expanded="false">
+                    <span class="ere-msg__plus-icon" aria-hidden="true">+</span>
+                    <span class="ere-msg__plus-bars" hidden role="status" aria-label="Listening">
+                      <span style="height:55%;animation-delay:0s"></span>
+                      <span style="height:100%;animation-delay:.15s"></span>
+                      <span style="height:70%;animation-delay:.3s"></span>
+                      <span style="height:100%;animation-delay:.45s"></span>
+                      <span style="height:55%;animation-delay:.6s"></span>
+                    </span>
+                  </button>
+                  <div id="ereMsgPlusMenu" class="ere-msg__plus-menu" role="menu" hidden>
+                    <button type="button" id="ereMsgEmojiBtn" class="ere-msg__plus-item" role="menuitem" aria-label="Add emoji" title="Emoji"><i class="bi bi-emoji-smile" aria-hidden="true"></i><span>Emoji</span></button>
+                    <button type="button" id="ereMsgAttachBtn" class="ere-msg__plus-item" role="menuitem" aria-label="Upload file" title="File"><i class="bi bi-paperclip" aria-hidden="true"></i><span>File</span></button>
+                    <button type="button" id="ereMsgVoiceBtn" class="ere-msg__plus-item" role="menuitem" aria-label="Record voice message" title="Audio"><i class="bi bi-mic" aria-hidden="true"></i><span>Audio</span></button>
+                  </div>
+                </div>
                 <select id="ereMsgCanned" class="ere-msg__canned" hidden>
                   <option value="">Canned reply...</option>
                   <option value="Enrollment reminder: Please complete your pending requirements to avoid access interruption.">Enrollment reminder</option>
@@ -93,18 +104,14 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
               </div>
             </div>
             <div id="ereMsgAttachmentPreview" class="ere-msg__attachment-preview" hidden></div>
-            <div id="ereMsgFmtMenu" class="ere-msg__popover" hidden>
-              <button type="button" data-fmt="bold"><strong>Bold</strong></button>
-              <button type="button" data-fmt="code"><code>Code</code></button>
-              <button type="button" data-fmt="list">Bullet list</button>
+            <div id="ereMsgFmtMenu" class="ere-msg__popover ere-msg__popover--fmt" role="menu" hidden>
+              <button type="button" data-fmt="regular" role="menuitem">Regular</button>
+              <button type="button" data-fmt="bold" role="menuitem"><strong>Bold</strong></button>
+              <button type="button" data-fmt="italic" role="menuitem"><em>Italic</em></button>
+              <button type="button" data-fmt="code" role="menuitem"><code>Code</code></button>
             </div>
-            <div id="ereMsgEmojiMenu" class="ere-msg__popover" hidden>
+            <div id="ereMsgEmojiMenu" class="ere-msg__popover ere-msg__popover--tools" hidden>
               <button type="button" data-emoji="😀">😀</button><button type="button" data-emoji="😂">😂</button><button type="button" data-emoji="😍">😍</button><button type="button" data-emoji="👍">👍</button><button type="button" data-emoji="🙏">🙏</button><button type="button" data-emoji="🔥">🔥</button><button type="button" data-emoji="🎉">🎉</button><button type="button" data-emoji="✅">✅</button>
-            </div>
-            <div id="ereMsgGifMenu" class="ere-msg__popover ere-msg__popover--wide" hidden>
-              <button type="button" data-gif="https://media.giphy.com/media/3o7TKtnuHOHHUjR38Y/giphy.gif">Sticker: Great</button>
-              <button type="button" data-gif="https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif">GIF: Thank you</button>
-              <button type="button" data-gif="https://media.giphy.com/media/fxsqOYnIMEefC/giphy.gif">GIF: Nice</button>
             </div>
           </div>
           <input type="file" id="ereMsgAttachment" class="ere-msg__attachment-input" accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.mp3,.wav,.ogg,.webm,audio/*">
@@ -144,12 +151,13 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
     position:absolute;right:0;top:0;height:100%;width:min(1040px,100%);
     display:flex;flex-direction:column;
     background:linear-gradient(160deg,#f8fbff 0%,#f1f7ff 30%,#f8fafc 100%);
-    border-left:1px solid rgba(255,255,255,.5);
+    border-left:0;
     box-shadow:-36px 0 64px -36px rgba(2,6,23,.75);
     transform:translate3d(100%,0,0);
     transition:transform .42s cubic-bezier(.22,1,.36,1);
     /* Parent uses pointer-events:none; children default to auto and can still steal clicks. */
     pointer-events:none;
+    overflow:hidden; /* keep gold header flush to the left edge */
   }
   .ere-msg.ere-msg--open .ere-msg__panel{
     transform:translate3d(0,0,0);
@@ -160,18 +168,31 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
   }
   .ere-msg__head{
     display:flex;align-items:center;justify-content:space-between;padding:.9rem 1rem;
-    border-bottom:1px solid #dce8f5;
-    background:linear-gradient(115deg,#0f4f80 0%,#1665A0 45%,#1d84d4 100%);
+    border:0;
+    border-bottom:1px solid rgba(217,119,6,.28);
+    margin:0;
+    background:linear-gradient(115deg,#F59E0B 0%,#FBBF24 48%,#FCD34D 100%);
     color:#fff;
+    width:100%;
+    box-sizing:border-box;
   }
-  .ere-msg__title{margin:0;font-size:1rem;font-weight:800;color:#fff;display:flex;align-items:center;gap:.55rem}
-  .ere-msg__title i{font-size:1.05rem;opacity:.95}
+  .ere-msg__title{margin:0;font-size:1rem;font-weight:800;color:#fff;display:flex;align-items:center;gap:.55rem;text-shadow:0 1px 0 rgba(146,64,14,.18)}
+  .ere-msg__title i{font-size:1.05rem;opacity:.95;line-height:1}
   .ere-msg__close{
-    border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.14);color:#fff;
-    border-radius:.62rem;width:2rem;height:2rem;display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.2);color:#fff;
+    border-radius:9999px;width:2rem;height:2rem;padding:0;margin:0;line-height:0;
+    display:inline-flex;align-items:center;justify-content:center;
     transition:transform .18s ease, background-color .18s ease;
   }
-  .ere-msg__close:hover{transform:translateY(-1px);background:rgba(255,255,255,.22)}
+  .ere-msg__close i,
+  .ere-msg__close .bi{
+    display:flex;align-items:center;justify-content:center;width:1em;height:1em;line-height:1;font-size:.92rem;margin:0;padding:0;
+  }
+  .ere-msg__close i::before,
+  .ere-msg__close .bi::before{
+    display:block;line-height:1;margin:0;vertical-align:middle;
+  }
+  .ere-msg__close:hover{transform:translateY(-1px);background:rgba(255,255,255,.3)}
   .ere-msg__body{display:grid;grid-template-columns:300px 1fr;min-height:0;flex:1}
   .ere-msg__body.ere-msg__body--single{grid-template-columns:1fr}
   .ere-msg__threads{
@@ -280,22 +301,61 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
   }
   .ere-msg__mini-btn:hover{background:#eff6ff;border-color:#8fc0e8}
   .ere-msg__toolbar{
-    display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.3rem .22rem .12rem;border-top:1px solid #e2e8f0;background:transparent;
+    display:flex;align-items:center;justify-content:flex-end;gap:.28rem;flex-shrink:0;padding:0;border:0;background:transparent;
+    align-self:center;
   }
-  .ere-msg__toolbar-left,.ere-msg__toolbar-right{display:flex;align-items:center;gap:.35rem}
   .ere-msg__tool-btn{
-    width:1.95rem;height:1.95rem;border-radius:.52rem;border:1px solid #bfd8ee;background:#fff;color:#0f4f80;font-size:.86rem;font-weight:700;
-    display:inline-flex;align-items:center;justify-content:center;
+    width:1.7rem;height:1.7rem;min-width:1.7rem;min-height:1.7rem;max-width:1.7rem;max-height:1.7rem;
+    border-radius:9999px;border:1px solid #e5e7eb;background:#fff;color:#6b7280;font-size:.8rem;font-weight:700;
+    display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;box-sizing:border-box;flex-shrink:0;
   }
-  .ere-msg__tool-btn:hover{background:#eff6ff;border-color:#8fc0e8}
-  .ere-msg__tool-btn.is-on,.ere-msg__tool-btn.is-recording{background:#dbeafe;border-color:#60a5fa;color:#1d4ed8}
+  .ere-msg__tool-btn:hover{background:#fff7ed;border-color:#fcd34d;color:#d97706}
+  .ere-msg__tool-btn.is-on,.ere-msg__tool-btn.is-recording{background:#fef3c7;border-color:#f59e0b;color:#b45309}
+  .ere-msg__plus{position:relative;z-index:6}
+  .ere-msg__plus-btn{font-size:1.15rem;font-weight:600;position:relative}
+  .ere-msg__plus-icon{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+  .ere-msg__plus-bars{
+    display:flex;align-items:flex-end;justify-content:center;gap:2px;height:12px;width:100%;
+  }
+  .ere-msg__plus-bars[hidden]{display:none!important}
+  .ere-msg__plus-bars span{
+    width:2.5px;border-radius:9999px;background:#ef4444;transform-origin:bottom;
+    animation:ereMsgListenBounce .9s ease-in-out infinite;
+  }
+  @keyframes ereMsgListenBounce{
+    0%,100%{transform:scaleY(.45)}
+    50%{transform:scaleY(1)}
+  }
+  .ere-msg__plus-btn.is-listening{
+    border-color:#fca5a5!important;background:#fff!important;color:#ef4444!important;
+    box-shadow:0 0 0 3px rgba(248,113,113,.28);
+  }
+  .ere-msg__plus-btn.is-listening .ere-msg__plus-icon{display:none}
+  .ere-msg__plus-menu{
+    position:absolute;right:0;bottom:calc(100% + .45rem);z-index:40;min-width:10rem;
+    display:flex;flex-direction:column;gap:.2rem;padding:.4rem;
+    background:#fff;border:1px solid #e5e7eb;border-radius:.75rem;
+    box-shadow:0 16px 32px -12px rgba(15,23,42,.4),0 0 0 1px rgba(15,23,42,.04);
+  }
+  .ere-msg__plus-menu[hidden]{display:none!important}
+  .ere-msg__plus-item{
+    display:flex;align-items:center;gap:.55rem;width:100%;text-align:left;
+    border:0;background:transparent;border-radius:.55rem;padding:.42rem .5rem;
+    color:#374151;font-size:.78rem;font-weight:600;cursor:pointer;
+  }
+  .ere-msg__plus-item:hover{background:#fff7ed;color:#b45309}
+  .ere-msg__plus-item.is-recording{background:#fef3c7;color:#b45309}
+  .ere-msg__plus-item .bi{width:1.1rem;text-align:center;font-size:.95rem;line-height:1;color:inherit}
   .ere-msg__popover{
-    position:absolute;left:.55rem;bottom:3.05rem;z-index:8;background:#fff;border:1px solid #dbe7f5;border-radius:.6rem;box-shadow:0 18px 28px -18px rgba(15,23,42,.65);
+    position:absolute;right:.45rem;bottom:calc(100% + .35rem);left:auto;z-index:8;background:#fff;border:1px solid #e5e7eb;border-radius:.6rem;box-shadow:0 18px 28px -18px rgba(15,23,42,.65);
     padding:.35rem;display:flex;gap:.25rem;flex-wrap:wrap;max-width:260px;
   }
   .ere-msg__popover[hidden]{display:none!important}
-  .ere-msg__popover button{border:1px solid #dbe7f5;background:#fff;border-radius:.45rem;padding:.28rem .45rem;font-size:.72rem}
-  .ere-msg__popover button:hover{background:#eff6ff}
+  .ere-msg__popover button{border:1px solid #e5e7eb;background:#fff;border-radius:.45rem;padding:.28rem .45rem;font-size:.72rem}
+  .ere-msg__popover button:hover{background:#fff7ed}
+  .ere-msg__popover--fmt{max-width:220px}
+  .ere-msg__popover--fmt button.is-on{background:#fef3c7;border-color:#f59e0b;color:#b45309}
+  .ere-msg__popover--fmt code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.7rem;background:transparent}
   .ere-msg__popover--wide{max-width:330px}
   .ere-msg mark{background:#fde68a;color:inherit;border-radius:.22rem;padding:0 .12rem}
   .ere-msg mark.is-active{background:#f59e0b;color:#111827}
@@ -323,6 +383,7 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
     box-shadow:0 10px 18px -18px rgba(15,23,42,.6);
   }
   .ere-msg__bubble code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.72rem;background:rgba(15,23,42,.08);padding:.08rem .28rem;border-radius:.3rem}
+  .ere-msg__bubble em,.ere-msg__bubble i{font-style:italic}
   .ere-msg__bubble ul{margin:.2rem 0 .2rem 1rem;padding:0}
   .ere-msg__bubble li{margin:.05rem 0}
   .ere-msg__log-skeleton{padding:.3rem 0}
@@ -344,6 +405,13 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
   .ere-msg__attachment-preview{
     display:flex;align-items:center;gap:.45rem;margin:.18rem .18rem 0;padding:.28rem .42rem;border:1px dashed #bfd8ee;border-radius:.55rem;background:#f8fbff;font-size:.69rem;color:#0f3960;
   }
+  .ere-msg__attachment-preview[hidden],
+  .ere-msg__attachment-preview:empty{
+    display:none!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+  }
   .ere-msg__attachment-preview img{width:44px;height:44px;border-radius:.45rem;object-fit:cover;border:1px solid #dbe7f5}
   .ere-msg__attachment-preview button{margin-left:auto;border:1px solid #bfd8ee;background:#fff;border-radius:.4rem;padding:.12rem .35rem;font-size:.66rem}
   .ere-msg__send[disabled]{opacity:.45;cursor:not-allowed;transform:none!important;filter:none!important;box-shadow:none!important}
@@ -356,35 +424,63 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
   }
   .ere-msg--admin .ere-msg__typing{color:#7dd3fc}
   .ere-msg__composer{
-    padding:.85rem 1rem;border-top:1px solid #dbe7f5;display:flex;align-items:flex-end;gap:.72rem;background:linear-gradient(180deg,#fff,#f8fbff);
+    position:relative;z-index:8;padding:.85rem 1rem;border-top:1px solid #e5e7eb;display:flex;align-items:center;gap:.65rem;background:linear-gradient(180deg,#fff,#fafafa);overflow:visible;
   }
   .ere-msg__composer-box{
-    position:relative;flex:1;border:1px solid #bfd8ee;border-radius:.85rem;background:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.9);padding:.3rem .36rem .28rem;
+    position:relative;flex:1;min-width:0;border:1px solid #d1d5db;border-radius:.85rem;background:#fff;
+    box-shadow:none;padding:0 .35rem 0 .55rem;min-height:2.85rem;height:2.85rem;
+    display:flex;flex-direction:column;justify-content:center;align-items:stretch;
+    overflow:visible;box-sizing:border-box;
+  }
+  .ere-msg__composer-box.is-tools-open{
+    overflow:visible;z-index:12;
+  }
+  .ere-msg__composer-box:has(.ere-msg__attachment-preview:not([hidden]):not(:empty)){
+    height:auto;min-height:2.85rem;justify-content:flex-start;padding:.35rem .35rem .4rem .55rem;overflow:visible;
+  }
+  .ere-msg__composer-main{
+    display:flex;align-items:center;gap:.28rem;min-width:0;width:100%;height:2.85rem;max-height:2.85rem;
+    box-sizing:border-box;overflow:visible;
+  }
+  .ere-msg__composer-box:has(.ere-msg__attachment-preview:not([hidden]):not(:empty)) .ere-msg__composer-main{
+    height:2.35rem;max-height:2.35rem;
   }
   .ere-msg__input{
-    width:100%;border:none;border-radius:.65rem;padding:.46rem .52rem;font-size:.83rem;line-height:1.45;resize:none;min-height:2.25rem;max-height:8rem;background:transparent;
+    flex:1;min-width:0;width:auto;border:none;border-radius:.65rem;padding:.35rem .25rem;font-size:.83rem;line-height:1.35;
+    min-height:1.7rem;max-height:1.7rem;height:1.7rem;overflow-y:auto;background:transparent;
+    white-space:pre-wrap;word-break:break-word;outline:none;box-shadow:none;
   }
-  .ere-msg__composer-box:focus-within{border-color:#1665A0;box-shadow:0 0 0 3px rgba(22,101,160,.12)}
+  .ere-msg__input.is-empty:before{
+    content:attr(data-placeholder);color:#9ca3af;pointer-events:none;
+  }
+  .ere-msg__input strong,.ere-msg__input b{font-weight:800}
+  .ere-msg__input em,.ere-msg__input i{font-style:italic}
+  .ere-msg__input code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;
+    background:rgba(15,23,42,.08);padding:.05rem .28rem;border-radius:.3rem;
+  }
+  .ere-msg__input ul{margin:.1rem 0 .1rem 1.05rem;padding:0}
+  .ere-msg__input li{margin:.05rem 0}
+  .ere-msg__composer-box:focus-within{border-color:#F59E0B;box-shadow:0 0 0 3px rgba(245,158,11,.15)}
   .ere-msg__input:focus{outline:none;box-shadow:none}
   .ere-msg__send{
-    flex-shrink:0;align-self:center;display:inline-flex;gap:.45rem;align-items:center;justify-content:center;border:1px solid #155d96;
-    background:linear-gradient(155deg,#1a6fb8 0%,#124a78 48%,#0f4f80 100%);color:#fff;border-radius:.85rem;padding:0 1.05rem;min-height:2.85rem;font-size:.8rem;font-weight:800;cursor:pointer;
-    box-shadow:0 6px 18px -8px rgba(15,79,128,.85),inset 0 1px 0 rgba(255,255,255,.22);
-    transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,filter .2s ease,background .2s ease,border-color .2s ease;
+    flex-shrink:0;align-self:center;display:inline-flex;gap:.45rem;align-items:center;justify-content:center;border:none;
+    background:linear-gradient(to right,#F59E0B,#FCD34D);color:#fff;border-radius:.85rem;padding:0 1.05rem;
+    height:2.85rem;min-height:2.85rem;font-size:.8rem;font-weight:800;cursor:pointer;
+    box-shadow:0 4px 14px -4px rgba(245,158,11,.35);
+    transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,filter .2s ease,background .2s ease;
   }
-  .ere-msg__send i{font-size:1.02rem;opacity:.95}
+  .ere-msg__send i{font-size:1.02rem;opacity:.95;line-height:1}
   .ere-msg__send:hover{
-    transform:translateY(-2px) scale(1.02);
-    filter:brightness(1.06);
-    box-shadow:0 12px 28px -10px rgba(15,79,128,.95),0 0 0 1px rgba(255,255,255,.12) inset;
-    border-color:#38bdf8;
+    transform:translateY(-1.5px);
+    background:linear-gradient(to right,#D97706,#F59E0B);
+    box-shadow:0 10px 22px -8px rgba(245,158,11,.45);
   }
   .ere-msg__send:active{
-    transform:translateY(0) scale(.98);
-    filter:brightness(.97);
-    box-shadow:0 4px 12px -8px rgba(13,79,128,.9),inset 0 2px 6px rgba(0,0,0,.12);
+    transform:translateY(1px);
+    box-shadow:0 2px 8px -4px rgba(245,158,11,.4);
   }
-  .ere-msg__send:focus-visible{outline:2px solid #1665A0;outline-offset:3px}
+  .ere-msg__send:focus-visible{outline:2px solid #F59E0B;outline-offset:3px}
   .ere-msg-topbar-badge{position:absolute;top:-3px;right:-3px;display:none;min-width:1rem;height:1rem;padding:0 .2rem;border-radius:9999px;background:#dc2626;color:#fff;font-size:.62rem;line-height:1rem;font-weight:800}
   .ere-msg-topbar-badge.is-on{display:inline-flex;align-items:center;justify-content:center}
   .ere-msg--admin .ere-msg__panel{
@@ -455,8 +551,12 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
   }
   .ere-msg--admin .ere-msg__composer{
     border-top:1px solid rgba(148,163,184,.22);background:linear-gradient(180deg,#0f172a,#111827);
-    align-items:center;
   }
+  .ere-msg--admin .ere-msg__input.is-empty:before{color:#64748b}
+  .ere-msg--admin .ere-msg__input code{background:rgba(148,163,184,.2);color:#e2e8f0}
+  .ere-msg--admin .ere-msg__popover--fmt button{border-color:#334155;background:#0b1220;color:#e2e8f0}
+  .ere-msg--admin .ere-msg__popover--fmt button:hover,
+  .ere-msg--admin .ere-msg__popover--fmt button.is-on{background:#0c4a6e;border-color:#0ea5e9;color:#bae6fd}
   .ere-msg--admin .ere-msg__composer-box{border-color:#334155;background:#0b1220;box-shadow:none}
   .ere-msg--admin .ere-msg__input{
     background:#0b1220;color:#e2e8f0;box-shadow:none;
@@ -526,10 +626,13 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
   var awayBannerEl = document.getElementById('ereMsgAwayBanner');
   var toolbarEl = document.getElementById('ereMsgToolbar');
   var fmtBtnEl = document.getElementById('ereMsgFmtBtn');
+  var fmtMenuEl = document.getElementById('ereMsgFmtMenu');
+  var plusBtnEl = document.getElementById('ereMsgPlusBtn');
+  var plusMenuEl = document.getElementById('ereMsgPlusMenu');
+  var plusWrapEl = document.getElementById('ereMsgPlusWrap');
   var emojiBtnEl = document.getElementById('ereMsgEmojiBtn');
   var gifBtnEl = document.getElementById('ereMsgGifBtn');
   var voiceBtnEl = document.getElementById('ereMsgVoiceBtn');
-  var fmtMenuEl = document.getElementById('ereMsgFmtMenu');
   var emojiMenuEl = document.getElementById('ereMsgEmojiMenu');
   var gifMenuEl = document.getElementById('ereMsgGifMenu');
   var attachInputEl = document.getElementById('ereMsgAttachment');
@@ -544,7 +647,7 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
   var badges = document.querySelectorAll('.ere-msg-topbar-badge');
   var initialRole = (root.getAttribute('data-msg-role') || '').trim();
   var initialIsStaff = root.getAttribute('data-msg-is-staff') === '1';
-  var state = { role: initialRole, userId: 0, selectedContactId: 0, threadStudentId: 0, threads: [], messages: [], stream: null, poll: null, pollSlow: null, presencePoll: null, badgePoll: null, loadingThreads: false, loadingMessages: false, bootstrapped: false, threadFilter: '', messageFilter: '', matchIdx: 0, matchCount: 0, rateLimitedUntil: 0, lastNotifiedUnread: 0, unreadPrimed: false, historyItems: [], historyDir: 'all', historyKind: 'all', lastApiError: '' };
+  var state = { role: initialRole, userId: 0, selectedContactId: 0, threadStudentId: 0, threads: [], messages: [], stream: null, poll: null, pollSlow: null, presencePoll: null, badgePoll: null, loadingThreads: false, loadingMessages: false, bootstrapped: false, threadFilter: '', messageFilter: '', matchIdx: 0, matchCount: 0, rateLimitedUntil: 0, lastNotifiedUnread: 0, unreadPrimed: false, historyItems: [], historyDir: 'all', historyKind: 'all', lastApiError: '', lastApiErrorKind: '', fmtMode: 'regular' };
   var draftDebounce = null;
   var previewCache = {};
   var pendingVoiceBlob = null;
@@ -552,6 +655,7 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
   var mediaChunks = [];
   var attachmentPreviewUrl = '';
   var MSG_PRESENCE_MS = 10000;
+  var MSG_MAX_LEN = 15000;
 
   function msgApiUrl(path){
     path = String(path || '').replace(/^\//, '');
@@ -576,6 +680,7 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
     var html = bodyWithLinks(s);
     html = html.replace(/`([^`\n]{1,200})`/g, '<code>$1</code>');
     html = html.replace(/\*\*([^*\n]{1,300})\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/(^|[^*])\*([^*\n]{1,300})\*(?!\*)/g, '$1<em>$2</em>');
     var lines = html.split(/\r?\n/);
     var out = '';
     var inList = false;
@@ -649,21 +754,228 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
     var tid = getThreadStudentId();
     return 'ere_msg_draft_' + String(tid || 0);
   }
+  function composerPlainLen(){
+    if (!input) return 0;
+    return String(input.innerText || input.textContent || '').replace(/\u200b/g, '').length;
+  }
+  function composerIsEmpty(){
+    if (!input) return true;
+    var t = String(input.innerText || input.textContent || '').replace(/\u200b/g, '').replace(/\u00a0/g, ' ').trim();
+    if (t) return false;
+    if (input.querySelector('img,ul,ol,li,code,strong,b')) return false;
+    return true;
+  }
+  function syncComposerEmpty(){
+    if (!input) return;
+    input.classList.toggle('is-empty', composerIsEmpty());
+  }
+  function mdEscapeSeg(s){
+    return String(s || '').replace(/\u200b/g, '');
+  }
+  function nodeToMarkdown(node){
+    if (!node) return '';
+    if (node.nodeType === 3) return mdEscapeSeg(node.nodeValue || '');
+    if (node.nodeType !== 1) return '';
+    var tag = String(node.tagName || '').toLowerCase();
+    var kids = '';
+    for (var i = 0; i < node.childNodes.length; i++) kids += nodeToMarkdown(node.childNodes[i]);
+    if (tag === 'br') return '\n';
+    if (tag === 'strong' || tag === 'b') {
+      var bold = kids.replace(/^\s+|\s+$/g, '');
+      return bold ? ('**' + bold + '**') : '';
+    }
+    if (tag === 'em' || tag === 'i') {
+      var ital = kids.replace(/^\s+|\s+$/g, '');
+      return ital ? ('*' + ital + '*') : '';
+    }
+    if (tag === 'code') {
+      var code = kids.replace(/`/g, '');
+      return code ? ('`' + code + '`') : '';
+    }
+    if (tag === 'li') {
+      var item = kids.replace(/^\s+|\s+$/g, '');
+      return item ? ('- ' + item + '\n') : '';
+    }
+    if (tag === 'ul' || tag === 'ol') return kids.replace(/\n+$/, '') + (kids ? '\n' : '');
+    if (tag === 'div' || tag === 'p') {
+      var block = kids;
+      if (!block) return '\n';
+      return (/(\n)$/.test(block) ? block : (block + '\n'));
+    }
+    return kids;
+  }
+  function getComposerMarkdown(){
+    if (!input) return '';
+    var md = '';
+    for (var i = 0; i < input.childNodes.length; i++) md += nodeToMarkdown(input.childNodes[i]);
+    return String(md || '').replace(/\u200b/g, '').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
+  }
+  function markdownToEditorHtml(md){
+    var s = String(md || '');
+    if (!s) return '';
+    var html = esc(s);
+    html = html.replace(/`([^`\n]{1,200})`/g, '<code>$1</code>');
+    html = html.replace(/\*\*([^*\n]{1,300})\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/(^|[^*])\*([^*\n]{1,300})\*(?!\*)/g, '$1<em>$2</em>');
+    var lines = html.split(/\r?\n/);
+    var out = '';
+    var inList = false;
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i];
+      var m = ln.match(/^\s*[-*]\s+(.+)/);
+      if (m) {
+        if (!inList) { out += '<ul>'; inList = true; }
+        out += '<li>' + m[1] + '</li>';
+      } else {
+        if (inList) { out += '</ul>'; inList = false; }
+        if (out && !/<\/ul>$/.test(out)) out += '<br>';
+        out += ln;
+      }
+    }
+    if (inList) out += '</ul>';
+    return out;
+  }
+  function setComposerMarkdown(md){
+    if (!input) return;
+    var html = markdownToEditorHtml(md);
+    input.innerHTML = html || '';
+    syncComposerEmpty();
+  }
+  function clearComposerInput(){
+    if (!input) return;
+    input.innerHTML = '';
+    syncComposerEmpty();
+  }
+  function placeCaretAtEnd(){
+    if (!input) return;
+    input.focus();
+    var range = document.createRange();
+    range.selectNodeContents(input);
+    range.collapse(false);
+    var sel = window.getSelection();
+    if (!sel) return;
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+  function ensureCaretInInput(){
+    if (!input) return;
+    var sel = window.getSelection();
+    if (!sel || !sel.rangeCount) { placeCaretAtEnd(); return; }
+    if (!input.contains(sel.anchorNode)) placeCaretAtEnd();
+  }
+  function cmd(name, value){
+    try { document.execCommand(name, false, value); } catch (e1) {}
+  }
+  function turnOffInlineFormats(){
+    try {
+      if (document.queryCommandState('bold')) cmd('bold');
+      if (document.queryCommandState('italic')) cmd('italic');
+      if (document.queryCommandState('underline')) cmd('underline');
+    } catch (e1) {}
+    cmd('removeFormat');
+  }
+  function syncFmtUi(){
+    var mode = state.fmtMode || 'regular';
+    if (fmtBtnEl) {
+      fmtBtnEl.classList.toggle('is-on', mode !== 'regular');
+      fmtBtnEl.setAttribute('aria-expanded', fmtMenuEl && !fmtMenuEl.hidden ? 'true' : 'false');
+    }
+    if (fmtMenuEl) {
+      fmtMenuEl.querySelectorAll('[data-fmt]').forEach(function(btn){
+        btn.classList.toggle('is-on', btn.getAttribute('data-fmt') === mode);
+      });
+    }
+  }
+  function caretCodeEl(){
+    var sel = window.getSelection();
+    if (!sel || !sel.anchorNode || !input) return null;
+    var n = sel.anchorNode;
+    while (n && n !== input) {
+      if (n.nodeType === 1 && String(n.tagName || '').toLowerCase() === 'code') return n;
+      n = n.parentNode;
+    }
+    return null;
+  }
+  function breakOutOfCode(){
+    var codeEl = caretCodeEl();
+    var sel = window.getSelection();
+    if (!codeEl || !codeEl.parentNode || !sel) return;
+    var after = document.createTextNode('\u200b');
+    if (codeEl.nextSibling) codeEl.parentNode.insertBefore(after, codeEl.nextSibling);
+    else codeEl.parentNode.appendChild(after);
+    var r = document.createRange();
+    r.setStart(after, 1);
+    r.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(r);
+  }
+  function applyTypingFormat(mode){
+    ensureCaretInInput();
+    cmd('styleWithCSS', false);
+    if (mode === 'regular') {
+      breakOutOfCode();
+      turnOffInlineFormats();
+      return;
+    }
+    if (mode === 'bold') {
+      breakOutOfCode();
+      turnOffInlineFormats();
+      if (!document.queryCommandState('bold')) cmd('bold');
+      return;
+    }
+    if (mode === 'code') {
+      turnOffInlineFormats();
+      if (caretCodeEl()) return;
+      var sel = window.getSelection();
+      if (sel && sel.rangeCount && !sel.isCollapsed) {
+        var text = String(sel.toString() || '');
+        cmd('insertHTML', '<code>' + esc(text) + '</code>\u200b');
+      } else {
+        cmd('insertHTML', '<code>\u200b</code>');
+        sel = window.getSelection();
+        var codeEl = caretCodeEl() || (input ? input.querySelector('code:last-of-type') : null);
+        if (codeEl && sel) {
+          var r = document.createRange();
+          r.selectNodeContents(codeEl);
+          r.collapse(false);
+          sel.removeAllRanges();
+          sel.addRange(r);
+        }
+      }
+      return;
+    }
+    if (mode === 'italic') {
+      breakOutOfCode();
+      turnOffInlineFormats();
+      if (!document.queryCommandState('italic')) cmd('italic');
+    }
+  }
+  function setFormatMode(mode){
+    mode = String(mode || 'regular');
+    if (['regular','bold','italic','code'].indexOf(mode) === -1) mode = 'regular';
+    state.fmtMode = mode;
+    if (input) input.focus();
+    applyTypingFormat(mode);
+    syncFmtUi();
+    closePopovers();
+  }
   function loadDraft(){
     if (!input) return;
     var k = draftKey();
     try {
       var v = sessionStorage.getItem(k);
-      if (typeof v === 'string') input.value = v;
+      if (typeof v === 'string') setComposerMarkdown(v);
+      else clearComposerInput();
     } catch (e1) {}
     autoResizeInput();
     updateComposerMeta();
     updateSendState();
+    syncFmtUi();
   }
   function saveDraft(){
     if (!input) return;
     var k = draftKey();
-    try { sessionStorage.setItem(k, String(input.value || '')); } catch (e1) {}
+    try { sessionStorage.setItem(k, getComposerMarkdown()); } catch (e1) {}
     updateComposerMeta();
   }
   function clearDraft(){
@@ -673,9 +985,9 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
     updateSendState();
   }
   function updateComposerMeta(){
-    var len = String(input && input.value || '').length;
-    if (charCountEl) charCountEl.textContent = String(len) + ' / 15000';
-    var remain = Math.max(0, 15000 - len);
+    var len = composerPlainLen();
+    if (charCountEl) charCountEl.textContent = String(len) + ' / ' + String(MSG_MAX_LEN);
+    var remain = Math.max(0, MSG_MAX_LEN - len);
     if (sendHintEl) {
       sendHintEl.textContent = (state.rateLimitedUntil > Date.now())
         ? ('Slow down: wait ' + Math.ceil((state.rateLimitedUntil - Date.now()) / 1000) + 's')
@@ -684,12 +996,11 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
   }
   function autoResizeInput(){
     if (!input) return;
-    input.style.height = 'auto';
-    var next = Math.max(40, Math.min(input.scrollHeight, 240));
-    input.style.height = next + 'px';
+    // Keep composer row aligned with Send; overflow scrolls inside the field.
+    input.style.height = '1.7rem';
   }
   function hasSendablePayload(){
-    var body = String(input && input.value || '').trim();
+    var body = getComposerMarkdown().trim();
     var hasFile = !!(attachInputEl && attachInputEl.files && attachInputEl.files[0]);
     return body.length > 0 || hasFile || !!pendingVoiceBlob;
   }
@@ -703,8 +1014,9 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
       try { URL.revokeObjectURL(attachmentPreviewUrl); } catch (e1) {}
       attachmentPreviewUrl = '';
     }
-    attachmentPreviewEl.hidden = true;
     attachmentPreviewEl.innerHTML = '';
+    attachmentPreviewEl.hidden = true;
+    attachmentPreviewEl.setAttribute('hidden', '');
     updateSendState();
   }
   function renderAttachmentPreview(file){
@@ -717,9 +1029,13 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
     var sizeKb = Math.max(1, Math.round((Number(file.size || 0) / 1024)));
     var mime = String(file.type || '');
     var isImg = mime.indexOf('image/') === 0;
+    var isAudio = mime.indexOf('audio/') === 0 || /\.(webm|ogg|mp3|wav|m4a)$/i.test(String(file.name || ''));
     if (isImg) attachmentPreviewUrl = URL.createObjectURL(file);
-    var thumb = isImg ? '<img src="'+esc(attachmentPreviewUrl)+'" alt="Attachment preview">' : '<span>📄</span>';
+    var thumb = isImg
+      ? '<img src="'+esc(attachmentPreviewUrl)+'" alt="Attachment preview">'
+      : (isAudio ? '<i class="bi bi-mic-fill" aria-hidden="true"></i>' : '<i class="bi bi-paperclip" aria-hidden="true"></i>');
     attachmentPreviewEl.hidden = false;
+    attachmentPreviewEl.removeAttribute('hidden');
     attachmentPreviewEl.innerHTML = thumb + '<span>'+esc(file.name || 'Attachment')+' · '+sizeKb+' KB</span><button type="button" id="ereMsgAttachRemove">Remove</button>';
     var rm = document.getElementById('ereMsgAttachRemove');
     if (rm) rm.addEventListener('click', function(){
@@ -730,18 +1046,65 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
     }, { once:true });
     updateSendState();
   }
+  function syncComposerToolsOpen(){
+    var box = form ? form.querySelector('.ere-msg__composer-box') : null;
+    if (!box) return;
+    var toolsOpen = (plusMenuEl && !plusMenuEl.hidden)
+      || (fmtMenuEl && !fmtMenuEl.hidden)
+      || (emojiMenuEl && !emojiMenuEl.hidden)
+      || (gifMenuEl && !gifMenuEl.hidden);
+    box.classList.toggle('is-tools-open', !!toolsOpen);
+    syncFmtUi();
+  }
+  function setPlusListening(on){
+    if (!plusBtnEl) return;
+    var icon = plusBtnEl.querySelector('.ere-msg__plus-icon');
+    var bars = plusBtnEl.querySelector('.ere-msg__plus-bars');
+    plusBtnEl.classList.toggle('is-listening', !!on);
+    plusBtnEl.classList.toggle('is-recording', !!on);
+    if (icon) icon.hidden = !!on;
+    if (bars) {
+      bars.hidden = !on;
+      if (on) bars.removeAttribute('hidden');
+      else bars.setAttribute('hidden', '');
+    }
+    plusBtnEl.setAttribute('aria-label', on ? 'Stop recording' : 'More message options');
+    plusBtnEl.setAttribute('title', on ? 'Stop recording' : 'More');
+    if (on) setPlusMenuOpen(false);
+  }
+  function setPlusMenuOpen(open){
+    if (!plusMenuEl) return;
+    if (open && plusBtnEl && plusBtnEl.classList.contains('is-listening')) {
+      open = false;
+    }
+    if (open) {
+      plusMenuEl.hidden = false;
+      plusMenuEl.removeAttribute('hidden');
+    } else {
+      plusMenuEl.hidden = true;
+      plusMenuEl.setAttribute('hidden', '');
+    }
+    if (plusBtnEl && !plusBtnEl.classList.contains('is-listening')) {
+      plusBtnEl.classList.toggle('is-on', !!open);
+      plusBtnEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    syncComposerToolsOpen();
+  }
   function showPopover(kind){
     var list = [fmtMenuEl, emojiMenuEl, gifMenuEl];
-    var btns = [fmtBtnEl, emojiBtnEl, gifBtnEl];
+    var btns = [emojiBtnEl, gifBtnEl];
     list.forEach(function(el){ if (el) el.hidden = true; });
     btns.forEach(function(b){ if (b) b.classList.remove('is-on'); });
-    if (kind === 'fmt' && fmtMenuEl) { fmtMenuEl.hidden = false; if (fmtBtnEl) fmtBtnEl.classList.add('is-on'); }
-    if (kind === 'emoji' && emojiMenuEl) { emojiMenuEl.hidden = false; if (emojiBtnEl) emojiBtnEl.classList.add('is-on'); }
-    if (kind === 'gif' && gifMenuEl) { gifMenuEl.hidden = false; if (gifBtnEl) gifBtnEl.classList.add('is-on'); }
+    if (kind === 'fmt' && fmtMenuEl) { setPlusMenuOpen(false); fmtMenuEl.hidden = false; }
+    if (kind === 'emoji' && emojiMenuEl) { setPlusMenuOpen(false); emojiMenuEl.hidden = false; if (emojiBtnEl) emojiBtnEl.classList.add('is-on'); }
+    if (kind === 'gif' && gifMenuEl) { setPlusMenuOpen(false); gifMenuEl.hidden = false; if (gifBtnEl) gifBtnEl.classList.add('is-on'); }
+    syncComposerToolsOpen();
   }
   function closePopovers(){
     [fmtMenuEl, emojiMenuEl, gifMenuEl].forEach(function(el){ if (el) el.hidden = true; });
-    [fmtBtnEl, emojiBtnEl, gifBtnEl].forEach(function(b){ if (b) b.classList.remove('is-on'); });
+    [emojiBtnEl, gifBtnEl].forEach(function(b){ if (b) b.classList.remove('is-on'); });
+    setPlusMenuOpen(false);
+    syncComposerToolsOpen();
   }
   function setHistoryOpen(open){
     if (!historyPanelEl) return;
@@ -795,15 +1158,16 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
   }
   function insertAtCursor(txt){
     if (!input) return;
-    var start = input.selectionStart || 0;
-    var end = input.selectionEnd || 0;
-    var val = String(input.value || '');
-    input.value = val.slice(0, start) + txt + val.slice(end);
-    var pos = start + txt.length;
-    input.selectionStart = pos;
-    input.selectionEnd = pos;
     input.focus();
+    ensureCaretInInput();
+    cmd('insertText', String(txt || ''));
+    if (state.fmtMode === 'bold' || state.fmtMode === 'italic' || state.fmtMode === 'code') {
+      applyTypingFormat(state.fmtMode);
+    }
+    syncComposerEmpty();
     saveDraft();
+    autoResizeInput();
+    updateSendState();
   }
   function maybeNotifyUnread(nextUnread){
     nextUnread = Number(nextUnread || 0);
@@ -880,12 +1244,12 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
       threadsEl.innerHTML = threadSkeletonHtml(state.threads.length || 4);
       return;
     }
-    if (state.lastApiError){
+    if (state.lastApiError && state.lastApiErrorKind === 'contacts'){
       threadsEl.innerHTML = '<div class="ere-msg__api-error" role="alert">'+
         '<strong>Could not load contacts.</strong><br />'+esc(state.lastApiError)+
         '<br /><button type="button" id="ereMsgRetryBtn">Try again</button></div>';
       var rb = document.getElementById('ereMsgRetryBtn');
-      if (rb) rb.addEventListener('click', function(){ state.lastApiError = ''; refreshAll(false); }, { once:true });
+      if (rb) rb.addEventListener('click', function(){ state.lastApiError = ''; state.lastApiErrorKind = ''; refreshAll(false); }, { once:true });
       return;
     }
     var list = state.threads.slice();
@@ -1178,13 +1542,24 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
     clearInterval(composerMetaTimer);
     composerMetaTimer = null;
   }
+  function syncOverlayBodyClass(){
+    var msgOpen = !!document.querySelector('.ere-msg.ere-msg--open');
+    var notifOpen = !!document.querySelector('.ere-notif.is-open');
+    document.body.classList.toggle('ereview-overlay-open', msgOpen || notifOpen);
+    if (msgOpen || notifOpen) {
+      document.body.classList.remove('student-shell-rail-open');
+    }
+  }
   function openPanel(){
     ereMsgClosing = false;
     state.lastApiError = '';
+    state.lastApiErrorKind = '';
+    if (sendHintEl) sendHintEl.style.color = '';
     stopMessagingRealtime();
     root.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     root.classList.add('ere-msg--open');
+    syncOverlayBodyClass();
     setHistoryOpen(false);
     startComposerMetaTimer();
     if ('Notification' in window && Notification.permission === 'default') {
@@ -1199,6 +1574,7 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
     stopComposerMetaTimer();
     setHistoryOpen(false);
     root.classList.remove('ere-msg--open');
+    syncOverlayBodyClass();
     root.setAttribute('aria-hidden', 'true');
     var panel = root.querySelector('.ere-msg__panel');
     var finished = false;
@@ -1207,6 +1583,7 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
       finished = true;
       ereMsgClosing = false;
       document.body.style.overflow = '';
+      syncOverlayBodyClass();
     }
     var tid = setTimeout(done, 480);
     function onTe(ev){
@@ -1255,6 +1632,7 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
           var d = null;
           try { d = JSON.parse(text); } catch (e) {
             state.lastApiError = 'Server returned non-JSON (HTTP '+r.status+'). Check that api/messages/bootstrap exists and PHP errors are disabled for APIs.';
+            state.lastApiErrorKind = 'contacts';
             state.loadingThreads = false;
             state.loadingMessages = false;
             headEl.textContent = 'Could not load messages';
@@ -1269,6 +1647,7 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
         if (!d) return;
         if (!d.ok){
           state.lastApiError = d.error || 'Request failed';
+          state.lastApiErrorKind = 'contacts';
           state.loadingThreads = false;
           state.loadingMessages = false;
           headEl.textContent = 'Messages unavailable';
@@ -1278,6 +1657,7 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
           return;
         }
         state.lastApiError = '';
+        state.lastApiErrorKind = '';
         state.role = d.role || state.role;
         state.userId = Number(d.user_id || state.userId || 0);
         state.threadStudentId = Number(d.thread_student_id || state.threadStudentId || 0);
@@ -1297,6 +1677,7 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
         renderMessages();
       }).catch(function(){
         state.lastApiError = 'Network error - could not reach api/messages/bootstrap.';
+        state.lastApiErrorKind = 'contacts';
         state.loadingThreads = false;
         state.loadingMessages = false;
         headEl.textContent = 'Could not load messages';
@@ -1304,48 +1685,75 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
         renderMessages();
       });
   }
+  function showComposerError(msg){
+    state.lastApiError = String(msg || 'Could not send message.');
+    state.lastApiErrorKind = 'send';
+    if (sendHintEl) {
+      sendHintEl.textContent = state.lastApiError;
+      sendHintEl.style.color = '#b91c1c';
+    }
+  }
+  function clearComposerError(){
+    if (state.lastApiErrorKind === 'send') {
+      state.lastApiError = '';
+      state.lastApiErrorKind = '';
+    }
+    if (sendHintEl) sendHintEl.style.color = '';
+  }
   function postSendMessage(){
     if (Date.now() < state.rateLimitedUntil) {
       updateComposerMeta();
       return;
     }
-    var body = String(input.value || '').trim();
+    var body = getComposerMarkdown().trim();
     if (!hasSendablePayload()) { updateSendState(); return; }
     var fd = new FormData();
     fd.append('body', body);
     if (pendingVoiceBlob) {
-      fd.append('attachment', pendingVoiceBlob, 'voice-message.webm');
+      var voiceType = String(pendingVoiceBlob.type || 'audio/webm').split(';')[0] || 'audio/webm';
+      if (voiceType === 'video/webm') voiceType = 'audio/webm';
+      var voiceFile = pendingVoiceBlob;
+      try {
+        voiceFile = new File([pendingVoiceBlob], 'voice-message.webm', { type: voiceType });
+      } catch (eFile) {
+        voiceFile = pendingVoiceBlob;
+      }
+      fd.append('attachment', voiceFile, 'voice-message.webm');
     } else if (attachInputEl && attachInputEl.files && attachInputEl.files[0]) {
       fd.append('attachment', attachInputEl.files[0]);
     }
     if (isStaffRole(state.role)) fd.append('student_id', String(state.selectedContactId || 0));
     else fd.append('admin_id', String(state.selectedContactId || 0));
+    if (sendBtnEl) sendBtnEl.disabled = true;
     fetch(msgApiUrl('api/messages/send'), { method:'POST', credentials:'same-origin', body:fd, headers:{Accept:'application/json'} })
-      .then(function(r){ return r.json(); })
-      .then(function(d){
+      .then(function(r){ return r.json().then(function(d){ return { status:r.status, d:d }; }); })
+      .then(function(pack){
+        var d = pack.d;
         if (!d || !d.ok){
-          state.lastApiError = (d && d.error) ? d.error : 'Could not send message.';
+          showComposerError((d && d.error) ? d.error : 'Could not send message.');
           if (d && d.retry_after_seconds) {
             state.rateLimitedUntil = Date.now() + (Number(d.retry_after_seconds) * 1000);
-            updateComposerMeta();
           }
-          renderThreads();
+          updateComposerMeta();
+          updateSendState();
           return;
         }
-        input.value = '';
+        clearComposerInput();
+        state.fmtMode = 'regular';
+        syncFmtUi();
         if (attachInputEl) attachInputEl.value = '';
         pendingVoiceBlob = null;
         clearAttachmentPreview();
         clearDraft();
+        clearComposerError();
         state.rateLimitedUntil = 0;
-        state.lastApiError = '';
         autoResizeInput();
         updateComposerMeta();
         updateSendState();
         refreshAll(true);
       }).catch(function(){
-        state.lastApiError = 'Could not send - network error.';
-        renderThreads();
+        showComposerError('Could not send — network error.');
+        updateSendState();
       });
   }
   function sendMessage(ev){
@@ -1379,18 +1787,40 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
       ev.preventDefault();
       postSendMessage();
     });
+    input.addEventListener('beforeinput', function(ev){
+      if (!ev || !ev.inputType || ev.inputType.indexOf('insert') !== 0) return;
+      var incoming = String(ev.data || '');
+      if (!incoming) return;
+      if (composerPlainLen() + incoming.length > MSG_MAX_LEN) ev.preventDefault();
+    });
     input.addEventListener('input', function(){
+      if (composerPlainLen() > MSG_MAX_LEN) {
+        // Soft trim by markdown round-trip if paste oversized
+        var md = getComposerMarkdown();
+        if (md.length > MSG_MAX_LEN) setComposerMarkdown(md.slice(0, MSG_MAX_LEN));
+      }
+      if (state.fmtMode === 'bold') {
+        try { if (!document.queryCommandState('bold')) cmd('bold'); } catch (eBold) {}
+      }
+      if (state.fmtMode === 'italic') {
+        try { if (!document.queryCommandState('italic')) cmd('italic'); } catch (eItal) {}
+      }
+      syncComposerEmpty();
       clearTimeout(typingDebounce);
       typingDebounce = setTimeout(notifyTyping, 260);
       clearTimeout(draftDebounce);
       draftDebounce = setTimeout(saveDraft, 180);
       autoResizeInput();
       updateSendState();
+      updateComposerMeta();
     });
     input.addEventListener('blur', function(){ clearTimeout(typingDebounce); });
   }
   if (attachBtnEl && attachInputEl) {
-    attachBtnEl.addEventListener('click', function(){ attachInputEl.click(); });
+    attachBtnEl.addEventListener('click', function(){
+      setPlusMenuOpen(false);
+      attachInputEl.click();
+    });
     attachInputEl.addEventListener('change', function(){
       if (!attachInputEl.files || !attachInputEl.files[0]) { clearAttachmentPreview(); return; }
       var f = attachInputEl.files[0];
@@ -1399,10 +1829,35 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
       updateSendState();
     });
   }
-  if (fmtBtnEl) fmtBtnEl.addEventListener('click', function(){
+  if (plusBtnEl) plusBtnEl.addEventListener('click', function(ev){
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      mediaRecorder.stop();
+      return;
+    }
+    var currentlyOpen = !!(plusMenuEl && !plusMenuEl.hidden);
+    [fmtMenuEl, emojiMenuEl, gifMenuEl].forEach(function(el){ if (el) el.hidden = true; });
+    [emojiBtnEl, gifBtnEl].forEach(function(b){ if (b) b.classList.remove('is-on'); });
+    setPlusMenuOpen(!currentlyOpen);
+  });
+  if (fmtBtnEl) fmtBtnEl.addEventListener('click', function(ev){
+    ev.preventDefault();
+    ev.stopPropagation();
     if (fmtMenuEl && !fmtMenuEl.hidden) { closePopovers(); return; }
     showPopover('fmt');
   });
+  if (fmtMenuEl) {
+    fmtMenuEl.addEventListener('mousedown', function(ev){
+      if (ev.target.closest('[data-fmt]')) ev.preventDefault();
+    });
+    fmtMenuEl.addEventListener('click', function(ev){
+      var btn = ev.target.closest('[data-fmt]');
+      if (!btn) return;
+      ev.preventDefault();
+      setFormatMode(btn.getAttribute('data-fmt'));
+    });
+  }
   if (emojiBtnEl) emojiBtnEl.addEventListener('click', function(){
     if (emojiMenuEl && !emojiMenuEl.hidden) { closePopovers(); return; }
     showPopover('emoji');
@@ -1412,15 +1867,6 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
     showPopover('gif');
   });
   closePopovers();
-  if (fmtMenuEl) fmtMenuEl.addEventListener('click', function(ev){
-    var btn = ev.target.closest('[data-fmt]');
-    if (!btn) return;
-    var t = btn.getAttribute('data-fmt');
-    if (t === 'bold') insertAtCursor('**bold text**');
-    else if (t === 'code') insertAtCursor('`code`');
-    else if (t === 'list') insertAtCursor('- item 1\n- item 2');
-    closePopovers();
-  });
   if (emojiMenuEl) emojiMenuEl.addEventListener('click', function(ev){
     var btn = ev.target.closest('[data-emoji]');
     if (!btn) return;
@@ -1435,6 +1881,7 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
   });
   if (voiceBtnEl) {
     voiceBtnEl.addEventListener('click', async function(){
+      setPlusMenuOpen(false);
       if (mediaRecorder && mediaRecorder.state === 'recording') {
         mediaRecorder.stop();
         return;
@@ -1449,18 +1896,31 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
         mediaRecorder = new MediaRecorder(stream);
         mediaRecorder.ondataavailable = function(e){ if (e.data && e.data.size > 0) mediaChunks.push(e.data); };
         mediaRecorder.onstop = function(){
-          var blob = new Blob(mediaChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          var rawType = String(mediaRecorder.mimeType || 'audio/webm');
+          var cleanType = rawType.split(';')[0] || 'audio/webm';
+          if (cleanType === 'video/webm') cleanType = 'audio/webm';
+          var blob = new Blob(mediaChunks, { type: cleanType });
           pendingVoiceBlob = blob;
-          renderAttachmentPreview(new File([blob], 'voice-message.webm', { type: blob.type || 'audio/webm' }));
+          var previewFile;
+          try {
+            previewFile = new File([blob], 'voice-message.webm', { type: cleanType });
+          } catch (ePf) {
+            previewFile = blob;
+            previewFile.name = 'voice-message.webm';
+          }
+          renderAttachmentPreview(previewFile);
           if (voiceBtnEl) voiceBtnEl.classList.remove('is-recording');
+          setPlusListening(false);
           stream.getTracks().forEach(function(tr){ tr.stop(); });
           updateComposerMeta();
           updateSendState();
         };
         mediaRecorder.start();
         voiceBtnEl.classList.add('is-recording');
-        if (sendHintEl) sendHintEl.textContent = 'Recording... click mic again to stop.';
+        setPlusListening(true);
+        if (sendHintEl) sendHintEl.textContent = 'Recording... click + to stop.';
       } catch (e1) {
+        setPlusListening(false);
         if (sendHintEl) sendHintEl.textContent = 'Microphone permission denied.';
       }
     });
@@ -1469,9 +1929,10 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
     cannedEl.addEventListener('change', function(){
       var v = String(cannedEl.value || '');
       if (!v) return;
-      var cur = String(input.value || '');
-      input.value = cur ? (cur + '\n' + v) : v;
+      var cur = getComposerMarkdown();
+      setComposerMarkdown(cur ? (cur + '\n' + v) : v);
       saveDraft();
+      updateSendState();
       cannedEl.value = '';
     });
   }
@@ -1560,8 +2021,8 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
   });
   document.addEventListener('click', function(ev){
     if (!root.classList.contains('ere-msg--open')) return;
-    var inPop = (fmtMenuEl && fmtMenuEl.contains(ev.target)) || (emojiMenuEl && emojiMenuEl.contains(ev.target)) || (gifMenuEl && gifMenuEl.contains(ev.target));
-    var onBtn = (fmtBtnEl && fmtBtnEl.contains(ev.target)) || (emojiBtnEl && emojiBtnEl.contains(ev.target)) || (gifBtnEl && gifBtnEl.contains(ev.target));
+    var inPop = (fmtMenuEl && fmtMenuEl.contains(ev.target)) || (emojiMenuEl && emojiMenuEl.contains(ev.target)) || (gifMenuEl && gifMenuEl.contains(ev.target)) || (plusMenuEl && plusMenuEl.contains(ev.target));
+    var onBtn = (fmtBtnEl && fmtBtnEl.contains(ev.target)) || (plusBtnEl && plusBtnEl.contains(ev.target)) || (emojiBtnEl && emojiBtnEl.contains(ev.target)) || (gifBtnEl && gifBtnEl.contains(ev.target));
     if (!inPop && !onBtn) closePopovers();
     if (historyPanelEl && !historyPanelEl.hidden) {
       var inHistory = historyPanelEl.contains(ev.target);
@@ -1580,6 +2041,8 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
   });
   // Do NOT bootstrap the full inbox on every page - that API call made admin feel slower.
   // Open panel calls refreshAll(); topbar only needs a light unread badge poll.
+  syncComposerEmpty();
+  syncFmtUi();
   autoResizeInput();
   updateComposerMeta();
   updateSendState();

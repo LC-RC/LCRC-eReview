@@ -1,0 +1,1027 @@
+/**
+ * Student framed shell experiment
+ * Classic / minimal layout inspired by a soft outer frame + glass rail + white body.
+ * Scoped to body.app-shell--student only.
+ */
+
+:root {
+  --student-frame-pad: 16px;
+  --student-frame-radius: 28px;
+  --student-frame-bg: #e7dfd4;
+  --student-frame-bg-deep: #d9cfc2;
+  --student-body-bg: #ffffff;
+  --student-glass-bg: rgba(255, 255, 255, 0.38);
+  --student-glass-border: rgba(255, 255, 255, 0.45);
+  --student-glass-shadow: 0 18px 48px rgba(60, 48, 36, 0.12);
+  --student-rail-width: 76px;
+  --student-rail-expanded: 252px;
+  --student-shell-duration: 0.5s;
+  --student-shell-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --student-ink: #2b2a28;
+  --student-ink-muted: #8a857c;
+  --student-shell-height: calc(100vh - (var(--student-frame-pad) * 2));
+}
+
+/* ---- Outer frame: dotted paper (same as login/about paper) ---- */
+html:has(body.app-shell--student) {
+  background-color: #f3ebe1;
+  background-image: radial-gradient(rgba(176, 172, 162, 0.38) 1.1px, transparent 1.1px);
+  background-size: 18px 18px;
+  background-position: 0 0;
+  height: 100%;
+  overflow: hidden !important;
+}
+
+body.app-shell--student {
+  background-color: #fbfaf7 !important;
+  background-image:
+    radial-gradient(rgba(176, 172, 162, 0.38) 1.1px, transparent 1.1px) !important;
+  background-size: 18px 18px !important;
+  background-position: 0 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: var(--student-frame-pad);
+  box-sizing: border-box;
+  position: relative;
+}
+
+body.app-shell--student::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    transparent 16%,
+    transparent 84%,
+    rgba(245, 242, 235, 0.4) 100%
+  );
+}
+
+html[data-student-theme] body.app-shell--student,
+html[data-student-theme="light"] body.app-shell--student,
+html[data-student-theme="dark"] body.app-shell--student {
+  background-color: #fbfaf7 !important;
+  background-image:
+    radial-gradient(rgba(176, 172, 162, 0.38) 1.1px, transparent 1.1px) !important;
+  background-size: 18px 18px !important;
+  background-position: 0 0 !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+}
+
+/* Kill page-load fade transforms — they fight the shell resize feel */
+body.app-shell--student #main.app-shell-main--student > *:not(.ere-notif):not(.ere-notif-toasts):not(.ere-msg) {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* ---- Left glass rail over dotted paper (flex-glued to #main) ---- */
+body.app-shell--student #app-sidebar.app-shell-sidebar--student {
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  flex: 0 0 var(--student-rail-width) !important;
+  width: var(--student-rail-width) !important;
+  min-width: 0 !important;
+  height: var(--student-shell-height) !important;
+  max-height: var(--student-shell-height) !important;
+  z-index: 80 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  color: var(--student-ink) !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.38) 100%) !important;
+  border: 0 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.55) !important;
+  border-radius: var(--student-frame-radius) 0 0 var(--student-frame-radius) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 12px 32px rgba(60, 48, 36, 0.08) !important;
+  backdrop-filter: blur(10px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+  will-change: width, flex-basis;
+  transition:
+    width var(--student-shell-duration) var(--student-shell-ease),
+    flex-basis var(--student-shell-duration) var(--student-shell-ease) !important;
+}
+
+/* Expand via JS class — #main stays glued to right edge in flex row. */
+body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student,
+body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student {
+  flex: 0 0 var(--student-rail-expanded) !important;
+  width: var(--student-rail-expanded) !important;
+}
+
+html[data-student-theme] body.app-shell--student #app-sidebar.app-shell-sidebar--student,
+html[data-student-theme="light"] body.app-shell--student #app-sidebar.app-shell-sidebar--student,
+html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.38) 100%) !important;
+  color: var(--student-ink) !important;
+  border-color: transparent !important;
+  border-right-color: rgba(255, 255, 255, 0.55) !important;
+  backdrop-filter: blur(10px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+}
+
+/* Main content sits above the paper wash (::before) */
+body.app-shell--student #main.app-shell-main--student {
+  position: relative;
+  z-index: 40;
+}
+
+/* Brand / header — logo anchored at center of 76px rail (19px + 38px + 19px = 76px) */
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-header--brand,
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-header--profile {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(43, 42, 40, 0.08) !important;
+  min-height: 64px;
+  padding: 0.85rem 0 !important;
+  justify-content: flex-start !important;
+}
+
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-link,
+body.app-shell--student:not(.sidebar-expanded) #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-link {
+  color: #2b2a28 !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  padding-left: 19px !important;
+  padding-right: 12px !important;
+  gap: 0 !important;
+  white-space: nowrap;
+  min-width: 0 !important;
+  width: 100%;
+  box-sizing: border-box;
+  transition: gap var(--student-shell-duration) var(--student-shell-ease);
+}
+
+body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-link,
+body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-link {
+  justify-content: flex-start !important;
+  padding-left: 19px !important;
+  gap: 0.65rem !important;
+}
+
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-logo {
+  width: 2.35rem;
+  height: 2.35rem;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  display: block;
+}
+
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-text {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: inherit !important; /* wordmark colors live on .blue / .amber */
+}
+
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-icon {
+  display: none !important;
+}
+
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-close-btn {
+  display: none !important;
+}
+
+/*
+ * Labels stay in flow (never display:none snap) so both expand AND shrink are smooth.
+ */
+body.app-shell--student:not(.student-shell-rail-open):not(.sidebar-expanded) #app-sidebar.app-shell-sidebar--student .app-shell-nav-text,
+body.app-shell--student:not(.student-shell-rail-open):not(.sidebar-expanded) #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-text,
+body.app-shell--student:not(.student-shell-rail-open):not(.sidebar-expanded) #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-profile-name {
+  display: inline-block !important;
+  visibility: visible !important;
+  position: static !important;
+  clip: auto !important;
+  height: auto !important;
+  pointer-events: none !important;
+  max-width: 0 !important;
+  opacity: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transition:
+    max-width var(--student-shell-duration) var(--student-shell-ease),
+    opacity 0.2s ease !important;
+}
+
+body.app-shell--student:not(.student-shell-rail-open):not(.sidebar-expanded) #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-header--brand span {
+  display: inline !important;
+  visibility: visible !important;
+}
+
+body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .app-shell-nav-text,
+body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-text,
+body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-profile-name,
+body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .app-shell-nav-text,
+body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-text,
+body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-profile-name {
+  display: inline-block !important;
+  visibility: visible !important;
+  position: static !important;
+  clip: auto !important;
+  height: auto !important;
+  pointer-events: auto !important;
+  max-width: 170px !important;
+  opacity: 1 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transition:
+    max-width var(--student-shell-duration) var(--student-shell-ease),
+    opacity 0.24s ease 0.06s !important;
+}
+
+body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-header--brand span,
+body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-header--brand span {
+  display: inline !important;
+  visibility: visible !important;
+}
+
+body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active) .app-shell-nav-text,
+body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active) .app-shell-nav-text,
+body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-profile-name,
+body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-profile-name {
+  color: #2b2a28 !important;
+}
+
+/* Login wordmark colors — must beat generic span / brand-text ink rules */
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-text .blue,
+body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-text .blue,
+body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-text .blue,
+body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-header--brand span.blue,
+body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-header--brand span.blue {
+  color: #1F58C3 !important;
+}
+
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-text .amber,
+body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-text .amber,
+body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-text .amber,
+body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-header--brand span.amber,
+body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-header--brand span.amber {
+  color: #F59E0B !important;
+}
+
+/* Section labels smoothly collapse height/opacity instead of snapping */
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-section {
+  display: block !important;
+}
+
+body.app-shell--student:not(.student-shell-rail-open):not(.sidebar-expanded) #app-sidebar.app-shell-sidebar--student .admin-sidebar-section-label {
+  display: block !important;
+  visibility: visible !important;
+  max-height: 0 !important;
+  padding: 0 0.75rem 0 1.25rem !important;
+  margin: 0 !important;
+  opacity: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  transition:
+    max-height var(--student-shell-duration) var(--student-shell-ease),
+    padding var(--student-shell-duration) var(--student-shell-ease),
+    opacity 0.18s ease !important;
+}
+
+body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .admin-sidebar-section-label,
+body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .admin-sidebar-section-label {
+  display: block !important;
+  visibility: visible !important;
+  color: rgba(43, 42, 40, 0.45) !important;
+  letter-spacing: 0.1em;
+  max-height: 2rem !important;
+  padding: 0.5rem 0.75rem 0.25rem 1.25rem !important;
+  width: auto !important;
+  opacity: 1 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  transition:
+    max-height var(--student-shell-duration) var(--student-shell-ease),
+    padding var(--student-shell-duration) var(--student-shell-ease),
+    opacity 0.24s ease 0.06s !important;
+}
+
+/* Nav rows: icon dead-center in 76px rail (nav px-2 8px + 5.5px margin + 11px pad + 26px icon + 11px + 5.5px + 8px = 75px) */
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student,
+body.app-shell--student:not(.sidebar-expanded) #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student {
+  color: #2b2a28 !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  border-radius: 14px !important;
+  margin: 0.15rem 0.35rem !important;
+  padding: 0.55rem 0.6875rem !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+  min-width: 0 !important;
+  width: auto !important;
+  gap: 0 !important;
+  overflow: hidden;
+  transition: gap var(--student-shell-duration) var(--student-shell-ease);
+}
+
+body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student,
+body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student {
+  justify-content: flex-start !important;
+  padding: 0.55rem 0.6875rem !important;
+  gap: 0.65rem !important;
+}
+
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student .app-shell-nav-text {
+  color: #2b2a28 !important;
+  font-weight: 600;
+}
+
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .student-nav-icon {
+  width: 1.65rem !important;
+  height: 1.65rem !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #2b2a28 !important;
+  box-shadow: none !important;
+  flex-shrink: 0;
+}
+
+/* Active = gold pill (selected state) */
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student.student-nav-item--active {
+  background: rgba(245, 158, 11, 0.14) !important;
+  box-shadow: none !important;
+  color: #D97706 !important;
+  font-weight: 700;
+}
+
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student.student-nav-item--active .app-shell-nav-text,
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student.student-nav-item--active .student-nav-icon {
+  background: transparent !important;
+  color: #D97706 !important;
+}
+
+/* Hover = blue text only (no pill) */
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active):hover {
+  background: transparent !important;
+  color: #1F58C3 !important;
+  box-shadow: none !important;
+  transform: none;
+}
+
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active):hover .app-shell-nav-text,
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active):hover .student-nav-icon {
+  background: transparent !important;
+  color: #1F58C3 !important;
+  transform: none;
+}
+
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student::before {
+  display: none !important;
+}
+
+/* Hide program time / sidebar footer on student framed shell */
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-footer,
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-time,
+body.app-shell--student #appShellSidebarTimeBlock {
+  display: none !important;
+}
+
+/* Isolated white body — flex-glued to #app-sidebar so they always stick together */
+body.app-shell--student #main.app-shell-main--student {
+  position: relative;
+  z-index: 40;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0% !important;
+  margin-left: 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  height: var(--student-shell-height) !important;
+  max-height: var(--student-shell-height) !important;
+  min-height: 0 !important;
+  background: var(--student-body-bg) !important;
+  color: var(--student-ink) !important;
+  border-radius: 0 var(--student-frame-radius) var(--student-frame-radius) 0 !important;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.65) inset,
+    var(--student-glass-shadow);
+  padding: 0 !important;
+  overflow: hidden !important; /* keeps right corners rounded over the scrollbar */
+  transition: none !important;
+  isolation: auto !important;
+}
+
+/* Remove SaaS ambient glow that shows through the flat navbar */
+body.app-shell--student #main.app-shell-main--student::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  opacity: 0 !important;
+}
+
+body.app-shell--student #main.app-shell-main--student > .app-shell-main-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.35rem 1.35rem 1.5rem;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 110, 98, 0.45) transparent;
+}
+
+body.app-shell--student #main.app-shell-main--student > .app-shell-main-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+body.app-shell--student #main.app-shell-main--student > .app-shell-main-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 14px;
+}
+
+body.app-shell--student #main.app-shell-main--student > .app-shell-main-scroll::-webkit-scrollbar-thumb {
+  background: rgba(120, 110, 98, 0.38);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+body.app-shell--student #main.app-shell-main--student > .app-shell-main-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 110, 98, 0.55);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+body.app-shell--student.student-shell-rail-open #main.app-shell-main--student,
+body.app-shell--student.sidebar-expanded #main.app-shell-main--student {
+  margin-left: 0 !important;
+}
+
+/* Sticky topbar stays inside the scrolling pane — solid white, no glow bleed */
+body.app-shell--student #main.app-shell-main--student .app-shell-main-scroll > .student-topbar-modern {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 30 !important;
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+body.app-shell--student #sidebar-backdrop {
+  display: none !important;
+}
+
+/*
+ * Messages / Notifications live inside #main (z-index 40) while the rail is 80,
+ * so the drawer overlay used to stop at the white body. Drop the rail under the
+ * drawer stacking context and dim it so focus stays on the open window.
+ */
+body.app-shell--student.ereview-overlay-open #app-sidebar.app-shell-sidebar--student {
+  z-index: 20 !important;
+  pointer-events: none !important;
+  filter: blur(4px) saturate(0.8);
+  opacity: 0.42;
+  transition:
+    width var(--student-shell-duration) var(--student-shell-ease),
+    opacity 0.28s ease,
+    filter 0.28s ease;
+}
+
+body.app-shell--student.ereview-overlay-open #main.app-shell-main--student {
+  z-index: 100 !important;
+}
+
+body.app-shell--student.ereview-overlay-open .ere-notif,
+body.app-shell--student.ereview-overlay-open .ere-msg {
+  z-index: 110 !important;
+}
+
+/* ---- Flat topbar on white body (no chrome container) ---- */
+body.app-shell--student .student-topbar-modern {
+  --topbar-bg: transparent;
+  --topbar-border: transparent;
+  --topbar-shadow: none;
+  --brand: #F59E0B;
+  --brand-light: rgba(245, 158, 11, 0.12);
+  --brand-focus: rgba(245, 158, 11, 0.28);
+  --text: var(--student-ink);
+  --text-muted: var(--student-ink-muted);
+  --surface: #f3f1ed;
+  --surface-hover: #ebe7e1;
+  --search-placeholder: #9a958c;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  margin-bottom: 0.75rem !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+body.app-shell--student .student-topbar-inner,
+body.app-shell--student .student-topbar-modern .student-topbar-inner,
+html[data-student-theme] body.app-shell--student .student-topbar-modern .student-topbar-inner,
+html[data-student-theme="light"] body.app-shell--student .student-topbar-modern .student-topbar-inner {
+  min-height: 68px;
+  padding: 0.35rem 0.15rem !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.app-shell--student .student-topbar-menu-btn,
+body.app-shell--student .app-shell-menu-btn#app-sidebar-toggle-btn {
+  display: none !important;
+}
+
+body.app-shell--student .student-topbar-left {
+  max-width: min(420px, 46%);
+}
+
+body.app-shell--student .student-topbar-mobile-brand {
+  color: var(--student-ink);
+}
+
+body.app-shell--student .student-topbar-mobile-brand__text {
+  color: var(--student-ink);
+}
+
+body.app-shell--student .student-topbar-mobile-brand__icon {
+  background: #f3f1ed;
+  color: #1665a0;
+}
+
+/* Search — compact white field, rounder edges, thin border */
+body.app-shell--student .student-topbar-search-wrap {
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  border: 1px solid #d1d5db !important;
+  box-shadow: none !important;
+  min-height: 36px !important;
+  height: 36px !important;
+}
+
+body.app-shell--student .student-topbar-search-wrap:hover {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: none !important;
+}
+
+body.app-shell--student .student-topbar-search-wrap.is-focused {
+  background: #ffffff !important;
+  border-color: #F59E0B !important;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15) !important;
+}
+
+body.app-shell--student .student-topbar-search-icon {
+  color: #9ca3af !important;
+  left: 12px !important;
+  font-size: 0.9rem !important;
+}
+
+body.app-shell--student .student-topbar-search {
+  color: var(--student-ink) !important;
+  background: transparent !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0.35rem 0.9rem 0.35rem 2.15rem !important;
+  font-size: 0.8125rem !important;
+  border-radius: 999px !important;
+  line-height: 1.2 !important;
+}
+
+body.app-shell--student .student-topbar-search::placeholder {
+  color: #9ca3af !important;
+}
+
+/* Icon actions — no chip/background */
+body.app-shell--student .student-topbar-action,
+body.app-shell--student .student-theme-toggle {
+  color: var(--student-ink-muted) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+body.app-shell--student .student-topbar-action:hover,
+body.app-shell--student .student-theme-toggle:hover {
+  color: var(--student-ink) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+body.app-shell--student .student-topbar-action--notif.has-unread,
+body.app-shell--student .student-topbar-action--notif.has-unread:hover {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+/* Notif count: red only — no blue ring/backdrop */
+body.app-shell--student .student-topbar-badge,
+body.app-shell--student .student-topbar-action--notif .ere-notif__badge,
+body.app-shell--student .student-topbar-action--notif .student-topbar-badge {
+  box-shadow: none !important;
+  border: 0 !important;
+  outline: none !important;
+  background: #ef4444 !important;
+}
+
+body.app-shell--student .student-topbar-right {
+  gap: 4px !important;
+}
+
+body.app-shell--student .student-topbar-profile-wrap {
+  margin-left: 2px !important;
+  padding-left: 0 !important;
+  border-left: 0 !important;
+}
+
+/* Profile trigger — avatar + name + role (image style) */
+body.app-shell--student .student-topbar-profile-btn {
+  gap: 0.55rem !important;
+  padding: 0.2rem 0.35rem 0.2rem 0.2rem !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+body.app-shell--student .student-topbar-profile-btn:hover {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+body.app-shell--student .student-topbar-avatar {
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+body.app-shell--student .student-topbar-identity {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  line-height: 1.15;
+  text-align: left;
+}
+
+body.app-shell--student .student-topbar-name {
+  display: block !important;
+  font-size: 0.8125rem !important;
+  font-weight: 700 !important;
+  color: #1f2937 !important;
+  max-width: min(180px, 22vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.app-shell--student .student-topbar-role {
+  display: block !important;
+  font-size: 0.6875rem !important;
+  font-weight: 500 !important;
+  color: #9ca3af !important;
+  line-height: 1.2;
+  max-width: min(180px, 22vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.app-shell--student .student-topbar-chevron {
+  color: #9ca3af !important;
+  font-size: 0.7rem;
+  margin-left: 0.1rem;
+}
+
+/* Compact white profile dropdown menu */
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu {
+  width: 224px !important;
+  min-width: 216px !important;
+  max-width: calc(100vw - 1.5rem) !important;
+  padding: 0.45rem !important;
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 0.85rem !important;
+  box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+}
+
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__hero {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.6rem !important;
+  padding: 0.45rem 0.5rem 0.6rem !important;
+  margin: 0 0 0.3rem !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  border-radius: 0 !important;
+}
+
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__hero-avatar.student-topbar-avatar {
+  width: 2.15rem !important;
+  height: 2.15rem !important;
+  min-width: 2.15rem !important;
+  min-height: 2.15rem !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__title {
+  margin: 0 !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  line-height: 1.2 !important;
+}
+
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__subtitle {
+  margin: 0.1rem 0 0 !important;
+  font-size: 0.7rem !important;
+  font-weight: 500 !important;
+  color: #64748b !important;
+  line-height: 1.2 !important;
+}
+
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__section {
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.15rem !important;
+}
+
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__link {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.55rem !important;
+  padding: 0.42rem 0.5rem !important;
+  border-radius: 0.55rem !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  color: #334155 !important;
+  transition: background-color 0.14s ease, color 0.14s ease !important;
+}
+
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__link--nav:hover {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #1F58C3 !important;
+  transform: none !important;
+}
+
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__link--nav:hover .ereview-profile-menu__link-icon,
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__link--nav:hover .ereview-profile-menu__chev {
+  color: #1F58C3 !important;
+}
+
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__link-icon {
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #64748b !important;
+  font-size: 0.9rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__chev {
+  margin-left: auto !important;
+  font-size: 0.68rem !important;
+  color: #cbd5e1 !important;
+}
+
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__divider {
+  margin: 0.35rem 0.2rem !important;
+  height: 1px !important;
+  background: #f1f5f9 !important;
+}
+
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__link--danger {
+  color: #dc2626 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__link--danger .ereview-profile-menu__link-icon {
+  background: transparent !important;
+  color: #dc2626 !important;
+}
+
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__link--danger:hover {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #b91c1c !important;
+}
+
+body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__link--danger:hover .ereview-profile-menu__link-icon {
+  color: #b91c1c !important;
+}
+
+@media (max-width: 639px) {
+  body.app-shell--student .student-topbar-identity {
+    display: none !important;
+  }
+}
+
+body.app-shell--student .student-topbar-access {
+  background: #f3f1ed;
+  border-color: transparent;
+  color: var(--student-ink);
+  backdrop-filter: none;
+  border-radius: 999px;
+}
+
+body.app-shell--student .student-topbar-program-time {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: 0.01em;
+}
+
+@media (max-width: 767px) {
+  body.app-shell--student .student-topbar-program-time {
+    display: none;
+  }
+}
+
+body.app-shell--student .student-topbar-access:hover {
+  background: #ebe7e1;
+}
+
+body.app-shell--student .student-topbar-access:focus-visible {
+  box-shadow: 0 0 0 2px rgba(22, 101, 160, 0.28);
+}
+
+/* Page canvas stays clean white */
+body.app-shell--student .student-dashboard-page {
+  background: transparent !important;
+}
+
+/* ---- Mobile / tablet: keep glass rail accessible without topbar hamburger ---- */
+@media (max-width: 1024px) {
+  :root {
+    --student-frame-pad: 8px;
+    --student-rail-width: 68px;
+    --student-rail-expanded: min(78vw, 260px);
+    --student-frame-radius: 22px;
+  }
+
+  body.app-shell--student #app-sidebar.app-shell-sidebar--student,
+  body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student {
+    transform: none !important;
+    flex: 0 0 var(--student-rail-width) !important;
+    width: var(--student-rail-width) !important;
+    max-width: none !important;
+    height: var(--student-shell-height) !important;
+    max-height: var(--student-shell-height) !important;
+    border-radius: var(--student-frame-radius) 0 0 var(--student-frame-radius) !important;
+    z-index: 80 !important;
+    background: rgba(255, 255, 255, 0.55) !important;
+    color: var(--student-ink) !important;
+  }
+
+  body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student,
+  body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student {
+    flex: 0 0 var(--student-rail-expanded) !important;
+    width: var(--student-rail-expanded) !important;
+  }
+
+  body.app-shell--student #main.app-shell-main--student {
+    margin-left: 0 !important;
+    height: var(--student-shell-height) !important;
+    max-height: var(--student-shell-height) !important;
+    padding: 0 !important;
+    border-radius: 0 var(--student-frame-radius) var(--student-frame-radius) 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.app-shell--student #main.app-shell-main--student > .app-shell-main-scroll {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+
+  body.app-shell--student.student-shell-rail-open #main.app-shell-main--student,
+  body.app-shell--student.sidebar-expanded #main.app-shell-main--student {
+    margin-left: 0 !important;
+  }
+
+  body.app-shell--student .student-topbar-mobile-brand {
+    display: inline-flex !important;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --student-frame-pad: 6px;
+    --student-frame-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.app-shell--student #app-sidebar.app-shell-sidebar--student,
+  body.app-shell--student #app-sidebar.app-shell-sidebar--student .student-nav-icon,
+  body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-text {
+    transition: none !important;
+  }
+}
+
+/*
+ * Final nav interaction override (must beat student-saas / tokens).
+ * Active = gold pill · Hover = blue text only (no background).
+ */
+html[data-student-theme] body.app-shell--student,
+html[data-student-theme="light"] body.app-shell--student,
+html[data-student-theme="dark"] body.app-shell--student {
+  --student-sidebar-active-bg: rgba(245, 158, 11, 0.14);
+  --student-sidebar-active-text: #D97706;
+  --student-sidebar-hover-bg: transparent;
+}
+
+html[data-student-theme] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student.student-nav-item--active,
+html[data-student-theme="light"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student.student-nav-item--active,
+html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student.student-nav-item--active,
+html[data-student-theme] body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student.student-nav-item--active,
+html[data-student-theme] body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student.student-nav-item--active {
+  background: rgba(245, 158, 11, 0.14) !important;
+  background-color: rgba(245, 158, 11, 0.14) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #D97706 !important;
+  font-weight: 700 !important;
+  transform: none !important;
+}
+
+html[data-student-theme] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student.student-nav-item--active .app-shell-nav-text,
+html[data-student-theme] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student.student-nav-item--active .student-nav-icon,
+html[data-student-theme] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student.student-nav-item--active i,
+html[data-student-theme="light"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student.student-nav-item--active .app-shell-nav-text,
+html[data-student-theme="light"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student.student-nav-item--active .student-nav-icon,
+html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student.student-nav-item--active .app-shell-nav-text,
+html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student.student-nav-item--active .student-nav-icon {
+  color: #D97706 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+html[data-student-theme] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active):hover,
+html[data-student-theme="light"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active):hover,
+html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active):hover {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #1F58C3 !important;
+  transform: none !important;
+}
+
+html[data-student-theme] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active):hover .app-shell-nav-text,
+html[data-student-theme] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active):hover .student-nav-icon,
+html[data-student-theme] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active):hover i {
+  color: #1F58C3 !important;
+  background: transparent !important;
+  transform: none !important;
+}

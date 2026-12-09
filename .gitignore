@@ -11,6 +11,9 @@ config/*_config.php
 # OpenAI key for support chat (optional local override)
 includes/chat_openai.local.php
 
+# Localhost-only LMS sign-in helper (do not ship)
+local_login.php
+
 # IDE and OS
 .idea/
 .vscode/

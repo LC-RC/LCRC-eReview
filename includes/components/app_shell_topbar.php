@@ -20,23 +20,12 @@ $ereviewPrefsHref = 'account_preferences';
 $ereviewProfilePageHref = $ereviewProfilePageHref ?? ($t === 'student' ? 'student_profile' : 'staff_profile');
 $ereviewProfileMenuTone = ($t === 'admin') ? 'dark' : 'light';
 $ereviewStaffSubtitle = ($t === 'professor') ? 'Professor workspace' : 'System administrator';
-if (
-    $t === 'admin'
-    && (($_SESSION['role'] ?? '') === 'professor_admin')
-    && isset($conn) && $conn instanceof mysqli
-) {
-    if (!function_exists('professor_admin_load_state')) {
-        $ereviewProfessorAdminPermissions = dirname(__DIR__, 2) . '/examination/includes/professor_admin_permissions.php';
-        if (is_file($ereviewProfessorAdminPermissions)) {
-            require_once $ereviewProfessorAdminPermissions;
-        }
-    }
-    if (function_exists('professor_admin_load_state')) {
-        $ereviewProfessorAdminState = professor_admin_load_state($conn, (int) ($_SESSION['user_id'] ?? 0));
-        if (($ereviewProfessorAdminState['mode'] ?? '') === 'delegated') {
-            $ereviewStaffSubtitle = 'Teacher';
-        }
-    }
+if ($t === 'student') {
+  $ereviewTopbarRoleLabel = 'Student';
+} elseif ($t === 'professor') {
+  $ereviewTopbarRoleLabel = 'Professor';
+} else {
+  $ereviewTopbarRoleLabel = 'Administrator';
 }
 
 /** Student / reviewee: access window (users.access_start / access_end) - countdown, progress, popover */
@@ -272,16 +261,6 @@ include __DIR__ . '/messaging_component.php';
   }" @keydown.escape.window="closeAll()" @ereview-close-profile.window="closeAll()">
   <div class="student-topbar-inner">
     <div class="student-topbar-left">
-      <button type="button" id="app-sidebar-toggle-btn" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="app-sidebar" class="student-topbar-menu-btn app-shell-menu-btn" @click="toggleSidebar()">
-        <span class="burger-icon" aria-hidden="true">
-          <span class="burger-line burger-line--1"></span>
-          <span class="burger-line burger-line--2"></span>
-          <span class="burger-line burger-line--3"></span>
-        </span>
-        <span class="app-shell-arrow-icon" aria-hidden="true">
-          <i class="bi bi-arrow-right"></i>
-        </span>
-      </button>
       <a href="student_dashboard" class="student-topbar-mobile-brand" aria-label="Go to dashboard">
         <span class="student-topbar-mobile-brand__icon" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
         <span class="student-topbar-mobile-brand__text">LCRC eReview</span>
@@ -293,94 +272,21 @@ include __DIR__ . '/messaging_component.php';
         </div>
         <div id="studentTopbarSearchPanel" class="student-topbar-search-panel" hidden role="listbox" aria-label="Matching subjects"></div>
       </div>
+      <?php
+        $__topbarTz = @timezone_open('Asia/Manila') ?: new DateTimeZone('UTC');
+        $__topbarNow = new DateTimeImmutable('now', $__topbarTz);
+        $__topbarDateTimeLabel = $__topbarNow->format('M j, Y · g:i A');
+      ?>
+      <time
+        id="studentTopbarProgramTime"
+        class="student-topbar-program-time"
+        datetime="<?php echo h($__topbarNow->format('c')); ?>"
+        title="Program time (Philippines · PHT)"
+        aria-label="Program time"
+      ><?php echo h($__topbarDateTimeLabel); ?></time>
     </div>
 
     <div class="student-topbar-right">
-      <?php if ($studentAccessEndMs !== null && empty($appShellHideStudentAccessTopbar)): ?>
-      <div class="student-topbar-access-wrap relative shrink-0">
-        <button type="button"
-          class="student-topbar-access<?php
-            echo $studentAccessState === 'expired' ? ' student-topbar-access--expired' : '';
-            echo $studentAccessState === 'urgent' ? ' student-topbar-access--urgent' : '';
-            echo $studentAccessState === 'soon' ? ' student-topbar-access--soon' : '';
-          ?>"
-          id="studentTopbarAccess"
-          data-access-end-ms="<?php echo (int)$studentAccessEndMs; ?>"
-          data-access-live-hint="<?php echo htmlspecialchars($studentAccessSecondaryLine, ENT_QUOTES, 'UTF-8'); ?>"
-          data-expired="<?php echo $studentAccessExpired ? '1' : '0'; ?>"
-          title="<?php echo htmlspecialchars($studentAccessSecondaryLine, ENT_QUOTES, 'UTF-8'); ?>"
-          @click.stop="accessPop = !accessPop; userMenuOpen = false"
-          :aria-expanded="accessPop ? 'true' : 'false'"
-          aria-controls="studentAccessDetailPanel"
-          aria-describedby="studentAccessAriaLive"
-        >
-          <span class="student-topbar-access-icon" aria-hidden="true">
-            <span class="student-topbar-access-hourglass">
-              <i class="bi bi-hourglass-split"></i>
-            </span>
-          </span>
-          <span class="student-topbar-access-line">
-            <span class="student-topbar-access-intro">Enrollment active through</span>
-            <span class="student-topbar-access-sep" aria-hidden="true">&nbsp;|&nbsp;</span>
-            <span class="student-topbar-access-count" id="studentAccessRelativeLine"><?php echo htmlspecialchars($studentAccessRelativeInitial, ENT_QUOTES, 'UTF-8'); ?></span>
-          </span>
-          <span class="student-topbar-access-chevron" :class="{ 'is-open': accessPop }" aria-hidden="true"><i class="bi bi-chevron-down"></i></span>
-        </button>
-        <span id="studentAccessAriaLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
-        <div
-          id="studentAccessDetailPanel"
-          class="student-topbar-access-popover"
-          x-show="accessPop"
-          x-cloak
-          x-transition:enter="transition ease-out duration-200"
-          x-transition:enter-start="opacity-0 translate-y-1"
-          x-transition:enter-end="opacity-100 translate-y-0"
-          x-transition:leave="transition ease-in duration-150"
-          x-transition:leave-start="opacity-100 translate-y-0"
-          x-transition:leave-end="opacity-0 translate-y-1"
-          @click.outside="accessPop = false"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="studentAccessPopoverTitle"
-        >
-          <div class="student-topbar-access-popover__inner">
-            <h3 class="student-topbar-access-popover__title" id="studentAccessPopoverTitle">Enrollment details</h3>
-            <dl class="student-topbar-access-popover__dl">
-              <?php if ($studentAccessStartLabel !== ''): ?>
-              <div class="student-topbar-access-popover__row">
-                <dt>Access began</dt>
-                <dd><?php echo htmlspecialchars($studentAccessStartLabel, ENT_QUOTES, 'UTF-8'); ?> · PHT</dd>
-              </div>
-              <?php else: ?>
-              <div class="student-topbar-access-popover__row">
-                <dt>Access began</dt>
-                <dd class="student-topbar-access-popover__muted">Not set on your account</dd>
-              </div>
-              <?php endif; ?>
-              <div class="student-topbar-access-popover__row">
-                <dt>Access ends</dt>
-                <dd><?php echo htmlspecialchars($studentAccessEndLabel, ENT_QUOTES, 'UTF-8'); ?> · PHT (UTC+08:00)</dd>
-              </div>
-              <div class="student-topbar-access-popover__row student-topbar-access-popover__row--block">
-                <dt>Timezone</dt>
-                <dd>Philippines (PHT, UTC+08:00). Countdown uses your current device time compared to the end date stored for your account.</dd>
-              </div>
-              <div class="student-topbar-access-popover__row student-topbar-access-popover__row--block">
-                <dt>When access ends</dt>
-                <dd>You won't be able to open subjects, lessons, quizzes, or preboards until your enrollment is renewed. Contact your administrator if you need an extension.</dd>
-              </div>
-            </dl>
-            <div class="student-topbar-access-popover__actions">
-              <a href="student_access_ics" class="student-topbar-access-popover__link student-topbar-access-popover__link--ics" download="lcrc-ereview-access-end.ics" @click.stop>
-                <i class="bi bi-calendar-plus" aria-hidden="true"></i>
-                Add to calendar (.ics)
-              </a>
-              <a href="<?php echo h($ereviewHelpHref); ?>" class="student-topbar-access-popover__link" @click="accessPop = false">Help Center</a>
-            </div>
-          </div>
-        </div>
-      </div>
-      <?php endif; ?>
       <nav class="student-topbar-actions" aria-label="Quick actions">
         <button type="button" id="studentTopbarMoreBtn" aria-label="More actions" class="student-topbar-action student-topbar-action--more" title="More actions" aria-expanded="false" aria-controls="studentTopbarMobileActions">
           <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
@@ -399,7 +305,7 @@ include __DIR__ . '/messaging_component.php';
         </button>
       </nav>
       <div class="student-topbar-profile-wrap">
-        <button type="button" x-ref="mainProfileBtn" @click="userMenuOpen = !userMenuOpen; accessPop = false; mobileMenuOpen = false" aria-haspopup="true" :aria-expanded="userMenuOpen" class="student-topbar-profile-btn">
+        <button type="button" x-ref="mainProfileBtn" @click="userMenuOpen = !userMenuOpen; accessPop = false; mobileMenuOpen = false" aria-haspopup="true" :aria-expanded="userMenuOpen" class="student-topbar-profile-btn" aria-label="<?php echo h(($displayNameFull ?: 'Account') . ' · ' . $ereviewTopbarRoleLabel); ?>" title="<?php echo h($displayNameFull); ?>">
           <span class="student-topbar-avatar overflow-hidden" aria-hidden="true">
             <?php if (!empty($appShellTopbarAvatarImage)): ?>
               <img src="<?php echo h($appShellTopbarAvatarImage); ?>" alt="" class="w-full h-full object-cover" loading="lazy">
@@ -411,40 +317,34 @@ include __DIR__ . '/messaging_component.php';
               ?>
             <?php endif; ?>
           </span>
-          <span class="student-topbar-name" title="<?php echo h($displayNameFull); ?>"><?php echo h($displayNameTopbar); ?></span>
+          <span class="student-topbar-identity">
+            <span class="student-topbar-name" title="<?php echo h($displayNameFull); ?>"><?php echo h($displayNameFull !== '' ? $displayNameFull : $displayNameTopbar); ?></span>
+            <span class="student-topbar-role"><?php echo h($ereviewTopbarRoleLabel); ?></span>
+          </span>
           <i class="bi bi-chevron-down student-topbar-chevron" aria-hidden="true" :class="{ 'is-open': userMenuOpen }"></i>
         </button>
         <div x-show="userMenuOpen" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95 translate-y-0" x-transition:enter-end="opacity-100 scale-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" @click.outside="userMenuOpen = false" class="student-topbar-dropdown ereview-profile-menu ereview-profile-menu--student-theme ereview-profile-menu--light" role="menu">
           <div class="ereview-profile-menu__hero ereview-profile-menu__hero--light">
-            <div class="ereview-profile-menu__avatar-ring ereview-profile-menu__avatar-ring--student" aria-hidden="true">
-              <span class="student-topbar-avatar ereview-profile-menu__hero-avatar overflow-hidden">
-                <?php if (!empty($appShellTopbarAvatarImage)): ?>
-                  <img src="<?php echo h($appShellTopbarAvatarImage); ?>" alt="" class="w-full h-full object-cover" loading="lazy">
-                <?php else: ?>
-                  <?php
-                    $__dn = trim($displayNameFull ?: 'U');
-                    $__initial = function_exists('mb_substr') ? strtoupper(mb_substr($__dn, 0, 1)) : strtoupper(substr($__dn, 0, 1));
-                    echo h($appShellTopbarAvatarInitial ?? $__initial);
-                  ?>
-                <?php endif; ?>
-              </span>
-            </div>
+            <span class="student-topbar-avatar ereview-profile-menu__hero-avatar overflow-hidden" aria-hidden="true">
+              <?php if (!empty($appShellTopbarAvatarImage)): ?>
+                <img src="<?php echo h($appShellTopbarAvatarImage); ?>" alt="" class="w-full h-full object-cover" loading="lazy">
+              <?php else: ?>
+                <?php
+                  $__dn = trim($displayNameFull ?: 'U');
+                  $__initial = function_exists('mb_substr') ? strtoupper(mb_substr($__dn, 0, 1)) : strtoupper(substr($__dn, 0, 1));
+                  echo h($appShellTopbarAvatarInitial ?? $__initial);
+                ?>
+              <?php endif; ?>
+            </span>
             <div class="ereview-profile-menu__hero-text">
-              <p class="ereview-profile-menu__eyebrow">Signed in as</p>
-              <p class="ereview-profile-menu__title"><?php echo h($displayNameFull); ?></p>
-              <p class="ereview-profile-menu__subtitle">Student account · LCRC eReview</p>
+              <p class="ereview-profile-menu__title"><?php echo h($displayNameFull !== '' ? $displayNameFull : $displayNameTopbar); ?></p>
+              <p class="ereview-profile-menu__subtitle"><?php echo h($ereviewTopbarRoleLabel); ?></p>
             </div>
           </div>
           <div class="ereview-profile-menu__section" role="group" aria-label="Account menu">
-            <span class="ereview-profile-menu__section-label">Shortcuts</span>
-            <button type="button" class="ereview-profile-menu__link ereview-profile-menu__link--nav" role="menuitem" data-student-theme-toggle @click="userMenuOpen = false" style="width:100%;background:none;border:none;cursor:pointer;text-align:left;">
-              <span class="ereview-profile-menu__link-icon"><i class="bi bi-circle-half" aria-hidden="true"></i></span>
-              <span class="ereview-profile-menu__link-text">Toggle light / dark</span>
-              <i class="bi bi-chevron-right ereview-profile-menu__chev" aria-hidden="true"></i>
-            </button>
             <a href="<?php echo h($ereviewProfilePageHref); ?>" class="ereview-profile-menu__link ereview-profile-menu__link--nav" role="menuitem" @click="userMenuOpen = false">
               <span class="ereview-profile-menu__link-icon"><i class="bi bi-person-circle" aria-hidden="true"></i></span>
-              <span class="ereview-profile-menu__link-text">My Profile</span>
+              <span class="ereview-profile-menu__link-text">Profile</span>
               <i class="bi bi-chevron-right ereview-profile-menu__chev" aria-hidden="true"></i>
             </a>
             <a href="<?php echo h($ereviewHelpHref); ?>" class="ereview-profile-menu__link ereview-profile-menu__link--nav" role="menuitem" @click="userMenuOpen = false">
@@ -453,8 +353,8 @@ include __DIR__ . '/messaging_component.php';
               <i class="bi bi-chevron-right ereview-profile-menu__chev" aria-hidden="true"></i>
             </a>
             <a href="<?php echo h($ereviewPrefsHref); ?>" class="ereview-profile-menu__link ereview-profile-menu__link--nav" role="menuitem" @click="userMenuOpen = false">
-              <span class="ereview-profile-menu__link-icon"><i class="bi bi-sliders" aria-hidden="true"></i></span>
-              <span class="ereview-profile-menu__link-text">Preferences</span>
+              <span class="ereview-profile-menu__link-icon"><i class="bi bi-gear" aria-hidden="true"></i></span>
+              <span class="ereview-profile-menu__link-text">Settings</span>
               <i class="bi bi-chevron-right ereview-profile-menu__chev" aria-hidden="true"></i>
             </a>
           </div>
@@ -783,10 +683,30 @@ include __DIR__ . '/messaging_component.php';
     });
   }
 
+  function initTopbarProgramTime() {
+    var el = document.getElementById('studentTopbarProgramTime');
+    if (!el || el.dataset.ptBound === '1') return;
+    el.dataset.ptBound = '1';
+    var tz = 'Asia/Manila';
+    var fmtDate = new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric', year: 'numeric' });
+    var fmtTime = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true });
+    function tick() {
+      var now = new Date();
+      el.textContent = fmtDate.format(now) + ' · ' + fmtTime.format(now);
+      el.setAttribute('datetime', now.toISOString());
+    }
+    tick();
+    setInterval(tick, 15000);
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initTopbarMobileActions);
+    document.addEventListener('DOMContentLoaded', function () {
+      initTopbarMobileActions();
+      initTopbarProgramTime();
+    });
   } else {
     initTopbarMobileActions();
+    initTopbarProgramTime();
   }
 })();
 </script>

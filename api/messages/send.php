@@ -108,21 +108,8 @@ if (!ereview_msg_is_admin_role($role) && $recipientId <= 0) {
     ereview_msg_json(['ok' => false, 'error' => 'No administrator account is available to receive messages.'], 422);
 }
 
-$stmt = mysqli_prepare($conn, "INSERT INTO admin_reviewee_messages
-  (thread_student_id, sender_id, sender_role, recipient_id, recipient_role, body)
-  VALUES (?, ?, ?, ?, ?, ?)");
-if (!$stmt) {
-    ereview_msg_json(['ok' => false, 'error' => 'Could not send message.'], 500);
-}
-mysqli_stmt_bind_param($stmt, 'iisiss', $studentId, $userId, $role, $recipientId, $recipientRole, $body);
-$ok = mysqli_stmt_execute($stmt);
-$newId = (int)mysqli_insert_id($conn);
-mysqli_stmt_close($stmt);
-if (!$ok) {
-    ereview_msg_json(['ok' => false, 'error' => 'Could not send message.'], 500);
-}
-
-$attachment = null;
+// Validate attachment before inserting the message row (avoids orphan "[attachment]" messages).
+$uploadMeta = null;
 if ($hasUpload) {
     if (!ereview_msg_attachments_table_ready($conn)) {
         ereview_msg_json(['ok' => false, 'error' => 'Attachment migration not installed (023).'], 503);
@@ -138,6 +125,9 @@ if ($hasUpload) {
     }
     $tmp = (string)($f['tmp_name'] ?? '');
     $orig = trim((string)($f['name'] ?? 'attachment'));
+    if ($orig === '') {
+        $orig = 'attachment.webm';
+    }
     $mime = '';
     if (function_exists('finfo_open')) {
         $fi = @finfo_open(FILEINFO_MIME_TYPE);
@@ -146,30 +136,50 @@ if ($hasUpload) {
             @finfo_close($fi);
         }
     }
-    $allowed = [
-        'image/jpeg', 'image/png', 'image/webp',
-        'application/pdf',
-        'application/msword',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'application/vnd.ms-excel',
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'application/vnd.ms-powerpoint',
-        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-        'text/plain',
-        'audio/webm', 'audio/ogg', 'audio/mpeg', 'audio/wav', 'audio/x-wav'
-    ];
-    if (!in_array($mime, $allowed, true)) {
-        ereview_msg_json(['ok' => false, 'error' => 'Only images, PDF/docs, plain text, and audio files are allowed.'], 422);
+    if ($mime === '' && !empty($f['type'])) {
+        $mime = (string)$f['type'];
     }
-    $token = hash('sha256', $newId . '|' . $userId . '|' . microtime(true) . '|' . random_int(1000, 999999));
-    $ext = pathinfo($orig, PATHINFO_EXTENSION);
-    $stored = $token . ($ext !== '' ? ('.' . preg_replace('/[^a-zA-Z0-9]/', '', $ext)) : '');
+    $check = ereview_msg_validate_attachment_upload($mime, $orig);
+    if (empty($check['ok'])) {
+        ereview_msg_json([
+            'ok' => false,
+            'error' => (string)($check['error'] ?? 'Only images, PDF/docs, plain text, and audio files are allowed.'),
+        ], 422);
+    }
     $storageDir = ereview_msg_attachment_storage_dir();
     if ($storageDir === '') {
         ereview_msg_json(['ok' => false, 'error' => 'Upload storage is not writable. Please contact support.'], 500);
     }
-    $dest = $storageDir . '/' . $stored;
-    if (!@move_uploaded_file($tmp, $dest)) {
+    $uploadMeta = [
+        'tmp' => $tmp,
+        'orig' => $orig,
+        'mime' => (string)($check['mime'] ?? $mime),
+        'size' => $size,
+        'storage_dir' => $storageDir,
+    ];
+}
+
+$stmt = mysqli_prepare($conn, "INSERT INTO admin_reviewee_messages
+  (thread_student_id, sender_id, sender_role, recipient_id, recipient_role, body)
+  VALUES (?, ?, ?, ?, ?, ?)");
+if (!$stmt) {
+    ereview_msg_json(['ok' => false, 'error' => 'Could not send message.'], 500);
+}
+mysqli_stmt_bind_param($stmt, 'iisiss', $studentId, $userId, $role, $recipientId, $recipientRole, $body);
+$ok = mysqli_stmt_execute($stmt);
+$newId = (int)mysqli_insert_id($conn);
+mysqli_stmt_close($stmt);
+if (!$ok) {
+    ereview_msg_json(['ok' => false, 'error' => 'Could not send message.'], 500);
+}
+
+$attachment = null;
+if ($uploadMeta !== null) {
+    $token = hash('sha256', $newId . '|' . $userId . '|' . microtime(true) . '|' . random_int(1000, 999999));
+    $ext = pathinfo($uploadMeta['orig'], PATHINFO_EXTENSION);
+    $stored = $token . ($ext !== '' ? ('.' . preg_replace('/[^a-zA-Z0-9]/', '', $ext)) : '');
+    $dest = $uploadMeta['storage_dir'] . '/' . $stored;
+    if (!@move_uploaded_file($uploadMeta['tmp'], $dest)) {
         $reason = 'Could not store attachment.';
         $lastErr = error_get_last();
         if (!empty($lastErr['message'])) {
@@ -185,6 +195,9 @@ if ($hasUpload) {
       (message_id, thread_student_id, uploader_id, storage_token, stored_name, orig_name, mime_type, size_bytes)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
     if ($ast) {
+        $orig = $uploadMeta['orig'];
+        $mime = $uploadMeta['mime'];
+        $size = $uploadMeta['size'];
         mysqli_stmt_bind_param($ast, 'iiissssi', $newId, $studentId, $userId, $token, $stored, $orig, $mime, $size);
         mysqli_stmt_execute($ast);
         mysqli_stmt_close($ast);

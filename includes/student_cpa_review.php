@@ -309,8 +309,10 @@ function student_cpa_weak_areas(mysqli $conn, int $userId, int $minAnswers = 5):
                 INNER JOIN subjects s ON s.subject_id = q.subject_id
                 WHERE a.status = 'submitted'
                 GROUP BY s.subject_id, s.subject_name
-                HAVING total >= ?
-                ORDER BY (correct / total) ASC, total DESC";
+                HAVING COUNT(*) >= ?
+                ORDER BY (
+                    SUM(CASE WHEN qa.is_correct = 1 THEN 1 ELSE 0 END) / COUNT(*)
+                ) ASC, COUNT(*) DESC";
     } else {
         $sql = "SELECT s.subject_id, s.subject_name,
                        COUNT(*) AS total,
@@ -321,8 +323,10 @@ function student_cpa_weak_areas(mysqli $conn, int $userId, int $minAnswers = 5):
                 INNER JOIN subjects s ON s.subject_id = q.subject_id
                 WHERE qa.user_id = ?
                 GROUP BY s.subject_id, s.subject_name
-                HAVING total >= ?
-                ORDER BY (correct / total) ASC, total DESC";
+                HAVING COUNT(*) >= ?
+                ORDER BY (
+                    SUM(CASE WHEN qa.is_correct = 1 THEN 1 ELSE 0 END) / COUNT(*)
+                ) ASC, COUNT(*) DESC";
     }
     $stmt = mysqli_prepare($conn, $sql);
     if (!$stmt) {

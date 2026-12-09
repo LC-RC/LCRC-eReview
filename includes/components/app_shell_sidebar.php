@@ -84,17 +84,12 @@ $appShellSidebarTimeTooltip = 'Program time: ' . $appShellSidebarNow->format('g:
   <?php else: ?>
   <?php if ($appShellTheme === 'student'): ?>
     <div class="app-shell-sidebar-header app-shell-sidebar-header--brand p-5 bg-white/10 border-b border-white/10 shrink-0 flex items-center">
-      <a href="<?php echo h(ereview_url($appShellBrandHref)); ?>" class="app-shell-sidebar-brand-link text-white text-xl font-bold m-0 flex items-center gap-2">
-        <?php if (!empty($appShellCollegeChrome)): ?>
-          <img src="<?php echo h(ereview_url('assets/branding/lcrc-logo.png')); ?>" alt="" class="app-shell-sidebar-brand-logo" width="42" height="42">
-          <span class="app-shell-sidebar-brand-text">
-            <span class="app-shell-sidebar-brand-title">LCRC</span>
-            <span class="app-shell-sidebar-brand-sub">eReview</span>
-          </span>
-        <?php else: ?>
-          <i class="bi bi-mortarboard-fill app-shell-sidebar-brand-icon" aria-hidden="true"></i>
-          <span class="app-shell-sidebar-brand-text">LCRC eReview</span>
-        <?php endif; ?>
+      <a href="<?php echo h(ereview_url($appShellBrandHref)); ?>" class="app-shell-sidebar-brand-link text-xl font-bold m-0 flex items-center gap-2" aria-label="LCRC eReview, open Dashboard">
+        <img src="<?php echo h(ereview_url('image assets/lms-logo.png')); ?>" alt="" class="app-shell-sidebar-brand-logo" width="40" height="40" loading="eager" decoding="async">
+        <span class="app-shell-sidebar-brand-text">
+          <span class="blue">LCRC</span>
+          <span class="amber">eReview</span>
+        </span>
       </a>
       <?php if ($appShellTheme === 'student'): ?>
       <button type="button" id="app-sidebar-close-btn" class="app-shell-sidebar-close-btn" aria-label="Close menu">
@@ -253,6 +248,14 @@ $appShellSidebarTimeTooltip = 'Program time: ' . $appShellSidebarNow->format('g:
   }
 
   function syncBrandHeader() {
+    // Student framed shell reveals labels via CSS width clip — never force display:none.
+    if (theme === 'student') {
+      var studentBrand = aside.querySelectorAll('.app-shell-sidebar-brand-text');
+      for (var s = 0; s < studentBrand.length; s++) {
+        studentBrand[s].style.display = '';
+      }
+      return;
+    }
     var collapsed = !body.classList.contains('sidebar-expanded');
     var brandTextEls = aside.querySelectorAll('.app-shell-sidebar-brand-text');
     for (var i = 0; i < brandTextEls.length; i++) {
@@ -380,6 +383,37 @@ $appShellSidebarTimeTooltip = 'Program time: ' . $appShellSidebarNow->format('g:
     if (usesLuminousOverlayNav() && isOverlayNav()) {
       body.classList.remove('sidebar-expanded');
       syncToggleAria();
+      return;
+    }
+    // Student framed shell: stay collapsed; hover expands via student-shell-rail-open.
+    if (theme === 'student') {
+      closeSidebar();
+      (function studentRailHover() {
+        var openClass = 'student-shell-rail-open';
+        var leaveTimer = null;
+        function openRail() {
+          if (leaveTimer) {
+            clearTimeout(leaveTimer);
+            leaveTimer = null;
+          }
+          body.classList.add(openClass);
+          syncToggleAria();
+        }
+        function closeRail() {
+          if (leaveTimer) clearTimeout(leaveTimer);
+          leaveTimer = setTimeout(function () {
+            body.classList.remove(openClass);
+            leaveTimer = null;
+            syncToggleAria();
+          }, 120);
+        }
+        aside.addEventListener('mouseenter', openRail);
+        aside.addEventListener('mouseleave', closeRail);
+        aside.addEventListener('focusin', openRail);
+        aside.addEventListener('focusout', function (ev) {
+          if (!aside.contains(ev.relatedTarget)) closeRail();
+        });
+      })();
       return;
     }
     var isDesktop = isDesktopNav();
@@ -633,4 +667,25 @@ include __DIR__ . '/app_shell_topbar.php';
 $appShellTopbarTheme = 'student';
 include __DIR__ . '/app_shell_topbar.php';
 ?>
+<script>
+(function () {
+  function wrapStudentMainScroll() {
+    var main = document.getElementById('main');
+    if (!main || !document.body.classList.contains('app-shell--student')) return;
+    if (main.querySelector(':scope > .app-shell-main-scroll')) return;
+    var scroll = document.createElement('div');
+    scroll.className = 'app-shell-main-scroll';
+    scroll.setAttribute('data-app-shell-scroll', '1');
+    while (main.firstChild) {
+      scroll.appendChild(main.firstChild);
+    }
+    main.appendChild(scroll);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wrapStudentMainScroll);
+  } else {
+    wrapStudentMainScroll();
+  }
+})();
+</script>
 <?php endif; ?>

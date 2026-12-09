@@ -110,6 +110,162 @@ foreach ($dash as $_k => $_v) {
     ${$_k} = $_v;
 }
 
+// Localhost UI preview: force populated sample values so empty DB still shows layout.
+$dashUiDemoHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+$dashUiDemoHost = preg_replace('/:\d+$/', '', $dashUiDemoHost) ?: '';
+$dashUiDemo = in_array($dashUiDemoHost, ['localhost', '127.0.0.1', '::1'], true)
+    || str_ends_with($dashUiDemoHost, '.localhost');
+if ($dashUiDemo) {
+    $subjectsCount = 6;
+    $lessonsCount = 42;
+    $quizzesCount = 18;
+    $quizSubmittedCount = 11;
+    $quizzesSubmittedDistinct = 9;
+    $quizInProgressCount = 2;
+    $preboardsSubjectsCount = 4;
+    $preboardsSetsCount = 12;
+    $preboardsSubmittedCount = 5;
+    $preboardsSetsSubmittedDistinct = 4;
+    $avgQuizScore = 78;
+    $quizCoverage = 50;
+    $preboardCoverage = 33;
+    $learningProgressPct = 42;
+    $daysActiveStreak = 4;
+    $weeksActiveStreak = 3;
+    $currentWeekActivity = 5;
+    $prevWeekActivity = 3;
+    $activityWoW = 2;
+    $activityLast8Weeks = 19;
+    $wkLen = 8;
+    $weeklyActivityGoal = 6;
+    $goalThisWeekCount = 5;
+    $goalProgressPct = 83;
+    $hasWeeklyGoalCol = true;
+    $activityChartEmpty = false;
+    $lastLoginAt = date('Y-m-d H:i:s', strtotime('-2 hours'));
+    $greeting = 'Good afternoon';
+
+    $weeklyLabels = [];
+    $weeklyQuizAct = [];
+    $weeklyPreAct = [];
+    $drillByWeek = [];
+    $weekDrillForJs = [];
+    for ($i = 7; $i >= 0; $i--) {
+        $wkStart = strtotime('-' . $i . ' week monday this week');
+        $wkKey = date('o-\WW', $wkStart);
+        $weeklyLabels[$wkKey] = date('M j', $wkStart);
+        $qz = [1, 2, 0, 3, 1, 4, 2, 3][7 - $i];
+        $pr = [0, 1, 1, 0, 2, 1, 0, 2][7 - $i];
+        $weeklyQuizAct[$wkKey] = $qz;
+        $weeklyPreAct[$wkKey] = $pr;
+        $items = [];
+        if ($qz > 0) {
+            $items[] = [
+                'kind' => 'quiz',
+                'title' => 'FAR Post-test',
+                'sub' => 'Financial Accounting & Reporting',
+                'at' => date('Y-m-d H:i:s', $wkStart + 86400),
+                'score' => 72.0 + $i,
+                'href' => 'student_subjects',
+            ];
+        }
+        if ($pr > 0) {
+            $items[] = [
+                'kind' => 'preboard',
+                'title' => 'Preboard Set A',
+                'sub' => 'Taxation',
+                'at' => date('Y-m-d H:i:s', $wkStart + 172800),
+                'score' => 68.0 + $i,
+                'href' => 'student_preboards',
+            ];
+        }
+        $drillByWeek[$wkKey] = $items;
+        $weekDrillForJs[] = [
+            'key' => $wkKey,
+            'label' => $weeklyLabels[$wkKey],
+            'items' => $items,
+        ];
+    }
+
+    $last5Scores = [
+        ['score' => 82],
+        ['score' => 74],
+        ['score' => 88],
+        ['score' => 79],
+        ['score' => 85],
+    ];
+    $last5Avg = 82;
+    $last5Trend = 'up';
+
+    $subjectStudyHints = [
+        [
+            'subject_id' => 1,
+            'subject_name' => 'Financial Accounting & Reporting',
+            'quiz_done' => 3,
+            'quiz_total' => 6,
+            'coverage' => 50,
+            'quiet_month' => false,
+        ],
+        [
+            'subject_id' => 2,
+            'subject_name' => 'Advanced Financial Accounting',
+            'quiz_done' => 1,
+            'quiz_total' => 5,
+            'coverage' => 20,
+            'quiet_month' => true,
+        ],
+        [
+            'subject_id' => 3,
+            'subject_name' => 'Taxation',
+            'quiz_done' => 2,
+            'quiz_total' => 4,
+            'coverage' => 50,
+            'quiet_month' => false,
+        ],
+    ];
+
+    $focusQuizRows = [
+        [
+            'attempt_id' => 1,
+            'quiz_id' => 11,
+            'subject_id' => 1,
+            'quiz_title' => 'FAR Pre-test · Batch 1',
+            'subject_name' => 'Financial Accounting & Reporting',
+            'started_at' => date('Y-m-d H:i:s', strtotime('-45 minutes')),
+            'expires_at' => date('Y-m-d H:i:s', strtotime('+75 minutes')),
+        ],
+        [
+            'attempt_id' => 2,
+            'quiz_id' => 22,
+            'subject_id' => 3,
+            'quiz_title' => 'TAX Post-test',
+            'subject_name' => 'Taxation',
+            'started_at' => date('Y-m-d H:i:s', strtotime('-20 minutes')),
+            'expires_at' => date('Y-m-d H:i:s', strtotime('+2 hours')),
+        ],
+    ];
+    $focusPreboardRows = [
+        [
+            'preboards_set_id' => 7,
+            'preboards_subject_id' => 2,
+            'set_title' => 'Taxation Mock Set B',
+            'subject_name' => 'Taxation',
+        ],
+    ];
+    $nextExpireQuizRow = [
+        'quiz_title' => 'FAR Pre-test · Batch 1',
+        'subject_name' => 'Financial Accounting & Reporting',
+        'href' => 'student_subjects',
+    ];
+    $nextExpireQuizTimeNote = 'About 1h 15m left';
+
+    $dashboardAccessStartTs = strtotime('-45 days');
+    $dashboardAccessEndTs = strtotime('+75 days');
+    $focusAccessDaysLeft = 75;
+    $focusAccessEndTs = (int) $dashboardAccessEndTs;
+    $focusAccessPctUsed = 37;
+}
+
 if ($dashboardAccessEndTs) {
     $nowTs = time();
     $secsLeft = (int)$dashboardAccessEndTs - (int)$nowTs;

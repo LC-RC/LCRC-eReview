@@ -14,10 +14,14 @@ function ereview_platform_access_columns_ready(mysqli $conn): bool
     if ($ready !== null) {
         return $ready;
     }
-    $chk = @mysqli_query($conn, "SHOW COLUMNS FROM `users` LIKE 'college_examination_access'");
-    $ready = (bool) ($chk && mysqli_fetch_assoc($chk));
-    if ($chk) {
-        mysqli_free_result($chk);
+    try {
+        $chk = @mysqli_query($conn, "SHOW COLUMNS FROM `users` LIKE 'college_examination_access'");
+        $ready = (bool) ($chk && mysqli_fetch_assoc($chk));
+        if ($chk) {
+            mysqli_free_result($chk);
+        }
+    } catch (Throwable $e) {
+        $ready = false;
     }
 
     return $ready;
@@ -31,10 +35,36 @@ function ereview_user_load_platform_row(mysqli $conn, int $userId): ?array
     if ($userId <= 0) {
         return null;
     }
-    $cols = ereview_platform_access_columns_ready($conn)
-        ? 'user_id, role, status, access_end, review_type, section, student_number, college_examination_access'
-        : 'user_id, role, status, access_end, review_type, section, student_number';
-    $st = mysqli_prepare($conn, "SELECT {$cols} FROM users WHERE user_id=? LIMIT 1");
+    static $selectCols = null;
+    if ($selectCols === null) {
+        $wanted = [
+            'user_id',
+            'role',
+            'status',
+            'access_end',
+            'review_type',
+            'section',
+            'student_number',
+            'college_examination_access',
+        ];
+        $present = [];
+        foreach ($wanted as $col) {
+            try {
+                $chk = @mysqli_query($conn, "SHOW COLUMNS FROM `users` LIKE '" . mysqli_real_escape_string($conn, $col) . "'");
+                if ($chk && mysqli_fetch_assoc($chk)) {
+                    $present[] = $col;
+                }
+                if ($chk) {
+                    mysqli_free_result($chk);
+                }
+            } catch (Throwable $e) {
+                // Corrupted/missing users table on local DBs should not fatal auth helpers.
+                break;
+            }
+        }
+        $selectCols = $present !== [] ? implode(', ', $present) : 'user_id, role, status';
+    }
+    $st = mysqli_prepare($conn, "SELECT {$selectCols} FROM users WHERE user_id=? LIMIT 1");
     if (!$st) {
         return null;
     }
