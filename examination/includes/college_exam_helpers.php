@@ -90,8 +90,29 @@ function college_exam_compute_expires_at(int $timeLimitSec, ?string $deadlineSql
 function college_exam_professor_roster_count(mysqli $conn, int $examId): int
 {
     require_once __DIR__ . '/examination_eligibility.php';
+    $fullCount = examination_count_assigned_examinees($conn, 'regular', $examId);
+    $role = function_exists('getCurrentUserRole') ? (string) getCurrentUserRole() : '';
+    if ($role !== 'professor_admin') {
+        return $fullCount;
+    }
+    require_once __DIR__ . '/professor_admin_permissions.php';
+    $actorId = function_exists('getCurrentUserId') ? (int) getCurrentUserId() : 0;
+    if ($actorId <= 0 || !professor_admin_student_scope_restricted($conn, $actorId)) {
+        $state = $actorId > 0 ? professor_admin_load_state($conn, $actorId) : ['resolved' => false, 'mode' => ''];
+        $mode = (string) ($state['mode'] ?? '');
+        if ($actorId > 0 && ($state['resolved'] ?? false) === true && ($mode === 'full' || $mode === 'legacy_full')) {
+            return $fullCount;
+        }
 
-    return examination_count_assigned_examinees($conn, 'regular', $examId);
+        return 0;
+    }
+    $ids = examination_assigned_roster_user_ids($conn, 'regular', $examId);
+    $visible = professor_admin_visible_student_ids($conn, $actorId, $ids);
+    if ($visible === null) {
+        return 0;
+    }
+
+    return professor_admin_visible_roster_count($fullCount, $ids, $visible, false);
 }
 
 /**

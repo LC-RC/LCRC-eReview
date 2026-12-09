@@ -3,8 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
-require_once dirname(__DIR__) . '/includes/college_schema.php';
-require_once dirname(__DIR__) . '/includes/diagnostic_schema.php';
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
 require_once dirname(__DIR__) . '/includes/college_exam_helpers.php';
 require_once dirname(__DIR__) . '/includes/diagnostic_exam_helpers.php';
 require_once dirname(__DIR__) . '/includes/examination_domain.php';
@@ -28,6 +27,27 @@ if ($examType === '') {
 
 $sourceId = examination_domain_source_id_from_request($_GET, $examType);
 $isNew = $sourceId <= 0;
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $gateAction = (string) ($_POST['action'] ?? '');
+    $gateSave = strtolower(trim((string) ($_POST['save_action'] ?? 'draft')));
+    $gateType = examination_normalize_exam_type((string) ($_POST['exam_type'] ?? $examType));
+    $gateId = $gateType === '' ? 0 : examination_domain_source_id_from_request($_POST, $gateType);
+    if ($gateAction === 'save_config' && $gateSave === 'publish') {
+        professor_admin_require($conn, 'examinations.publish');
+    } elseif ($gateAction === 'save_config' && $gateId <= 0) {
+        professor_admin_require($conn, 'examinations.create');
+    } else {
+        professor_admin_require($conn, 'examinations.edit');
+    }
+} elseif ($isNew) {
+    professor_admin_require($conn, 'examinations.create');
+} elseif (!professor_admin_can($conn, $uid, 'examinations.view') && !professor_admin_can($conn, $uid, 'examinations.edit')) {
+    professor_admin_require($conn, 'examinations.view');
+}
+
+require_once dirname(__DIR__) . '/includes/college_schema.php';
+require_once dirname(__DIR__) . '/includes/diagnostic_schema.php';
 
 $step = strtolower(trim((string)($_GET['step'] ?? 'config')));
 if (!in_array($step, ['config', 'questions', 'review'], true)) {

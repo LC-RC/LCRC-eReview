@@ -1,6 +1,12 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    professor_admin_require($conn, 'uploads.manage');
+} else {
+    professor_admin_require($conn, 'uploads.view');
+}
 require_once dirname(__DIR__) . '/includes/examination_admin_bootstrap.php';
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/college_upload_helpers.php';

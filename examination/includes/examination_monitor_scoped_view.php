@@ -73,7 +73,8 @@ $adminHeroActions = '<a class="admin-btn admin-btn--ghost admin-btn--sm" href="p
       </div>
       <div class="prof-status-deck__row">
         <div class="prof-status-deck__cell"><span class="prof-summary-rail__ico" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span><span class="prof-summary-rail__label">Still taking</span><span class="prof-summary-rail__value" id="kpiTakingCount"><?php echo (int)$metrics['taking_count']; ?></span></div>
-        <div class="prof-status-deck__cell"><span class="prof-summary-rail__ico" aria-hidden="true"><i class="bi bi-clipboard-data"></i></span><span class="prof-summary-rail__label">Avg score</span><span class="prof-summary-rail__value" id="kpiAvgScore"><?php echo $metrics['avg_score'] !== null ? h(number_format((float)$metrics['avg_score'], 1)) . '%' : '-'; ?></span></div>
+        <?php $pemCorrectnessWithheld = !isset($delegatedAnswerKeysReleased) || !$delegatedAnswerKeysReleased; ?>
+        <div class="prof-status-deck__cell"><span class="prof-summary-rail__ico" aria-hidden="true"><i class="bi bi-clipboard-data"></i></span><span class="prof-summary-rail__label">Avg score</span><span class="prof-summary-rail__value" id="kpiAvgScore"><?php echo !empty($pemCorrectnessWithheld) || $metrics['avg_score'] === null ? '—' : h(number_format((float)$metrics['avg_score'], 1)) . '%'; ?></span></div>
         <div class="prof-status-deck__cell"><span class="prof-summary-rail__ico" aria-hidden="true"><i class="bi bi-box-arrow-up-right"></i></span><span class="prof-summary-rail__label">Tab leaves</span><span class="prof-summary-rail__value" id="kpiTabLeavesTotal"><?php echo (int)$totalTabLeaves; ?></span></div>
       </div>
       <?php if ($allFinishedOpenExam): ?>
@@ -189,7 +190,7 @@ $adminHeroActions = '<a class="admin-btn admin-btn--ghost admin-btn--sm" href="p
         <thead><tr><th class="px-4 py-3 text-left">Subject</th><th class="px-4 py-3 text-right">Average</th><th class="px-4 py-3 text-right">Attempts</th></tr></thead>
         <tbody>
         <?php foreach ($subjectAvgs as $sub): ?>
-          <tr class="border-t border-[var(--admin-border)]"><td class="px-4 py-3 font-semibold"><?php echo h((string)$sub['subject_code']); ?></td><td class="px-4 py-3 text-right"><?php echo $sub['average_score'] !== null ? h((string)$sub['average_score']) . '%' : '�'; ?></td><td class="px-4 py-3 text-right"><?php echo (int)$sub['attempt_count']; ?></td></tr>
+          <tr class="border-t border-[var(--admin-border)]"><td class="px-4 py-3 font-semibold"><?php echo h((string)$sub['subject_code']); ?></td><td class="px-4 py-3 text-right"><?php echo (!empty($pemCorrectnessWithheld) || ($sub['average_score'] ?? null) === null) ? '—' : h((string)$sub['average_score']) . '%'; ?></td><td class="px-4 py-3 text-right"><?php echo (int)$sub['attempt_count']; ?></td></tr>
         <?php endforeach; ?>
         </tbody>
       </table>
@@ -366,7 +367,11 @@ $adminHeroActions = '<a class="admin-btn admin-btn--ghost admin-btn--sm" href="p
                 $correctLive = isset($st['correct_live']) ? (int)$st['correct_live'] : 0;
                 $scorePrimary = '-';
                 $scorePct = '';
-                if ($attemptNorm === 'in_progress' || $isSubmitted) {
+                if (!empty($pemCorrectnessWithheld)) {
+                    $scorePrimary = '—';
+                    $scorePct = '';
+                    $correctLive = 0;
+                } elseif ($attemptNorm === 'in_progress' || $isSubmitted) {
                     if ($answeredLive > 0) {
                         $pct = (int)round(100 * $correctLive / $answeredLive);
                         $scorePrimary = $correctLive . ' / ' . $answeredLive;
@@ -801,7 +806,11 @@ $adminHeroActions = '<a class="admin-btn admin-btn--ghost admin-btn--sm" href="p
       var m = map[p] || map.not_started;
       return '<span class="admin-badge ' + m[0] + '">' + m[1] + '</span>';
     }
+    var pemCorrectnessWithheld = <?php echo !empty($pemCorrectnessWithheld) ? 'true' : 'false'; ?>;
     function scoreHtml(s) {
+      if (pemCorrectnessWithheld || s.correctness_withheld) {
+        return '<span class="opacity-60">—</span>';
+      }
       var ans = parseInt(s.answered_count, 10) || 0;
       var cor = parseInt(s.correct_count, 10) || 0;
       if (ans <= 0 && s.attempt_status !== 'submitted' && s.attempt_status !== 'expired') {
@@ -812,6 +821,9 @@ $adminHeroActions = '<a class="admin-btn admin-btn--ghost admin-btn--sm" href="p
       return '<div class="pem-score"><span class="pem-score__n js-score-n">' + esc(cor + ' / ' + ans) + '</span><span class="pem-score__p js-score-p">' + esc(pct + '%') + '</span></div>';
     }
     function scoreText(s) {
+      if (pemCorrectnessWithheld || s.correctness_withheld) {
+        return '—';
+      }
       var ans = parseInt(s.answered_count, 10) || 0;
       var cor = parseInt(s.correct_count, 10) || 0;
       if (ans <= 0 && s.attempt_status !== 'submitted' && s.attempt_status !== 'expired') return '0 / 0';
@@ -1000,6 +1012,12 @@ $adminHeroActions = '<a class="admin-btn admin-btn--ghost admin-btn--sm" href="p
             }
             prevByUser[uid] = n;
           });
+          var elAvg = document.getElementById('kpiAvgScore');
+          if (elAvg && (pemCorrectnessWithheld || data.correctness_withheld)) {
+            elAvg.textContent = '—';
+          } else if (elAvg && data.avg_score !== undefined && data.avg_score !== null && !pemCorrectnessWithheld && !data.correctness_withheld) {
+            elAvg.textContent = Math.round(Number(data.avg_score) * 10) / 10 + '%';
+          }
           applyRosterFilters();
           var alerts = list.filter(function (x) { return (parseInt(x.tab_switch_count, 10) || 0) > 0; });
           if (feedEl) {

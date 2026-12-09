@@ -250,7 +250,11 @@ if ($monitorLiveTaking > 0) {
 
             <td class="text-right prof-num" data-label="Submitted"><?php echo (int)($a['submitted_count'] ?? 0); ?></td>
 
-            <td class="text-right prof-num" data-label="Avg"><?php echo ($a['avg_score'] ?? null) !== null ? h(number_format((float)$a['avg_score'], 1)) . '%' : '—'; ?></td>
+            <td class="text-right prof-num" data-label="Avg"><?php
+              $listAvg = $a['avg_score'] ?? null;
+              $listAvgHidden = !empty($a['answers_withheld']) || $listAvg === null || $listAvg === '';
+              echo $listAvgHidden ? '—' : h(number_format((float)$listAvg, 1)) . '%';
+            ?></td>
 
             <td class="student-action-cell" data-label="Actions"><a href="<?php echo h((string)$a['scope']); ?>" class="admin-btn admin-btn--primary admin-btn--sm admin-btn--view"><i class="bi bi-graph-up" aria-hidden="true"></i> Monitor</a></td>
 

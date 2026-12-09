@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__, 2) . '/includes/platform_access.php';
 require_once dirname(__DIR__) . '/includes/college_sections.php';
@@ -17,6 +18,7 @@ $mutating = in_array($action, [
     'bulk_remove_from_examination',
     'approve_college_students',
 ], true);
+professor_admin_require($conn, $mutating ? 'students.manage' : 'students.view');
 
 if ($mutating) {
     if (!verifyCSRFToken((string) ($_POST['csrf_token'] ?? ''))) {
@@ -93,6 +95,12 @@ function pcs_api_lock_users(mysqli $conn, array $userIds): array
 
     if (count($found) !== count($userIds)) {
         throw new InvalidArgumentException('One or more selected students were not found.');
+    }
+    $actorId = (int) getCurrentUserId();
+    foreach (array_keys($found) as $foundId) {
+        if (!professor_admin_student_visible($conn, $actorId, (int) $foundId)) {
+            throw new InvalidArgumentException('One or more selected students are outside your assigned scope.');
+        }
     }
 
     return $found;

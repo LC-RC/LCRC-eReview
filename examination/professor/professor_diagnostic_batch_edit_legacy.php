@@ -1,6 +1,7 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
 require_once dirname(__DIR__) . '/includes/diagnostic_schema.php';
 require_once dirname(__DIR__) . '/includes/diagnostic_exam_helpers.php';
 require_once dirname(__DIR__, 2) . '/includes/quiz_helpers.php';
@@ -11,13 +12,33 @@ require_once dirname(__DIR__) . '/includes/examination_assignment.php';
 $pageTitle = 'Edit diagnostic batch';
 $uid = (int)getCurrentUserId();
 $batchId = sanitizeInt($_GET['id'] ?? 0);
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    if ($batchId <= 0) {
+        professor_admin_require($conn, 'examinations.create');
+    } else {
+        professor_admin_require($conn, 'examinations.edit');
+    }
+}
 $csrf = generateCSRFToken();
 $error = null;
 
+$batch = ($batchId > 0) ? diagnostic_exam_load_batch($conn, $batchId, $uid) : null;
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $legacyPublished = (int) ($_POST['is_published'] ?? 0) === 1;
+    $legacyWasPublished = is_array($batch) && (int) ($batch['is_published'] ?? 0) === 1;
+    foreach (professor_admin_legacy_exam_post_keys($batchId <= 0, $legacyPublished, $legacyWasPublished) as $legacyKey) {
+        if ($legacyKey === 'examinations.edit') {
+            professor_admin_require($conn, 'examinations.edit');
+        } elseif ($legacyKey === 'examinations.create') {
+            professor_admin_require($conn, 'examinations.create');
+        } elseif ($legacyKey === 'examinations.publish') {
+            professor_admin_require($conn, 'examinations.publish');
+        }
+    }
+}
 $catalog = diagnostic_exam_load_subject_catalog($conn);
 college_sections_ensure_schema($conn);
 $suggestedSections = college_sections_active_names($conn);
-$batch = ($batchId > 0) ? diagnostic_exam_load_batch($conn, $batchId, $uid) : null;
 if ($batchId > 0 && !$batch) {
     $_SESSION['error'] = 'Batch not found.';
     header('Location: professor_diagnostic_batches');
@@ -92,15 +113,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif ($batchId > 0 && (int) $legacyDeps['total'] > 0) {
                 $error = 'Questions are locked because protected academic records exist. Destructive replace is blocked.';
             } else {
+            mysqli_begin_transaction($conn);
+            try {
+            if (!professor_admin_exam_management_allowed($conn, (int) $uid)) {
+                throw new RuntimeException('You cannot change this examination.');
+            }
             if ($batchId <= 0) {
                 $ins = mysqli_prepare($conn, 'INSERT INTO diagnostic_batches (title, description, time_limit_seconds, available_from, deadline, is_published, shuffle_questions, shuffle_choices, created_by) VALUES (?,?,?,?,?,?,?,?,?)');
                 mysqli_stmt_bind_param($ins, 'ssissiiii', $title, $description, $timeLimit, $availSql, $deadSql, $isPublished, $shuffleQ, $shuffleC, $uid);
                 mysqli_stmt_execute($ins);
                 $batchId = (int)mysqli_insert_id($conn);
                 mysqli_stmt_close($ins);
+                if ($batchId <= 0) {
+                    throw new RuntimeException('Could not record examination access.');
+                }
             } else {
-                $upd = mysqli_prepare($conn, 'UPDATE diagnostic_batches SET title=?, description=?, time_limit_seconds=?, available_from=?, deadline=?, is_published=?, shuffle_questions=?, shuffle_choices=? WHERE batch_id=? AND created_by=?');
-                mysqli_stmt_bind_param($upd, 'ssissiiiii', $title, $description, $timeLimit, $availSql, $deadSql, $isPublished, $shuffleQ, $shuffleC, $batchId, $uid);
+                $saveOwner = professor_admin_exam_owner_sql($conn, (int) $uid, 'created_by', 'diagnostic', 'batch_id');
+                $upd = mysqli_prepare($conn, 'UPDATE diagnostic_batches SET title=?, description=?, time_limit_seconds=?, available_from=?, deadline=?, is_published=?, shuffle_questions=?, shuffle_choices=? WHERE batch_id=?' . $saveOwner);
+                mysqli_stmt_bind_param($upd, 'ssissiiii', $title, $description, $timeLimit, $availSql, $deadSql, $isPublished, $shuffleQ, $shuffleC, $batchId);
                 mysqli_stmt_execute($upd);
                 mysqli_stmt_close($upd);
             }
@@ -158,9 +188,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
+            mysqli_commit($conn);
             $_SESSION['message'] = 'Diagnostic batch saved.';
             header('Location: professor_diagnostic_batch_edit?id=' . (int)$batchId);
             exit;
+            } catch (Throwable $e) {
+                mysqli_rollback($conn);
+                $error = 'Could not save diagnostic batch.';
+            }
             }
         }
     }

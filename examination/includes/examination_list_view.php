@@ -142,7 +142,11 @@ $adminHeroEyebrow = 'Examination management';
 $adminHeroTitle = 'Examinations';
 $adminHeroSubtitle = 'Create, configure, and monitor regular and diagnostic assessments.';
 $adminBreadcrumbs = [['Dashboard', 'professor_admin_dashboard'], ['Examinations']];
-$adminHeroActions = '<button type="button" class="admin-btn admin-btn--primary admin-btn--sm rounded-xl js-open-examination-edit" data-edit-url="professor_examination_edit?modal=1"><i class="bi bi-plus-lg"></i> New Examination</button>';
+$examinationListCanCreate = isset($conn) && $conn instanceof mysqli && function_exists('professor_admin_can')
+    && professor_admin_can($conn, (int) ($_SESSION['user_id'] ?? 0), 'examinations.create');
+$adminHeroActions = $examinationListCanCreate
+    ? '<button type="button" class="admin-btn admin-btn--primary admin-btn--sm rounded-xl js-open-examination-edit" data-edit-url="professor_examination_edit?modal=1"><i class="bi bi-plus-lg"></i> New Examination</button>'
+    : '';
 $lmsHeroVariant = 'navy';
 
 
@@ -357,7 +361,7 @@ $toastError = ereview_lms_toast_take('error', !empty($flashError) ? (string) $fl
 
               <div class="font-semibold">No examinations found</div>
 
-              <p class="text-sm mt-1 mb-0">Try changing filters or <button type="button" class="students-clear-link js-open-examination-edit" data-edit-url="professor_examination_edit?modal=1">create an examination</button>.</p>
+              <p class="text-sm mt-1 mb-0"><?php if (!empty($examinationListCanCreate)): ?>Try changing filters or <button type="button" class="students-clear-link js-open-examination-edit" data-edit-url="professor_examination_edit?modal=1">create an examination</button>.<?php else: ?>Try changing filters.<?php endif; ?></p>
 
             </td>
 
@@ -387,7 +391,8 @@ $toastError = ereview_lms_toast_take('error', !empty($flashError) ? (string) $fl
               $examKey = $examTypeKey . ':' . $sourceId;
               $isArchived = !empty($ex['is_archived']);
               $submittedCount = (int)($ex['submitted_count'] ?? 0);
-              $canDelete = empty($ex['is_running']) && !$isArchived && $submittedCount === 0;
+              $canManage = !array_key_exists('can_manage', $ex) || !empty($ex['can_manage']);
+              $canDelete = $canManage && empty($ex['is_running']) && !$isArchived && $submittedCount === 0;
 
             ?>
 
@@ -442,7 +447,7 @@ $toastError = ereview_lms_toast_take('error', !empty($flashError) ? (string) $fl
 
               <td class="student-action-cell" data-label="Actions">
                 <div class="examination-list-actions student-action-cluster">
-                  <?php if (!$isArchived): ?>
+                  <?php if ($canManage && !$isArchived): ?>
                   <button type="button" class="admin-btn admin-btn--secondary admin-btn--sm admin-btn--view js-open-examination-edit" data-edit-url="<?php echo h(examination_list_edit_url($ex)); ?>"><i class="bi bi-pencil"></i> Edit</button>
                   <?php endif; ?>
                   <div class="admin-student-action-menu-wrap examination-more-wrap" data-admin-student-action-menu>
@@ -450,11 +455,14 @@ $toastError = ereview_lms_toast_take('error', !empty($flashError) ? (string) $fl
                       <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                     </button>
                     <div class="admin-student-action-menu" data-action-menu-list role="menu">
+                      <?php if ($canManage): ?>
                       <a role="menuitem" class="admin-student-action-item" href="<?php echo h(examination_list_questions_url($ex)); ?>"><i class="bi bi-question-circle" aria-hidden="true"></i> Questions</a>
+                      <?php endif; ?>
                       <a role="menuitem" class="admin-student-action-item" href="<?php echo h(examination_list_monitor_url($ex)); ?>"><i class="bi bi-graph-up" aria-hidden="true"></i> Monitor</a>
-                      <?php if (!$isArchived): ?>
+                      <?php if ($canManage && !$isArchived): ?>
                       <a role="menuitem" class="admin-student-action-item" href="<?php echo h(examination_domain_edit_url((string)($ex['exam_type'] ?? 'regular'), (int)($ex['source_id'] ?? 0), 'review')); ?>"><i class="bi bi-check2-square" aria-hidden="true"></i> Review / Publish</a>
                       <?php endif; ?>
+                      <?php if ($canManage): ?>
                       <button type="button"
                               role="menuitem"
                               class="admin-student-action-item js-duplicate-exam"
@@ -501,6 +509,7 @@ $toastError = ereview_lms_toast_take('error', !empty($flashError) ? (string) $fl
                                 title="<?php echo !empty($ex['is_running']) ? 'Cannot delete while this examination is running' : 'Permanent delete is blocked while academic records exist. Archive instead.'; ?>">
                           <i class="bi bi-trash" aria-hidden="true"></i> Delete
                         </button>
+                      <?php endif; ?>
                       <?php endif; ?>
                       <?php endif; ?>
                     </div>

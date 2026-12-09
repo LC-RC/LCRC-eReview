@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require($conn, 'monitoring.view');
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/examination_monitor_helpers.php';
 
@@ -12,6 +14,8 @@ $now = date('Y-m-d H:i:s');
 $scope = examination_monitor_parse_scope($_GET);
 
 if ($scope !== null && $scope['exam_type'] === 'college_exam' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'save_review_access') {
+    professor_admin_require($conn, 'examinations.edit');
+    $reviewOwnerSql = professor_admin_exam_owner_sql($conn, (int) $uid, 'created_by', 'regular', 'exam_id');
     $examIdPost = (int)($_POST['exam_id'] ?? 0);
     $ctxPost = examination_monitor_load_context($conn, $uid, 'college_exam', $examIdPost);
     if (!$ctxPost || !verifyCSRFToken($_POST['csrf_token'] ?? '')) {
@@ -23,7 +27,7 @@ if ($scope !== null && $scope['exam_type'] === 'college_exam' && ($_SERVER['REQU
     if (!empty($_POST['clear_review_schedule'])) {
         mysqli_query(
             $conn,
-            'UPDATE college_exams SET review_sheet_available_from=NULL, review_sheet_available_until=NULL WHERE exam_id=' . $examIdPost . ' AND created_by=' . (int)$uid
+            'UPDATE college_exams SET review_sheet_available_from=NULL, review_sheet_available_until=NULL WHERE exam_id=' . $examIdPost . $reviewOwnerSql
         );
         $_SESSION['message'] = 'Review sheet access cleared.';
     } else {
@@ -35,13 +39,13 @@ if ($scope !== null && $scope['exam_type'] === 'college_exam' && ($_SERVER['REQU
             $_SESSION['message'] = 'End time must be on or after the start time.';
         } else {
             if ($untilSql === null) {
-                $ust = mysqli_prepare($conn, 'UPDATE college_exams SET review_sheet_available_from=?, review_sheet_available_until=NULL WHERE exam_id=? AND created_by=?');
-                mysqli_stmt_bind_param($ust, 'sii', $fromSql, $examIdPost, $uid);
+                $ust = mysqli_prepare($conn, 'UPDATE college_exams SET review_sheet_available_from=?, review_sheet_available_until=NULL WHERE exam_id=?' . $reviewOwnerSql);
+                mysqli_stmt_bind_param($ust, 'si', $fromSql, $examIdPost);
                 mysqli_stmt_execute($ust);
                 mysqli_stmt_close($ust);
             } else {
-                $ust = mysqli_prepare($conn, 'UPDATE college_exams SET review_sheet_available_from=?, review_sheet_available_until=? WHERE exam_id=? AND created_by=?');
-                mysqli_stmt_bind_param($ust, 'ssii', $fromSql, $untilSql, $examIdPost, $uid);
+                $ust = mysqli_prepare($conn, 'UPDATE college_exams SET review_sheet_available_from=?, review_sheet_available_until=? WHERE exam_id=?' . $reviewOwnerSql);
+                mysqli_stmt_bind_param($ust, 'ssi', $fromSql, $untilSql, $examIdPost);
                 mysqli_stmt_execute($ust);
                 mysqli_stmt_close($ust);
             }
@@ -65,6 +69,8 @@ if ($scope === null) {
         'status' => $filterStatus,
         'q' => $filterQ,
     ]);
+    require_once dirname(__DIR__) . '/includes/professor_admin_answer_release.php';
+    $assessments = professor_admin_withhold_monitor_list_scores($conn, $uid, $assessments);
     $monitorFlash = $_SESSION['message'] ?? null;
     unset($_SESSION['message']);
     require dirname(__DIR__) . '/includes/examination_monitor_list_view.php';
@@ -125,6 +131,33 @@ if ($ctx['exam_type'] === 'diagnostic') {
     $subjectAvgs = diagnostic_exam_monitor_subject_averages($conn, $batchId);
     $individualRows = diagnostic_exam_monitor_individual_rows($conn, $batchId);
     $assignmentMode = diagnostic_exam_normalize_assignment_mode((string)($ctx['row']['assignment_mode'] ?? 'sections'));
+}
+
+require_once dirname(__DIR__) . '/includes/professor_admin_answer_release.php';
+$delegatedAnswerKeysReleased = false;
+try {
+    $delegatedAnswerKeysReleased = professor_admin_monitor_scores_released(
+        $conn,
+        $uid,
+        (string) ($ctx['exam_type'] ?? ''),
+        (int) $scope['assessment_id'],
+        is_array($ctx['row'] ?? null) ? $ctx['row'] : []
+    );
+} catch (Throwable $e) {
+    $delegatedAnswerKeysReleased = false;
+}
+if (($ctx['exam_type'] ?? '') === 'diagnostic' && !$delegatedAnswerKeysReleased) {
+    $diagnosticScores = professor_admin_apply_diagnostic_score_release($metrics, $subjectAvgs, false);
+    $metrics = $diagnosticScores['metrics'];
+    $subjectAvgs = $diagnosticScores['subject_averages'];
+}
+if (!$delegatedAnswerKeysReleased) {
+    $metrics['avg_score'] = null;
+    $metrics['pass_count'] = null;
+    $metrics['fail_count'] = null;
+    foreach ($students as $studentIndex => $studentRow) {
+        unset($students[$studentIndex]['score'], $students[$studentIndex]['correct_count'], $students[$studentIndex]['correct_live']);
+    }
 }
 
 $liveUrl = examination_monitor_live_url($scope);

@@ -1,6 +1,8 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require($conn, 'students.manage');
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/college_sections.php';
 require_once dirname(__DIR__) . '/includes/college_student_create.php';
@@ -13,6 +15,8 @@ $success = null;
 $avatarPreviewPath = '';
 $avatarUseDefault = 1;
 $sectionOptions = college_sections_active_names($conn);
+require_once dirname(__DIR__) . '/includes/college_schools.php';
+$schoolOptions = college_schools_active_list($conn);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $token = $_POST['csrf_token'] ?? '';
@@ -104,7 +108,14 @@ $adminHeroActions = '<a class="admin-btn admin-btn--ghost admin-btn--sm" href="s
           </div>
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wide opacity-70 mb-1">School</label>
-            <input type="text" name="school" required class="w-full" value="<?php echo h($_POST['school'] ?? ''); ?>">
+            <select name="school_id" required class="w-full">
+              <option value=""><?php echo $schoolOptions === [] ? 'No active schools — create one under Schools first' : 'Select school'; ?></option>
+              <?php foreach ($schoolOptions as $schoolOpt): ?>
+                <?php $schoolOptId = (int) ($schoolOpt['school_id'] ?? 0); ?>
+                <option value="<?php echo $schoolOptId; ?>" <?php echo ((int) ($_POST['school_id'] ?? 0) === $schoolOptId) ? 'selected' : ''; ?>><?php echo h((string) ($schoolOpt['school_name'] ?? '')); ?></option>
+              <?php endforeach; ?>
+            </select>
+            <p class="examination-form-hint mb-0">Choose a directory school. Existing students are not assigned automatically.</p>
           </div>
         </div>
 
