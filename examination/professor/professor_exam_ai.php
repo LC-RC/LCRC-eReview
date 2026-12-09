@@ -6,6 +6,8 @@
  */
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require($conn, 'examinations.edit', 'json');
 require_once dirname(__DIR__, 2) . '/includes/ai_config.php';
 
 header('Content-Type: application/json; charset=utf-8');

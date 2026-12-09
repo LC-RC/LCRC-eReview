@@ -1,7 +1,13 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require(
+    $conn,
+    (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') ? 'students.manage' : 'students.view'
+);
 require_once dirname(__DIR__) . '/includes/college_schema.php';
+require_once dirname(__DIR__) . '/includes/college_schools.php';
 require_once dirname(__DIR__) . '/includes/college_sections.php';
 require_once dirname(__DIR__, 2) . '/includes/profile_avatar.php';
 require_once dirname(__DIR__, 2) . '/includes/platform_access.php';
@@ -42,6 +48,25 @@ if (!$u || !$inRoster) {
     header('Location: professor_college_students');
     exit;
 }
+if (!professor_admin_student_visible($conn, (int) getCurrentUserId(), $userId)) {
+    $_SESSION['message'] = 'That student is outside your assigned scope.';
+    header('Location: professor_college_students');
+    exit;
+}
+$directorySchoolId = 0;
+if (college_schools_user_id_column_ready($conn)) {
+    $schoolIdStmt = mysqli_prepare($conn, 'SELECT college_school_id FROM users WHERE user_id=? LIMIT 1');
+    if ($schoolIdStmt) {
+        mysqli_stmt_bind_param($schoolIdStmt, 'i', $userId);
+        mysqli_stmt_execute($schoolIdStmt);
+        $schoolIdRow = mysqli_fetch_assoc(mysqli_stmt_get_result($schoolIdStmt));
+        mysqli_stmt_close($schoolIdStmt);
+        $directorySchoolId = (int) ($schoolIdRow['college_school_id'] ?? 0);
+    }
+}
+$canAssignSchool = professor_admin_can($conn, (int) getCurrentUserId(), 'students.manage');
+$teacherViewOnly = professor_admin_student_scope_restricted($conn, (int) getCurrentUserId());
+$schoolOptions = $canAssignSchool ? college_schools_active_list($conn) : [];
 
 $editFlash = null;
 $editErr = null;
@@ -83,6 +108,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $editFlash = 'Account approved. The student can now sign in.';
             } else {
                 $editErr = 'Could not approve account.';
+            }
+        }
+    } elseif ($action === 'assign_school') {
+        $assignSchoolId = (int) ($_POST['school_id'] ?? 0);
+        $assignSchool = college_schools_resolve_active_by_id($conn, $assignSchoolId);
+        if ($assignSchool === null) {
+            $editErr = 'Select an active school from the directory.';
+        } else {
+            $assignResult = college_school_assign_for_user($conn, $userId, (string) $assignSchool['school_name'], (int) getCurrentUserId());
+            if (empty($assignResult['ok'])) {
+                $editErr = (string) ($assignResult['error'] ?? 'Could not assign the school.');
+            } else {
+                $u['school'] = (string) $assignSchool['school_name'];
+                $directorySchoolId = (int) $assignSchool['school_id'];
+                $editFlash = 'School assigned. Other students were not changed.';
             }
         }
     } elseif ($action === 'reject_account' && $role === 'college_student') {
@@ -233,7 +273,12 @@ $adminHeroActions = '<span class="admin-badge ' . $statusBadgeClass . '">' . h((
       </div>
       <div class="examination-info-tile">
         <div class="examination-info-tile-k">School</div>
-        <div class="examination-info-tile-v"><?php echo h($schoolLabel); ?></div>
+        <div class="examination-info-tile-v">
+          <?php echo h($schoolLabel); ?>
+          <?php if ($directorySchoolId <= 0): ?>
+            <span class="block text-xs opacity-70">Not assigned to a directory school.</span>
+          <?php endif; ?>
+        </div>
       </div>
       <div class="examination-info-tile">
         <div class="examination-info-tile-k">Access end</div>
@@ -244,6 +289,26 @@ $adminHeroActions = '<span class="admin-badge ' . $statusBadgeClass . '">' . h((
         <div class="examination-info-tile-v"><?php echo h($createdFmt); ?></div>
       </div>
     </div>
+
+    <?php if ($canAssignSchool): ?>
+      <h2 class="examination-section-title"><i class="bi bi-building"></i> Directory school</h2>
+      <form method="post" class="mb-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+        <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
+        <input type="hidden" name="action" value="assign_school">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide opacity-70 mb-1" for="assignSchoolId">Assign this student</label>
+          <select id="assignSchoolId" name="school_id" required class="w-full">
+            <option value=""><?php echo $schoolOptions === [] ? 'No active schools yet' : 'Select school'; ?></option>
+            <?php foreach ($schoolOptions as $schoolOpt): ?>
+              <?php $schoolOptId = (int) ($schoolOpt['school_id'] ?? 0); ?>
+              <option value="<?php echo $schoolOptId; ?>" <?php echo $schoolOptId === $directorySchoolId ? 'selected' : ''; ?>><?php echo h((string) ($schoolOpt['school_name'] ?? '')); ?></option>
+            <?php endforeach; ?>
+          </select>
+          <p class="examination-form-hint mb-0">Saving assigns only this student. Free-text school values are not converted in bulk. Add or rename schools in Manage Schools.</p>
+        </div>
+        <button type="submit" class="admin-btn admin-btn--primary admin-btn--sm">Save school</button>
+      </form>
+    <?php endif; ?>
 
     <?php if ($role === 'college_student' && in_array($statusLower, ['pending', 'rejected'], true)): ?>
     <?php $sectionTxt = trim((string) ($u['section'] ?? '')); ?>

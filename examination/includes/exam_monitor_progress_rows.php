@@ -8,6 +8,12 @@ require_once __DIR__ . '/college_exam_helpers.php';
  */
 function exam_monitor_progress_export_rows(mysqli $conn, int $examId, int $examQuestionCount, bool $isFinished): array
 {
+    require_once __DIR__ . '/examination_monitor_helpers.php';
+    $actorId = examination_monitor_actor_id();
+    if (examination_monitor_apply_professor_student_scope($conn, $actorId, []) === null) {
+        return [];
+    }
+    $exportScopeSql = professor_admin_and_user_scope($conn, $actorId, 'u.user_id');
     $students = [];
     $sq = mysqli_prepare($conn, "
       SELECT
@@ -24,6 +30,7 @@ function exam_monitor_progress_export_rows(mysqli $conn, int $examId, int $examQ
           )
       ) exam_roster ON exam_roster.user_id = u.user_id
       LEFT JOIN college_exam_attempts a ON a.user_id=u.user_id AND a.exam_id=?
+      WHERE 1=1" . $exportScopeSql . "
       ORDER BY u.full_name ASC
     ");
     mysqli_stmt_bind_param($sq, 'ii', $examId, $examId);
@@ -33,6 +40,21 @@ function exam_monitor_progress_export_rows(mysqli $conn, int $examId, int $examQ
         while ($row = mysqli_fetch_assoc($sres)) {
             $students[] = $row;
         }
+    }
+    require_once __DIR__ . '/professor_admin_permissions.php';
+    $visibleIds = professor_admin_visible_student_ids(
+        $conn,
+        function_exists('getCurrentUserId') ? (int) getCurrentUserId() : 0,
+        array_map(static fn (array $row): int => (int) ($row['user_id'] ?? 0), $students)
+    );
+    if ($visibleIds === null) {
+        $students = [];
+    } else {
+        $allowed = array_fill_keys($visibleIds, true);
+        $students = array_values(array_filter(
+            $students,
+            static fn (array $row): bool => isset($allowed[(int) ($row['user_id'] ?? 0)])
+        ));
     }
     mysqli_stmt_close($sq);
 

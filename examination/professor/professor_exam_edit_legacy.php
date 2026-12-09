@@ -1,6 +1,7 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__, 2) . '/includes/quiz_helpers.php';
 require_once dirname(__DIR__) . '/includes/college_exam_helpers.php';
@@ -17,10 +18,18 @@ if ($draftSaved) {
 }
 
 $dupFrom = sanitizeInt($_GET['duplicate_from'] ?? 0);
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    if ($dupFrom > 0 || $examId <= 0) {
+        professor_admin_require($conn, 'examinations.create');
+    } else {
+        professor_admin_require($conn, 'examinations.edit');
+    }
+}
 $dupSourceExam = null;
 if ($dupFrom > 0 && $examId <= 0) {
-    $stmt = mysqli_prepare($conn, "SELECT * FROM college_exams WHERE exam_id=? AND created_by=? LIMIT 1");
-    mysqli_stmt_bind_param($stmt, 'ii', $dupFrom, $uid);
+    $dupOwner = professor_admin_exam_owner_sql($conn, (int) $uid, 'created_by', 'regular', 'exam_id');
+    $stmt = mysqli_prepare($conn, "SELECT * FROM college_exams WHERE exam_id=?" . $dupOwner . " LIMIT 1");
+    mysqli_stmt_bind_param($stmt, 'i', $dupFrom);
     mysqli_stmt_execute($stmt);
     $srcDup = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
     mysqli_stmt_close($stmt);
@@ -33,16 +42,31 @@ if ($dupFrom > 0 && $examId <= 0) {
 
 $exam = null;
 if ($examId > 0) {
-    $stmt = mysqli_prepare($conn, "SELECT * FROM college_exams WHERE exam_id=? AND created_by=? LIMIT 1");
-    mysqli_stmt_bind_param($stmt, 'ii', $examId, $uid);
+    $examOwner = professor_admin_exam_owner_sql($conn, (int) $uid, 'created_by', 'regular', 'exam_id');
+    $stmt = mysqli_prepare($conn, "SELECT * FROM college_exams WHERE exam_id=?" . $examOwner . " LIMIT 1");
+    mysqli_stmt_bind_param($stmt, 'i', $examId);
     mysqli_stmt_execute($stmt);
     $exam = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
     mysqli_stmt_close($stmt);
-    if (!$exam) {
-        $_SESSION['error'] = 'Exam not found.';
-        header('Location: professor_examinations');
-        exit;
+}
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $legacyPublished = (int) ($_POST['is_published'] ?? 0) === 1;
+    $legacyWasPublished = is_array($exam) && (int) ($exam['is_published'] ?? 0) === 1;
+    foreach (professor_admin_legacy_exam_post_keys($examId <= 0, $legacyPublished, $legacyWasPublished) as $legacyKey) {
+        if ($legacyKey === 'examinations.edit') {
+            professor_admin_require($conn, 'examinations.edit');
+        } elseif ($legacyKey === 'examinations.create') {
+            professor_admin_require($conn, 'examinations.create');
+        } elseif ($legacyKey === 'examinations.publish') {
+            professor_admin_require($conn, 'examinations.publish');
+        }
     }
+}
+if ($examId > 0 && !$exam) {
+    $_SESSION['error'] = 'Exam not found.';
+    header('Location: professor_examinations');
+    exit;
 }
 
 $examIsRunning = false;
@@ -185,15 +209,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
             mysqli_begin_transaction($conn);
             try {
+                if (!professor_admin_exam_management_allowed($conn, (int) $uid)) {
+                    throw new RuntimeException('You cannot change this examination.');
+                }
                 if ($examId <= 0) {
                     $ins = mysqli_prepare($conn, "INSERT INTO college_exams (title, description, time_limit_seconds, available_from, deadline, is_published, created_by, shuffle_questions, shuffle_choices, shuffle_mcq_questions, shuffle_tf_questions, description_markdown) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
                     mysqli_stmt_bind_param($ins, 'ssissiiiiiii', $title, $description, $timeLimit, $availSql, $deadSql, $isPublished, $uid, $shuffleQuestions, $shuffleChoices, $shuffleMcqQuestions, $shuffleTfQuestions, $descriptionMarkdown);
                     mysqli_stmt_execute($ins);
                     $examId = (int)mysqli_insert_id($conn);
                     mysqli_stmt_close($ins);
+                    if ($examId <= 0) {
+                        throw new RuntimeException('Could not record examination access.');
+                    }
                 } else {
-                    $upd = mysqli_prepare($conn, "UPDATE college_exams SET title=?, description=?, time_limit_seconds=?, available_from=?, deadline=?, is_published=?, shuffle_questions=?, shuffle_choices=?, shuffle_mcq_questions=?, shuffle_tf_questions=?, description_markdown=? WHERE exam_id=? AND created_by=?");
-                    mysqli_stmt_bind_param($upd, 'ssissiiiiiiii', $title, $description, $timeLimit, $availSql, $deadSql, $isPublished, $shuffleQuestions, $shuffleChoices, $shuffleMcqQuestions, $shuffleTfQuestions, $descriptionMarkdown, $examId, $uid);
+                    $saveOwner = professor_admin_exam_owner_sql($conn, (int) $uid, 'created_by', 'regular', 'exam_id');
+                    $upd = mysqli_prepare($conn, "UPDATE college_exams SET title=?, description=?, time_limit_seconds=?, available_from=?, deadline=?, is_published=?, shuffle_questions=?, shuffle_choices=?, shuffle_mcq_questions=?, shuffle_tf_questions=?, description_markdown=? WHERE exam_id=?" . $saveOwner);
+                    mysqli_stmt_bind_param($upd, 'ssissiiiiiii', $title, $description, $timeLimit, $availSql, $deadSql, $isPublished, $shuffleQuestions, $shuffleChoices, $shuffleMcqQuestions, $shuffleTfQuestions, $descriptionMarkdown, $examId);
                     mysqli_stmt_execute($upd);
                     mysqli_stmt_close($upd);
                     mysqli_query($conn, "DELETE FROM college_exam_questions WHERE exam_id=" . (int)$examId);
@@ -767,7 +798,7 @@ $prefillSecs = $_rest % 60;
                   <th class="p-2 border-b border-green-100">B</th>
                   <th class="p-2 border-b border-green-100">C</th>
                   <th class="p-2 border-b border-green-100">D</th>
-                  <th class="p-2 border-b border-green-100">G£ô</th>
+                  <th class="p-2 border-b border-green-100">Gï¿½ï¿½</th>
                 </tr></thead>
                 <tbody id="import-preview-body"></tbody>
               </table>
@@ -967,7 +998,7 @@ $prefillSecs = $_rest % 60;
       if (m) bits.push(m + (m === 1 ? ' min' : ' min'));
       if (s) bits.push(s + (s === 1 ? ' sec' : ' sec'));
       if (!bits.length) return 'No per-exam timer';
-      return 'Gëê ' + bits.join(' ');
+      return 'Gï¿½ï¿½ ' + bits.join(' ');
     }
 
     function countFilledQuestions() {
@@ -1235,14 +1266,14 @@ $prefillSecs = $_rest % 60;
       var timeStr = formatDuration(sec);
 
       if (timeReadout) {
-        timeReadout.textContent = sec > 0 ? (timeStr.replace(/^Gëê /, '') + ' -+ ' + sec.toLocaleString() + ' s') : 'No countdown';
+        timeReadout.textContent = sec > 0 ? (timeStr.replace(/^Gï¿½ï¿½ /, '') + ' -+ ' + sec.toLocaleString() + ' s') : 'No countdown';
       }
 
       var bar = document.getElementById('hero-status-bar');
       if (bar) {
         var qPill = '<span class="hero-pill' + (n === 0 ? ' is-warn' : '') + '">' + (n === 0 ? '0 Q' : n + ' Q') + '</span>';
         var catPill = '<span class="hero-pill">MCQ ' + mcqCount + ' -+ T/F ' + tfCount + '</span>';
-        var tPill = '<span class="hero-pill">' + (sec <= 0 ? 'No timer' : timeStr.replace(/^Gëê /, '')) + '</span>';
+        var tPill = '<span class="hero-pill">' + (sec <= 0 ? 'No timer' : timeStr.replace(/^Gï¿½ï¿½ /, '')) + '</span>';
         var pPill = '<span class="hero-pill">' + (published ? 'Live' : 'Draft') + '</span>';
         var wPill = '<span class="hero-pill">' + windowSummaryShort() + '</span>';
         bar.innerHTML = qPill + catPill + tPill + pPill + wPill;

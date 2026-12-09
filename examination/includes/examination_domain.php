@@ -100,6 +100,7 @@ function examination_domain_build_record(array $fields): array
         'status_label' => examination_domain_status_label($windowState, $isPublished),
         'is_finished' => !empty($fields['is_finished']),
         'is_running' => !empty($fields['is_running']),
+        'can_manage' => array_key_exists('can_manage', $fields) ? !empty($fields['can_manage']) : true,
         'schedule_line' => examination_format_schedule_line($fields['available_from'] ?? null, $fields['deadline'] ?? null),
         'created_at' => (string)($fields['created_at'] ?? ''),
         'updated_at' => (string)($fields['updated_at'] ?? ''),
@@ -169,9 +170,10 @@ function examination_domain_warmup_list_metrics(mysqli $conn, string $examType, 
                 $GLOBALS['__ereview_exam_qcount'][$key] = 0;
             }
         }
+        $submittedScope = professor_admin_restricted_user_scope_sql($conn, 'user_id');
         $q2 = @mysqli_query(
             $conn,
-            "SELECT exam_id, COUNT(*) AS c FROM college_exam_attempts WHERE exam_id IN ({$in}) AND status='submitted' GROUP BY exam_id"
+            "SELECT exam_id, COUNT(*) AS c FROM college_exam_attempts WHERE exam_id IN ({$in}) AND status='submitted'" . $submittedScope . " GROUP BY exam_id"
         );
         if ($q2) {
             while ($r = mysqli_fetch_assoc($q2)) {

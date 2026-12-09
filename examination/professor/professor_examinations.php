@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/diagnostic_schema.php';
 require_once dirname(__DIR__) . '/includes/examination_domain.php';
@@ -28,6 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $redirect = 'professor_examinations' . ($redirectQs !== '' ? '?' . $redirectQs : '');
 
     if ($action === 'archive' || $action === 'restore') {
+        professor_admin_require($conn, 'examinations.delete');
         require_once dirname(__DIR__) . '/includes/examination_archive.php';
         $examType = examination_normalize_exam_type((string)($_POST['exam_type'] ?? ''));
         $sourceId = (int)($_POST['source_id'] ?? 0);
@@ -60,6 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'delete') {
+        professor_admin_require($conn, 'examinations.delete');
         $examType = examination_normalize_exam_type((string)($_POST['exam_type'] ?? ''));
         $sourceId = (int)($_POST['source_id'] ?? 0);
         $result = examination_domain_delete($conn, $examType, $sourceId, $uid);
@@ -76,6 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'duplicate') {
+        professor_admin_require($conn, 'examinations.create');
         $examType = examination_normalize_exam_type((string)($_POST['exam_type'] ?? ''));
         $sourceId = (int)($_POST['source_id'] ?? 0);
         $result = examination_domain_duplicate($conn, $examType, $sourceId, $uid);
@@ -98,6 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'bulk_delete') {
+        professor_admin_require($conn, 'examinations.delete');
         $keys = $_POST['exam_keys'] ?? [];
         if (!is_array($keys)) {
             $keys = [];
@@ -137,6 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+professor_admin_require($conn, 'examinations.view');
 $statusFilter = strtolower(trim((string)($_GET['status'] ?? 'all')));
 if ($statusFilter === 'active') {
     $statusFilter = 'all';

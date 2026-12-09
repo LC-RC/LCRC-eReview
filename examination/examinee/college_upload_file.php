@@ -17,6 +17,10 @@ require_once dirname(__DIR__, 2) . '/includes/college_student_uploads.php';
 
 $role = (string)($_SESSION['role'] ?? '');
 $uid = (int)getCurrentUserId();
+if ($role === 'professor_admin') {
+    require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+    professor_admin_require($conn, 'uploads.view');
+}
 $sid = sanitizeInt($_GET['s'] ?? 0);
 
 if ($sid <= 0 || ($role !== 'college_student' && $role !== 'professor_admin')) {
@@ -39,6 +43,22 @@ if (!$row || !college_upload_user_can_read_submission($role, $uid, $row)) {
     header('Content-Type: text/plain; charset=UTF-8');
     echo 'Forbidden';
     exit;
+}
+
+if ($role === 'professor_admin') {
+    $studentId = (int) ($row['user_id'] ?? 0);
+    $postedStudent = isset($_GET['user_id']) ? sanitizeInt($_GET['user_id']) : $studentId;
+    $taskOwned = (int) ($row['created_by'] ?? 0) === $uid;
+    $visible = professor_admin_visible_student_ids($conn, $uid, $studentId > 0 ? [$studentId] : []);
+    $studentVisible = $postedStudent === $studentId
+        && professor_admin_student_visible($conn, $uid, $studentId)
+        && college_upload_submission_access_decision($taskOwned, $visible, $studentId);
+    if (!college_upload_professor_may_read_submission($taskOwned, $studentVisible)) {
+        http_response_code(403);
+        header('Content-Type: text/plain; charset=UTF-8');
+        echo 'Forbidden';
+        exit;
+    }
 }
 
 $full = college_upload_resolve_storage_path(dirname(__DIR__, 2), $row['file_path']);

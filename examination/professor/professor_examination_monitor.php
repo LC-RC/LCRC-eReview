@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require($conn, 'monitoring.view');
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/examination_monitor_helpers.php';
 
@@ -12,6 +14,8 @@ $now = date('Y-m-d H:i:s');
 $scope = examination_monitor_parse_scope($_GET);
 
 if ($scope !== null && $scope['exam_type'] === 'college_exam' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'save_review_access') {
+    professor_admin_require($conn, 'examinations.edit');
+    $reviewOwnerSql = professor_admin_exam_owner_sql($conn, (int) $uid, 'created_by', 'regular', 'exam_id');
     $examIdPost = (int)($_POST['exam_id'] ?? 0);
     $ctxPost = examination_monitor_load_context($conn, $uid, 'college_exam', $examIdPost);
     if (!$ctxPost || !verifyCSRFToken($_POST['csrf_token'] ?? '')) {
@@ -23,7 +27,7 @@ if ($scope !== null && $scope['exam_type'] === 'college_exam' && ($_SERVER['REQU
     if (!empty($_POST['clear_review_schedule'])) {
         mysqli_query(
             $conn,
-            'UPDATE college_exams SET review_sheet_available_from=NULL, review_sheet_available_until=NULL WHERE exam_id=' . $examIdPost . ' AND created_by=' . (int)$uid
+            'UPDATE college_exams SET review_sheet_available_from=NULL, review_sheet_available_until=NULL WHERE exam_id=' . $examIdPost . $reviewOwnerSql
         );
         $_SESSION['message'] = 'Review sheet access cleared.';
     } else {
@@ -35,13 +39,13 @@ if ($scope !== null && $scope['exam_type'] === 'college_exam' && ($_SERVER['REQU
             $_SESSION['message'] = 'End time must be on or after the start time.';
         } else {
             if ($untilSql === null) {
-                $ust = mysqli_prepare($conn, 'UPDATE college_exams SET review_sheet_available_from=?, review_sheet_available_until=NULL WHERE exam_id=? AND created_by=?');
-                mysqli_stmt_bind_param($ust, 'sii', $fromSql, $examIdPost, $uid);
+                $ust = mysqli_prepare($conn, 'UPDATE college_exams SET review_sheet_available_from=?, review_sheet_available_until=NULL WHERE exam_id=?' . $reviewOwnerSql);
+                mysqli_stmt_bind_param($ust, 'si', $fromSql, $examIdPost);
                 mysqli_stmt_execute($ust);
                 mysqli_stmt_close($ust);
             } else {
-                $ust = mysqli_prepare($conn, 'UPDATE college_exams SET review_sheet_available_from=?, review_sheet_available_until=? WHERE exam_id=? AND created_by=?');
-                mysqli_stmt_bind_param($ust, 'ssii', $fromSql, $untilSql, $examIdPost, $uid);
+                $ust = mysqli_prepare($conn, 'UPDATE college_exams SET review_sheet_available_from=?, review_sheet_available_until=? WHERE exam_id=?' . $reviewOwnerSql);
+                mysqli_stmt_bind_param($ust, 'ssi', $fromSql, $untilSql, $examIdPost);
                 mysqli_stmt_execute($ust);
                 mysqli_stmt_close($ust);
             }

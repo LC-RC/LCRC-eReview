@@ -1,33 +1,69 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require($conn, 'monitoring.view');
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 
 $pageTitle = 'Monitor';
 
 $attempts = [];
-$q = @mysqli_query($conn, "
-  SELECT a.attempt_id, a.score, a.correct_count, a.total_count, a.submitted_at, a.status,
-         u.full_name, u.email, e.title AS exam_title, e.exam_id
-  FROM college_exam_attempts a
-  INNER JOIN users u ON u.user_id=a.user_id AND u.role='college_student'
-  INNER JOIN college_exams e ON e.exam_id=a.exam_id
-  ORDER BY a.submitted_at DESC
-  LIMIT 100
-");
-if ($q) {
-    while ($r = mysqli_fetch_assoc($q)) {
-        $attempts[] = $r;
+$monitorUserId = (int) getCurrentUserId();
+$monitorStudentScope = professor_admin_and_user_scope($conn, $monitorUserId, 'a.user_id');
+if (professor_admin_actor_is_full($conn, $monitorUserId)) {
+    $q = mysqli_prepare($conn, "
+      SELECT a.attempt_id, a.score, a.correct_count, a.total_count, a.submitted_at, a.status,
+             u.full_name, u.email, t.title AS exam_title, t.exam_id,
+             t.review_sheet_available_from, t.review_sheet_available_until
+      FROM college_exam_attempts a
+      INNER JOIN users u ON u.user_id=a.user_id AND u.role='college_student'
+      INNER JOIN college_exams t ON t.exam_id=a.exam_id
+      WHERE t.created_by=?" . $monitorStudentScope . "
+      ORDER BY a.submitted_at DESC
+      LIMIT 100
+    ");
+    if ($q) {
+        mysqli_stmt_bind_param($q, 'i', $monitorUserId);
+        mysqli_stmt_execute($q);
+        $attemptResult = mysqli_stmt_get_result($q);
+        if ($attemptResult) {
+            while ($r = mysqli_fetch_assoc($attemptResult)) {
+                $attempts[] = $r;
+            }
+        }
+        mysqli_stmt_close($q);
     }
-    mysqli_free_result($q);
+} else {
+    $attemptOwner = professor_admin_exam_view_sql($conn, $monitorUserId, 't.created_by', 'regular', 't.exam_id');
+    $q = @mysqli_query($conn, "
+      SELECT a.attempt_id, a.score, a.correct_count, a.total_count, a.submitted_at, a.status,
+             u.full_name, u.email, t.title AS exam_title, t.exam_id,
+             t.review_sheet_available_from, t.review_sheet_available_until
+      FROM college_exam_attempts a
+      INNER JOIN users u ON u.user_id=a.user_id AND u.role='college_student'
+      INNER JOIN college_exams t ON t.exam_id=a.exam_id
+      WHERE 1=1" . $attemptOwner . $monitorStudentScope . "
+      ORDER BY a.submitted_at DESC
+      LIMIT 100
+    ");
+    if ($q) {
+        while ($r = mysqli_fetch_assoc($q)) {
+            $attempts[] = $r;
+        }
+        mysqli_free_result($q);
+    }
 }
+require_once dirname(__DIR__) . '/includes/professor_admin_answer_release.php';
+$attempts = professor_admin_withhold_college_activity_scores($conn, $monitorUserId, $attempts);
 
 $subs = [];
+$monitorSubmissionScope = professor_admin_and_user_scope($conn, $monitorUserId, 's.user_id');
 $s = @mysqli_query($conn, "
-  SELECT s.submission_id, s.file_path, s.file_name, s.submitted_at, s.status, u.full_name, u.email, t.title AS task_title, t.task_id
+  SELECT s.submission_id, s.file_name, s.submitted_at, s.status, u.full_name, u.email, t.title AS task_title, t.task_id
   FROM college_submissions s
   INNER JOIN users u ON u.user_id=s.user_id
   INNER JOIN college_upload_tasks t ON t.task_id=s.task_id
+  WHERE t.created_by=" . (int) $monitorUserId . $monitorSubmissionScope . "
   ORDER BY s.submitted_at DESC
   LIMIT 100
 ");
@@ -132,8 +168,8 @@ $adminHeroActions = '';
               <td class="pcs-meta-cell" data-label="Email"><?php echo h($s['email']); ?></td>
               <td class="pcs-meta-cell" data-label="Task"><?php echo h($s['task_title']); ?></td>
               <td class="pcs-meta-cell" data-label="File">
-                <?php if (!empty($s['file_name']) && !empty($s['submission_id'])): ?>
-                  <a href="<?php echo h($s['file_path'] ?? ''); ?>" class="font-semibold hover:underline" target="_blank" rel="noopener"><?php echo h($s['file_name']); ?></a>
+                <?php if (!empty($s['file_name']) && (int) ($s['submission_id'] ?? 0) > 0): ?>
+                  <a href="college_upload_file?s=<?php echo (int) $s['submission_id']; ?>" class="font-semibold hover:underline" target="_blank" rel="noopener"><?php echo h($s['file_name']); ?></a>
                 <?php else: ?>-<?php endif; ?>
               </td>
               <td class="pcs-meta-cell" data-label="Submitted"><?php echo h(date('M j, g:i A', strtotime($s['submitted_at']))); ?></td>

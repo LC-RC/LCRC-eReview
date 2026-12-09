@@ -1,6 +1,8 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require($conn, 'students.manage');
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__, 2) . '/includes/platform_access.php';
 
@@ -18,6 +20,11 @@ if (!verifyCSRFToken($token)) {
 
 $targetId = sanitizeInt($_POST['user_id'] ?? 0);
 $profId = (int) getCurrentUserId();
+if (!professor_admin_student_visible($conn, $profId, $targetId)) {
+    $_SESSION['message'] = 'That student is outside your assigned scope.';
+    header('Location: professor_college_students');
+    exit;
+}
 $removeMode = strtolower(trim((string) ($_POST['remove_mode'] ?? 'unlink')));
 if (!in_array($removeMode, ['unlink', 'delete'], true)) {
     $removeMode = 'unlink';

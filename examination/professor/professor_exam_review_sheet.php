@@ -1,6 +1,8 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require($conn, 'results.view');
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/college_exam_helpers.php';
 require_once dirname(__DIR__) . '/includes/college_exam_attempt_paper.php';
@@ -17,8 +19,9 @@ if ($examId <= 0 || $studentUserId <= 0) {
     exit;
 }
 
-$stmt = mysqli_prepare($conn, 'SELECT * FROM college_exams WHERE exam_id=? AND created_by=? LIMIT 1');
-mysqli_stmt_bind_param($stmt, 'ii', $examId, $uid);
+$reviewOwner = professor_admin_exam_view_sql($conn, $uid, 'created_by', 'regular', 'exam_id');
+$stmt = mysqli_prepare($conn, 'SELECT * FROM college_exams WHERE exam_id=?' . $reviewOwner . ' LIMIT 1');
+mysqli_stmt_bind_param($stmt, 'i', $examId);
 mysqli_stmt_execute($stmt);
 $exam = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 mysqli_stmt_close($stmt);
@@ -28,7 +31,10 @@ if (!$exam) {
     exit;
 }
 
-if (!college_exam_student_on_professor_monitor_roster($conn, $examId, $studentUserId)) {
+$reviewVisible = professor_admin_visible_student_ids($conn, $uid, [$studentUserId]);
+$onReviewRoster = college_exam_student_on_professor_monitor_roster($conn, $examId, $studentUserId);
+if (!professor_admin_review_sheet_student_allowed($onReviewRoster, $reviewVisible, $studentUserId)
+    || !professor_admin_student_visible($conn, $uid, $studentUserId)) {
     $_SESSION['message'] = 'That student is not on this exam roster.';
     header('Location: professor_exam_monitor?exam_id=' . $examId);
     exit;
@@ -41,6 +47,13 @@ $studentUser = mysqli_fetch_assoc(mysqli_stmt_get_result($ust));
 mysqli_stmt_close($ust);
 if (!$studentUser) {
     $_SESSION['message'] = 'Student not found.';
+    header('Location: professor_exam_monitor?exam_id=' . $examId);
+    exit;
+}
+
+require_once dirname(__DIR__) . '/includes/professor_admin_answer_release.php';
+if (!professor_admin_college_answer_keys_released($conn, $uid, $examId, $exam)) {
+    $_SESSION['message'] = 'Answer review is not available yet.';
     header('Location: professor_exam_monitor?exam_id=' . $examId);
     exit;
 }

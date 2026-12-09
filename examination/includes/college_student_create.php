@@ -7,6 +7,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/college_sections.php';
+require_once __DIR__ . '/college_schools.php';
 
 /**
  * @param array<string,mixed> $post
@@ -31,6 +32,16 @@ function college_student_create_from_request(mysqli $conn, array $post, ?array $
     $studentNumber = trim((string) ($post['student_number'] ?? ''));
     $email = trim((string) ($post['email'] ?? ''));
     $school = trim((string) ($post['school'] ?? ''));
+    $directorySchoolId = 0;
+    $postedSchoolId = (int) ($post['school_id'] ?? 0);
+    if ($postedSchoolId > 0) {
+        $resolvedSchool = college_schools_resolve_active_by_id($conn, $postedSchoolId);
+        if ($resolvedSchool === null) {
+            return ['ok' => false, 'error' => 'Select an active school from the directory.'];
+        }
+        $school = (string) $resolvedSchool['school_name'];
+        $directorySchoolId = (int) $resolvedSchool['school_id'];
+    }
     $password = (string) ($post['password'] ?? '');
     $confirmPassword = (string) ($post['confirm_password'] ?? '');
     $avatarUseDefault = !empty($post['use_default_avatar']) ? 1 : 0;
@@ -167,6 +178,22 @@ function college_student_create_from_request(mysqli $conn, array $post, ?array $
 
     $newId = (int) mysqli_insert_id($conn);
     mysqli_stmt_close($ins);
+
+    if ($newId > 0 && $directorySchoolId > 0) {
+        college_schools_apply_user_fk($conn, $newId, $directorySchoolId);
+        if (college_school_assignment_columns_ready($conn)) {
+            $actorId = function_exists('getCurrentUserId') ? (int) getCurrentUserId() : 0;
+            $stamp = mysqli_prepare(
+                $conn,
+                'UPDATE users SET college_school_assigned_at=NOW(), college_school_assigned_by=NULLIF(?, 0) WHERE user_id=? LIMIT 1'
+            );
+            if ($stamp) {
+                mysqli_stmt_bind_param($stamp, 'ii', $actorId, $newId);
+                mysqli_stmt_execute($stamp);
+                mysqli_stmt_close($stamp);
+            }
+        }
+    }
 
     if ($newId > 0 && $studentNumber !== '') {
         $updSn = mysqli_prepare($conn, 'UPDATE users SET student_number=? WHERE user_id=?');
