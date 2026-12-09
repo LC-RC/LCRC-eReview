@@ -261,10 +261,9 @@ include __DIR__ . '/messaging_component.php';
   }" @keydown.escape.window="closeAll()" @ereview-close-profile.window="closeAll()">
   <div class="student-topbar-inner">
     <div class="student-topbar-left">
-      <a href="student_dashboard" class="student-topbar-mobile-brand" aria-label="Go to dashboard">
-        <span class="student-topbar-mobile-brand__icon" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
-        <span class="student-topbar-mobile-brand__text">LCRC eReview</span>
-      </a>
+      <button type="button" id="studentMobileSidebarBtn" class="student-topbar-mobile-burger" aria-label="Open navigation menu" aria-controls="app-sidebar" @click="toggleSidebar()">
+        <i class="bi bi-list" aria-hidden="true"></i>
+      </button>
       <div class="student-topbar-search-host relative flex-1 min-w-0" data-student-subject-search="api/student/subject_search">
         <div class="student-topbar-search-wrap" :class="{ 'is-focused': searchFocused }">
           <i class="bi bi-search student-topbar-search-icon" aria-hidden="true"></i>
@@ -290,10 +289,6 @@ include __DIR__ . '/messaging_component.php';
       <nav class="student-topbar-actions" aria-label="Quick actions">
         <button type="button" id="studentTopbarMoreBtn" aria-label="More actions" class="student-topbar-action student-topbar-action--more" title="More actions" aria-expanded="false" aria-controls="studentTopbarMobileActions">
           <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
-        </button>
-        <button type="button" class="student-theme-toggle" data-student-theme-toggle aria-pressed="false" title="Switch theme" aria-label="Switch theme">
-          <i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
-          <i class="bi bi-sun-fill" aria-hidden="true"></i>
         </button>
         <button type="button" aria-label="Messages" class="student-topbar-action student-topbar-action--message relative" title="Messages" data-message-toggle>
           <i class="bi bi-chat-left-text" aria-hidden="true"></i>
@@ -369,10 +364,6 @@ include __DIR__ . '/messaging_component.php';
         <button type="button" class="student-topbar-mobile-actions-item" role="menuitem" data-mobile-action="search">
           <span class="student-topbar-mobile-actions-item__icon"><i class="bi bi-search" aria-hidden="true"></i></span>
           <span class="student-topbar-mobile-actions-item__text">Search</span>
-        </button>
-        <button type="button" class="student-topbar-mobile-actions-item" role="menuitem" data-student-theme-toggle>
-          <span class="student-topbar-mobile-actions-item__icon"><i class="bi bi-circle-half" aria-hidden="true"></i></span>
-          <span class="student-topbar-mobile-actions-item__text">Light / dark</span>
         </button>
         <button type="button" class="student-topbar-mobile-actions-item" role="menuitem" data-mobile-action="notifications">
           <span class="student-topbar-mobile-actions-item__icon"><i class="bi bi-bell" aria-hidden="true"></i></span>

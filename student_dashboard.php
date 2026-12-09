@@ -110,162 +110,6 @@ foreach ($dash as $_k => $_v) {
     ${$_k} = $_v;
 }
 
-// Localhost UI preview: force populated sample values so empty DB still shows layout.
-$dashUiDemoHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
-$dashUiDemoHost = preg_replace('/:\d+$/', '', $dashUiDemoHost) ?: '';
-$dashUiDemo = in_array($dashUiDemoHost, ['localhost', '127.0.0.1', '::1'], true)
-    || str_ends_with($dashUiDemoHost, '.localhost');
-if ($dashUiDemo) {
-    $subjectsCount = 6;
-    $lessonsCount = 42;
-    $quizzesCount = 18;
-    $quizSubmittedCount = 11;
-    $quizzesSubmittedDistinct = 9;
-    $quizInProgressCount = 2;
-    $preboardsSubjectsCount = 4;
-    $preboardsSetsCount = 12;
-    $preboardsSubmittedCount = 5;
-    $preboardsSetsSubmittedDistinct = 4;
-    $avgQuizScore = 78;
-    $quizCoverage = 50;
-    $preboardCoverage = 33;
-    $learningProgressPct = 42;
-    $daysActiveStreak = 4;
-    $weeksActiveStreak = 3;
-    $currentWeekActivity = 5;
-    $prevWeekActivity = 3;
-    $activityWoW = 2;
-    $activityLast8Weeks = 19;
-    $wkLen = 8;
-    $weeklyActivityGoal = 6;
-    $goalThisWeekCount = 5;
-    $goalProgressPct = 83;
-    $hasWeeklyGoalCol = true;
-    $activityChartEmpty = false;
-    $lastLoginAt = date('Y-m-d H:i:s', strtotime('-2 hours'));
-    $greeting = 'Good afternoon';
-
-    $weeklyLabels = [];
-    $weeklyQuizAct = [];
-    $weeklyPreAct = [];
-    $drillByWeek = [];
-    $weekDrillForJs = [];
-    for ($i = 7; $i >= 0; $i--) {
-        $wkStart = strtotime('-' . $i . ' week monday this week');
-        $wkKey = date('o-\WW', $wkStart);
-        $weeklyLabels[$wkKey] = date('M j', $wkStart);
-        $qz = [1, 2, 0, 3, 1, 4, 2, 3][7 - $i];
-        $pr = [0, 1, 1, 0, 2, 1, 0, 2][7 - $i];
-        $weeklyQuizAct[$wkKey] = $qz;
-        $weeklyPreAct[$wkKey] = $pr;
-        $items = [];
-        if ($qz > 0) {
-            $items[] = [
-                'kind' => 'quiz',
-                'title' => 'FAR Post-test',
-                'sub' => 'Financial Accounting & Reporting',
-                'at' => date('Y-m-d H:i:s', $wkStart + 86400),
-                'score' => 72.0 + $i,
-                'href' => 'student_subjects',
-            ];
-        }
-        if ($pr > 0) {
-            $items[] = [
-                'kind' => 'preboard',
-                'title' => 'Preboard Set A',
-                'sub' => 'Taxation',
-                'at' => date('Y-m-d H:i:s', $wkStart + 172800),
-                'score' => 68.0 + $i,
-                'href' => 'student_preboards',
-            ];
-        }
-        $drillByWeek[$wkKey] = $items;
-        $weekDrillForJs[] = [
-            'key' => $wkKey,
-            'label' => $weeklyLabels[$wkKey],
-            'items' => $items,
-        ];
-    }
-
-    $last5Scores = [
-        ['score' => 82],
-        ['score' => 74],
-        ['score' => 88],
-        ['score' => 79],
-        ['score' => 85],
-    ];
-    $last5Avg = 82;
-    $last5Trend = 'up';
-
-    $subjectStudyHints = [
-        [
-            'subject_id' => 1,
-            'subject_name' => 'Financial Accounting & Reporting',
-            'quiz_done' => 3,
-            'quiz_total' => 6,
-            'coverage' => 50,
-            'quiet_month' => false,
-        ],
-        [
-            'subject_id' => 2,
-            'subject_name' => 'Advanced Financial Accounting',
-            'quiz_done' => 1,
-            'quiz_total' => 5,
-            'coverage' => 20,
-            'quiet_month' => true,
-        ],
-        [
-            'subject_id' => 3,
-            'subject_name' => 'Taxation',
-            'quiz_done' => 2,
-            'quiz_total' => 4,
-            'coverage' => 50,
-            'quiet_month' => false,
-        ],
-    ];
-
-    $focusQuizRows = [
-        [
-            'attempt_id' => 1,
-            'quiz_id' => 11,
-            'subject_id' => 1,
-            'quiz_title' => 'FAR Pre-test · Batch 1',
-            'subject_name' => 'Financial Accounting & Reporting',
-            'started_at' => date('Y-m-d H:i:s', strtotime('-45 minutes')),
-            'expires_at' => date('Y-m-d H:i:s', strtotime('+75 minutes')),
-        ],
-        [
-            'attempt_id' => 2,
-            'quiz_id' => 22,
-            'subject_id' => 3,
-            'quiz_title' => 'TAX Post-test',
-            'subject_name' => 'Taxation',
-            'started_at' => date('Y-m-d H:i:s', strtotime('-20 minutes')),
-            'expires_at' => date('Y-m-d H:i:s', strtotime('+2 hours')),
-        ],
-    ];
-    $focusPreboardRows = [
-        [
-            'preboards_set_id' => 7,
-            'preboards_subject_id' => 2,
-            'set_title' => 'Taxation Mock Set B',
-            'subject_name' => 'Taxation',
-        ],
-    ];
-    $nextExpireQuizRow = [
-        'quiz_title' => 'FAR Pre-test · Batch 1',
-        'subject_name' => 'Financial Accounting & Reporting',
-        'href' => 'student_subjects',
-    ];
-    $nextExpireQuizTimeNote = 'About 1h 15m left';
-
-    $dashboardAccessStartTs = strtotime('-45 days');
-    $dashboardAccessEndTs = strtotime('+75 days');
-    $focusAccessDaysLeft = 75;
-    $focusAccessEndTs = (int) $dashboardAccessEndTs;
-    $focusAccessPctUsed = 37;
-}
-
 if ($dashboardAccessEndTs) {
     $nowTs = time();
     $secsLeft = (int)$dashboardAccessEndTs - (int)$nowTs;
@@ -308,6 +152,10 @@ $dashboardPrefetchJson = isset($_GET['dashboard_prefetch']) && $_GET['dashboard_
   <?php include 'student_sidebar.php'; ?>
   <div class="student-dashboard-page min-h-full pb-8">
     <section class="student-hero student-hero--brand dash-anim delay-1 relative overflow-hidden mb-6">
+      <div class="dash-hero-spot" aria-hidden="true"></div>
+      <div class="dash-hero-watermark" aria-hidden="true">
+        <img src="image%20assets/lcrc-logo-reg-white.png" alt="" class="dash-hero-watermark__img" decoding="async">
+      </div>
       <div class="relative z-10 text-white student-hero__inner">
         <div class="dash-hero-masthead">
           <div class="dash-hero-top">
@@ -321,271 +169,185 @@ $dashboardPrefetchJson = isset($_GET['dashboard_prefetch']) && $_GET['dashboard_
               </div>
             </div>
             <div class="dash-hero-copy-col min-w-0">
-              <h1 class="dash-hero-title m-0 text-2xl sm:text-3xl lg:text-[1.85rem] font-extrabold leading-tight tracking-tight">
-                <?php echo h($greeting); ?>, <?php echo h($_SESSION['full_name']); ?>
+              <div class="dash-hero-greeting"><?php echo h($greeting); ?>,</div>
+              <h1 class="dash-hero-title m-0 font-extrabold leading-tight tracking-tight">
+                <?php echo h($_SESSION['full_name']); ?>
               </h1>
-              <p class="dash-hero-lede mt-2 mb-0 max-w-xl text-sm sm:text-[0.95rem] font-medium leading-relaxed">Your review activity and progress at a glance.</p>
               <div class="hero-chip-row mt-3.5 flex flex-wrap gap-2" aria-label="Quick streaks">
-                <span class="hero-chip"><i class="bi bi-fire" aria-hidden="true"></i> <?php echo (int)$weeksActiveStreak; ?> week streak</span>
-                <span class="hero-chip"><i class="bi bi-calendar-check" aria-hidden="true"></i> <?php echo (int)$daysActiveStreak; ?> day streak</span>
-                <?php if ($weeklyActivityGoal > 0): ?>
-                  <span class="hero-chip hero-chip--goal"><i class="bi bi-bullseye" aria-hidden="true"></i> Goal <?php echo (int)$goalThisWeekCount; ?>/<?php echo (int)$weeklyActivityGoal; ?></span>
+                <?php if ((int)$daysActiveStreak >= 2): ?>
+                  <span class="hero-chip hero-chip--streak"><i class="bi bi-fire hero-chip__flame" aria-hidden="true"></i> <?php echo (int)$daysActiveStreak; ?> day streak</span>
                 <?php endif; ?>
                 <?php if (count($last5Scores) > 0): ?>
                   <span class="hero-chip hero-chip--score"><i class="bi bi-<?php echo $last5Trend === 'up' ? 'graph-up-arrow' : ($last5Trend === 'down' ? 'graph-down-arrow' : 'dash'); ?>" aria-hidden="true"></i> Avg <?php echo (int)$last5Avg; ?>%</span>
                 <?php endif; ?>
-                <?php if ($lastLoginAt): ?>
-                  <span class="hero-chip"><i class="bi bi-clock-history" aria-hidden="true"></i> Last login <?php echo h(date('M j, g:i A', strtotime($lastLoginAt))); ?></span>
-                <?php endif; ?>
               </div>
             </div>
-            <?php if ($dashboardAccessEndTs): ?>
-            <aside class="dash-hero-access-col" aria-label="Enrollment access status">
-              <div class="dash-hero-access-card dash-hero-access-card--<?php echo h($dashboardAccessState); ?>"
-                data-access-start-ts="<?php echo (int)($dashboardAccessStartTs ?: 0); ?>"
-                data-access-end-ts="<?php echo (int)$dashboardAccessEndTs; ?>">
-                <div class="dash-hero-access-card__title">
-                  <span class="dash-hero-access-card__hourglass" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span>
-                  <span>Enrollment active through</span>
                 </div>
-                <div class="dash-hero-access-card__relative"><?php echo h($dashboardAccessRelative); ?></div>
-                <div class="dash-hero-access-card__date"><?php echo h($dashboardAccessLabel); ?></div>
-                <div class="dash-hero-access-timeline" aria-hidden="true">
-                  <div class="dash-hero-access-timeline__track">
-                    <div class="dash-hero-access-timeline__fill"
-                      id="dashHeroAccessTimelineFill"
-                      style="width: <?php echo (int)($dashboardAccessProgressPct ?? 0); ?>%"></div>
-                  </div>
-                  <div class="dash-hero-access-timeline__labels">
-                    <span class="dash-hero-access-timeline__start"><?php echo h($dashboardAccessStartLabel); ?></span>
-                    <span class="dash-hero-access-timeline__percent" id="dashHeroAccessTimelinePct"><?php echo (int)($dashboardAccessProgressPct ?? 0); ?>% used</span>
-                    <span class="dash-hero-access-timeline__end"><?php echo h(date('M j, Y', (int)$dashboardAccessEndTs)); ?></span>
-                  </div>
-                </div>
-                <?php if ($dashboardAccessDaysLeft !== null && $dashboardAccessDaysLeft > 0): ?>
-                <div class="dash-hero-access-card__hint">Renew early to avoid interruptions.</div>
-                <?php elseif ($dashboardAccessState === 'expired'): ?>
-                <div class="dash-hero-access-card__hint">Contact your administrator for renewal.</div>
-                <?php endif; ?>
-              </div>
-            </aside>
-            <?php endif; ?>
-          </div>
         </div>
-      </div>
-    </section>
-
-    <section class="dash-overview dash-anim delay-2 mb-8" aria-labelledby="dash-section-learning-overview">
-      <div class="dash-overview__head">
-        <h2 class="section-title dash-section-title m-0" id="dash-section-learning-overview">
-          <span class="dash-section-title__icon" aria-hidden="true"><i class="bi bi-speedometer2"></i></span>
-          <span class="dash-section-title__text">Learning Overview</span>
-        </h2>
-        <p class="dash-overview__lede">Jump into the areas you use most.</p>
-      </div>
-      <div class="dash-kpi-grid dash-kpi-strip" role="list">
-        <a href="student_subjects" class="dash-kpi-card dash-kpi-card--subjects dash-anim delay-2" role="listitem">
-          <span class="dash-kpi-card__icon" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></span>
-          <span class="dash-kpi-card__body">
-            <span class="dash-kpi-card__label">Subjects</span>
-            <span class="dash-kpi-card__value"><?php echo (int)$subjectsCount; ?></span>
-            <span class="dash-kpi-card__cta">Open catalog <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-          </span>
-        </a>
-        <a href="student_subjects" class="dash-kpi-card dash-kpi-card--lessons dash-anim delay-2" role="listitem">
-          <span class="dash-kpi-card__icon" aria-hidden="true"><i class="bi bi-play-circle"></i></span>
-          <span class="dash-kpi-card__body">
-            <span class="dash-kpi-card__label">Lessons</span>
-            <span class="dash-kpi-card__value"><?php echo (int)$lessonsCount; ?></span>
-            <span class="dash-kpi-card__cta">Continue learning <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-          </span>
-        </a>
-        <a href="student_subjects" class="dash-kpi-card dash-kpi-card--quizzes dash-anim delay-3" role="listitem">
-          <span class="dash-kpi-card__icon" aria-hidden="true"><i class="bi bi-check2-circle"></i></span>
-          <span class="dash-kpi-card__body">
-            <span class="dash-kpi-card__label">Quizzes done</span>
-            <span class="dash-kpi-card__value"><?php echo (int)$quizSubmittedCount; ?></span>
-            <span class="dash-kpi-card__cta">View quizzes <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-          </span>
-        </a>
-        <a href="student_preboards" class="dash-kpi-card dash-kpi-card--preboards dash-anim delay-3" role="listitem">
-          <span class="dash-kpi-card__icon" aria-hidden="true"><i class="bi bi-clipboard-check"></i></span>
-          <span class="dash-kpi-card__body">
-            <span class="dash-kpi-card__label">Preboards done</span>
-            <span class="dash-kpi-card__value"><?php echo (int)$preboardsSubmittedCount; ?></span>
-            <span class="dash-kpi-card__cta">Open preboards <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-          </span>
-        </a>
       </div>
     </section>
 
     <?php if ($flashOk !== '' || $flashErr !== ''): ?>
     <div class="dash-flash dash-anim delay-2 mb-4 px-4 py-3 rounded-xl border <?php echo $flashErr !== '' ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'; ?>" role="status">
       <?php echo h($flashErr !== '' ? $flashErr : $flashOk); ?>
-    </div>
+      </div>
     <?php endif; ?>
 
     <section id="dash-insights" class="dash-insights-section">
-      <h2 class="section-title dash-section-title dash-section-title--insights dash-anim delay-3" id="dash-section-insights"><span class="dash-section-title__icon" aria-hidden="true"><i class="bi bi-graph-up-arrow"></i></span><span class="dash-section-title__text">Insights</span></h2>
       <div class="dash-insights-grid">
         <div class="dash-insights-primary min-w-0">
+          <div class="dash-kpi-grid dash-kpi-strip dash-kpi-grid--two-col mb-6" role="list">
+            <a href="student_subjects" class="dash-kpi-card dash-kpi-card--subjects dash-anim delay-2" role="listitem" title="Open catalog" aria-label="Subjects: <?php echo (int)$subjectsCount; ?> — Open catalog">
+          <span class="dash-kpi-card__icon" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></span>
+          <span class="dash-kpi-card__body">
+            <span class="dash-kpi-card__label">Subjects</span>
+            <span class="dash-kpi-card__value"><?php echo (int)$subjectsCount; ?></span>
+          </span>
+        </a>
+            <a href="student_subjects" class="dash-kpi-card dash-kpi-card--lessons dash-anim delay-2" role="listitem" title="Continue learning" aria-label="Lessons: <?php echo (int)$lessonsCount; ?> — Continue learning">
+          <span class="dash-kpi-card__icon" aria-hidden="true"><i class="bi bi-play-circle"></i></span>
+          <span class="dash-kpi-card__body">
+            <span class="dash-kpi-card__label">Lessons</span>
+            <span class="dash-kpi-card__value"><?php echo (int)$lessonsCount; ?></span>
+          </span>
+        </a>
+            <a href="student_subjects" class="dash-kpi-card dash-kpi-card--quizzes dash-anim delay-3" role="listitem" title="View quizzes" aria-label="Quizzes done: <?php echo (int)$quizSubmittedCount; ?> — View quizzes">
+          <span class="dash-kpi-card__icon" aria-hidden="true"><i class="bi bi-check2-circle"></i></span>
+          <span class="dash-kpi-card__body">
+            <span class="dash-kpi-card__label">Quizzes done</span>
+            <span class="dash-kpi-card__value"><?php echo (int)$quizSubmittedCount; ?></span>
+          </span>
+        </a>
+            <a href="student_preboards" class="dash-kpi-card dash-kpi-card--preboards dash-anim delay-3" role="listitem" title="Open preboards" aria-label="Preboards done: <?php echo (int)$preboardsSubmittedCount; ?> — Open preboards">
+          <span class="dash-kpi-card__icon" aria-hidden="true"><i class="bi bi-clipboard-check"></i></span>
+          <span class="dash-kpi-card__body">
+            <span class="dash-kpi-card__label">Preboards done</span>
+            <span class="dash-kpi-card__value"><?php echo (int)$preboardsSubmittedCount; ?></span>
+          </span>
+        </a>
+      </div>
+
+          <article class="dash-card dash-anim delay-3 p-5 mb-6 my-progress-card" data-progress-observe aria-labelledby="dash-my-progress-heading">
+            <h3 class="insight-snapshot__heading m-0 mb-4" id="dash-my-progress-heading">My progress</h3>
+            <?php if (!empty($allSubjectsProgress)): ?>
+            <div class="my-progress-list" role="list">
+              <?php
+                $badgePalettes = [
+                    ['bg' => '#eff6ff', 'fg' => '#1d4ed8', 'border' => '#bfdbfe'],
+                    ['bg' => '#fef3c7', 'fg' => '#b45309', 'border' => '#fde68a'],
+                    ['bg' => '#ecfdf5', 'fg' => '#047857', 'border' => '#a7f3d0'],
+                    ['bg' => '#f5f3ff', 'fg' => '#6d28d9', 'border' => '#ddd6fe'],
+                    ['bg' => '#fff1f2', 'fg' => '#be123c', 'border' => '#fecdd3'],
+                    ['bg' => '#f0f9ff', 'fg' => '#0369a1', 'border' => '#bae6fd'],
+                ];
+                foreach ($allSubjectsProgress as $sIdx => $sp):
+                  $spId = (int)($sp['subject_id'] ?? 0);
+                  $spName = (string)($sp['subject_name'] ?? '');
+                  $spPct = max(0, min(100, (int)($sp['progress_pct'] ?? 0)));
+                  $spDone = (int)($sp['quiz_done'] ?? 0);
+                  $spTotal = (int)($sp['quiz_total'] ?? 0);
+                  $spNameLower = strtolower(trim($spName));
+                  if (str_contains($spNameLower, 'advanced financial accounting')) {
+                      $initials = 'AFAR';
+                  } elseif (str_contains($spNameLower, 'financial accounting')) {
+                      $initials = 'FAR';
+                  } elseif (str_contains($spNameLower, 'audit')) {
+                      $initials = 'AUD';
+                  } elseif (str_contains($spNameLower, 'tax')) {
+                      $initials = 'TAX';
+                  } elseif (str_contains($spNameLower, 'regulatory framework') || str_contains($spNameLower, 'business transactions')) {
+                      $initials = 'RFBT';
+                  } elseif (str_contains($spNameLower, 'management advisory')) {
+                      $initials = 'MAS';
+                  } else {
+                      $words = preg_split('/[\s&\-]+/', trim($spName)) ?: [];
+                      $initials = '';
+                      foreach ($words as $w) {
+                          if ($w !== '' && strlen($initials) < 4) {
+                              $initials .= strtoupper(substr($w, 0, 1));
+                          }
+                      }
+                      if ($initials === '') {
+                          $initials = 'SUB';
+                      }
+                  }
+                  $pal = $badgePalettes[$sIdx % count($badgePalettes)];
+                  $spTooltip = $spTotal > 0 ? ($spDone . ' of ' . $spTotal . ' quizzes completed') : 'No quizzes yet';
+              ?>
+              <a href="student_subject?subject_id=<?php echo $spId; ?>" class="my-progress-row" role="listitem" title="<?php echo h($spTooltip); ?>">
+                <span class="my-progress-row__badge" style="background: <?php echo $pal['bg']; ?>; color: <?php echo $pal['fg']; ?>; border-color: <?php echo $pal['border']; ?>;" aria-hidden="true"><?php echo h($initials); ?></span>
+                <span class="my-progress-row__main">
+                  <span class="my-progress-row__top">
+                    <span class="my-progress-row__name"><?php echo h($spName); ?></span>
+                    <span class="my-progress-row__pct"><?php echo $spPct; ?>%</span>
+                  </span>
+                  <span class="my-progress-row__track" role="progressbar" aria-valuenow="<?php echo $spPct; ?>" aria-valuemin="0" aria-valuemax="100" aria-label="<?php echo h($spName . ' progress'); ?>">
+                    <span class="my-progress-row__fill" style="width: <?php echo $spPct; ?>%;"></span>
+                  </span>
+                </span>
+                <span class="my-progress-row__chev" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
+              </a>
+              <?php endforeach; ?>
+              </div>
+            <?php else: ?>
+            <p class="m-0 text-sm text-slate-500">No active subjects available yet.</p>
+              <?php endif; ?>
+
+            <div class="my-progress-summary">
+              <div class="my-progress-summary-grid" role="list">
+                <div class="my-progress-summary-item" role="listitem" title="Average of quiz coverage and preboard set coverage">
+                  <div class="my-progress-summary__head">
+                    <span class="my-progress-summary__label"><i class="bi bi-stars" aria-hidden="true"></i> Overall progress</span>
+                    <span class="my-progress-summary__pct" data-progress-pct="<?php echo (int)$learningProgressPct; ?>"><?php echo (int)$learningProgressPct; ?>%</span>
+              </div>
+                  <div class="my-progress-row__track mt-2" role="progressbar" aria-valuenow="<?php echo (int)$learningProgressPct; ?>" aria-valuemin="0" aria-valuemax="100" aria-label="Overall learning progress">
+                    <span class="my-progress-row__fill" style="width: <?php echo (int)$learningProgressPct; ?>%;"></span>
+              </div>
+                  <p class="my-progress-summary__hint m-0 mt-1.5">Quiz &amp; preboard avg</p>
+            </div>
+
+                <a href="student_subjects" class="my-progress-summary-item my-progress-summary-item--link" role="listitem" title="Browse subjects &amp; quizzes">
+                  <div class="my-progress-summary__head">
+                    <span class="my-progress-summary__label"><i class="bi bi-patch-check" aria-hidden="true"></i> Quiz coverage</span>
+                    <span class="my-progress-summary__pct" data-progress-pct="<?php echo (int)$quizCoverage; ?>"><?php echo (int)$quizCoverage; ?>%</span>
+          </div>
+                  <div class="my-progress-row__track mt-2" role="progressbar" aria-valuenow="<?php echo (int)$quizCoverage; ?>" aria-valuemin="0" aria-valuemax="100" aria-label="Quiz coverage">
+                    <span class="my-progress-row__fill" style="width: <?php echo (int)$quizCoverage; ?>%;"></span>
+            </div>
+                  <p class="my-progress-summary__hint m-0 mt-1.5"><?php echo (int)$quizzesSubmittedDistinct; ?> of <?php echo (int)$quizzesCount; ?> active quiz<?php echo $quizzesCount === 1 ? '' : 'zes'; ?></p>
+                </a>
+
+                <a href="student_preboards" class="my-progress-summary-item my-progress-summary-item--link" role="listitem" title="Open preboards library">
+                  <div class="my-progress-summary__head">
+                    <span class="my-progress-summary__label"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i> Preboards coverage</span>
+                    <span class="my-progress-summary__pct" data-progress-pct="<?php echo (int)$preboardCoverage; ?>"><?php echo (int)$preboardCoverage; ?>%</span>
+              </div>
+                  <div class="my-progress-row__track mt-2" role="progressbar" aria-valuenow="<?php echo (int)$preboardCoverage; ?>" aria-valuemin="0" aria-valuemax="100" aria-label="Preboards coverage">
+                    <span class="my-progress-row__fill" style="width: <?php echo (int)$preboardCoverage; ?>%;"></span>
+              </div>
+                  <p class="my-progress-summary__hint m-0 mt-1.5"><?php echo (int)$preboardsSetsSubmittedDistinct; ?> of <?php echo (int)$preboardsSetsCount; ?> active set<?php echo $preboardsSetsCount === 1 ? '' : 's'; ?></p>
+                </a>
+            </div>
+              <div class="mt-3 flex justify-end">
+                <button type="button" class="progress-metrics-help-btn dash-progress-intro__help" data-dash-metrics-open aria-controls="dashMetricsExplainModal" aria-expanded="false">How we calculate these</button>
+            </div>
+          </div>
+          </article>
+
         <article class="dash-card dash-anim delay-3 p-5 study-activity-card study-activity-card--dense<?php echo !$activityChartEmpty ? ' study-activity-card--has-chart' : ''; ?>">
           <div class="insight-snapshot">
             <h3 class="insight-snapshot__heading m-0" id="insight-snapshot-heading">Performance snapshot</h3>
-            <?php if ($activityLast8Weeks === 0): ?>
-            <p class="insight-snapshot__empty m-0 mt-2 text-sm text-slate-600 max-w-xl">Submit a quiz or preboard once - this panel will show totals, averages, and streaks at a glance.</p>
-            <?php else:
-                $snapScoreShown = false;
-                $snapScoreVal = '';
-                $snapScoreLbl = '';
-                if (count($last5Scores) > 0) {
-                    $snapScoreShown = true;
-                    $snapScoreVal = (int)$last5Avg . '%';
-                    $snapScoreLbl = 'Last ' . count($last5Scores) . ' quiz avg';
-                } elseif ($avgQuizScore > 0) {
-                    $snapScoreShown = true;
-                    $snapScoreVal = (int)$avgQuizScore . '%';
-                    $snapScoreLbl = 'Lifetime avg';
-                }
-                ?>
-            <div class="insight-snapshot-grid mt-3" role="group" aria-label="Key activity metrics">
-              <div class="insight-snap-tile">
-                <span class="insight-snap-tile__val"><?php echo (int)$activityLast8Weeks; ?></span>
-                <span class="insight-snap-tile__lbl">8-week total</span>
-              </div>
-              <div class="insight-snap-tile">
-                <span class="insight-snap-tile__val"><?php echo (int)$currentWeekActivity; ?></span>
-                <span class="insight-snap-tile__lbl">This week</span>
-              </div>
-              <?php if ($snapScoreShown): ?>
-              <div class="insight-snap-tile insight-snap-tile--accent">
-                <span class="insight-snap-tile__val"><?php echo h($snapScoreVal); ?></span>
-                <span class="insight-snap-tile__lbl"><?php echo h($snapScoreLbl); ?></span>
-              </div>
-              <?php endif; ?>
-              <div class="insight-snap-tile">
-                <span class="insight-snap-tile__val insight-snap-tile__val--sm"><?php echo (int)$weeksActiveStreak; ?>w · <?php echo (int)$daysActiveStreak; ?>d</span>
-                <span class="insight-snap-tile__lbl">Streaks <span class="insight-snap-tile__hint">(wk · day)</span></span>
-              </div>
-              <?php if ($weeklyActivityGoal > 0): ?>
-              <div class="insight-snap-tile insight-snap-tile--goal">
-                <span class="insight-snap-tile__val"><?php echo (int)$goalThisWeekCount; ?>/<?php echo (int)$weeklyActivityGoal; ?></span>
-                <span class="insight-snap-tile__lbl">Weekly goal</span>
-              </div>
-              <?php endif; ?>
             </div>
-            <p class="insight-snapshot__foot m-0 mt-2.5 text-xs text-slate-500">Updates as you submit quizzes and preboards.</p>
-            <p class="sr-only"><?php
-                $__sr = [
-                    (int)$activityLast8Weeks . ' submissions in the last eight weeks',
-                    (int)$currentWeekActivity . ' submissions this week',
-                    (int)$weeksActiveStreak . '-week and ' . (int)$daysActiveStreak . '-day streaks',
-                ];
-                if ($snapScoreShown) {
-                    $__sr[] = $snapScoreLbl . ' ' . $snapScoreVal;
-                }
-                if ($weeklyActivityGoal > 0) {
-                    $__sr[] = 'weekly goal ' . (int)$goalThisWeekCount . ' of ' . (int)$weeklyActivityGoal;
-                }
-                echo h(implode('. ', $__sr)) . '.';
-            ?></p>
-            <?php endif; ?>
-          </div>
-          <?php if (count($last5Scores) > 0): ?>
-          <div class="insight-recents mt-3">
-            <div class="insight-recents__top">
-              <span class="insight-recents__title">Recent quiz scores</span>
-              <span class="insight-recents__trend insight-recents__trend--<?php echo $last5Trend === 'up' ? 'up' : ($last5Trend === 'down' ? 'down' : 'flat'); ?>"><?php echo $last5Trend === 'up' ? 'Trending up' : ($last5Trend === 'down' ? 'Cooling' : 'Steady'); ?></span>
-            </div>
-            <?php if (count($last5Scores) === 1):
-                $__only = (int)round((float)($last5Scores[0]['score'] ?? 0));
-                $__only = max(0, min(100, $__only));
-                ?>
-            <div class="insight-recents__single" role="img" aria-label="Latest quiz score <?php echo $__only; ?> percent">
-              <div class="insight-recents__single-row">
-                <span class="insight-recents__single-label">Latest quiz</span>
-                <span class="insight-recents__single-pct"><?php echo $__only; ?>%</span>
-              </div>
-              <div class="insight-recents__meter" aria-hidden="true">
-                <span class="insight-recents__meter-fill" data-recent-quiz-width="<?php echo $__only; ?>" style="width: 0%"></span>
-              </div>
-              <p class="insight-recents__single-hint m-0 mt-2 text-xs text-slate-500">With more completed quizzes, a small bar chart will appear here (newest on the left).</p>
-            </div>
-            <?php else: ?>
-            <div class="insight-recents__spark" role="img" aria-label="Recent quiz score bars, newest on the left">
-              <?php foreach ($last5Scores as $ls):
-                  $sc = (int)round((float)($ls['score'] ?? 0));
-                  $h = max(12, min(44, (int)round($sc * 0.42)));
-              ?>
-              <span class="insight-spark__bar" style="height:<?php echo $h; ?>px" title="<?php echo (int)$sc; ?>%"></span>
-              <?php endforeach; ?>
-            </div>
-            <?php endif; ?>
-          </div>
-          <?php endif; ?>
-          <?php if ($wkLen > 1): ?>
-          <p class="insight-wowline m-0 mt-2 text-sm <?php echo $activityWoW > 0 ? 'insight-wowline--up' : ($activityWoW < 0 ? 'insight-wowline--down' : 'insight-wowline--flat'); ?>">
-            <i class="bi <?php echo $activityWoW > 0 ? 'bi-arrow-up-right' : ($activityWoW < 0 ? 'bi-arrow-down-right' : 'bi-dash'); ?>" aria-hidden="true"></i>
-            <?php if ($activityWoW > 0): ?>
-              <span class="insight-wowline__txt"><strong>+<?php echo (int)$activityWoW; ?></strong> vs last week</span>
-            <?php elseif ($activityWoW < 0): ?>
-              <span class="insight-wowline__txt"><strong><?php echo (int)$activityWoW; ?></strong> vs last week</span>
-            <?php else: ?>
-              <span class="insight-wowline__txt">Same pace as last week</span>
-            <?php endif; ?>
-          </p>
-          <?php endif; ?>
-
-          <?php if ($hasWeeklyGoalCol): ?>
-          <form method="post" class="insight-goal-form mt-4 p-3 rounded-xl border border-[#d6e8f7] bg-[#f8fbff]" action="student_dashboard">
-            <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
-            <input type="hidden" name="weekly_activity_goal_save" value="1">
-            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2" for="weekly_activity_goal">Weekly submission goal</label>
-            <div class="flex flex-wrap items-end gap-2">
-              <select name="weekly_activity_goal" id="weekly_activity_goal" class="insight-goal-select rounded-lg border border-[#cde2f4] px-3 py-2 text-sm font-semibold text-[#143D59] bg-white">
-                <?php for ($gi = 0; $gi <= 20; $gi++): ?>
-                  <option value="<?php echo $gi; ?>"<?php echo $weeklyActivityGoal === $gi ? ' selected' : ''; ?>><?php echo $gi === 0 ? 'No goal' : (string)$gi . ' / week'; ?></option>
-                <?php endfor; ?>
-              </select>
-              <button type="submit" class="insight-goal-btn rounded-lg px-4 py-2 text-sm font-bold bg-[#1665A0] text-white border-0 shadow-sm">Save</button>
-            </div>
-            <?php if ($weeklyActivityGoal > 0): ?>
-              <p class="text-xs text-slate-600 m-0 mt-2">Progress this week: <strong><?php echo (int)$goalThisWeekCount; ?></strong> / <?php echo (int)$weeklyActivityGoal; ?> (<?php echo (int)$goalProgressPct; ?>%).</p>
-            <?php endif; ?>
-          </form>
-          <?php else: ?>
-          <p class="insight-goal-fallback mt-4 text-xs text-slate-500 m-0">Weekly goals: available once your account has the latest database update.</p>
-          <?php endif; ?>
-
-          <?php if (count($subjectStudyHints) > 0): ?>
-          <div class="insight-subjects mt-4">
-            <p class="text-xs font-bold uppercase tracking-wide text-slate-500 m-0 mb-2">Where to study next</p>
-            <ul class="insight-subject-list m-0 p-0 list-none space-y-2">
-              <?php foreach ($subjectStudyHints as $hint):
-                  $sid = (int)($hint['subject_id'] ?? 0);
-                  $cov = (int)($hint['coverage'] ?? 0);
-                  $quiet = !empty($hint['quiet_month']);
-              ?>
-              <li class="insight-subject-row flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#e2eef9] bg-white px-3 py-2">
-                <div class="min-w-0">
-                  <a href="student_subject?subject_id=<?php echo $sid; ?>" class="insight-subject-name font-bold text-[#143D59] text-sm truncate block hover:underline"><?php echo h((string)($hint['subject_name'] ?? '')); ?></a>
-                  <span class="text-xs text-slate-500"><?php echo (int)($hint['quiz_done'] ?? 0); ?>/<?php echo (int)($hint['quiz_total'] ?? 0); ?> quizzes · <?php echo $cov; ?>% coverage<?php if ($quiet): ?> · <strong class="text-amber-700">No quiz this month</strong><?php endif; ?></span>
-                </div>
-                <a href="student_subject?subject_id=<?php echo $sid; ?>" class="insight-subject-go shrink-0 text-xs font-bold text-[#1665A0]">Open <i class="bi bi-arrow-right"></i></a>
-              </li>
-              <?php endforeach; ?>
-            </ul>
-          </div>
-          <?php endif; ?>
-
-          <div class="chart-shell mt-4 min-h-[280px] relative rounded-xl border border-[#e8f2fa] bg-gradient-to-b from-[#fbfdff] to-white overflow-hidden">
+          <div class="chart-shell mt-3 min-h-[280px] relative rounded-xl border border-[#e8f2fa] bg-gradient-to-b from-[#fbfdff] to-white overflow-hidden">
             <?php if ($activityChartEmpty): ?>
             <div class="chart-empty flex flex-col items-center justify-center text-center px-6 py-12 min-h-[280px]">
               <span class="chart-empty-icon"><i class="bi bi-bar-chart-line"></i></span>
               <p class="m-0 text-base font-bold text-[#143D59]">No activity in the last 8 weeks yet</p>
               <p class="m-0 mt-2 text-sm text-slate-600 max-w-md">Start your first quiz from any subject. Submissions will populate this chart and your streaks.</p>
-              <a href="student_subjects" class="chart-empty-cta mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1665A0] text-white text-sm font-bold no-underline shadow-md"><i class="bi bi-journal-bookmark"></i> Start your first quiz in Subjects</a>
-              <a href="student_preboards" class="mt-3 text-sm font-bold text-[#1665A0]">Or try a preboard set →</a>
+              <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <a href="student_subjects" class="dash-empty-cta dash-empty-cta--blue"><i class="bi bi-journal-bookmark" aria-hidden="true"></i> Go to Subjects</a>
+                <a href="student_preboards" class="dash-empty-cta dash-empty-cta--gold"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Try a Preboard Set</a>
+              </div>
             </div>
             <?php else: ?>
             <div class="p-2 min-h-[280px] h-[min(320px,50vh)]">
@@ -619,88 +381,62 @@ $dashboardPrefetchJson = isset($_GET['dashboard_prefetch']) && $_GET['dashboard_
         </article>
         </div>
 
-        <div class="dash-insights-secondary min-w-0">
-        <div class="dash-progress-landmark">
-          <h2 class="section-title dash-section-title dash-anim delay-4" id="dash-section-progress-indicators"><span class="dash-section-title__icon" aria-hidden="true"><i class="bi bi-bar-chart-line"></i></span><span class="dash-section-title__text">Progress indicators</span></h2>
-        </div>
-        <article class="dash-card dash-anim delay-4 p-5 progress-indicators-card" data-progress-observe aria-labelledby="dash-section-progress-indicators">
-          <div class="dash-progress-intro">
-            <p class="dash-progress-intro__sub m-0">Expand a row for details - the bar and percentage replay each time.</p>
-            <button type="button" class="progress-metrics-help-btn dash-progress-intro__help" data-dash-metrics-open aria-controls="dashMetricsExplainModal" aria-expanded="false">How we calculate these</button>
-          </div>
-          <div class="space-y-2">
-            <details class="progress-detail">
-              <summary class="progress-detail-summary">
-                <span class="progress-detail-label"><i class="bi bi-stars"></i> Overall learning progress</span>
-                <span class="progress-detail-pct text-[#1665A0]" data-progress-pct="<?php echo (int)$learningProgressPct; ?>"><?php echo (int)$learningProgressPct; ?>%</span>
-                <span class="progress-detail-chevron" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
-              </summary>
-              <p class="progress-detail-hint">Average of quiz coverage and preboard set coverage (each measures how much of the catalog you have completed at least once).</p>
-              <div class="progress-track progress-track--lg mt-2" role="presentation">
-                <div class="progress-fill progress-fill--animated" data-progress-width="<?php echo (int)$learningProgressPct; ?>"></div>
-              </div>
-            </details>
-            <details class="progress-detail">
-              <summary class="progress-detail-summary">
-                <span class="progress-detail-label"><i class="bi bi-patch-check"></i> Quiz coverage</span>
-                <span class="progress-detail-pct text-[#1665A0]" data-progress-pct="<?php echo (int)$quizCoverage; ?>"><?php echo (int)$quizCoverage; ?>%</span>
-                <span class="progress-detail-chevron" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
-              </summary>
-              <p class="progress-detail-hint m-0"><?php echo (int)$quizzesSubmittedDistinct; ?> of <?php echo (int)$quizzesCount; ?> active quiz<?php echo $quizzesCount === 1 ? '' : 'zes'; ?> submitted at least once.</p>
-              <p class="progress-detail-actions mt-2 mb-0">
-                <a href="student_subjects" class="progress-inline-link"><i class="bi bi-journal-bookmark"></i> Browse subjects &amp; quizzes</a>
-                <?php if ($quizSubmittedCount > 0): ?>
-                  <a href="student_quiz_history" class="progress-inline-link"><i class="bi bi-clock-history"></i> Quiz history</a>
-                <?php endif; ?>
-              </p>
-              <div class="progress-track progress-track--lg mt-2" role="presentation">
-                <div class="progress-fill progress-fill--animated progress-fill--cyan" data-progress-width="<?php echo (int)$quizCoverage; ?>"></div>
-              </div>
-            </details>
-            <details class="progress-detail">
-              <summary class="progress-detail-summary">
-                <span class="progress-detail-label"><i class="bi bi-clipboard2-pulse"></i> Preboards coverage</span>
-                <span class="progress-detail-pct text-[#1665A0]" data-progress-pct="<?php echo (int)$preboardCoverage; ?>"><?php echo (int)$preboardCoverage; ?>%</span>
-                <span class="progress-detail-chevron" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
-              </summary>
-              <p class="progress-detail-hint m-0"><?php echo (int)$preboardsSetsSubmittedDistinct; ?> of <?php echo (int)$preboardsSetsCount; ?> active preboard set<?php echo $preboardsSetsCount === 1 ? '' : 's'; ?> completed.</p>
-              <p class="progress-detail-actions mt-2 mb-0">
-                <a href="student_preboards" class="progress-inline-link"><i class="bi bi-clipboard-check"></i> Open preboards library</a>
-              </p>
-              <div class="progress-track progress-track--lg mt-2" role="presentation">
-                <div class="progress-fill progress-fill--animated progress-fill--amber" data-progress-width="<?php echo (int)$preboardCoverage; ?>"></div>
-              </div>
-            </details>
-          </div>
-        </article>
-        </div>
-
         <div id="dash-focus" class="dash-insights-focus min-w-0">
-          <details class="dash-focus-mobile dash-card overflow-hidden xl:hidden">
-            <summary class="dash-focus-mobile-summary">
-              <span class="dash-focus-mobile-summary-main">
-                <span class="dash-focus-head__icon dash-focus-head__icon--sm" aria-hidden="true"><i class="bi bi-lightning-charge-fill"></i></span>
-                <span class="dash-focus-mobile-summary-text">
-                  <span class="dash-focus-head__title dash-focus-head__title--mobile block m-0">Focus &amp; deadlines</span>
-                  <span class="dash-focus-head__sub dash-focus-head__sub--mobile block m-0 mt-0.5"><?php echo (int)$quizInProgressCount; ?> quiz in progress<?php if ($focusAccessDaysLeft !== null && $focusAccessDaysLeft > 0): ?> · <?php echo (int)$focusAccessDaysLeft; ?> days access left<?php endif; ?></span>
-                </span>
-              </span>
-              <i class="bi bi-chevron-down dash-focus-mobile-chev" aria-hidden="true"></i>
-            </summary>
-            <div class="dash-focus-mobile-body border-t border-[#d6e8f7] bg-[#fbfdff]">
-              <?php require __DIR__ . '/includes/components/student_dashboard_focus_panel.php'; ?>
-            </div>
-          </details>
-          <aside class="dash-focus-desktop dash-card dash-anim delay-4 overflow-hidden h-fit hidden xl:block" aria-labelledby="dash-focus-panel-heading">
-            <header class="dash-focus-head px-5 py-4 border-b border-[#d6e8f7]">
-              <span class="dash-focus-head__icon" aria-hidden="true"><i class="bi bi-lightning-charge-fill"></i></span>
+          <?php if (!empty($dashboardAccessEndTs)): ?>
+          <div class="dash-hero-access-card dash-hero-access-card--focus dash-hero-access-card--<?php echo h((string)($dashboardAccessState ?? 'active')); ?>"
+            data-access-start-ts="<?php echo (int)($dashboardAccessStartTs ?: 0); ?>"
+            data-access-end-ts="<?php echo (int)$dashboardAccessEndTs; ?>">
+            <div class="dash-hero-access-card__relative"><?php echo h((string)($dashboardAccessRelative ?? '')); ?></div>
+            <div class="dash-hero-access-card__date"><?php echo h((string)($dashboardAccessLabel ?? '')); ?></div>
+            <div class="dash-hero-access-timeline" aria-hidden="true">
+              <div class="dash-hero-access-timeline__track">
+                <div class="dash-hero-access-timeline__fill"
+                  id="dashHeroAccessTimelineFill"
+                  style="width: <?php echo (int)($dashboardAccessProgressPct ?? 0); ?>%"></div>
+        </div>
+              <div class="dash-hero-access-timeline__labels">
+                <span class="dash-hero-access-timeline__start"><?php echo h((string)($dashboardAccessStartLabel ?? '')); ?></span>
+                <span class="dash-hero-access-timeline__percent" id="dashHeroAccessTimelinePct"><?php echo (int)($dashboardAccessProgressPct ?? 0); ?>% used</span>
+                <span class="dash-hero-access-timeline__end"><?php echo h(date('M j, Y', (int)$dashboardAccessEndTs)); ?></span>
+          </div>
+              </div>
+            <?php if (isset($dashboardAccessDaysLeft) && $dashboardAccessDaysLeft !== null && $dashboardAccessDaysLeft > 0): ?>
+            <div class="dash-hero-access-card__hint">Renew early to avoid interruptions.</div>
+            <?php elseif (($dashboardAccessState ?? '') === 'expired'): ?>
+            <div class="dash-hero-access-card__hint">Contact your administrator for renewal.</div>
+                <?php endif; ?>
+              </div>
+          <?php endif; ?>
+          <aside class="dash-focus-desktop dash-card dash-anim delay-4 overflow-hidden h-fit" aria-labelledby="dash-focus-panel-heading">
+            <header class="dash-focus-head dash-focus-head--simple px-5 py-4 border-b border-[#e2e8f0]">
               <div class="dash-focus-head__text">
-                <h3 class="dash-focus-head__title m-0" id="dash-focus-panel-heading">Focus panel</h3>
-                <p class="dash-focus-head__sub m-0 mt-1">Deadlines, enrollment, and your next steps.</p>
+                <h3 class="dash-focus-head__title m-0" id="dash-focus-panel-heading">In-progress tasks</h3>
               </div>
             </header>
             <?php require __DIR__ . '/includes/components/student_dashboard_focus_panel.php'; ?>
           </aside>
+
+          <?php if (count($subjectStudyHints) > 0): ?>
+          <article class="dash-card dash-anim delay-4 p-5">
+            <div class="insight-subjects">
+              <h3 class="insight-snapshot__heading m-0 mb-3">Pick up where you left off</h3>
+              <ul class="insight-subject-list m-0 p-0 list-none space-y-2">
+                <?php foreach ($subjectStudyHints as $hint):
+                    $sid = (int)($hint['subject_id'] ?? 0);
+                    $cov = (int)($hint['coverage'] ?? 0);
+                    $quiet = !empty($hint['quiet_month']);
+                ?>
+                <li class="insight-subject-row">
+                  <a href="student_subject?subject_id=<?php echo $sid; ?>" class="block rounded-lg border border-[#e2eef9] bg-white px-3 py-2 no-underline transition hover:border-[#cbd5e1] hover:bg-[#f8fafc]" title="Open subject">
+                    <span class="insight-subject-name font-bold text-[#143D59] text-sm truncate block"><?php echo h((string)($hint['subject_name'] ?? '')); ?></span>
+                    <span class="text-xs text-slate-500 block mt-0.5"><?php echo (int)($hint['quiz_done'] ?? 0); ?>/<?php echo (int)($hint['quiz_total'] ?? 0); ?> quizzes · <?php echo $cov; ?>% coverage<?php if ($quiet): ?> · <strong class="text-amber-700">No quiz this month</strong><?php endif; ?></span>
+                  </a>
+                </li>
+                <?php endforeach; ?>
+              </ul>
+            </div>
+          </article>
+          <?php endif; ?>
         </div>
       </div>
     </section>
@@ -775,7 +511,7 @@ html[data-student-theme="light"] .student-dashboard-page {
 @media (min-width: 640px) {
   .dash-hero-top {
     flex-direction: row;
-    align-items: flex-start;
+    align-items: center;
     text-align: left;
     gap: 1.5rem;
   }
@@ -787,15 +523,18 @@ html[data-student-theme="light"] .student-dashboard-page {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
   flex-shrink: 0;
 }
 @media (min-width: 640px) {
-  .dash-hero-avatar-col { align-items: flex-start; }
+  .dash-hero-avatar-col {
+    margin-left: 0.75rem;
+  }
 }
 .dash-hero-avatar-ring {
-  width: clamp(5.25rem, 13vw, 6.75rem);
-  height: clamp(5.25rem, 13vw, 6.75rem);
+  width: clamp(6.5rem, 15vw, 8.25rem);
+  height: clamp(6.5rem, 15vw, 8.25rem);
   border-radius: 9999px;
   padding: 3px;
   background: linear-gradient(145deg, rgba(125, 211, 252, 0.55) 0%, rgba(59, 159, 217, 0.35) 50%, rgba(255, 255, 255, 0.2) 100%);
@@ -822,13 +561,26 @@ html[data-student-theme="light"] .student-dashboard-page {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(1.75rem, 5vw, 2.35rem);
+  font-size: clamp(2.25rem, 6vw, 3rem);
   font-weight: 800;
   color: #0c4a6e;
   background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
 }
 .dash-hero-copy-col { flex: 1; min-width: 0; }
-.dash-hero-title { text-shadow: 0 1px 2px rgba(15, 40, 70, 0.25); }
+.dash-hero-greeting {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 0.2rem;
+}
+.dash-hero-title {
+  font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+  line-height: 1.12;
+  color: #ffffff;
+  margin: 0 0 0.75rem !important;
+  text-shadow: 0 1px 2px rgba(15, 40, 70, 0.25);
+}
 .dash-hero-access-col {
   width: 100%;
   display: flex;
@@ -1619,6 +1371,42 @@ html[data-student-theme="light"] .student-dashboard-page {
   backdrop-filter: blur(6px);
 }
 .hero-chip i { opacity: 0.9; color: #7dd3fc; }
+.hero-chip--streak {
+  font-weight: 800;
+  color: #fef08a;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.34) 0%, rgba(217, 119, 6, 0.36) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.78);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  text-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
+}
+.hero-chip--streak .hero-chip__flame {
+  display: inline-block;
+  color: #fde047;
+  font-size: 0.95rem;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.95));
+  animation: heroFlamePulse 1.35s ease-in-out infinite;
+}
+@keyframes heroFlamePulse {
+  0%, 100% {
+    transform: scale(1) rotate(-4deg) translateY(0);
+    color: #fde047;
+    filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.9));
+  }
+  35% {
+    transform: scale(1.22) rotate(5deg) translateY(-1.5px);
+    color: #fef9c3;
+    filter: drop-shadow(0 0 11px rgba(253, 224, 71, 1));
+  }
+  65% {
+    transform: scale(1.1) rotate(-3deg) translateY(-0.5px);
+    color: #fbbf24;
+    filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.95));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-chip--streak .hero-chip__flame { animation: none; }
+}
 .hero-chip--goal {
   background: rgba(242, 176, 30, 0.16);
   color: #fde68a;
@@ -2157,14 +1945,14 @@ html[data-student-theme="light"] .student-dashboard-page {
         label: 'Quiz submissions',
         data: quizData,
         backgroundColor: 'rgba(22, 101, 160, 0.82)',
-        borderRadius: 6,
+        borderRadius: 0,
         borderSkipped: false
       },
       {
         label: 'Preboard submissions',
         data: preData,
         backgroundColor: 'rgba(245, 158, 11, 0.88)',
-        borderRadius: 6,
+        borderRadius: 0,
         borderSkipped: false
       }
     ];
@@ -2194,7 +1982,7 @@ html[data-student-theme="light"] .student-dashboard-page {
                 items.forEach(function(it) {
                   t += (it.parsed && typeof it.parsed.y === 'number') ? it.parsed.y : 0;
                 });
-                return 'Week total: ' + t + (weekGoal > 0 ? ' · Weekly goal: ' + weekGoal : '') + ' · Click bar for list';
+                return 'Week total: ' + t + ' · Click bar for list';
               }
             }
           }
@@ -2203,7 +1991,7 @@ html[data-student-theme="light"] .student-dashboard-page {
           x: {
             stacked: true,
             grid: { display: false },
-            ticks: { color: '#64748b', font: { size: 10 }, maxRotation: 45, minRotation: 0 }
+            ticks: { color: '#64748b', font: { size: 11 } }
           },
           y: {
             stacked: true,
@@ -2254,6 +2042,22 @@ html[data-student-theme="light"] .student-dashboard-page {
 
     update();
     setInterval(update, 60000);
+  })();
+
+  (function initDashHeroSpotlight() {
+    var hero = document.querySelector('.student-hero.student-hero--brand');
+    if (!hero) return;
+    var spot = hero.querySelector('.dash-hero-spot');
+    if (!spot) return;
+    hero.addEventListener('mousemove', function (e) {
+      var r = hero.getBoundingClientRect();
+      spot.style.setProperty('--spot-x', ((e.clientX - r.left) / r.width) * 100 + '%');
+      spot.style.setProperty('--spot-y', ((e.clientY - r.top) / r.height) * 100 + '%');
+      spot.classList.add('is-active');
+    });
+    hero.addEventListener('mouseleave', function () {
+      spot.classList.remove('is-active');
+    });
   })();
 })();
 </script>

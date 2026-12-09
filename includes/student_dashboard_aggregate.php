@@ -210,6 +210,7 @@ function ereview_student_dashboard_aggregate(mysqli $conn, int $uid, callable $t
     }
 
     $subjectStudyHints = [];
+    $allSubjectsProgress = [];
     if ($tableExists($conn, 'subjects') && $tableExists($conn, 'quizzes')) {
         $hasAttempts = $tableExists($conn, 'quiz_attempts');
         $sql = "
@@ -234,6 +235,14 @@ function ereview_student_dashboard_aggregate(mysqli $conn, int $uid, callable $t
                 $qzDone = (int)($srow['quiz_done'] ?? 0);
                 $monthCt = (int)($srow['month_submissions'] ?? 0);
                 $cov = $qzTot > 0 ? (int)round(($qzDone / max(1, $qzTot)) * 100) : 100;
+                $progressPct = $qzTot > 0 ? min(100, (int)round(($qzDone / max(1, $qzTot)) * 100)) : 0;
+                $allSubjectsProgress[] = [
+                    'subject_id' => $sid,
+                    'subject_name' => (string)($srow['subject_name'] ?? ''),
+                    'quiz_total' => $qzTot,
+                    'quiz_done' => $qzDone,
+                    'progress_pct' => $progressPct,
+                ];
                 $subjectStudyHints[] = [
                     'subject_id' => $sid,
                     'subject_name' => (string)($srow['subject_name'] ?? ''),
@@ -261,7 +270,7 @@ function ereview_student_dashboard_aggregate(mysqli $conn, int $uid, callable $t
     $last5Avg = 0;
     $last5Trend = 'flat';
     if ($tableExists($conn, 'quiz_attempts')) {
-        $l5 = @mysqli_query($conn, 'SELECT score, submitted_at FROM quiz_attempts WHERE user_id = ' . (int)$uid . " AND status = 'submitted' AND score IS NOT NULL ORDER BY submitted_at DESC, attempt_id DESC LIMIT 5");
+        $l5 = @mysqli_query($conn, 'SELECT score, submitted_at FROM quiz_attempts WHERE user_id = ' . (int)$uid . " AND status = 'submitted' AND score IS NOT NULL ORDER BY submitted_at DESC, attempt_id DESC LIMIT 20");
         if ($l5) {
             while ($lr = mysqli_fetch_assoc($l5)) {
                 $last5Scores[] = ['score' => (float)($lr['score'] ?? 0), 'at' => (string)($lr['submitted_at'] ?? '')];
@@ -452,6 +461,7 @@ function ereview_student_dashboard_aggregate(mysqli $conn, int $uid, callable $t
         'nextExpireQuizRow',
         'nextExpireQuizTimeNote',
         'subjectStudyHints',
+        'allSubjectsProgress',
         'last5Scores',
         'last5Avg',
         'last5Trend',
