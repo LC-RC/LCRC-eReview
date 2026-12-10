@@ -1,6 +1,8 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require($conn, 'students.manage');
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/college_sections.php';
 require_once dirname(__DIR__) . '/includes/college_student_create.php';
@@ -112,6 +114,7 @@ $adminHeroActions = '<a class="admin-btn admin-btn--ghost admin-btn--sm" href="s
                 <option value="<?php echo (int) $schOpt['school_id']; ?>" <?php echo ((string) (int) ($_POST['school_id'] ?? 0) === (string) (int) $schOpt['school_id']) ? 'selected' : ''; ?>><?php echo h((string) $schOpt['school_name']); ?></option>
               <?php endforeach; ?>
             </select>
+            <p class="examination-form-hint mb-0">Choose a directory school. Existing students are not assigned automatically.</p>
           </div>
         </div>
 

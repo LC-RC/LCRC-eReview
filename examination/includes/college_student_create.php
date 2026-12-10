@@ -9,6 +9,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/college_sections.php';
 require_once __DIR__ . '/college_student_number.php';
 require_once __DIR__ . '/college_schools.php';
+require_once __DIR__ . '/college_school_assignment.php';
 require_once __DIR__ . '/college_auth_credentials.php';
 
 function college_password_meets_policy(string $password): bool
@@ -304,6 +305,18 @@ function college_student_create_staff_once(
     }
     if ($schoolId > 0) {
         college_schools_apply_user_fk($conn, $newId, $schoolId);
+        if (college_school_assignment_columns_ready($conn)) {
+            $actorId = function_exists('getCurrentUserId') ? (int) getCurrentUserId() : 0;
+            $stamp = mysqli_prepare(
+                $conn,
+                'UPDATE users SET college_school_assigned_at=NOW(), college_school_assigned_by=NULLIF(?, 0) WHERE user_id=? LIMIT 1'
+            );
+            if ($stamp) {
+                mysqli_stmt_bind_param($stamp, 'ii', $actorId, $newId);
+                mysqli_stmt_execute($stamp);
+                mysqli_stmt_close($stamp);
+            }
+        }
     }
     if (!mysqli_commit($conn)) {
         mysqli_rollback($conn);

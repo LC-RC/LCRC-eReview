@@ -30,6 +30,10 @@ $loginModalCsrf = generateCSRFToken();
 <html lang="en" class="scroll-smooth overflow-x-hidden">
 <head>
     <?php require_once __DIR__ . '/includes/head_public.php'; ?>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/landing-hero.css?v=<?php echo @filemtime(__DIR__ . '/assets/css/landing-hero.css') ?: time(); ?>">
 </head>
 <body class="min-h-screen bg-gray-50 font-sans antialiased overflow-x-hidden"
       x-data="{
@@ -57,23 +61,23 @@ $loginModalCsrf = generateCSRFToken();
 
         <!-- Center: Nav links (desktop) - alternating blue/orange hover per link -->
         <div class="hidden md:flex items-center gap-0.5">
-          <a href="#home" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-all duration-300 hover:text-accent-blue hover:bg-accent-blue/10 hover:shadow-[0_2px_12px_-2px_rgba(31,88,195,0.2)] hover:-translate-y-0.5 active:scale-[0.98]">
+          <a href="#home" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-colors duration-200 hover:text-accent-blue">
             <span class="relative z-10">Home</span>
             <span class="absolute inset-x-2 bottom-2 h-0.5 scale-x-0 rounded-full bg-accent-blue transition-transform duration-300 ease-out group-hover/nav:scale-x-100" style="transform-origin:center"></span>
           </a>
-          <a href="#free-samples" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-all duration-300 hover:text-accent-orange hover:bg-accent-orange/10 hover:shadow-[0_2px_12px_-2px_rgba(245,158,11,0.2)] hover:-translate-y-0.5 active:scale-[0.98]">
+          <a href="#free-samples" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-colors duration-200 hover:text-accent-orange">
             <span class="relative z-10">Free Samples</span>
             <span class="absolute inset-x-2 bottom-2 h-0.5 scale-x-0 rounded-full bg-accent-orange transition-transform duration-300 ease-out group-hover/nav:scale-x-100" style="transform-origin:center"></span>
           </a>
-          <a href="#packages" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-all duration-300 hover:text-accent-blue hover:bg-accent-blue/10 hover:shadow-[0_2px_12px_-2px_rgba(31,88,195,0.2)] hover:-translate-y-0.5 active:scale-[0.98]">
+          <a href="#packages" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-colors duration-200 hover:text-accent-blue">
             <span class="relative z-10">Packages</span>
             <span class="absolute inset-x-2 bottom-2 h-0.5 scale-x-0 rounded-full bg-accent-blue transition-transform duration-300 ease-out group-hover/nav:scale-x-100" style="transform-origin:center"></span>
           </a>
-          <a href="#about" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-all duration-300 hover:text-accent-orange hover:bg-accent-orange/10 hover:shadow-[0_2px_12px_-2px_rgba(245,158,11,0.2)] hover:-translate-y-0.5 active:scale-[0.98]">
+          <a href="#about" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-colors duration-200 hover:text-accent-orange">
             <span class="relative z-10">About</span>
             <span class="absolute inset-x-2 bottom-2 h-0.5 scale-x-0 rounded-full bg-accent-orange transition-transform duration-300 ease-out group-hover/nav:scale-x-100" style="transform-origin:center"></span>
           </a>
-          <a href="#faqs" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-all duration-300 hover:text-accent-blue hover:bg-accent-blue/10 hover:shadow-[0_2px_12px_-2px_rgba(31,88,195,0.2)] hover:-translate-y-0.5 active:scale-[0.98]">
+          <a href="#faqs" class="group/nav relative px-4 py-3 rounded-xl text-gray-600 font-bold tracking-wide transition-colors duration-200 hover:text-accent-blue">
             <span class="relative z-10">FAQs</span>
             <span class="absolute inset-x-2 bottom-2 h-0.5 scale-x-0 rounded-full bg-accent-blue transition-transform duration-300 ease-out group-hover/nav:scale-x-100" style="transform-origin:center"></span>
           </a>
@@ -81,10 +85,10 @@ $loginModalCsrf = generateCSRFToken();
 
         <!-- Right: Login + Register -->
         <div class="hidden md:flex items-center gap-3">
-          <a href="login" class="group relative px-6 py-2.5 rounded-xl font-semibold text-accent-blue border-2 border-accent-blue bg-transparent hover:bg-accent-blue hover:text-white hover:shadow-[0_8px_25px_-5px_rgba(31,88,195,0.25)] hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-accent-blue/40 focus:ring-offset-2 transition-all duration-300 ease-out">
+          <a href="login" class="group relative inline-flex items-center justify-center px-6 rounded-xl font-semibold text-accent-blue border-2 border-accent-blue bg-transparent hover:bg-accent-blue hover:text-white hover:shadow-[0_8px_25px_-5px_rgba(31,88,195,0.25)] hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-accent-blue/40 focus:ring-offset-2 transition-all duration-300 ease-out" style="height:43px;min-height:43px;box-sizing:border-box;">
             <span class="relative z-10">Login</span>
           </a>
-          <a href="registration" class="group relative px-6 py-2.5 rounded-xl font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_10px_40px_-10px_rgba(245,158,11,0.35)] hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-accent-orange/40 focus:ring-offset-2 transition-all duration-300 ease-out shadow-lg shadow-[0_4px_14px_-3px_rgba(245,158,11,0.25)]">
+          <a href="registration" class="group relative inline-flex items-center justify-center px-6 rounded-xl font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_10px_40px_-10px_rgba(245,158,11,0.35)] hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-accent-orange/40 focus:ring-offset-2 transition-all duration-300 ease-out shadow-lg shadow-[0_4px_14px_-3px_rgba(245,158,11,0.25)]" style="height:43px;min-height:43px;box-sizing:border-box;">
             <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></span>
             <span class="relative z-10">Register</span>
           </a>
@@ -106,8 +110,8 @@ $loginModalCsrf = generateCSRFToken();
         <a href="#about" @click="mobileMenuOpen = false" class="block px-4 py-3 rounded-xl text-gray-700 font-bold tracking-wide hover:bg-accent-orange/15 hover:text-accent-orange transition-all duration-200 active:scale-[0.98] border-l-2 border-transparent hover:border-accent-orange">About</a>
         <a href="#faqs" @click="mobileMenuOpen = false" class="block px-4 py-3 rounded-xl text-gray-700 font-bold tracking-wide hover:bg-accent-blue/15 hover:text-accent-blue transition-all duration-200 active:scale-[0.98] border-l-2 border-transparent hover:border-accent-blue">FAQs</a>
         <div class="pt-3 mt-3 border-t border-gray-200 flex gap-2">
-          <a href="login" @click="mobileMenuOpen = false" class="flex-1 text-center py-3 rounded-xl font-semibold text-accent-blue border-2 border-accent-blue hover:bg-accent-blue hover:text-white transition-all duration-200 active:scale-[0.98]">Login</a>
-          <a href="registration" @click="mobileMenuOpen = false" class="group relative flex-1 py-3 rounded-xl font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange shadow-lg shadow-accent-orange/25 hover:shadow-[0_10px_40px_-10px_rgba(245,158,11,0.35)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-out">
+          <a href="login" @click="mobileMenuOpen = false" class="flex-1 inline-flex items-center justify-center text-center rounded-xl font-semibold text-accent-blue border-2 border-accent-blue hover:bg-accent-blue hover:text-white transition-all duration-200 active:scale-[0.98]" style="height:43px;min-height:43px;box-sizing:border-box;">Login</a>
+          <a href="registration" @click="mobileMenuOpen = false" class="group relative flex-1 inline-flex items-center justify-center rounded-xl font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange shadow-lg shadow-accent-orange/25 hover:shadow-[0_10px_40px_-10px_rgba(245,158,11,0.35)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-out" style="height:43px;min-height:43px;box-sizing:border-box;">
             <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></span>
             <span class="relative z-10">Register</span>
           </a>
@@ -141,22 +145,30 @@ $loginModalCsrf = generateCSRFToken();
     <div class="absolute bottom-12 sm:bottom-20 left-0 w-44 h-44 sm:w-72 sm:h-72 md:w-96 md:h-96 bg-accent-blue/5 rounded-full blur-2xl sm:blur-3xl pointer-events-none z-[1] origin-bottom-left"></div>
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
       <div class="grid lg:grid-cols-2 gap-8 md:gap-14 lg:gap-20 items-center">
-        <div class="reveal-content">
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-accent-blue/5 border border-accent-blue/20 text-accent-blue text-xs sm:text-sm font-semibold tracking-wide mb-5 sm:mb-6">
-            <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-orange opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-accent-orange"></span></span>
-            CPA Review Platform
+        <div class="reveal-content hero-glass-copy">
+          <div class="hero-eyebrow flex items-center gap-3 sm:gap-4 mb-5 sm:mb-6" aria-label="CPA Review Platform">
+            <span class="hero-eyebrow-line shrink-0" aria-hidden="true"></span>
+            <span class="hero-eyebrow-text text-accent-blue uppercase">CPA Review Platform</span>
+            <span class="hero-eyebrow-line hero-eyebrow-line--long flex-1 min-w-0" aria-hidden="true"></span>
           </div>
-          <h1 class="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-gray-900 mb-5 sm:mb-6 leading-[1.12] sm:leading-[1.1]">
+          <h1 class="hero-display text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-gray-900 mb-5 sm:mb-6 leading-[1.12] sm:leading-[1.1]">
             Welcome to <span class="relative inline-block"><span class="text-accent-blue relative z-10">LCRC</span></span> <span class="relative inline-block"><span class="text-accent-orange relative z-10">eReview</span></span>
           </h1>
-          <p class="text-base sm:text-xl text-gray-600 mb-8 sm:mb-10 max-w-xl leading-relaxed">
-            Empowering future CPAs through modern review programs, flexible modules, and dedicated support.
+          <p class="hero-lede text-base sm:text-xl text-gray-600 mb-8 sm:mb-10 max-w-xl leading-relaxed">
+            Empowering future CPAs through flexible review programs, comprehensive review handouts, and dedicated academic support.
           </p>
-          <a href="#packages" class="group relative w-full sm:w-auto justify-center inline-flex items-center gap-3 px-7 py-3.5 sm:px-8 sm:py-4 rounded-2xl text-base sm:text-base font-bold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange shadow-lg shadow-accent-orange/25 hover:shadow-xl hover:shadow-accent-orange/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 ease-out touch-manipulation">
-            <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></span>
-            <span class="relative z-10">View Packages</span>
-            <i class="bi bi-arrow-right text-lg relative z-10 group-hover:translate-x-1 transition-transform duration-300"></i>
-          </a>
+          <div class="hero-cta-row">
+            <a href="#packages" class="hero-cta-packages group relative inline-flex items-center justify-center gap-2.5 px-10 py-2.5 sm:px-12 sm:py-2.5 rounded-full text-sm sm:text-[0.9375rem] font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange shadow-lg shadow-accent-orange/25 hover:shadow-xl hover:shadow-accent-orange/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 ease-out touch-manipulation">
+              <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></span>
+              <span class="relative z-10">View Packages</span>
+              <i class="bi bi-arrow-right text-base relative z-10 group-hover:translate-x-1 transition-transform duration-300"></i>
+            </a>
+            <div class="hero-socials" aria-label="LCRC social media">
+              <a href="https://www.facebook.com/LCRCLegacyCPAResourceCenter" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="hero-social-circle is-fb"><i class="bi bi-facebook"></i></a>
+              <a href="https://www.instagram.com/lcrc.elearning/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="hero-social-circle is-ig"><i class="bi bi-instagram"></i></a>
+              <a href="https://www.youtube.com/@LegacyCPAResourceCenter" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="hero-social-circle is-yt"><i class="bi bi-youtube"></i></a>
+            </div>
+          </div>
           <?php if (isset($_SESSION['message']) && !isset($_SESSION['open_modal'])): ?>
             <div class="mt-8 p-4 rounded-2xl bg-green-50/90 border border-green-200/80 flex items-center gap-3 text-green-800 backdrop-blur-sm">
               <i class="bi bi-check-circle-fill text-green-500 text-xl"></i>
@@ -173,19 +185,18 @@ $loginModalCsrf = generateCSRFToken();
         <div class="grid grid-cols-2 gap-3 sm:gap-5 reveal-content reveal-delay-2 mt-10 lg:mt-0">
           <?php
           $features = [
-            ['icon' => 'bi-person-check', 'title' => 'Verified Enrollment', 'desc' => 'Create your account first. After email verification, you will be directed to payment where you can upload your payment proof.', 'bg' => 'bg-accent-orange/10', 'text' => 'text-accent-orange', 'border' => 'hover:border-accent-orange/40', 'hoverText' => 'group-hover/card:text-accent-orange'],
+            ['icon' => 'bi-person-check', 'title' => 'Verified Enrollment', 'desc' => 'Create your account first. After email verification, you will be directed to payment where you can upload your proof of payment.', 'bg' => 'bg-accent-orange/10', 'text' => 'text-accent-orange', 'border' => 'hover:border-accent-orange/40', 'hoverText' => 'group-hover/card:text-accent-orange'],
             ['icon' => 'bi-journal-check', 'title' => 'CPA-Focused Modules', 'desc' => 'Study by subject with lessons, handouts, and progress tracking.', 'bg' => 'bg-accent-blue/10', 'text' => 'text-accent-blue', 'border' => 'hover:border-accent-blue/40', 'hoverText' => 'group-hover/card:text-accent-blue'],
             ['icon' => 'bi-clipboard2-pulse', 'title' => 'Mock Exams & Results', 'desc' => 'Take timed quizzes and monitor your readiness in real time.', 'bg' => 'bg-accent-blue/10', 'text' => 'text-accent-blue', 'border' => 'hover:border-accent-blue/40', 'hoverText' => 'group-hover/card:text-accent-blue'],
             ['icon' => 'bi-graph-up-arrow', 'title' => 'Performance Insights', 'desc' => 'Track strengths, weak areas, and next topics to improve.', 'bg' => 'bg-accent-orange/10', 'text' => 'text-accent-orange', 'border' => 'hover:border-accent-orange/40', 'hoverText' => 'group-hover/card:text-accent-orange'],
           ];
           foreach ($features as $i => $f):
-            $delay = 50 + ($i * 75);
           ?>
-            <a href="#packages" class="feature-card group/card block p-4 sm:p-6 rounded-2xl bg-white border-2 border-gray-100 shadow-lg hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 <?php echo $f['border']; ?>" style="transition-delay: <?php echo $delay; ?>ms">
+            <a href="#packages" @click="$el.blur()" class="feature-card hero-glass-card group/card block p-4 sm:p-6 rounded-2xl <?php echo $f['border']; ?>">
               <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl <?php echo $f['bg']; ?> <?php echo $f['text']; ?> flex items-center justify-center text-lg sm:text-xl mb-2 sm:mb-3 group-hover/card:scale-110 transition-transform duration-300">
                 <i class="bi <?php echo $f['icon']; ?>"></i>
               </div>
-              <div class="font-bold text-sm sm:text-base text-gray-900 leading-snug <?php echo $f['hoverText']; ?> transition-colors duration-300"><?php echo h($f['title']); ?></div>
+              <div class="hero-card-title font-semibold text-sm sm:text-base text-gray-900 leading-snug <?php echo $f['hoverText']; ?> transition-colors duration-300"><?php echo h($f['title']); ?></div>
               <div class="text-xs sm:text-sm text-gray-500 mt-1 leading-snug"><?php echo h($f['desc']); ?></div>
             </a>
           <?php endforeach; ?>
@@ -194,85 +205,134 @@ $loginModalCsrf = generateCSRFToken();
     </div>
   </section>
 
-  <!-- Free Sample Videos Section: content builds up when section scrolls into view -->
-  <section id="free-samples" class="scroll-reveal py-12 md:py-24 bg-white relative overflow-hidden">
+  <section
+    id="free-samples"
+    class="scroll-reveal py-12 md:py-24 bg-white relative overflow-hidden"
+    x-data="{
+      active: 0,
+      count: 6,
+      timer: null,
+      init() {
+        this.timer = setInterval(() => { this.active = (this.active + 1) % this.count; }, 4800);
+      },
+      role(index) {
+        const d = (index - this.active + this.count) % this.count;
+        if (d === 0) return 'center';
+        if (d === 1) return 'right';
+        if (d === this.count - 1) return 'left';
+        return 'hidden';
+      }
+    }"
+  >
     <div class="absolute top-0 right-0 w-48 h-48 sm:w-72 sm:h-72 md:w-96 md:h-96 bg-accent-orange/5 rounded-full blur-2xl sm:blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
     <div class="absolute bottom-0 left-0 w-44 h-44 sm:w-64 sm:h-80 md:w-80 md:h-80 bg-accent-blue/5 rounded-full blur-2xl sm:blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none"></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-      <div class="text-center mb-10 md:mb-12 reveal-content">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-accent-orange/10 border border-accent-orange/20 text-accent-orange text-xs font-semibold uppercase tracking-wider mb-4">
-          <i class="bi bi-unlock-fill"></i> No sign-up required
-        </span>
-        <p class="text-accent-orange font-semibold text-sm uppercase tracking-wider mb-2">Free Preview</p>
+      <div class="samples-header text-center reveal-content">
+        <p class="text-accent-orange font-semibold text-sm uppercase tracking-wider mb-2">Free Samples</p>
         <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 text-center mb-4">Free Sample Videos</h2>
         <div class="w-20 h-1 bg-gradient-to-r from-accent-orange to-accent-blue mx-auto rounded-full mb-4"></div>
         <p class="text-gray-600 text-center max-w-2xl mx-auto text-base md:text-lg px-1">Experience our quality content with these free sample lectures. No registration required!</p>
       </div>
-      <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
+      <div class="samples-carousel reveal-content reveal-delay-2">
+        <div class="samples-stage">
         <?php
         $sample_videos = [
           [
-            'title' => 'Sample Lecture: Financial Accounting',
-            'desc' => 'Get a preview of our comprehensive Financial Accounting course with expert instructors and real-world examples.',
+              'code' => 'FAR',
+              'title' => 'Financial Accounting & Reporting',
+              'desc' => 'Discover a comprehensive Financial Accounting Reporting review program, featuring expert-led discussions, practical examples, and valuable insights to strengthen your accounting skills.',
             'instructor' => 'Expert CPA Instructor',
             'thumbnail' => 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&q=80',
-            'accent' => 'accent-orange',
-          ],
-          [
-            'title' => 'Sample Lecture: Taxation',
-            'desc' => 'Explore our Taxation review module with real-world examples, practice problems, and step-by-step solutions.',
-            'instructor' => 'Certified Tax Specialist',
+              'tone' => 'orange',
+            ],
+            [
+              'code' => 'AUD',
+              'title' => 'Auditing',
+              'desc' => 'Master the fundamentals of auditing through clear, engaging lessons and practical explanations designed to simplify complex concepts and prepare you for the CPA board exam.',
+              'instructor' => 'CPA, MBA Instructor',
+              'thumbnail' => 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=600&q=80',
+              'tone' => 'blue',
+            ],
+            [
+              'code' => 'MS',
+              'title' => 'Management Services',
+              'desc' => 'Strengthen your MS skills with practical discussions and board exam-focused problem-solving.',
+              'instructor' => 'Expert CPA Instructor',
+              'thumbnail' => 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80',
+              'tone' => 'orange',
+            ],
+            [
+              'code' => 'RFBT',
+              'title' => 'Regulatory Framework for Business Transactions',
+              'desc' => 'Strengthen your understanding of legal concepts, business transactions, and regulatory principles through simplified discussions and board exam-focused review.',
+              'instructor' => 'Legal Review Specialist',
             'thumbnail' => 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=600&q=80',
-            'accent' => 'accent-blue',
-          ],
-          [
-            'title' => 'Sample Lecture: Auditing',
-            'desc' => 'Learn auditing principles with our engaging and easy-to-understand teaching style. Perfect for exam prep.',
-            'instructor' => 'CPA, MBA Instructor',
-            'thumbnail' => 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=600&q=80',
-            'accent' => 'accent-orange',
+              'tone' => 'blue',
+            ],
+            [
+              'code' => 'AFAR',
+              'title' => 'Advanced Financial Accounting & Reporting',
+              'desc' => 'Conquer challenging accounting problems with comprehensive discussions, step-by-step solutions, and intensive practice on advanced financial reporting topics.',
+              'instructor' => 'Expert CPA Instructor',
+              'thumbnail' => 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=80',
+              'tone' => 'orange',
+            ],
+            [
+              'code' => 'TAX',
+              'title' => 'Taxation',
+              'desc' => 'Build a strong foundation in taxation with clear discussions, practical applications, and board exam-focused problem-solving.',
+              'instructor' => 'Certified Tax Specialist',
+              'thumbnail' => 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&q=80',
+              'tone' => 'blue',
           ],
         ];
         foreach ($sample_videos as $i => $v):
-          $delay = $i === 0 ? '0' : ($i === 1 ? '1' : '3');
-        ?>
-        <div class="reveal-content reveal-delay-<?php echo $delay; ?> group/card rounded-2xl bg-white border-2 border-gray-100 overflow-hidden shadow-lg transition-all duration-400 <?php echo $v['accent'] === 'accent-orange' ? 'hover:border-accent-orange/50 hover:shadow-[0_20px_40px_-12px_rgba(245,158,11,0.25)]' : 'hover:border-accent-blue/50 hover:shadow-[0_20px_40px_-12px_rgba(31,88,195,0.25)]'; ?> hover:-translate-y-2 active:translate-y-0">
-          <!-- Video thumbnail with play overlay -->
-          <div class="relative aspect-video bg-gray-200 overflow-hidden">
-            <img src="<?php echo h($v['thumbnail']); ?>" alt="<?php echo h($v['title']); ?>" class="absolute inset-0 w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-500 ease-out" loading="lazy">
-            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent group-hover/card:from-black/40 transition-colors duration-400"></div>
-            <a href="#packages" class="absolute inset-0 flex items-center justify-center">
-              <span class="w-16 h-16 rounded-full bg-white/95 flex items-center justify-center shadow-xl group-hover/card:scale-125 group-hover/card:shadow-[0_0_0_12px_rgba(255,255,255,0.3)] transition-all duration-400 ease-out">
-                <i class="bi bi-play-fill text-3xl text-accent-orange ml-1 group-hover/card:scale-110 transition-transform duration-300"></i>
+          ?>
+          <article
+            class="sample-card tone-<?php echo h($v['tone']); ?> group/card"
+            :class="'is-' + role(<?php echo (int) $i; ?>)"
+          >
+            <div class="sample-card-media">
+              <img src="<?php echo h($v['thumbnail']); ?>" alt="<?php echo h($v['code'] . ' — ' . $v['title']); ?>" loading="lazy">
+              <div class="sample-card-media-shade"></div>
+              <a href="#packages" class="sample-card-play" aria-label="Watch <?php echo h($v['code']); ?> sample">
+                <span>
+                  <i class="bi bi-play-fill"></i>
               </span>
             </a>
-            <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/60 text-white text-xs font-medium backdrop-blur-sm group-hover/card:bg-black/75 transition-colors duration-300"><?php echo h($v['instructor']); ?></span>
+              <span class="sample-card-instructor"><?php echo h($v['instructor']); ?></span>
+              <span class="sample-card-code"><?php echo h($v['code']); ?></span>
           </div>
-          <div class="p-5">
-            <h3 class="font-bold text-gray-900 text-lg mb-2 transition-colors duration-300 <?php echo $v['accent'] === 'accent-orange' ? 'group-hover/card:text-accent-orange' : 'group-hover/card:text-accent-blue'; ?>"><?php echo h($v['title']); ?></h3>
-            <p class="text-gray-600 text-sm leading-relaxed mb-4 group-hover/card:text-gray-700 transition-colors duration-300"><?php echo h($v['desc']); ?></p>
-            <a href="#packages" class="group/btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-white bg-gradient-to-r from-accent-orange to-accent-orange-light shadow-md transition-all duration-300 hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_12px_24px_-8px_rgba(245,158,11,0.5)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98] overflow-hidden relative">
-              <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-500"></span>
-              <i class="bi bi-play-circle text-lg relative z-10 group-hover/btn:scale-110 transition-transform duration-300"></i>
-              <span class="relative z-10">Watch for Free</span>
+            <div class="sample-card-body">
+              <h3><?php echo h($v['title']); ?></h3>
+              <p><?php echo h($v['desc']); ?></p>
+              <a href="#packages" class="sample-card-cta group/btn">
+                <span class="sample-card-cta-sheen"></span>
+                <i class="bi bi-play-circle"></i>
+                <span>Watch For Free</span>
             </a>
           </div>
+          </article>
+          <?php endforeach; ?>
         </div>
+        <div class="samples-dots" role="tablist" aria-label="Sample subjects">
+          <?php foreach ($sample_videos as $i => $v): ?>
+          <button
+            type="button"
+            class="samples-dot"
+            :class="{ 'is-active': active === <?php echo (int) $i; ?> }"
+            @click="active = <?php echo (int) $i; ?>"
+            :aria-selected="active === <?php echo (int) $i; ?>"
+            aria-label="<?php echo h($v['code']); ?>"
+          ></button>
         <?php endforeach; ?>
       </div>
-      <div class="text-center mt-10 reveal-content reveal-delay-4">
-        <p class="text-gray-600 mb-4">Want full access to all courses and materials?</p>
-        <a href="#packages" class="group/cta relative inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-accent-blue border-2 border-accent-blue overflow-hidden transition-all duration-300 hover:bg-accent-blue hover:text-white hover:shadow-[0_12px_24px_-8px_rgba(31,88,195,0.4)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98]">
-          <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover/cta:translate-x-full transition-transform duration-500"></span>
-          <span class="relative z-10">View All Packages</span>
-          <i class="bi bi-arrow-right text-lg relative z-10 group-hover/cta:translate-x-1 transition-transform duration-300"></i>
-        </a>
       </div>
     </div>
   </section>
 
   <!-- Packages Section: content builds up when section scrolls into view; class stays so content never vanishes -->
-  <section id="packages" class="scroll-reveal py-12 md:py-24 bg-gray-50 relative overflow-hidden">
+  <section id="packages" class="scroll-reveal py-12 md:py-24 bg-gray-50 relative">
     <div class="absolute top-0 left-0 w-44 h-44 sm:w-64 sm:h-64 md:w-80 md:h-80 bg-accent-orange/5 rounded-full blur-2xl sm:blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
     <div class="absolute bottom-0 right-0 w-48 h-48 sm:w-72 sm:h-72 md:w-96 md:h-96 bg-accent-blue/5 rounded-full blur-2xl sm:blur-3xl translate-x-1/2 translate-y-1/2 pointer-events-none"></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -282,12 +342,12 @@ $loginModalCsrf = generateCSRFToken();
         <div class="w-20 h-1 bg-gradient-to-r from-accent-orange to-accent-blue mx-auto rounded-full mb-4"></div>
         <p class="text-gray-600 text-center max-w-xl mx-auto">Your CPA dream starts here!</p>
       </div>
-      <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
+      <div class="package-card-grid">
         <?php
         $plans = [
-          ['name' => '6 MONTHS', 'price' => '₱2,000', 'bar' => 'bg-accent-orange', 'accent' => 'orange'],
-          ['name' => '9 MONTHS', 'price' => '₱2,500', 'bar' => 'bg-accent-blue', 'accent' => 'blue'],
-          ['name' => '14 MONTHS', 'price' => '₱3,000', 'bar' => 'bg-accent-orange', 'accent' => 'orange'],
+          ['name' => '6 MONTHS', 'price' => '₱2,000'],
+          ['name' => '9 MONTHS', 'price' => '₱2,500', 'badge' => 'Best Value'],
+          ['name' => '14 MONTHS', 'price' => '₱3,000'],
         ];
         $features_list = [
           '1,000+ Hours of Lecture videos',
@@ -295,39 +355,36 @@ $loginModalCsrf = generateCSRFToken();
           '8,000+ Topical Quizzers',
           '12,000+ Test Banks',
           '5 Sets of Pre-boards',
-          '2025 Pre-week <strong class="text-red-600">LIVE</strong> Lectures',
+          '2025 Pre-week <strong>LIVE</strong> Lectures',
         ];
         foreach ($plans as $i => $plan):
-          $shadow = $plan['accent'] === 'orange' ? 'hover:shadow-[0_20px_40px_-12px_rgba(245,158,11,0.25)]' : 'hover:shadow-[0_20px_40px_-12px_rgba(31,88,195,0.25)]';
-          $border = $plan['accent'] === 'orange' ? 'hover:border-accent-orange/50' : 'hover:border-accent-blue/50';
         ?>
-          <div class="group/card rounded-2xl bg-white border-2 border-gray-100 overflow-hidden shadow-lg transition-all duration-400 hover:-translate-y-2 <?php echo $shadow . ' ' . $border; ?> reveal-content reveal-delay-<?php echo $i === 0 ? '0' : ($i === 1 ? '1' : '3'); ?> active:translate-y-0">
-            <div class="h-1.5 <?php echo $plan['bar']; ?> group-hover/card:opacity-90 transition-opacity duration-300"></div>
-            <div class="p-6 border-b border-gray-100">
-              <h3 class="text-lg font-extrabold text-gray-900 text-center transition-colors duration-300 <?php echo $plan['accent'] === 'orange' ? 'group-hover/card:text-accent-orange' : 'group-hover/card:text-accent-blue'; ?>"><?php echo h($plan['name']); ?></h3>
+          <div class="package-card-slot reveal-content reveal-delay-<?php echo $i === 0 ? '0' : ($i === 1 ? '1' : '3'); ?>">
+            <div class="package-card group/card<?php echo !empty($plan['badge']) ? ' is-featured' : ''; ?>">
+              <?php if (!empty($plan['badge'])): ?>
+                <span class="package-card-badge"><?php echo h($plan['badge']); ?></span>
+              <?php endif; ?>
+              <div class="package-card-body">
+                <div class="package-card-top">
+                  <p class="package-card-months"><?php echo h($plan['name']); ?></p>
+                  <p class="package-card-price"><?php echo h($plan['price']); ?></p>
             </div>
-            <div class="p-6">
-              <ul class="space-y-3 text-gray-700">
+                <ul class="package-card-features">
                 <?php foreach ($features_list as $item): ?>
-                  <li class="flex gap-2 items-start text-sm">
-                    <i class="bi bi-check2-circle text-accent-orange mt-0.5 shrink-0"></i>
+                    <li>
+                      <i class="bi bi-check2-circle" aria-hidden="true"></i>
                     <span><?php echo $item; ?></span>
                   </li>
                 <?php endforeach; ?>
               </ul>
-              <div class="text-center mt-6">
-                <span class="text-2xl font-extrabold text-gray-900 group-hover/card:text-accent-blue transition-colors duration-300"><?php echo h($plan['price']); ?></span>
+                <a href="registration" class="package-card-enroll">
+                  <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                  <span>Enroll</span>
+                </a>
               </div>
             </div>
           </div>
         <?php endforeach; ?>
-      </div>
-      <div class="text-center mt-10 reveal-content reveal-delay-4">
-        <a href="registration" class="group/btn relative w-full sm:w-auto justify-center inline-flex items-center gap-2 px-8 py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-accent-orange to-accent-orange-light shadow-md overflow-hidden transition-all duration-300 hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_12px_24px_-8px_rgba(245,158,11,0.5)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98] touch-manipulation max-w-md sm:max-w-none mx-auto">
-          <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-500"></span>
-          <i class="bi bi-box-arrow-in-right text-lg relative z-10 group-hover/btn:scale-110 transition-transform duration-300"></i>
-          <span class="relative z-10">Enroll Now</span>
-        </a>
       </div>
     </div>
   </section>
@@ -340,7 +397,7 @@ $loginModalCsrf = generateCSRFToken();
         <p class="text-accent-blue font-semibold text-sm uppercase tracking-wider mb-2">About</p>
         <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 text-center mb-4">Why Choose LCRC eReview</h2>
         <div class="w-20 h-1 bg-gradient-to-r from-accent-blue to-accent-orange mx-auto rounded-full mb-4"></div>
-        <p class="text-gray-600 text-center max-w-xl mx-auto">We guide aspiring CPAs with flexible programs, modern tools, and expert support.</p>
+        <p class="text-gray-600 text-center max-w-xl mx-auto">We guide aspiring CPAs through flexible review programs, comprehensive handouts, and dedicated support every step of the way.</p>
       </div>
       <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
         <div class="group/card rounded-2xl bg-white border-2 border-gray-100 overflow-hidden shadow-lg transition-all duration-400 hover:-translate-y-2 hover:shadow-[0_20px_40px_-12px_rgba(245,158,11,0.25)] hover:border-accent-orange/50 reveal-content reveal-delay-0 active:translate-y-0">
@@ -402,8 +459,12 @@ $loginModalCsrf = generateCSRFToken();
             <span class="text-left">How do I register?</span>
             <i class="bi text-accent-blue text-lg shrink-0 transition-transform duration-300" :class="open === 1 ? 'bi-chevron-up rotate-0' : 'bi-chevron-down'"></i>
           </button>
-          <div x-show="open === 1" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="px-5 pb-4 text-gray-600 border-t border-gray-100 bg-gray-50/50">
+          <div class="faq-panel" :class="open === 1 && 'is-open'">
+            <div class="faq-panel-inner">
+              <div class="px-5 pb-4 text-gray-600 border-t border-gray-100 bg-gray-50/50">
             Create your account first. After email verification, you will be directed to payment where you can upload your payment proof. Free Access requests do not require payment.
+              </div>
+            </div>
           </div>
         </div>
         <div class="group/faq rounded-2xl border-2 border-gray-100 bg-white overflow-hidden shadow-sm transition-all duration-300 hover:border-accent-orange/50 hover:shadow-[0_8px_24px_-8px_rgba(245,158,11,0.2)]">
@@ -411,8 +472,12 @@ $loginModalCsrf = generateCSRFToken();
             <span class="text-left">Where can I see my status?</span>
             <i class="bi text-accent-orange text-lg shrink-0 transition-transform duration-300" :class="open === 2 ? 'bi-chevron-up rotate-0' : 'bi-chevron-down'"></i>
           </button>
-          <div x-show="open === 2" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="px-5 pb-4 text-gray-600 border-t border-gray-100 bg-gray-50/50">
+          <div class="faq-panel" :class="open === 2 && 'is-open'">
+            <div class="faq-panel-inner">
+              <div class="px-5 pb-4 text-gray-600 border-t border-gray-100 bg-gray-50/50">
             After login, your status is shown in the student dashboard. You will be redirected automatically when approved.
+              </div>
+            </div>
           </div>
         </div>
         <div class="group/faq rounded-2xl border-2 border-gray-100 bg-white overflow-hidden shadow-sm transition-all duration-300 hover:border-accent-blue/50 hover:shadow-[0_8px_24px_-8px_rgba(31,88,195,0.2)]">
@@ -420,27 +485,32 @@ $loginModalCsrf = generateCSRFToken();
             <span class="text-left">What files are accepted for proof?</span>
             <i class="bi text-accent-blue text-lg shrink-0 transition-transform duration-300" :class="open === 3 ? 'bi-chevron-up rotate-0' : 'bi-chevron-down'"></i>
           </button>
-          <div x-show="open === 3" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="px-5 pb-4 text-gray-600 border-t border-gray-100 bg-gray-50/50">
-            After email verification, paid enrollment uses the payment page. Images (JPG/PNG/WEBP) and PDF are accepted there, subject to upload limits.
+          <div class="faq-panel" :class="open === 3 && 'is-open'">
+            <div class="faq-panel-inner">
+              <div class="px-5 pb-4 text-gray-600 border-t border-gray-100 bg-gray-50/50">
+                After email verification, you will be directed to the payment page to complete your enrollment. Accepted proof of payment formats include JPG, PNG, WEBP, and PDF, subject to upload limits.
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Call-to-Action Section: content builds up when section scrolls into view; class stays so content never vanishes -->
-  <section class="scroll-reveal py-12 md:py-20 relative overflow-hidden bg-gradient-to-br from-accent-blue via-accent-blue to-[#1a3a6e]">
-    <div class="absolute inset-0 bg-[radial-gradient(800px_400px_at_80%_20%,rgba(245,158,11,0.2)_0%,transparent_50%)] pointer-events-none"></div>
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+  <section class="cta-journey scroll-reveal py-12 md:py-20 relative overflow-hidden">
+    <div class="cta-journey-base absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+    <div class="cta-journey-amber absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+    <div class="cta-journey-spot absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
       <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4 reveal-content">Ready to start your CPA journey?</h2>
       <p class="text-blue-100 mb-8 max-w-xl mx-auto reveal-content reveal-delay-1 px-1">Join LCRC eReview today and get access to comprehensive review materials and support.</p>
-      <div class="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4 reveal-content reveal-delay-3">
-        <a href="registration" class="group/btn relative w-full sm:w-auto justify-center inline-flex items-center gap-2 px-8 py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-accent-orange to-accent-orange-light border-2 border-accent-orange shadow-lg overflow-hidden transition-all duration-300 hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_12px_24px_-8px_rgba(245,158,11,0.5)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98] touch-manipulation">
+      <div class="cta-journey-actions reveal-content reveal-delay-3">
+        <a href="registration" class="group/btn relative justify-center inline-flex items-center gap-2 px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-accent-orange to-accent-orange-light border-2 border-accent-orange shadow-lg overflow-hidden transition-all duration-300 hover:from-accent-orange-dark hover:to-accent-orange hover:shadow-[0_12px_24px_-8px_rgba(245,158,11,0.5)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98] touch-manipulation">
           <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-500"></span>
           <i class="bi bi-person-plus-fill text-lg relative z-10 group-hover/btn:scale-110 transition-transform duration-300"></i>
           <span class="relative z-10">Register Now</span>
         </a>
-        <a href="#packages" class="group/cta relative w-full sm:w-auto justify-center inline-flex items-center gap-2 px-8 py-3.5 rounded-xl font-semibold text-white border-2 border-white/80 overflow-hidden transition-all duration-300 hover:bg-white hover:text-accent-blue hover:shadow-[0_12px_24px_-8px_rgba(255,255,255,0.3)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98] touch-manipulation">
+        <a href="#packages" class="group/cta relative justify-center inline-flex items-center gap-2 px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl font-semibold text-white border-2 border-white/80 overflow-hidden transition-all duration-300 hover:bg-white hover:text-accent-blue hover:shadow-[0_12px_24px_-8px_rgba(255,255,255,0.3)] hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98] touch-manipulation">
           <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 -translate-x-full group-hover/cta:translate-x-full transition-transform duration-500"></span>
           <span class="relative z-10">View Packages</span>
           <i class="bi bi-arrow-right text-lg relative z-10 group-hover/cta:translate-x-1 transition-transform duration-300"></i>
@@ -450,59 +520,24 @@ $loginModalCsrf = generateCSRFToken();
   </section>
 
   <!-- Footer: LCRC LMS - card style, subscribe + 3 columns + copyright (reference design, LCRC theme) -->
-  <footer class="mt-auto px-4 sm:px-6 lg:px-8 py-8 pb-10">
-    <div class="footer-card max-w-6xl mx-auto rounded-2xl overflow-hidden border border-gray-200/80 shadow-xl" style="box-shadow: 0 20px 50px -12px rgba(31, 88, 195, 0.15), 0 0 0 1px rgba(0,0,0,0.04);">
-      <style>
-        .footer-card .footer-subscribe { background-color: #1F58C3; color: #fff; text-align: center; padding: 2rem 1.5rem; }
-        .footer-card .footer-subscribe-title { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 1rem; }
-        .footer-card .footer-subscribe-form { display: inline-flex; max-width: 100%; flex-wrap: wrap; justify-content: center; }
-        .footer-card .footer-subscribe-input { border: none; padding: 12px 20px; font-size: 14px; border-radius: 9999px 0 0 9999px; min-width: 200px; background: #f1f5f9; color: #334155; }
-        .footer-card .footer-subscribe-btn { position: relative; overflow: hidden; background: linear-gradient(to right, #F59E0B, #FCD34D); color: #fff; border: none; padding: 12px 24px; font-weight: 600; font-size: 13px; border-radius: 0 9999px 9999px 0; cursor: pointer; transition: box-shadow 0.3s, transform 0.3s; box-shadow: 0 4px 14px -3px rgba(245,158,11,0.25); }
-        @media (max-width: 639px) {
-          .footer-card .footer-subscribe-form { flex-direction: column; width: 100%; align-items: stretch; gap: 0.75rem; }
-          .footer-card .footer-subscribe-input { border-radius: 9999px; min-width: 0; width: 100%; }
-          .footer-card .footer-subscribe-btn { border-radius: 9999px; width: 100%; }
-        }
-        .footer-card .footer-subscribe-btn:hover { box-shadow: 0 10px 40px -10px rgba(245,158,11,0.35); transform: translateY(-2px); }
-        .footer-card .footer-subscribe-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, transparent, rgba(255,255,255,0.25), transparent); transform: translateX(-100%); transition: transform 0.5s; }
-        .footer-card .footer-subscribe-btn:hover::after { transform: translateX(100%); }
-        .footer-card .footer-body { background: linear-gradient(135deg, #eef4fc 0%, #e2eaf5 50%, #dbe4f2 100%); padding: 2.5rem 1.5rem 2rem; }
-        .footer-card .footer-body .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
-        @media (max-width: 768px) { .footer-card .footer-body .grid { grid-template-columns: 1fr; gap: 2rem; } }
-        .footer-card .footer-heading { font-weight: 700; font-size: 1rem; color: #1F58C3; margin-bottom: 1rem; }
-        .footer-card .footer-link { color: #475569; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s; display: inline-block; }
-        .footer-card .footer-link:hover { color: #F59E0B; }
-        .footer-card .footer-social-circle { width: 40px; height: 40px; border-radius: 50%; background-color: #1F58C3; color: #fff; display: inline-flex; align-items: center; justify-content: center; margin-right: 8px; transition: background 0.2s, transform 0.2s; }
-        .footer-card .footer-social-circle:hover { background-color: #F59E0B; transform: scale(1.08); }
-        .footer-card .footer-contact-text { color: #475569; font-size: 0.9375rem; line-height: 1.6; }
-        .footer-card .footer-copy { background: linear-gradient(135deg, #e2eaf5 0%, #dbe4f2 100%); padding: 1rem 1.5rem; text-align: center; color: #64748b; font-size: 0.8125rem; }
-      </style>
-
-      <!-- Top: Subscribe -->
-      <div class="footer-subscribe">
-        <h2 class="footer-subscribe-title">Subscribe for latest updates</h2>
-        <form class="footer-subscribe-form" action="#" method="post" onsubmit="return false;">
-          <input type="email" placeholder="Enter your email address" class="footer-subscribe-input" aria-label="Email for newsletter">
-          <button type="submit" class="footer-subscribe-btn">Subscribe</button>
-        </form>
-      </div>
-
-      <!-- Middle: 3 columns -->
+  <footer class="w-full" style="margin-top: 0px;">
+    <div class="footer-card w-full overflow-hidden">
       <div class="footer-body">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
-          <!-- Column 1: Brand + about + social -->
+          <!-- Column 1: Brand + about + subscribe -->
           <div>
             <a href="#home" class="inline-block mb-3">
               <span class="font-extrabold text-xl" style="color:#1F58C3">LCRC</span><span class="font-extrabold text-xl" style="color:#F59E0B"> eReview</span>
             </a>
-            <p class="footer-contact-text mb-4">Empowering future CPAs through quality review programs, flexible modules, and dedicated support for your licensure journey.</p>
-            <div>
-              <a href="#" aria-label="Facebook" class="footer-social-circle"><i class="bi bi-facebook"></i></a>
-              <a href="#" aria-label="Instagram" class="footer-social-circle"><i class="bi bi-instagram"></i></a>
-              <a href="#" aria-label="YouTube" class="footer-social-circle"><i class="bi bi-youtube"></i></a>
+            <p class="footer-contact-text mb-4">Empowering future CPAs through flexible review programs, comprehensive review handouts, and dedicated academic support.</p>
+            <div class="footer-subscribe">
+              <h2 class="footer-subscribe-title">Subscribe for latest updates</h2>
+              <form class="footer-subscribe-form" action="#" method="post" novalidate>
+                <input type="email" name="newsletter_email" placeholder="Enter your email address" class="footer-subscribe-input" aria-label="Email for newsletter" autocomplete="email">
+                <button type="submit" class="footer-subscribe-btn">Subscribe</button>
+              </form>
             </div>
           </div>
-          <!-- Column 2: Company -->
           <div>
             <h3 class="footer-heading">Company</h3>
             <ul class="space-y-2">
@@ -511,21 +546,25 @@ $loginModalCsrf = generateCSRFToken();
               <li><a href="#packages" class="footer-link">Packages</a></li>
               <li><a href="#about" class="footer-link">About</a></li>
               <li><a href="#faqs" class="footer-link">FAQs</a></li>
-              <li><a href="login" class="footer-link">Login</a></li>
-              <li><a href="registration" class="footer-link" style="color:#F59E0B;">Register</a></li>
             </ul>
           </div>
-          <!-- Column 3: Contact -->
           <div>
             <h3 class="footer-heading">Contact</h3>
             <div class="footer-contact-text space-y-2">
               <p>LCRC eReview · Philippines</p>
               <p><a href="mailto:contact@ereview.ph" class="footer-link">contact@ereview.ph</a></p>
-              <p>Visit our platform for CPA review programs and support.</p>
+              <div class="footer-socials">
+                <a href="https://www.facebook.com/LCRCLegacyCPAResourceCenter" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="footer-social-circle"><i class="bi bi-facebook"></i></a>
+                <a href="https://www.instagram.com/lcrc.elearning/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="footer-social-circle is-gold"><i class="bi bi-instagram"></i></a>
+                <a href="https://www.youtube.com/@LegacyCPAResourceCenter" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="footer-social-circle"><i class="bi bi-youtube"></i></a>
+              </div>
+              <p style="margin-top: 10px">Visit and support our platform for CPA review programs!</p>
             </div>
           </div>
         </div>
       </div>
+
+      <hr>
 
       <!-- Bottom: Copyright -->
       <div class="footer-copy">
@@ -535,15 +574,8 @@ $loginModalCsrf = generateCSRFToken();
   </footer>
 </div>
 
-<style>
-  .chatbot--a11y .chatbot-input input[type="text"] { min-height: 3.25rem; font-size: 1.05rem; }
-  .chatbot--a11y .chatbot-input button { min-width: 3.5rem; min-height: 3.5rem; }
-  .chatbot--a11y .chatbot-messages button { min-height: 2.75rem; padding-left: 0.85rem; padding-right: 0.85rem; }
-  .chatbot-card-link { display: block; border-radius: 0.75rem; border: 1px solid #e5e7eb; padding: 0.65rem 0.75rem; background: #fafafa; text-align: left; transition: border-color 0.15s, background 0.15s; }
-  .chatbot-card-link:hover { border-color: #93c5fd; background: #f8fafc; }
-</style>
 <!-- Floating AI Chatbot (bottom right) -->
-<div id="chatbot-container" class="fixed bottom-6 right-6 z-[9999] chatbot-wrapper" :class="a11yLarge ? 'chatbot--a11y' : ''" x-data="chatbot()" x-init="init()" @keydown.escape.window="open = false" style="position: fixed !important; bottom: 1.5rem !important; right: 1.5rem !important; z-index: 9999 !important; pointer-events: auto;">
+<div id="chatbot-container" class="fixed bottom-6 right-6 z-[9999] chatbot-wrapper" x-data="chatbot()" x-init="init()" @keydown.escape.window="open = false" style="position: fixed !important; bottom: 1.5rem !important; right: 1.5rem !important; z-index: 9999 !important; pointer-events: auto;">
   <!-- Chat panel -->
   <div x-show="open" 
        x-cloak
@@ -567,45 +599,17 @@ $loginModalCsrf = generateCSRFToken();
       <div class="relative flex-1 min-w-0">
         <h3 class="font-bold text-lg tracking-tight">LCRC Support</h3>
         <p class="text-sm mt-1 flex items-center gap-2" style="color: rgba(255,255,255,0.9);">
-          <span class="relative flex h-2.5 w-2.5 shrink-0">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background: #4ade80;"></span>
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5" style="background: #4ade80;"></span>
-          </span>
+          <span class="inline-flex rounded-full h-2.5 w-2.5 shrink-0" style="background: #4ade80;" aria-hidden="true"></span>
           Online • Ask about packages, registration & more
         </p>
       </div>
     </div>
 
-    <div class="shrink-0 px-4 py-2 border-b border-gray-100 bg-gray-50/90 flex flex-wrap gap-x-4 gap-y-1 items-center text-xs text-gray-600">
-      <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-        <input type="checkbox" class="rounded border-gray-300" x-model="plainLanguage" @change="persistPrefs()">
-        <span>Plain language</span>
-      </label>
-      <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-        <input type="checkbox" class="rounded border-gray-300" x-model="a11yLarge" @change="persistPrefs()">
-        <span>Larger tap targets</span>
-      </label>
-      <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-        <input type="checkbox" class="rounded border-gray-300" x-model="ttsEnabled" @change="persistPrefs()">
-        <span>Read replies aloud</span>
-      </label>
-      <button type="button" x-show="speechSupported" @click="toggleMic()" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 text-gray-800 font-medium"
-              :class="listening ? 'ring-2 ring-red-400' : ''">
-        <i class="bi bi-mic-fill"></i> Voice input
-      </button>
-    </div>
-    
-    <!-- Enhanced Messages Area -->
-    <div class="chatbot-messages flex-1 min-h-0 overflow-y-auto p-6 space-y-4 bg-gradient-to-b from-gray-50/80 via-white to-gray-50/50" x-ref="messagesEl">
+    <!-- Messages Area -->
+    <div class="chatbot-messages flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 space-y-4 bg-gradient-to-b from-gray-50/80 via-white to-gray-50/50" x-ref="messagesEl" style="-webkit-overflow-scrolling: touch;">
       <template x-for="(msg, i) in messages" :key="i">
         <div class="message-wrapper" 
-             :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'"
-             x-data="{ show: false }"
-             x-init="$nextTick(() => { setTimeout(() => show = true, i * 50) })"
-             x-show="show"
-             x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="opacity-0 translate-y-2"
-             x-transition:enter-end="opacity-100 translate-y-0">
+             :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
           <div :class="msg.role === 'user' 
             ? 'group/user max-w-[92%] sm:max-w-[85%] px-5 py-3 rounded-2xl rounded-br-md text-white text-[15px] shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all duration-200' 
             : 'group/bot max-w-[92%] sm:max-w-[85%] px-5 py-3 rounded-2xl rounded-bl-md bg-white border-2 border-gray-100 text-gray-800 text-[15px] shadow-md hover:shadow-lg hover:border-accent-blue/30 hover:scale-[1.01] transition-all duration-200'"
@@ -625,23 +629,13 @@ $loginModalCsrf = generateCSRFToken();
                 </template>
               </div>
             </template>
-            <template x-if="msg.role !== 'user' && msg.quick_replies && msg.quick_replies.length">
-              <div class="mt-2 flex flex-wrap gap-2">
-                <template x-for="(qr, qi) in msg.quick_replies" :key="`qr-${i}-${qi}`">
-                  <button type="button" @click="onAction(qr)"
-                          class="px-2.5 py-1.5 rounded-full text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-900 hover:bg-blue-100 transition">
-                    <span x-text="qr.label"></span>
-                  </button>
-                </template>
-              </div>
-            </template>
-            <template x-if="msg.role !== 'user' && msg.actions && msg.actions.length">
+            <template x-if="msg.role !== 'user' && messageChips(msg).length">
               <div class="mt-3 flex flex-wrap gap-2">
-                <template x-for="(action, actionIdx) in msg.actions" :key="`action-${i}-${actionIdx}`">
+                <template x-for="(chip, chipIdx) in messageChips(msg)" :key="`chip-${i}-${chipIdx}`">
                   <button type="button"
-                          @click="onAction(action)"
+                          @click="onAction(chip)"
                           class="px-3 py-2 rounded-xl text-sm font-semibold border border-gray-200 bg-gray-50 hover:bg-gray-100 transition">
-                    <span x-text="action.label"></span>
+                    <span x-text="chip.label"></span>
                   </button>
                 </template>
               </div>
@@ -676,19 +670,35 @@ $loginModalCsrf = generateCSRFToken();
     
     <!-- Enhanced Input Area -->
     <div class="chatbot-input shrink-0 p-5 border-t border-gray-100/80 bg-gradient-to-r from-white via-gray-50/50 to-white">
-      <form @submit.prevent="send()" class="flex gap-3">
+      <form @submit.prevent="send()" class="flex items-center gap-3">
         <div class="flex-1 relative group/input min-w-0">
           <input type="text" 
                  x-model="input" 
-                 :placeholder="plainLanguage ? 'Type your question in simple words...' : 'Type your message...'" 
-                 class="w-full px-5 py-3.5 rounded-2xl border-2 border-gray-200 bg-white text-[15px] focus:outline-none focus:ring-2 focus:ring-accent-orange/40 focus:border-accent-orange transition-all duration-200 placeholder:text-gray-400 group-hover/input:border-gray-300 shadow-sm" 
+                 placeholder="Type your question" 
+                 class="w-full h-16 px-5 rounded-2xl border-2 border-gray-200 bg-white text-[15px] focus:outline-none focus:ring-2 focus:ring-accent-orange/40 focus:border-accent-orange transition-all duration-200 placeholder:text-gray-400 group-hover/input:border-gray-300 shadow-sm"
                  maxlength="500"
                  autocomplete="off">
           <div class="absolute inset-0 rounded-2xl bg-gradient-to-r from-accent-orange/0 via-accent-orange/5 to-accent-orange/0 opacity-0 group-hover/input:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
         </div>
+        <button type="button"
+                x-show="speechSupported"
+                @click="toggleMic()"
+                :aria-label="listening ? 'Stop voice input' : 'Voice input'"
+                :title="listening ? 'Stop voice input' : 'Voice input'"
+                class="chatbot-mic relative shrink-0 h-16 w-16 rounded-2xl border-2 border-gray-200 bg-white text-gray-800 flex items-center justify-center hover:bg-gray-100 active:scale-95 transition-all duration-200 shadow-sm"
+                :class="{ 'is-listening': listening }">
+          <i x-show="!listening" class="bi bi-mic-fill text-xl relative z-10"></i>
+          <span x-show="listening" x-cloak class="chatbot-mic-bars" role="status" aria-label="Listening">
+            <span style="height: 55%; animation-delay: 0s;"></span>
+            <span style="height: 100%; animation-delay: 0.15s;"></span>
+            <span style="height: 70%; animation-delay: 0.3s;"></span>
+            <span style="height: 100%; animation-delay: 0.45s;"></span>
+            <span style="height: 55%; animation-delay: 0.6s;"></span>
+          </span>
+        </button>
         <button type="submit" 
-                class="group/send shrink-0 rounded-2xl text-white flex items-center justify-center shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300 relative overflow-hidden"
-                style="background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); width: 4rem; height: 4rem; min-width: 4rem; min-height: 4rem;">
+                class="group/send shrink-0 h-16 w-16 rounded-2xl text-white flex items-center justify-center shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300 relative overflow-hidden"
+                style="background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);">
           <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/30 to-white/0 translate-x-[-100%] group-hover/send:translate-x-[100%] transition-transform duration-700"></span>
           <i class="bi bi-send-fill text-xl relative z-10 group-hover/send:scale-110 transition-transform duration-300" style="font-size: 1.25rem;"></i>
         </button>
@@ -696,23 +706,22 @@ $loginModalCsrf = generateCSRFToken();
     </div>
   </div>
   
-  <!-- Enhanced Floating Button - LCRC color theme (orange = chat, blue = close) -->
   <button @click="console.log('[Chatbot] Button clicked, open before:', open); open = !open; console.log('[Chatbot] open after:', open);" 
-          class="chatbot-button group relative rounded-2xl text-white flex items-center justify-center transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-offset-2 overflow-hidden"
+          class="chatbot-button group relative rounded-2xl text-white flex items-center justify-center transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-offset-2"
           :class="[
             !open ? 'animate-pulse-slow chatbot-btn-open is-closed' : 'chatbot-btn-close is-open'
           ]"
           aria-label="Open chat" 
-          style="width: 4.5rem !important; height: 4.5rem !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important;">
-    <!-- Shine effect -->
+          style="width: 3.85rem !important; height: 3.85rem !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important;">
+    <!-- Sheen only (clipped inside button face) -->
+    <span class="chatbot-btn-sheen" aria-hidden="true">
     <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></span>
-    <!-- Ripple on hover -->
-    <span class="absolute inset-0 rounded-2xl bg-white/15 scale-0 group-hover:scale-150 opacity-0 group-hover:opacity-100 transition-all duration-500"></span>
+    </span>
     <!-- Icon -->
     <i class="bi icon relative z-10 transition-all duration-300" 
-       style="font-size: 1.5rem;"
+       style="font-size: 1.35rem;"
        :class="open ? 'bi-x-lg group-hover:rotate-90' : 'bi-chat-dots-fill group-hover:scale-110'"></i>
-    <span x-show="!open" class="notify-dot absolute top-1 right-1 w-2.5 h-2.5 rounded-full border-2 border-white shadow" style="background: #1F58C3;"></span>
+    <span x-show="!open" class="notify-dot absolute w-2.5 h-2.5 rounded-full border-2 border-white z-20" style="background:#1F58C3;top:1px;right:1px;"></span>
   </button>
 </div>
 
@@ -725,9 +734,7 @@ window.chatbot = function chatbot() {
     messages: [],
     typing: false,
     sessionId: '',
-    plainLanguage: false,
-    a11yLarge: false,
-    ttsEnabled: false,
+    plainLanguage: true,
     speechSupported: false,
     listening: false,
     recognition: null,
@@ -735,9 +742,6 @@ window.chatbot = function chatbot() {
     csatDone: false,
     init() {
       this.open = false;
-      this.plainLanguage = localStorage.getItem('ereview_chat_plain_lang') === '1';
-      this.a11yLarge = localStorage.getItem('ereview_chat_a11y') === '1';
-      this.ttsEnabled = localStorage.getItem('ereview_chat_tts') === '1';
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       this.speechSupported = !!SR;
       if (SR) {
@@ -753,20 +757,57 @@ window.chatbot = function chatbot() {
         this.recognition.onerror = () => { this.listening = false; };
         this.recognition.onend = () => { this.listening = false; };
       }
+      this.ensureWelcomeMessage();
       this.bootstrapChat();
       this.$watch('open', (isOpen) => {
         if (isOpen) {
-          this.scrollToBottom(300);
+          this.ensureWelcomeMessage();
+          this.scrollToBottom(80);
           this.postChatEvent('panel_open');
         } else {
           this.postChatEvent('panel_close');
         }
       });
     },
-    persistPrefs() {
-      localStorage.setItem('ereview_chat_plain_lang', this.plainLanguage ? '1' : '0');
-      localStorage.setItem('ereview_chat_a11y', this.a11yLarge ? '1' : '0');
-      localStorage.setItem('ereview_chat_tts', this.ttsEnabled ? '1' : '0');
+    ensureWelcomeMessage() {
+      if (this.messages.length > 0) return;
+      this.messages = [{
+        role: 'assistant',
+        text: "Hi! I'm LCRC Support. Ask about packages, registration, payments, videos, or account access.",
+        actions: [
+          { label: 'How much are the packages?', type: 'ask', value: 'How much are the packages?' },
+          { label: 'How do I register?', type: 'ask', value: 'How do I register for LCRC eReview?' },
+          { label: 'Are there free sample videos?', type: 'ask', value: 'Are there free sample videos I can watch?' },
+          { label: 'How does payment work?', type: 'ask', value: 'How does payment and enrollment work?' },
+          { label: 'FAQs', type: 'link', value: '#faqs' },
+          { label: 'Talk to Human', type: 'handoff', value: 'handoff' }
+        ],
+        quick_replies: []
+      }];
+    },
+    messageChips(msg) {
+      if (!msg || msg.role === 'user') return [];
+      const actions = Array.isArray(msg.actions) ? msg.actions : [];
+      const replies = Array.isArray(msg.quick_replies) ? msg.quick_replies : [];
+      const seen = {};
+      const out = [];
+      actions.concat(replies).forEach((chip) => {
+        if (!chip || !chip.label) return;
+        const key = String(chip.label).toLowerCase().replace(/\s+/g, ' ').trim();
+        // Merge near-duplicates (e.g. packages / register wording).
+        const soft = key
+          .replace(/view |see |compare /g, '')
+          .replace(/how (much|do i) (are the )?/, '')
+          .replace(/how to /, '')
+          .replace(/\?$/, '')
+          .trim();
+        const dedupeKey = soft.includes('package') ? 'package'
+          : (soft.includes('register') ? 'register' : key);
+        if (seen[dedupeKey]) return;
+        seen[dedupeKey] = true;
+        out.push(chip);
+      });
+      return out;
     },
     csatStorageKey() {
       return 'ereview_csat_done_' + (this.sessionId || 'none');
@@ -793,18 +834,37 @@ window.chatbot = function chatbot() {
       this.listening = true;
       try { this.recognition.start(); } catch (e) { this.listening = false; }
     },
-    speak(text) {
-      if (!this.ttsEnabled || !window.speechSynthesis) return;
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-PH';
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
-    },
     mergeAssistantExtras(msg, extras) {
       if (!extras || typeof extras !== 'object') return;
       if (Array.isArray(extras.cards)) msg.cards = extras.cards;
       if (Array.isArray(extras.quick_replies)) msg.quick_replies = extras.quick_replies;
-      if (extras.next_step) msg.next_step = extras.next_step;
+      // Skip greeting prompt copy like "Tap a quick question below..."
+      const step = String(extras.next_step || '');
+      if (step && !/tap a quick question/i.test(step)) {
+        msg.next_step = step;
+      } else {
+        msg.next_step = '';
+      }
+    },
+    attachExtrasToLastAssistant(quickActions, extras) {
+      let lastAssistantIdx = -1;
+      for (let i = this.messages.length - 1; i >= 0; i--) {
+        if (this.messages[i] && this.messages[i].role === 'assistant') {
+          lastAssistantIdx = i;
+          break;
+        }
+      }
+      if (lastAssistantIdx < 0) return;
+      const msg = this.messages[lastAssistantIdx];
+      if (!msg) return;
+      if (extras) this.mergeAssistantExtras(msg, extras);
+      if (Array.isArray(quickActions) && quickActions.length) {
+        msg.actions = quickActions;
+        msg.quick_replies = [];
+      } else if (Array.isArray(extras && extras.actions) && extras.actions.length) {
+        msg.actions = extras.actions;
+        msg.quick_replies = [];
+      }
     },
     async bootstrapChat() {
       try {
@@ -820,25 +880,23 @@ window.chatbot = function chatbot() {
             localStorage.setItem('ereview_chat_session', this.sessionId);
           }
           this.refreshCsatState();
-          this.messages = Array.isArray(data.messages) ? data.messages : [];
-          if (this.messages.length > 0 && Array.isArray(data.quick_actions)) {
-            const lastIdx = this.messages.length - 1;
-            this.messages[lastIdx].actions = data.quick_actions;
-          }
-          if (data.assistant_extras && this.messages.length > 0) {
-            const lastIdx = this.messages.length - 1;
-            if (this.messages[lastIdx].role === 'assistant') {
-              this.mergeAssistantExtras(this.messages[lastIdx], data.assistant_extras);
+          const loaded = Array.isArray(data.messages) ? data.messages : [];
+          this.messages = loaded.length ? loaded : [];
+          if (!this.messages.length) {
+            this.ensureWelcomeMessage();
+          } else {
+            const hasUserTurns = this.messages.some((m) => m && m.role === 'user');
+            // Greeting chips only on a fresh welcome; keep resumed agent/user history intact.
+            if (!hasUserTurns) {
+              this.attachExtrasToLastAssistant(data.quick_actions, data.assistant_extras);
             }
           }
           this.scrollToBottom(50);
+          return;
         }
+        this.ensureWelcomeMessage();
       } catch (err) {
-        this.messages = [{
-          role: 'assistant',
-          text: 'Support chat is temporarily unavailable. Please email contact@ereview.ph.',
-          actions: [{ label: 'Email Support', type: 'link', value: 'mailto:contact@ereview.ph' }]
-        }];
+        this.ensureWelcomeMessage();
       }
     },
     async submitCsat(rating) {
@@ -896,9 +954,6 @@ window.chatbot = function chatbot() {
           if (reply.show_csat && !this.csatDone) {
             this.csatPrompt = true;
           }
-          if (this.ttsEnabled && reply.text) {
-            this.$nextTick(() => this.speak(reply.text));
-          }
         } else {
           this.messages.push({
             role: 'assistant',
@@ -931,7 +986,7 @@ window.chatbot = function chatbot() {
         if (data && data.ok) {
           this.messages.push({
             role: 'assistant',
-            text: `✅ Ticket #${data.ticket_id} created. Our support team will reach out soon.`,
+            text: `? Ticket #${data.ticket_id} created. Our support team will reach out soon.`,
             actions: [{ label: 'Email Support', type: 'link', value: 'mailto:contact@ereview.ph' }]
           });
         } else {
@@ -946,6 +1001,13 @@ window.chatbot = function chatbot() {
       if (!action || !action.type) return;
       if (action.type === 'handoff') {
         this.requestHandoff();
+        return;
+      }
+      if (action.type === 'ask' || action.type === 'message') {
+        const text = String(action.value || action.label || '').trim();
+        if (!text) return;
+        this.input = text;
+        this.send();
         return;
       }
       if (action.type === 'link' && action.value) {
@@ -1108,7 +1170,7 @@ window.chatbot = function chatbot() {
             <label for="login-password" class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
             <div class="relative">
               <input id="login-password" x-ref="login_password" x-model="login.values.password" @blur="login.touched.password = true"
-                     :type="showLoginPass ? 'text' : 'password'" name="password" required placeholder="••••••••"
+                     :type="showLoginPass ? 'text' : 'password'" name="password" required placeholder="��������"
                      autocomplete="current-password"
                      :aria-invalid="showLoginError('password') ? 'true' : 'false'"
                      aria-describedby="login-password-error"
@@ -1137,5 +1199,48 @@ window.chatbot = function chatbot() {
   </div>
 </div>
 <?php if (isset($_SESSION['open_modal'])) { unset($_SESSION['open_modal']); } ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var section = document.querySelector('.cta-journey');
+  if (section) {
+    var spot = section.querySelector('.cta-journey-spot');
+    if (spot) {
+      section.addEventListener('mousemove', function (e) {
+        var r = section.getBoundingClientRect();
+        spot.style.setProperty('--spot-x', ((e.clientX - r.left) / r.width) * 100 + '%');
+        spot.style.setProperty('--spot-y', ((e.clientY - r.top) / r.height) * 100 + '%');
+        spot.classList.add('is-active');
+      });
+      section.addEventListener('mouseleave', function () {
+        spot.classList.remove('is-active');
+      });
+    }
+  }
+
+  var subForm = document.querySelector('.footer-subscribe-form');
+  if (subForm) {
+    var subInput = subForm.querySelector('.footer-subscribe-input');
+    var emailOk = function (value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    };
+    var shakeForm = function () {
+      subForm.classList.remove('is-shake');
+      void subForm.offsetWidth;
+      subForm.classList.add('is-shake');
+    };
+    subForm.addEventListener('animationend', function () {
+      subForm.classList.remove('is-shake');
+    });
+    subForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = subInput ? String(subInput.value || '').trim() : '';
+      if (!email || !emailOk(email)) {
+        shakeForm();
+        if (subInput) subInput.focus();
+      }
+    });
+  }
+});
+</script>
 </body>
 </html>

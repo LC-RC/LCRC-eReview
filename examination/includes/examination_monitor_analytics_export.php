@@ -45,6 +45,21 @@ function examination_monitor_analytics_export_context(mysqli $conn, int $profess
     $examId = (int)$scope['assessment_id'];
     $ana = examination_monitor_item_analytics($conn, $examId, $sectionFilter);
     $responses = examination_monitor_analytics_load_question_responses($conn, $examId, $sectionFilter);
+    require_once __DIR__ . '/professor_admin_answer_release.php';
+    $answerKeysReleased = false;
+    try {
+        $answerKeysReleased = professor_admin_college_answer_keys_released(
+            $conn,
+            $professorId,
+            $examId,
+            is_array($ctx['row'] ?? null) ? $ctx['row'] : []
+        );
+    } catch (Throwable $e) {
+        $answerKeysReleased = false;
+    }
+    if (!$answerKeysReleased) {
+        $responses = professor_admin_withhold_export_response_keys($responses);
+    }
     $accuracy = examination_monitor_analytics_export_accuracy($responses);
     $stems = [];
     foreach (is_array($ana['questions'] ?? null) ? $ana['questions'] : [] as $question) {
@@ -86,6 +101,11 @@ function examination_monitor_analytics_export_context(mysqli $conn, int $profess
         ]
     );
 
+    if (!$answerKeysReleased) {
+        $ana = professor_admin_withhold_item_answer_keys($ana);
+        $progressRows = professor_admin_withhold_progress_scores($progressRows);
+    }
+
     return [
         'ok' => true,
         'ctx' => $ctx,
@@ -109,6 +129,7 @@ function examination_monitor_analytics_load_roster(mysqli $conn, int $examId, st
         return [];
     }
     $userIds = examination_monitor_college_reporting_user_ids($conn, $examId, $sectionFilter);
+    $userIds = examination_monitor_apply_professor_student_scope($conn, examination_monitor_actor_id(), $userIds) ?? [];
     if ($userIds === []) {
         return [];
     }
@@ -154,6 +175,7 @@ function examination_monitor_analytics_load_question_responses(mysqli $conn, int
         return [];
     }
     $userIds = examination_monitor_college_reporting_user_ids($conn, $examId, $sectionFilter);
+    $userIds = examination_monitor_apply_professor_student_scope($conn, examination_monitor_actor_id(), $userIds) ?? [];
     if ($userIds === []) {
         return [];
     }
@@ -204,6 +226,7 @@ function examination_monitor_analytics_load_snapshot_coverage(mysqli $conn, int 
         return $empty;
     }
     $userIds = examination_monitor_college_reporting_user_ids($conn, $examId, $sectionFilter);
+    $userIds = examination_monitor_apply_professor_student_scope($conn, examination_monitor_actor_id(), $userIds) ?? [];
     if ($userIds === []) {
         return $empty;
     }
@@ -301,12 +324,12 @@ function examination_monitor_analytics_class_matrix(array $rows, bool $withTopic
                 (string)($row['subject_name'] ?? ''),
             ];
         }
-        $line[] = (string)(int)($row['presented'] ?? 0);
-        $line[] = (string)(int)($row['answered'] ?? 0);
-        $line[] = (string)(int)($row['correct'] ?? 0);
-        $line[] = (string)(int)($row['incorrect'] ?? 0);
-        $line[] = (string)(int)($row['unanswered'] ?? 0);
-        $line[] = (string)(int)($row['excluded'] ?? 0);
+        $line[] = examination_monitor_analytics_count_cell($row['presented'] ?? 0);
+        $line[] = examination_monitor_analytics_count_cell($row['answered'] ?? 0);
+        $line[] = examination_monitor_analytics_count_cell($row['correct'] ?? null);
+        $line[] = examination_monitor_analytics_count_cell($row['incorrect'] ?? null);
+        $line[] = examination_monitor_analytics_count_cell($row['unanswered'] ?? 0);
+        $line[] = examination_monitor_analytics_count_cell($row['excluded'] ?? 0);
         $line[] = (string)($row['examinees'] ?? '');
         $line[] = (string)($row['accuracy_label'] ?? '—');
         $line[] = (string)($row['incorrect_rate_label'] ?? '—');
@@ -330,10 +353,10 @@ function examination_monitor_analytics_question_matrix(array $rows): array
             (string)(($row['stem'] ?? '') !== '' ? $row['stem'] : ($row['name'] ?? '')),
             (string)($row['subject_name'] ?? ''),
             (string)($row['topic_name'] ?? ''),
-            (string)(int)($row['presented'] ?? 0),
-            (string)(int)($row['answered'] ?? 0),
-            (string)(int)($row['correct'] ?? 0),
-            (string)(int)($row['incorrect'] ?? 0),
+            examination_monitor_analytics_count_cell($row['presented'] ?? 0),
+            examination_monitor_analytics_count_cell($row['answered'] ?? 0),
+            examination_monitor_analytics_count_cell($row['correct'] ?? null),
+            examination_monitor_analytics_count_cell($row['incorrect'] ?? null),
             (string)(int)($row['unanswered'] ?? 0),
             (string)(int)($row['excluded'] ?? 0),
             (string)(int)($ch['A'] ?? 0),
@@ -366,12 +389,12 @@ function examination_monitor_analytics_examinee_matrix(array $rows, bool $withTo
         if ($withTopic) {
             $line[] = (string)($row['topic_name'] ?? '');
         }
-        $line[] = (string)(int)($row['presented'] ?? 0);
-        $line[] = (string)(int)($row['answered'] ?? 0);
-        $line[] = (string)(int)($row['correct'] ?? 0);
-        $line[] = (string)(int)($row['incorrect'] ?? 0);
-        $line[] = (string)(int)($row['unanswered'] ?? 0);
-        $line[] = (string)(int)($row['excluded'] ?? 0);
+        $line[] = examination_monitor_analytics_count_cell($row['presented'] ?? 0);
+        $line[] = examination_monitor_analytics_count_cell($row['answered'] ?? 0);
+        $line[] = examination_monitor_analytics_count_cell($row['correct'] ?? null);
+        $line[] = examination_monitor_analytics_count_cell($row['incorrect'] ?? null);
+        $line[] = examination_monitor_analytics_count_cell($row['unanswered'] ?? 0);
+        $line[] = examination_monitor_analytics_count_cell($row['excluded'] ?? 0);
         $line[] = (string)($row['accuracy_label'] ?? '—');
         $line[] = (string)($row['exam_score_label'] ?? '—');
         $line[] = (string)($row['sample'] ?? '');
@@ -379,6 +402,15 @@ function examination_monitor_analytics_examinee_matrix(array $rows, bool $withTo
     }
 
     return $out;
+}
+
+function examination_monitor_analytics_count_cell(mixed $value): string
+{
+    if ($value === null || $value === '') {
+        return '';
+    }
+
+    return (string) (int) $value;
 }
 
 function examination_monitor_analytics_stored_score_note(): string

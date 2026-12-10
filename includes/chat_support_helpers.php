@@ -431,7 +431,12 @@ function ereview_chat_quick_actions(string $intent = 'general'): array
             ['label' => 'Talk to Human', 'type' => 'handoff', 'value' => 'handoff'],
         ];
     }
-    if (in_array($intent, ['meta_bot', 'meta_language', 'thanks', 'goodbye', 'greeting', 'unknown'], true)) {
+    if (in_array($intent, ['greeting', 'unknown', 'meta_bot'], true)) {
+        return function_exists('ereview_chat_starter_questions')
+            ? ereview_chat_starter_questions()
+            : $base;
+    }
+    if (in_array($intent, ['meta_language', 'thanks', 'goodbye'], true)) {
         return $base;
     }
     if ($intent === 'packages') {

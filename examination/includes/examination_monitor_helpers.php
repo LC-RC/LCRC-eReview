@@ -160,17 +160,59 @@ function examination_monitor_college_reporting_user_ids(mysqli $conn, int $examI
 }
 
 /**
+ * Full and legacy-full keep the exam-wide dropdown.
+ * A delegated Teacher sees only explicitly assigned section names.
+ * A failed assignment lookup returns no labels.
+ * No Section stays available only when that decision allows it.
+ *
+ * @param list<string> $options
+ * @param list<string>|null $assignedNames null when the assignment lookup failed
+ * @return array{options: list<string>, has_none: bool}
+ */
+function examination_monitor_college_section_options_for_scope(
+    bool $delegatedScope,
+    array $options,
+    bool $hasNone,
+    ?array $assignedNames,
+    bool $authorizedBlankSection
+): array {
+    if (!$delegatedScope) {
+        return ['options' => array_values($options), 'has_none' => $hasNone];
+    }
+    if ($assignedNames === null) {
+        return ['options' => [], 'has_none' => false];
+    }
+    require_once __DIR__ . '/examination_assignment.php';
+    $filtered = [];
+    foreach ($options as $label) {
+        $label = trim((string) $label);
+        if ($label !== '' && examination_section_is_in_list($label, $assignedNames)) {
+            $filtered[] = $label;
+        }
+    }
+
+    return [
+        'options' => $filtered,
+        'has_none' => $hasNone && $authorizedBlankSection,
+    ];
+}
+
+/**
  * Named monitor dropdown options = exam-assigned college_exam_sections labels
  * union distinct non-blank users.section on this exam's reporting roster
  * (assigned ∪ attempt holders). Does not query the global college_sections catalog.
  * No Section is not an assigned section; it is offered only when that roster
  * includes a blank users.section.
+ * Delegated Teachers then keep only their assigned section names. No Section
+ * remains only when a student inside that Teacher's scope has a blank section.
+ * Full and legacy-full lists are not filtered.
  *
  * @return array{options: list<string>, has_none: bool}
  */
 function examination_monitor_college_section_options(mysqli $conn, int $examId): array
 {
     require_once __DIR__ . '/examination_eligibility.php';
+    require_once __DIR__ . '/professor_admin_permissions.php';
     $examId = (int)$examId;
     $named = [];
     $addNamed = static function (string $label) use (&$named): void {
@@ -191,15 +233,20 @@ function examination_monitor_college_section_options(mysqli $conn, int $examId):
     }
 
     $hasNone = false;
+    $blankUserIds = [];
     $ids = $examId > 0 ? examination_monitor_college_reporting_user_ids($conn, $examId, '') : [];
     if ($ids !== []) {
         $in = implode(',', array_map('intval', $ids));
-        $res = @mysqli_query($conn, "SELECT TRIM(COALESCE(section,'')) AS section FROM users WHERE user_id IN ({$in})");
+        $res = @mysqli_query($conn, "SELECT user_id, TRIM(COALESCE(section,'')) AS section FROM users WHERE user_id IN ({$in})");
         if ($res) {
             while ($row = mysqli_fetch_assoc($res)) {
                 $sec = trim((string)($row['section'] ?? ''));
                 if ($sec === '') {
                     $hasNone = true;
+                    $blankUserId = (int) ($row['user_id'] ?? 0);
+                    if ($blankUserId > 0) {
+                        $blankUserIds[] = $blankUserId;
+                    }
                     continue;
                 }
                 $addNamed($sec);
@@ -209,8 +256,26 @@ function examination_monitor_college_section_options(mysqli $conn, int $examId):
     }
     $options = array_values($named);
     natcasesort($options);
+    $options = array_values($options);
+    $actorId = examination_monitor_actor_id();
+    $delegatedScope = professor_admin_student_scope_restricted($conn, $actorId);
+    $assignedNames = null;
+    $authorizedBlankSection = false;
+    if ($delegatedScope) {
+        $assignedNames = diagnostic_exam_actor_assigned_section_names($conn, $actorId);
+        if ($assignedNames !== null && $blankUserIds !== []) {
+            $visibleBlank = examination_monitor_apply_professor_student_scope($conn, $actorId, $blankUserIds);
+            $authorizedBlankSection = is_array($visibleBlank) && $visibleBlank !== [];
+        }
+    }
 
-    return ['options' => array_values($options), 'has_none' => $hasNone];
+    return examination_monitor_college_section_options_for_scope(
+        $delegatedScope,
+        $options,
+        $hasNone,
+        $assignedNames,
+        $authorizedBlankSection
+    );
 }
 
 /**
@@ -297,6 +362,24 @@ function examination_monitor_analytics_xlsx_url(array $scope, string $sectionFil
     return examination_monitor_append_section_query($url, 'college_exam', $sectionFilter);
 }
 
+function examination_monitor_actor_id(): int
+{
+    return function_exists('getCurrentUserId') ? (int) getCurrentUserId() : 0;
+}
+
+/**
+ * Nullable student scope for monitor rosters. Null denies. An empty list is a resolved empty scope.
+ *
+ * @param list<int> $userIds
+ * @return list<int>|null
+ */
+function examination_monitor_apply_professor_student_scope(mysqli $conn, int $actorId, array $userIds): ?array
+{
+    require_once __DIR__ . '/professor_admin_permissions.php';
+
+    return professor_admin_visible_student_ids($conn, $actorId, $userIds);
+}
+
 function examination_monitor_scoped_url(array $scope, string $sectionFilter = ''): string
 {
     if ($scope['exam_type'] === 'diagnostic') {
@@ -316,8 +399,10 @@ function examination_monitor_load_context(mysqli $conn, int $professorId, string
     }
 
     if ($examType === 'college_exam') {
-        $st = mysqli_prepare($conn, 'SELECT * FROM college_exams WHERE exam_id=? AND created_by=? LIMIT 1');
-        mysqli_stmt_bind_param($st, 'ii', $assessmentId, $professorId);
+        require_once __DIR__ . '/professor_admin_permissions.php';
+        $examViewSql = professor_admin_exam_view_sql($conn, $professorId, 'created_by', 'regular', 'exam_id');
+        $st = mysqli_prepare($conn, 'SELECT * FROM college_exams WHERE exam_id=?' . $examViewSql . ' LIMIT 1');
+        mysqli_stmt_bind_param($st, 'i', $assessmentId);
         mysqli_stmt_execute($st);
         $row = mysqli_fetch_assoc(mysqli_stmt_get_result($st));
         mysqli_stmt_close($st);
@@ -353,7 +438,14 @@ function examination_monitor_load_context(mysqli $conn, int $professorId, string
         ];
     }
 
-    $row = diagnostic_exam_load_batch($conn, $assessmentId, $professorId);
+    require_once __DIR__ . '/professor_admin_permissions.php';
+    $diagnosticViewSql = professor_admin_exam_view_sql($conn, $professorId, 'created_by', 'diagnostic', 'batch_id');
+    $diagnosticSql = 'SELECT * FROM diagnostic_batches WHERE batch_id=' . (int) $assessmentId . $diagnosticViewSql . ' LIMIT 1';
+    $diagnosticResult = mysqli_query($conn, $diagnosticSql);
+    $row = $diagnosticResult ? mysqli_fetch_assoc($diagnosticResult) : null;
+    if ($diagnosticResult) {
+        mysqli_free_result($diagnosticResult);
+    }
     if (!$row) {
         return null;
     }
@@ -378,6 +470,7 @@ function examination_monitor_load_context(mysqli $conn, int $professorId, string
 
 function examination_monitor_list_assessments(mysqli $conn, int $professorId, array $filters = []): array
 {
+    require_once __DIR__ . '/professor_admin_permissions.php';
     $typeFilter = examination_monitor_normalize_exam_type((string)($filters['exam_type'] ?? ''));
     $sectionFilter = trim((string)($filters['section'] ?? ''));
     $examineeType = trim((string)($filters['examinee_type'] ?? ''));
@@ -388,7 +481,9 @@ function examination_monitor_list_assessments(mysqli $conn, int $professorId, ar
     $out = [];
 
     if ($typeFilter === '' || $typeFilter === 'college_exam') {
-        $sql = 'SELECT exam_id AS assessment_id, title, is_published, available_from, deadline, created_at, updated_at FROM college_exams WHERE created_by=' . (int)$professorId;
+        require_once __DIR__ . '/professor_admin_permissions.php';
+        $collegeViewSql = professor_admin_exam_view_sql($conn, $professorId, 'created_by', 'regular', 'exam_id');
+        $sql = 'SELECT exam_id AS assessment_id, title, is_published, available_from, deadline, created_at, updated_at, review_sheet_available_from, review_sheet_available_until FROM college_exams WHERE 1=1' . $collegeViewSql;
         if ($q !== '') {
             $esc = '%' . mysqli_real_escape_string($conn, $q) . '%';
             $sql .= " AND title LIKE '{$esc}'";
@@ -411,6 +506,8 @@ function examination_monitor_list_assessments(mysqli $conn, int $professorId, ar
                     'taking_count' => (int)($metrics['taking_count'] ?? 0),
                     'submitted_count' => (int)($metrics['submitted_count'] ?? 0),
                     'avg_score' => $metrics['avg_score'] ?? null,
+                    'review_sheet_available_from' => $r['review_sheet_available_from'] ?? null,
+                    'review_sheet_available_until' => $r['review_sheet_available_until'] ?? null,
                     'scope' => examination_monitor_scoped_url(['exam_type' => 'college_exam', 'assessment_id' => $aid]),
                     'window_state' => examination_monitor_window_state($r, $now),
                 ];
@@ -420,7 +517,8 @@ function examination_monitor_list_assessments(mysqli $conn, int $professorId, ar
     }
 
     if ($typeFilter === '' || $typeFilter === 'diagnostic') {
-        $res = @mysqli_query($conn, 'SELECT * FROM diagnostic_batches WHERE created_by=' . (int)$professorId . ' ORDER BY updated_at DESC');
+        $diagnosticListSql = professor_admin_exam_view_sql($conn, $professorId, 'created_by', 'diagnostic', 'batch_id');
+        $res = @mysqli_query($conn, 'SELECT * FROM diagnostic_batches WHERE 1=1' . $diagnosticListSql . ' ORDER BY updated_at DESC');
         if ($res) {
             while ($r = mysqli_fetch_assoc($res)) {
                 if ($q !== '') {
@@ -508,8 +606,130 @@ function examination_monitor_normalized_attempt_status(string $status): string
     return 'not_started';
 }
 
+/**
+ * A legacy-full account is not authorized by the missing account row.
+ * The users lookup must succeed and the role must be exactly professor_admin.
+ */
+function examination_monitor_legacy_full_identity_verified(bool $lookupOk, ?string $role): bool
+{
+    return $lookupOk && $role === 'professor_admin';
+}
+
+/**
+ * Parameterized users read for a legacy-full actor.
+ * ok false means the lookup failed. A successful read with role null means no row.
+ *
+ * @return array{ok:bool,role:?string}
+ */
+function examination_monitor_read_professor_admin_identity(mysqli $conn, int $actorId): array
+{
+    if ($actorId <= 0) {
+        return ['ok' => false, 'role' => null];
+    }
+    $stmt = false;
+    try {
+        $stmt = mysqli_prepare($conn, 'SELECT role FROM users WHERE user_id = ? LIMIT 1');
+    } catch (Throwable $e) {
+        $stmt = false;
+    }
+    if (!$stmt) {
+        return ['ok' => false, 'role' => null];
+    }
+    try {
+        mysqli_stmt_bind_param($stmt, 'i', $actorId);
+        $executed = mysqli_stmt_execute($stmt);
+    } catch (Throwable $e) {
+        mysqli_stmt_close($stmt);
+
+        return ['ok' => false, 'role' => null];
+    }
+    if (!$executed) {
+        mysqli_stmt_close($stmt);
+
+        return ['ok' => false, 'role' => null];
+    }
+    $res = mysqli_stmt_get_result($stmt);
+    if (!$res) {
+        mysqli_stmt_close($stmt);
+
+        return ['ok' => false, 'role' => null];
+    }
+    $fetched = mysqli_fetch_assoc($res);
+    mysqli_free_result($res);
+    mysqli_stmt_close($stmt);
+    if ($fetched === false) {
+        return ['ok' => false, 'role' => null];
+    }
+    if (!is_array($fetched)) {
+        return ['ok' => true, 'role' => null];
+    }
+
+    return ['ok' => true, 'role' => (string) ($fetched['role'] ?? '')];
+}
+
+/**
+ * Exam-wide finalization is allowed only for a positive actor whose account
+ * state is resolved and enabled. Full accounts keep that authorization.
+ * Legacy-full accounts also need a verified professor_admin users row.
+ * A delegated Teacher, a disabled or deleted account, an unresolved or failed
+ * lookup, a missing actor, and any other mode skip.
+ * Expired attempts remain in progress until an existing authorized finalization path processes them:
+ * an enabled full monitor open, an identity-verified legacy-full monitor open,
+ * or the student's own take or AJAX request.
+ *
+ * @param array{mode?:string,enabled?:bool,resolved?:bool} $state
+ */
+function examination_monitor_allows_exam_wide_finalization(
+    int $actorId,
+    array $state,
+    bool $identityLookupOk = false,
+    ?string $identityRole = null
+): bool {
+    if ($actorId <= 0) {
+        return false;
+    }
+    require_once __DIR__ . '/professor_admin_permissions.php';
+    $mode = (string) ($state['mode'] ?? '');
+    $accountAllowed = professor_admin_global_uploads_switch_allowed(
+        $mode,
+        ($state['enabled'] ?? false) === true,
+        ($state['resolved'] ?? false) === true
+    );
+    if (!$accountAllowed) {
+        return false;
+    }
+    if ($mode === 'full') {
+        return true;
+    }
+    if ($mode === 'legacy_full') {
+        return examination_monitor_legacy_full_identity_verified($identityLookupOk, $identityRole);
+    }
+
+    return false;
+}
+
 function examination_monitor_finalize_expired(mysqli $conn, array $scope): int
 {
+    require_once __DIR__ . '/professor_admin_permissions.php';
+    $actorId = examination_monitor_actor_id();
+    $state = $actorId > 0
+        ? professor_admin_load_state($conn, $actorId)
+        : professor_admin_unresolved_account_state();
+    $identityLookupOk = false;
+    $identityRole = null;
+    if (
+        $actorId > 0
+        && ($state['resolved'] ?? false) === true
+        && ($state['enabled'] ?? false) === true
+        && (string) ($state['mode'] ?? '') === 'legacy_full'
+    ) {
+        $identity = examination_monitor_read_professor_admin_identity($conn, $actorId);
+        $identityLookupOk = $identity['ok'] === true;
+        $identityRole = $identity['role'];
+    }
+    if (!examination_monitor_allows_exam_wide_finalization($actorId, $state, $identityLookupOk, $identityRole)) {
+        return 0;
+    }
     if ($scope['exam_type'] === 'college_exam') {
         return college_exam_finalize_expired_in_progress($conn, (int)$scope['assessment_id'], 0, 0);
     }
@@ -537,6 +757,7 @@ function examination_monitor_metrics(mysqli $conn, array $scope, string $section
 
 function examination_monitor_metrics_for_college_exam(mysqli $conn, int $examId, string $sectionFilter = ''): array
 {
+    require_once __DIR__ . '/professor_admin_permissions.php';
     $metrics = [
         'taking_count' => 0,
         'submitted_count' => 0,
@@ -553,6 +774,8 @@ function examination_monitor_metrics_for_college_exam(mysqli $conn, int $examId,
         }
         $userClause = ' AND user_id IN (' . implode(',', array_map('intval', $userIds)) . ')';
     }
+    $actorId = examination_monitor_actor_id();
+    $scopeClause = professor_admin_and_user_scope($conn, $actorId, 'user_id');
     $mq = @mysqli_query($conn, "
       SELECT
         SUM(CASE WHEN status='in_progress' THEN 1 ELSE 0 END) AS taking_count,
@@ -568,7 +791,7 @@ function examination_monitor_metrics_for_college_exam(mysqli $conn, int $examId,
           WHEN status='submitted' AND IFNULL(total_count,0) <= 0 THEN 1
           ELSE 0 END) AS fail_count
       FROM college_exam_attempts
-      WHERE exam_id=" . (int)$examId . $userClause
+      WHERE exam_id=" . (int)$examId . $userClause . $scopeClause
     );
     if ($mq && ($m = mysqli_fetch_assoc($mq))) {
         $metrics['taking_count'] = (int)($m['taking_count'] ?? 0);
@@ -586,6 +809,7 @@ function examination_monitor_metrics_for_college_exam(mysqli $conn, int $examId,
 
 function examination_monitor_metrics_for_diagnostic(mysqli $conn, int $batchId): array
 {
+    require_once __DIR__ . '/professor_admin_permissions.php';
     $metrics = [
         'taking_count' => 0,
         'submitted_count' => 0,
@@ -601,7 +825,7 @@ function examination_monitor_metrics_for_diagnostic(mysqli $conn, int $batchId):
         SUM(CASE WHEN status IN ('submitted','expired') AND score IS NOT NULL AND score >= 50 THEN 1 ELSE 0 END) AS pass_count,
         SUM(CASE WHEN status IN ('submitted','expired') AND (score IS NULL OR score < 50) THEN 1 ELSE 0 END) AS fail_count
       FROM diagnostic_attempts
-      WHERE batch_id=" . (int)$batchId
+      WHERE batch_id=" . (int)$batchId . professor_admin_and_user_scope($conn, examination_monitor_actor_id(), 'user_id')
     );
     if ($mq && ($m = mysqli_fetch_assoc($mq))) {
         $metrics['taking_count'] = (int)($m['taking_count'] ?? 0);
@@ -639,7 +863,8 @@ function examination_monitor_college_progress_rows(mysqli $conn, int $examId, st
     require_once __DIR__ . '/college_exam_attempt_events.php';
     college_exam_attempt_events_ensure_schema($conn);
     $userIds = examination_monitor_college_reporting_user_ids($conn, $examId, $sectionFilter);
-    if ($userIds === []) {
+    $userIds = examination_monitor_apply_professor_student_scope($conn, examination_monitor_actor_id(), $userIds);
+    if ($userIds === null || $userIds === []) {
         return [];
     }
     $in = implode(',', array_map('intval', $userIds));
@@ -675,7 +900,8 @@ function examination_monitor_college_progress_rows(mysqli $conn, int $examId, st
 function examination_monitor_diagnostic_progress_rows(mysqli $conn, int $batchId): array
 {
     $userIds = examination_monitor_diagnostic_roster_user_ids($conn, $batchId);
-    if ($userIds === []) {
+    $userIds = examination_monitor_apply_professor_student_scope($conn, examination_monitor_actor_id(), $userIds);
+    if ($userIds === null || $userIds === []) {
         return [];
     }
     $in = implode(',', array_map('intval', $userIds));
@@ -1058,18 +1284,21 @@ function examination_monitor_live_payload(mysqli $conn, array $ctx, string $sect
     }
     if (!empty($_GET['tab_events_attempt_id'])) {
         $aid = (int)$_GET['tab_events_attempt_id'];
+        require_once __DIR__ . '/professor_admin_permissions.php';
         require_once __DIR__ . '/college_exam_attempt_events.php';
         $events = [];
         $activity = [];
         if ($ctx['exam_type'] === 'college_exam' && $aid > 0) {
-            $chk = mysqli_prepare($conn, 'SELECT attempt_id FROM college_exam_attempts WHERE attempt_id=? AND exam_id=? LIMIT 1');
+            $chk = mysqli_prepare($conn, 'SELECT attempt_id, user_id FROM college_exam_attempts WHERE attempt_id=? AND exam_id=? LIMIT 1');
             if ($chk) {
                 $examId = (int)$ctx['assessment_id'];
                 mysqli_stmt_bind_param($chk, 'ii', $aid, $examId);
                 mysqli_stmt_execute($chk);
                 $okRow = mysqli_fetch_assoc(mysqli_stmt_get_result($chk));
                 mysqli_stmt_close($chk);
-                if ($okRow) {
+                $attemptStudentId = (int) ($okRow['user_id'] ?? 0);
+                $studentVisible = $okRow && professor_admin_student_visible($conn, examination_monitor_actor_id(), $attemptStudentId);
+                if (professor_admin_attempt_timeline_allowed((bool) $okRow, $attemptStudentId, (bool) $studentVisible)) {
                     $raw = college_exam_attempt_events_list($conn, $aid, 200);
                     $events = college_exam_attempt_events_tab_timeline($raw);
                     $activity = college_exam_attempt_events_activity_timeline($raw);
@@ -1206,7 +1435,7 @@ function examination_monitor_live_payload(mysqli $conn, array $ctx, string $sect
         ];
     }
 
-    return [
+    $payload = [
         'ok' => true,
         'exam_type' => $ctx['exam_type'],
         'assessment_id' => (int)$ctx['assessment_id'],
@@ -1227,6 +1456,26 @@ function examination_monitor_live_payload(mysqli $conn, array $ctx, string $sect
         'concurrent_alerts' => $concurrentAlerts,
         'students' => $students,
     ];
+    require_once __DIR__ . '/professor_admin_answer_release.php';
+    $actorId = examination_monitor_actor_id();
+    $examRow = is_array($ctx['row'] ?? null) ? $ctx['row'] : [];
+    $scoresReleased = false;
+    try {
+        $scoresReleased = professor_admin_monitor_scores_released(
+            $conn,
+            $actorId,
+            (string) ($ctx['exam_type'] ?? ''),
+            (int) ($ctx['assessment_id'] ?? 0),
+            $examRow
+        );
+    } catch (Throwable $e) {
+        $scoresReleased = false;
+    }
+    if ($scoresReleased !== true) {
+        $payload = professor_admin_withhold_live_monitor($payload);
+    }
+
+    return $payload;
 }
 
 function examination_monitor_examinee_type_label(string $reviewType): string
@@ -1487,6 +1736,9 @@ function examination_monitor_college_concurrent_alerts(mysqli $conn, int $examId
     if (!college_exam_client_heartbeat_tables_ready($conn)) {
         return [];
     }
+    require_once __DIR__ . '/professor_admin_permissions.php';
+    $actorId = examination_monitor_actor_id();
+    $alertScope = professor_admin_and_user_scope($conn, $actorId, 'a.user_id');
     $stmt = mysqli_prepare(
         $conn,
         'SELECT a.alert_id, a.attempt_id, a.user_id, a.status, a.instance_count, a.browser_scope_count,
@@ -1494,7 +1746,7 @@ function examination_monitor_college_concurrent_alerts(mysqli $conn, int $examId
                 u.full_name
          FROM college_exam_concurrent_alerts a
          LEFT JOIN users u ON u.user_id = a.user_id
-         WHERE a.exam_id=?
+         WHERE a.exam_id=?' . $alertScope . '
          ORDER BY a.last_detected_at DESC, a.alert_id DESC
          LIMIT 100'
     );
@@ -1525,6 +1777,19 @@ function examination_monitor_college_concurrent_alerts(mysqli $conn, int $examId
         ];
     }
     mysqli_stmt_close($stmt);
+    $restricted = professor_admin_student_scope_restricted($conn, $actorId);
+    $allowedIds = [];
+    if ($restricted) {
+        $visible = professor_admin_visible_student_ids(
+            $conn,
+            $actorId,
+            array_map(static fn (array $row): int => (int) ($row['user_id'] ?? 0), $out)
+        );
+        if ($visible === null) {
+            return [];
+        }
+        $allowedIds = $visible;
+    }
 
-    return $out;
+    return professor_admin_filter_alert_rows($out, $allowedIds, !$restricted);
 }

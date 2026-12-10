@@ -6,6 +6,8 @@ declare(strict_types=1);
  */
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require($conn, 'results.export');
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/examination_monitor_helpers.php';
 require_once dirname(__DIR__) . '/includes/examination_monitor_analytics_export.php';

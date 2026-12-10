@@ -118,6 +118,19 @@ function ereview_chat_default_quick_links(): array
     ];
 }
 
+/** Starter chips shown when chat opens (single merged list, one design). */
+function ereview_chat_starter_questions(): array
+{
+    return [
+        ['label' => 'How much are the packages?', 'type' => 'ask', 'value' => 'How much are the packages?'],
+        ['label' => 'How do I register?', 'type' => 'ask', 'value' => 'How do I register for LCRC eReview?'],
+        ['label' => 'Are there free sample videos?', 'type' => 'ask', 'value' => 'Are there free sample videos I can watch?'],
+        ['label' => 'How does payment work?', 'type' => 'ask', 'value' => 'How does payment and enrollment work?'],
+        ['label' => 'FAQs', 'type' => 'link', 'value' => '#faqs'],
+        ['label' => 'Talk to Human', 'type' => 'handoff', 'value' => 'handoff'],
+    ];
+}
+
 /**
  * @param array<string, mixed> $reply
  * @return array<string, mixed>
@@ -145,6 +158,11 @@ function ereview_chat_enrich_reply_ui(array $reply, string $intent): array
             ['label' => 'Packages', 'type' => 'link', 'value' => '#packages'],
             ['label' => 'FAQs', 'type' => 'link', 'value' => '#faqs'],
         ];
+    } elseif (in_array($intent, ['greeting', 'unknown', 'meta_bot'], true)) {
+        // One merged chip row on greeting (rendered via actions, same design).
+        $reply['quick_replies'] = [];
+        $reply['actions'] = ereview_chat_starter_questions();
+        unset($reply['next_step']);
     } else {
         $reply['quick_replies'] = ereview_chat_default_quick_links();
     }

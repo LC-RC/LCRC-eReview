@@ -11,13 +11,16 @@ require_once dirname(__DIR__) . '/examination_assignment.php';
 require_once dirname(__DIR__) . '/examination_eligibility.php';
 require_once dirname(__DIR__) . '/academic_record_protection.php';
 require_once dirname(__DIR__) . '/examination_archive.php';
+require_once dirname(__DIR__) . '/professor_admin_permissions.php';
 
 function examination_type_regular_list_rows(mysqli $conn, int $professorId): array
 {
     $rows = [];
+    $view = professor_admin_exam_view_sql($conn, $professorId, 'created_by', 'regular', 'exam_id');
+    $canWrite = professor_admin_exam_can_write_sql($conn, $professorId, 'created_by', 'regular', 'exam_id');
     $res = @mysqli_query(
         $conn,
-        'SELECT * FROM college_exams WHERE created_by=' . (int)$professorId . ' ORDER BY updated_at DESC'
+        'SELECT *, ' . $canWrite . ' AS paa_can_write FROM college_exams WHERE 1=1' . $view . ' ORDER BY updated_at DESC'
     );
     if ($res) {
         while ($r = mysqli_fetch_assoc($res)) {
@@ -34,11 +37,12 @@ function examination_type_regular_load_raw(mysqli $conn, int $sourceId, int $pro
     if ($sourceId <= 0) {
         return null;
     }
-    $st = mysqli_prepare($conn, 'SELECT * FROM college_exams WHERE exam_id=? AND created_by=? LIMIT 1');
+    $owner = professor_admin_exam_owner_sql($conn, $professorId, 'created_by', 'regular', 'exam_id');
+    $st = mysqli_prepare($conn, 'SELECT * FROM college_exams WHERE exam_id=?' . $owner . ' LIMIT 1');
     if (!$st) {
         return null;
     }
-    mysqli_stmt_bind_param($st, 'ii', $sourceId, $professorId);
+    mysqli_stmt_bind_param($st, 'i', $sourceId);
     mysqli_stmt_execute($st);
     $row = mysqli_fetch_assoc(mysqli_stmt_get_result($st));
     mysqli_stmt_close($st);
@@ -94,9 +98,10 @@ function examination_type_regular_normalize(mysqli $conn, array $rawRow, string 
     if (isset($GLOBALS['__ereview_exam_submitted'][$submittedKey])) {
         $submittedCount = (int)$GLOBALS['__ereview_exam_submitted'][$submittedKey];
     } else {
+        $submittedScope = professor_admin_restricted_user_scope_sql($conn, 'user_id');
         $sq = @mysqli_query(
             $conn,
-            "SELECT COUNT(*) AS c FROM college_exam_attempts WHERE exam_id={$examId} AND status='submitted'"
+            "SELECT COUNT(*) AS c FROM college_exam_attempts WHERE exam_id={$examId} AND status='submitted'" . $submittedScope
         );
         if ($sq && ($sr = mysqli_fetch_assoc($sq))) {
             $submittedCount = (int)($sr['c'] ?? 0);
@@ -107,7 +112,7 @@ function examination_type_regular_normalize(mysqli $conn, array $rawRow, string 
         $GLOBALS['__ereview_exam_submitted'][$submittedKey] = $submittedCount;
     }
 
-    $examineeCount = examination_count_assigned_examinees($conn, 'regular', $examId, $rawRow, $sections, $users);
+    $examineeCount = college_exam_professor_roster_count($conn, $examId);
     $dead = trim((string)($rawRow['deadline'] ?? ''));
     $allFinishedOpen = ($dead === '' && $examineeCount > 0 && $submittedCount >= $examineeCount);
     $isFinished = ($dead !== '' && (string)$rawRow['deadline'] < $nowSql) || $allFinishedOpen;
@@ -140,6 +145,7 @@ function examination_type_regular_normalize(mysqli $conn, array $rawRow, string 
         'window_state' => examination_domain_window_state($rawRow, $nowSql, $isFinished),
         'is_finished' => $isFinished,
         'is_running' => $isRunning,
+        'can_manage' => !array_key_exists('paa_can_write', $rawRow) || (int) $rawRow['paa_can_write'] === 1,
         'created_at' => (string)($rawRow['created_at'] ?? ''),
         'updated_at' => (string)($rawRow['updated_at'] ?? ''),
         'metadata' => [
@@ -281,6 +287,10 @@ function examination_type_regular_save_config(mysqli $conn, int $professorId, ar
         }
     }
 
+    if (!professor_admin_exam_management_allowed($conn, $professorId)) {
+        return ['ok' => false, 'error' => 'You cannot change this examination.'];
+    }
+
     mysqli_begin_transaction($conn);
     try {
         if ($sourceId <= 0) {
@@ -311,6 +321,11 @@ function examination_type_regular_save_config(mysqli $conn, int $professorId, ar
             mysqli_stmt_execute($ins);
             $sourceId = (int)mysqli_insert_id($conn);
             mysqli_stmt_close($ins);
+            if ($sourceId <= 0) {
+                mysqli_rollback($conn);
+
+                return ['ok' => false, 'error' => 'Could not record examination access.'];
+            }
         } else {
             $existing = examination_type_regular_load_raw($conn, $sourceId, $professorId);
             if (!$existing) {
@@ -318,13 +333,14 @@ function examination_type_regular_save_config(mysqli $conn, int $professorId, ar
 
                 return ['ok' => false, 'error' => 'Examination not found.'];
             }
+            $owner = professor_admin_exam_owner_sql($conn, $professorId, 'created_by', 'regular', 'exam_id');
             $upd = mysqli_prepare(
                 $conn,
-                'UPDATE college_exams SET title=?, description=?, time_limit_seconds=?, available_from=?, deadline=?, is_published=?, examinee_scope=?, assignment_mode=?, shuffle_questions=?, shuffle_choices=?, shuffle_mcq_questions=?, shuffle_tf_questions=?, description_markdown=?, review_sheet_available_from=?, review_sheet_available_until=? WHERE exam_id=? AND created_by=?'
+                'UPDATE college_exams SET title=?, description=?, time_limit_seconds=?, available_from=?, deadline=?, is_published=?, examinee_scope=?, assignment_mode=?, shuffle_questions=?, shuffle_choices=?, shuffle_mcq_questions=?, shuffle_tf_questions=?, description_markdown=?, review_sheet_available_from=?, review_sheet_available_until=? WHERE exam_id=?' . $owner
             );
             mysqli_stmt_bind_param(
                 $upd,
-                'ssississiiiiissii',
+                'ssississiiiiissi',
                 $title,
                 $description,
                 $timeLimit,
@@ -340,8 +356,7 @@ function examination_type_regular_save_config(mysqli $conn, int $professorId, ar
                 $descriptionMarkdown,
                 $reviewFrom,
                 $reviewUntil,
-                $sourceId,
-                $professorId
+                $sourceId
             );
             mysqli_stmt_execute($upd);
             mysqli_stmt_close($upd);
@@ -429,6 +444,9 @@ function examination_type_regular_delete(mysqli $conn, int $sourceId, int $profe
     if ($sourceId <= 0 || $professorId <= 0) {
         return ['ok' => false, 'error' => 'Invalid examination.'];
     }
+    if (!professor_admin_exam_management_allowed($conn, $professorId)) {
+        return ['ok' => false, 'error' => 'You cannot change this examination.'];
+    }
 
     $raw = examination_type_regular_load_raw($conn, $sourceId, $professorId);
     if ($raw === null) {
@@ -444,11 +462,12 @@ function examination_type_regular_delete(mysqli $conn, int $sourceId, int $profe
 
     mysqli_begin_transaction($conn);
     try {
-        $lock = mysqli_prepare($conn, 'SELECT exam_id FROM college_exams WHERE exam_id=? AND created_by=? LIMIT 1 FOR UPDATE');
+        $owner = professor_admin_exam_owner_sql($conn, $professorId, 'created_by', 'regular', 'exam_id');
+        $lock = mysqli_prepare($conn, 'SELECT exam_id FROM college_exams WHERE exam_id=?' . $owner . ' LIMIT 1 FOR UPDATE');
         if (!$lock) {
             throw new RuntimeException('Could not lock examination.');
         }
-        mysqli_stmt_bind_param($lock, 'ii', $examId, $professorId);
+        mysqli_stmt_bind_param($lock, 'i', $examId);
         if (!mysqli_stmt_execute($lock)) {
             mysqli_stmt_close($lock);
             throw new RuntimeException('Could not lock examination.');
@@ -477,11 +496,11 @@ function examination_type_regular_delete(mysqli $conn, int $sourceId, int $profe
         @mysqli_query($conn, 'DELETE FROM college_exam_users WHERE exam_id=' . (int)$examId);
         @mysqli_query($conn, 'DELETE FROM college_exam_sections WHERE exam_id=' . (int)$examId);
 
-        $st = mysqli_prepare($conn, 'DELETE FROM college_exams WHERE exam_id=? AND created_by=? LIMIT 1');
+        $st = mysqli_prepare($conn, 'DELETE FROM college_exams WHERE exam_id=?' . $owner . ' LIMIT 1');
         if (!$st) {
             throw new RuntimeException('prepare failed');
         }
-        mysqli_stmt_bind_param($st, 'ii', $examId, $professorId);
+        mysqli_stmt_bind_param($st, 'i', $examId);
         mysqli_stmt_execute($st);
         $affected = mysqli_stmt_affected_rows($st);
         mysqli_stmt_close($st);
@@ -509,6 +528,9 @@ function examination_type_regular_duplicate(mysqli $conn, int $sourceId, int $pr
 {
     if ($sourceId <= 0 || $professorId <= 0) {
         return ['ok' => false, 'error' => 'Invalid examination.'];
+    }
+    if (!professor_admin_exam_management_allowed($conn, $professorId)) {
+        return ['ok' => false, 'error' => 'You cannot change this examination.'];
     }
 
     $raw = examination_type_regular_load_raw($conn, $sourceId, $professorId);
@@ -575,7 +597,7 @@ function examination_type_regular_duplicate(mysqli $conn, int $sourceId, int $pr
         $newId = (int)mysqli_insert_id($conn);
         mysqli_stmt_close($ins);
         if ($newId <= 0) {
-            throw new RuntimeException('insert id missing');
+            throw new RuntimeException('Could not record examination access.');
         }
 
         $okSec = @mysqli_query(

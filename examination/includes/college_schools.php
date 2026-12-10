@@ -349,21 +349,12 @@ function college_schools_update(mysqli $conn, int $schoolId, string $name, strin
         }
         mysqli_stmt_close($st);
 
-        if ($oldName !== '' && $oldName !== $name) {
-            if (college_schools_user_id_column_ready($conn)) {
-                $u = mysqli_prepare($conn, 'UPDATE users SET school=? WHERE college_school_id=? OR school=?');
-                if ($u) {
-                    mysqli_stmt_bind_param($u, 'sis', $name, $schoolId, $oldName);
-                    mysqli_stmt_execute($u);
-                    mysqli_stmt_close($u);
-                }
-            } else {
-                $u = mysqli_prepare($conn, 'UPDATE users SET school=? WHERE school=?');
-                if ($u) {
-                    mysqli_stmt_bind_param($u, 'ss', $name, $oldName);
-                    mysqli_stmt_execute($u);
-                    mysqli_stmt_close($u);
-                }
+        if ($oldName !== '' && $oldName !== $name && college_schools_user_id_column_ready($conn)) {
+            $u = mysqli_prepare($conn, 'UPDATE users SET school=? WHERE college_school_id=?');
+            if ($u) {
+                mysqli_stmt_bind_param($u, 'si', $name, $schoolId);
+                mysqli_stmt_execute($u);
+                mysqli_stmt_close($u);
             }
         }
         mysqli_commit($conn);

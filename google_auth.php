@@ -12,9 +12,8 @@ $redirectUri = rtrim($base, '/') . '/google_callback';
 
 $configFile = __DIR__ . '/config/google_oauth_config.php';
 if (!file_exists($configFile)) {
-    $_SESSION['error'] = 'Google Sign-In is not set up. Copy config/google_oauth_config.sample to config/google_oauth_config and add your Google OAuth Client ID and Secret. In Google Cloud Console, add this Authorized redirect URI: ' . $redirectUri;
+    $_SESSION['error'] = 'Google Sign-In is temporarily unavailable for maintenance. Please try again later, or sign in with your email and password.';
     $_SESSION['error_type'] = 'google_not_configured';
-    $_SESSION['google_redirect_uri'] = $redirectUri;
     header('Location: login');
     exit;
 }
@@ -23,9 +22,8 @@ $config = require $configFile;
 $clientId = is_array($config) ? trim($config['client_id'] ?? '') : '';
 $isPlaceholder = ($clientId === '' || stripos($clientId, 'YOUR_GOOGLE') !== false);
 if ($isPlaceholder) {
-    $_SESSION['error'] = 'Google Sign-In is not set up. Edit config/google_oauth_config and add your Client ID and Secret from Google Cloud Console. Add this Authorized redirect URI in your OAuth client: ' . $redirectUri;
+    $_SESSION['error'] = 'Google Sign-In is temporarily unavailable for maintenance. Please try again later, or sign in with your email and password.';
     $_SESSION['error_type'] = 'google_not_configured';
-    $_SESSION['google_redirect_uri'] = $redirectUri;
     header('Location: login');
     exit;
 }

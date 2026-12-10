@@ -1,6 +1,8 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require($conn, 'dashboard.view');
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/diagnostic_schema.php';
 require_once dirname(__DIR__) . '/includes/examination_domain.php';
@@ -9,6 +11,10 @@ $pageTitle = 'Professor dashboard';
 $csrf = generateCSRFToken();
 
 $uid = getCurrentUserId();
+$dashExamOwner = professor_admin_exam_view_sql($conn, (int) $uid, 'e.created_by', 'regular', 'e.exam_id');
+$dashStudentScope = professor_admin_and_user_scope($conn, (int) $uid, 'a.user_id');
+$dashDirectoryScope = professor_admin_and_user_scope($conn, (int) $uid, 'user_id');
+$dashSubmissionScope = professor_admin_and_user_scope($conn, (int) $uid, 's.user_id');
 $nowTs = time();
 
 // --- Students (from professor_college_students) ---
@@ -22,7 +28,7 @@ $studentStatus = [
 $qStudents = @mysqli_query($conn, "
   SELECT status, COUNT(*) AS c
   FROM users
-  WHERE role='college_student' AND status<>'archived'
+  WHERE role='college_student' AND status<>'archived'" . $dashDirectoryScope . "
   GROUP BY status
 ");
 if ($qStudents) {
@@ -127,14 +133,15 @@ if ($qNextTasks) {
 // --- Recent activity (from professor_monitor) ---
 $attemptRows = [];
 $recentAttempts = @mysqli_query($conn, "
-  SELECT a.attempt_id, a.score, a.submitted_at, a.status,
+  SELECT a.attempt_id, a.exam_id, a.score, a.submitted_at, a.status,
          u.full_name, u.email,
-         e.title AS exam_title
+         e.title AS exam_title,
+         e.review_sheet_available_from, e.review_sheet_available_until
   FROM college_exam_attempts a
   INNER JOIN users u ON u.user_id=a.user_id AND u.role='college_student'
   INNER JOIN college_exams e ON e.exam_id=a.exam_id
   WHERE a.status='submitted'
-    AND e.created_by=" . (int)$uid . "
+    " . $dashExamOwner . $dashStudentScope . "
   ORDER BY a.submitted_at DESC
   LIMIT 6
 ");
@@ -144,16 +151,18 @@ if ($recentAttempts) {
   }
   mysqli_free_result($recentAttempts);
 }
+require_once dirname(__DIR__) . '/includes/professor_admin_answer_release.php';
+$attemptRows = professor_admin_withhold_college_activity_scores($conn, (int) $uid, $attemptRows);
 
 $subRows = [];
 $recentSubs = @mysqli_query($conn, "
-  SELECT s.submission_id, s.file_path, s.file_name, s.submitted_at, s.status,
+  SELECT s.submission_id, s.file_name, s.submitted_at, s.status,
          u.full_name, u.email,
          t.title AS task_title
   FROM college_submissions s
   INNER JOIN users u ON u.user_id=s.user_id
   INNER JOIN college_upload_tasks t ON t.task_id=s.task_id
-  WHERE t.created_by=" . (int)$uid . "
+  WHERE t.created_by=" . (int)$uid . $dashSubmissionScope . "
   ORDER BY s.submitted_at DESC
   LIMIT 6
 ");
@@ -179,7 +188,7 @@ $qAttemptTrend = @mysqli_query($conn, "
   FROM college_exam_attempts a
   INNER JOIN college_exams e ON e.exam_id=a.exam_id
   WHERE a.status='submitted'
-    AND e.created_by=" . (int)$uid . "
+    " . $dashExamOwner . $dashStudentScope . "
     AND submitted_at >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
   GROUP BY ym
 ");
@@ -197,7 +206,7 @@ $qSubTrend = @mysqli_query($conn, "
   SELECT DATE_FORMAT(s.submitted_at, '%Y-%m') AS ym, COUNT(*) AS c
   FROM college_submissions s
   INNER JOIN college_upload_tasks t ON t.task_id=s.task_id
-  WHERE t.created_by=" . (int)$uid . "
+  WHERE t.created_by=" . (int)$uid . $dashSubmissionScope . "
     AND s.submitted_at >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
   GROUP BY ym
 ");
@@ -222,7 +231,7 @@ $qAttemptDaily = @mysqli_query($conn, "
   FROM college_exam_attempts a
   INNER JOIN college_exams e ON e.exam_id=a.exam_id
   WHERE a.status='submitted'
-    AND e.created_by=" . (int)$uid . "
+    " . $dashExamOwner . $dashStudentScope . "
     AND a.submitted_at >= DATE_SUB(CURDATE(), INTERVAL 90 DAY)
   GROUP BY d
 ");
@@ -237,7 +246,7 @@ $qSubDaily = @mysqli_query($conn, "
   SELECT DATE(s.submitted_at) AS d, COUNT(*) AS c
   FROM college_submissions s
   INNER JOIN college_upload_tasks t ON t.task_id=s.task_id
-  WHERE t.created_by=" . (int)$uid . "
+  WHERE t.created_by=" . (int)$uid . $dashSubmissionScope . "
     AND s.submitted_at >= DATE_SUB(CURDATE(), INTERVAL 90 DAY)
   GROUP BY d
 ");
@@ -260,7 +269,7 @@ $qStudentTrend = @mysqli_query($conn, "
     SUM(CASE WHEN created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN 1 ELSE 0 END) AS this_week,
     SUM(CASE WHEN created_at >= DATE_SUB(NOW(), INTERVAL 14 DAY) AND created_at < DATE_SUB(NOW(), INTERVAL 7 DAY) THEN 1 ELSE 0 END) AS prev_week
   FROM users
-  WHERE role='college_student' AND status<>'archived'
+  WHERE role='college_student' AND status<>'archived'" . $dashDirectoryScope . "
 ");
 if ($qStudentTrend && $r = mysqli_fetch_assoc($qStudentTrend)) {
   $studentsNew7 = (int)($r['this_week'] ?? 0);
@@ -498,6 +507,7 @@ $pageTitle = 'Professor Dashboard';
             <i class="bi bi-chevron-right prof-action-row__go" aria-hidden="true"></i>
           </a>
         </li>
+        <?php if (!professor_admin_student_scope_restricted($conn, (int) $uid)): ?>
         <li>
           <a class="prof-action-row" href="professor_upload_tasks">
             <span class="prof-action-ico prof-action-ico--violet"><i class="bi bi-alarm"></i></span>
@@ -509,6 +519,7 @@ $pageTitle = 'Professor Dashboard';
             <i class="bi bi-chevron-right prof-action-row__go" aria-hidden="true"></i>
           </a>
         </li>
+        <?php endif; ?>
         <li>
           <a class="prof-action-row" href="professor_examination_monitor">
             <span class="prof-action-ico prof-action-ico--cyan"><i class="bi bi-broadcast"></i></span>
@@ -555,8 +566,8 @@ $pageTitle = 'Professor Dashboard';
               <div class="min-w-0">
                 <p class="m-0 truncate text-sm font-semibold"><?php echo h($s['full_name']); ?></p>
                 <p class="m-0 truncate text-[11px] text-slate-500"><?php echo h($s['task_title'] ?? ''); ?></p>
-                <?php if (!empty($s['file_name']) && !empty($s['file_path'])): ?>
-                  <a href="<?php echo h($s['file_path']); ?>" class="file-chip w-fit" target="_blank" rel="noopener"><i class="bi bi-paperclip" aria-hidden="true"></i><?php echo h($s['file_name']); ?></a>
+                <?php if (!empty($s['file_name']) && (int) ($s['submission_id'] ?? 0) > 0): ?>
+                  <a href="college_upload_file?s=<?php echo (int) $s['submission_id']; ?>" class="file-chip w-fit" target="_blank" rel="noopener"><i class="bi bi-paperclip" aria-hidden="true"></i><?php echo h($s['file_name']); ?></a>
                 <?php endif; ?>
               </div>
               <span class="shrink-0 text-[11px] text-slate-400"><?php echo !empty($s['submitted_at']) ? h(date('M j', strtotime($s['submitted_at']))) : '-'; ?></span>

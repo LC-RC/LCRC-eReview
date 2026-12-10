@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     ereview_chat_json_response(['ok' => false, 'error' => 'Method not allowed'], 405);
 }
 if (!ereview_chat_tables_ready($conn)) {
-    ereview_chat_json_response(['ok' => false, 'error' => 'Support chat is not initialized. Please run migration 015 first.'], 503);
+    ereview_chat_json_response(['ok' => false, 'error' => 'Support chat is not initialized. Run: php scripts/ensure_support_chat_schema.php'], 503);
 }
 
 $sessionId = ereview_chat_safe_trim((string)($_POST['session_id'] ?? ''), 64);

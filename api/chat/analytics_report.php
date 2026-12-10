@@ -9,7 +9,7 @@ if (!isLoggedIn() || !verifySession() || !hasRole('admin')) {
     ereview_chat_json_response(['ok' => false, 'error' => 'Unauthorized'], 401);
 }
 if (!ereview_chat_tables_ready($conn)) {
-    ereview_chat_json_response(['ok' => false, 'error' => 'Support chat is not initialized. Please run migration 015 first.'], 503);
+    ereview_chat_json_response(['ok' => false, 'error' => 'Support chat is not initialized. Run: php scripts/ensure_support_chat_schema.php'], 503);
 }
 
 $days = (int)($_GET['days'] ?? 7);

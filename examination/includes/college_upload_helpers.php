@@ -696,6 +696,13 @@ function college_upload_record_submission(mysqli $conn, int $taskId, int $userId
  */
 function college_upload_professor_request_resubmission(mysqli $conn, int $taskId, int $userId, int $professorId): array
 {
+    require_once __DIR__ . '/professor_admin_permissions.php';
+    $taskOwned = college_upload_professor_owns_task($conn, $taskId, $professorId);
+    $visible = professor_admin_visible_student_ids($conn, $professorId, $userId > 0 ? [$userId] : []);
+    $studentVisible = college_upload_submission_access_decision($taskOwned, $visible, $userId);
+    if (!college_upload_resubmission_actor_authorized($userId, $userId, $studentVisible, $taskOwned)) {
+        return ['ok' => false, 'error' => 'Could not request resubmission.'];
+    }
     $latest = college_upload_latest_submission($conn, $taskId, $userId);
     if (!$latest) {
         return ['ok' => false, 'error' => 'Student has no submission yet.'];
@@ -736,6 +743,15 @@ function college_upload_professor_resolve_resubmission(mysqli $conn, int $reques
     if (!in_array($decision, ['approved', 'rejected'], true)) {
         return ['ok' => false, 'error' => 'Invalid decision.'];
     }
+    $owner = college_upload_resubmission_request_owner($conn, $requestId);
+    $studentId = is_array($owner) ? (int) ($owner['user_id'] ?? 0) : 0;
+    $taskOwned = is_array($owner) && (int) ($owner['created_by'] ?? 0) === $professorId && $professorId > 0;
+    require_once __DIR__ . '/professor_admin_permissions.php';
+    $visible = professor_admin_visible_student_ids($conn, $professorId, $studentId > 0 ? [$studentId] : []);
+    $studentVisible = college_upload_submission_access_decision($taskOwned, $visible, $studentId);
+    if (!college_upload_resubmission_actor_authorized($studentId, 0, $studentVisible, $taskOwned)) {
+        return ['ok' => false, 'error' => 'Request not found or already resolved.'];
+    }
     $st = mysqli_prepare(
         $conn,
         "UPDATE college_upload_resubmission_requests r
@@ -772,7 +788,14 @@ function college_upload_resubmission_label(mysqli $conn, int $taskId, int $userI
 function college_upload_count_eligible_students(mysqli $conn, array $task): int
 {
     $count = 0;
-    $q = mysqli_query($conn, "SELECT user_id, role, status, review_type, section, college_examination_access FROM users WHERE role IN ('college_student','student')");
+    $scopeSql = '';
+    $role = function_exists('getCurrentUserRole') ? (string) getCurrentUserRole() : '';
+    if ($role === 'professor_admin') {
+        require_once __DIR__ . '/professor_admin_permissions.php';
+        $actorId = function_exists('getCurrentUserId') ? (int) getCurrentUserId() : 0;
+        $scopeSql = professor_admin_and_user_scope($conn, $actorId, 'user_id');
+    }
+    $q = mysqli_query($conn, "SELECT user_id, role, status, review_type, section, college_examination_access FROM users WHERE role IN ('college_student','student')" . $scopeSql);
     if (!$q) {
         return 0;
     }
@@ -789,7 +812,104 @@ function college_upload_count_eligible_students(mysqli $conn, array $task): int
 function college_upload_count_latest_submissions(mysqli $conn, int $taskId): int
 {
     $taskId = (int) $taskId;
-    $row = mysqli_fetch_assoc(mysqli_query($conn, 'SELECT COUNT(*) AS c FROM college_submissions WHERE task_id=' . $taskId . ' AND is_latest=1'));
+    $scopeSql = '';
+    $role = function_exists('getCurrentUserRole') ? (string) getCurrentUserRole() : '';
+    if ($role === 'professor_admin') {
+        require_once __DIR__ . '/professor_admin_permissions.php';
+        $actorId = function_exists('getCurrentUserId') ? (int) getCurrentUserId() : 0;
+        $scopeSql = professor_admin_and_user_scope($conn, $actorId, 'user_id');
+    }
+    $res = mysqli_query($conn, 'SELECT COUNT(*) AS c FROM college_submissions WHERE task_id=' . $taskId . ' AND is_latest=1' . $scopeSql);
+    if (!$res) {
+        return 0;
+    }
+    $row = mysqli_fetch_assoc($res);
+    mysqli_free_result($res);
 
     return (int) ($row['c'] ?? 0);
+}
+
+/**
+ * Task ownership and a trusted visible-id result are both required.
+ * Null visibility denies. An empty list denies that student.
+ *
+ * @param list<int>|null $visibleIds
+ */
+function college_upload_submission_access_decision(bool $taskOwned, ?array $visibleIds, int $studentId): bool
+{
+    return $taskOwned
+        && $studentId > 0
+        && is_array($visibleIds)
+        && in_array($studentId, $visibleIds, true);
+}
+
+function college_upload_professor_owns_task(mysqli $conn, int $taskId, int $professorId): bool
+{
+    if ($taskId <= 0 || $professorId <= 0) {
+        return false;
+    }
+    try {
+        $st = mysqli_prepare($conn, 'SELECT task_id FROM college_upload_tasks WHERE task_id=? AND created_by=? LIMIT 1');
+        if (!$st) {
+            return false;
+        }
+        mysqli_stmt_bind_param($st, 'ii', $taskId, $professorId);
+        if (!mysqli_stmt_execute($st)) {
+            mysqli_stmt_close($st);
+
+            return false;
+        }
+        $row = mysqli_fetch_assoc(mysqli_stmt_get_result($st));
+        mysqli_stmt_close($st);
+    } catch (Throwable $e) {
+        return false;
+    }
+
+    return is_array($row);
+}
+
+/**
+ * Student stored on the resubmission request. Null means the request could not be trusted.
+ *
+ * @return array{request_id:int,task_id:int,user_id:int,status:string,created_by:int}|null
+ */
+function college_upload_resubmission_request_owner(mysqli $conn, int $requestId): ?array
+{
+    $requestId = (int) $requestId;
+    if ($requestId <= 0) {
+        return null;
+    }
+    try {
+        $st = mysqli_prepare(
+            $conn,
+            'SELECT r.request_id, r.task_id, r.user_id, r.status, t.created_by
+             FROM college_upload_resubmission_requests r
+             INNER JOIN college_upload_tasks t ON t.task_id = r.task_id
+             WHERE r.request_id = ? LIMIT 1'
+        );
+        if (!$st) {
+            return null;
+        }
+        mysqli_stmt_bind_param($st, 'i', $requestId);
+        if (!mysqli_stmt_execute($st)) {
+            mysqli_stmt_close($st);
+
+            return null;
+        }
+        $row = mysqli_fetch_assoc(mysqli_stmt_get_result($st));
+        mysqli_stmt_close($st);
+    } catch (Throwable $e) {
+        return null;
+    }
+    if (!is_array($row)) {
+        return null;
+    }
+
+    return [
+        'request_id' => (int) ($row['request_id'] ?? 0),
+        'task_id' => (int) ($row['task_id'] ?? 0),
+        'user_id' => (int) ($row['user_id'] ?? 0),
+        'status' => (string) ($row['status'] ?? ''),
+        'created_by' => (int) ($row['created_by'] ?? 0),
+    ];
 }
