@@ -332,6 +332,21 @@ function loginFromRememberMe() {
         }
     }
 
+    if ((string) ($user['role'] ?? '') === 'professor_admin') {
+        require_once __DIR__ . '/examination/includes/professor_admin_permissions.php';
+        if (!professor_admin_login_allowed($conn, (int) $user['user_id'])) {
+            $del = @mysqli_prepare($conn, 'DELETE FROM remember_tokens WHERE id = ?');
+            if ($del) {
+                $tokenId = (int) ($row['id'] ?? 0);
+                mysqli_stmt_bind_param($del, 'i', $tokenId);
+                @mysqli_stmt_execute($del);
+                mysqli_stmt_close($del);
+            }
+            clearRememberMeCookie();
+            return false;
+        }
+    }
+
     if (session_status() === PHP_SESSION_ACTIVE) {
         session_regenerate_id(true);
     }

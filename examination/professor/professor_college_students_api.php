@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__, 2) . '/includes/platform_access.php';
 require_once dirname(__DIR__) . '/includes/college_sections.php';
@@ -28,6 +29,7 @@ $mutating = in_array($action, [
     'bulk_archive_students',
     'bulk_restore_students',
 ], true);
+professor_admin_require($conn, $mutating ? 'students.manage' : 'students.view');
 
 if ($mutating) {
     if (!verifyCSRFToken((string) ($_POST['csrf_token'] ?? ''))) {
@@ -107,6 +109,12 @@ function pcs_api_lock_users(mysqli $conn, array $userIds): array
 
     if (count($found) !== count($userIds)) {
         throw new InvalidArgumentException('One or more selected students were not found.');
+    }
+    $actorId = (int) getCurrentUserId();
+    foreach (array_keys($found) as $foundId) {
+        if (!professor_admin_student_visible($conn, $actorId, (int) $foundId)) {
+            throw new InvalidArgumentException('One or more selected students are outside your assigned scope.');
+        }
     }
 
     return $found;
@@ -657,6 +665,22 @@ if ($action === 'rollback_school_assignment' && $_SERVER['REQUEST_METHOD'] === '
     $actorId = (int) (getCurrentUserId() ?? 0);
     if ($actorId <= 0) {
         pcs_api_json(['ok' => false, 'error' => 'Not signed in.'], 403);
+    }
+    $logStudentId = 0;
+    $logLookup = mysqli_prepare($conn, 'SELECT user_id FROM college_school_assignment_log WHERE log_id=? LIMIT 1');
+    if ($logLookup) {
+        mysqli_stmt_bind_param($logLookup, 'i', $logId);
+        mysqli_stmt_execute($logLookup);
+        $logRow = mysqli_fetch_assoc(mysqli_stmt_get_result($logLookup));
+        mysqli_stmt_close($logLookup);
+        $logStudentId = (int) ($logRow['user_id'] ?? 0);
+    }
+    $rollbackDenial = professor_admin_school_rollback_denial(
+        $logStudentId,
+        professor_admin_student_visible($conn, $actorId, $logStudentId)
+    );
+    if ($rollbackDenial !== null) {
+        pcs_api_json(['ok' => false, 'error' => $rollbackDenial], 403);
     }
     mysqli_begin_transaction($conn);
     try {

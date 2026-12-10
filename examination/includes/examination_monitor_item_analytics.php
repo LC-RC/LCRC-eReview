@@ -178,6 +178,7 @@ function examination_monitor_item_analytics(mysqli $conn, int $examId, string $s
     }
 
     $userIds = examination_monitor_college_reporting_user_ids($conn, $examId, $sectionFilter);
+    $userIds = examination_monitor_apply_professor_student_scope($conn, examination_monitor_actor_id(), $userIds) ?? [];
     $metrics = examination_monitor_metrics_for_college_exam($conn, $examId, $sectionFilter);
     $base['submitted_count'] = (int)($metrics['submitted_count'] ?? 0);
     $base['taking_count'] = (int)($metrics['taking_count'] ?? 0);

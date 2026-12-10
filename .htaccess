@@ -14,6 +14,9 @@
     RewriteCond %{THE_REQUEST} \s/+([^?\s]*?)\.php(\S*)\s [NC]
     RewriteRule ^ /%1%2 [R=301,L,NE]
 
+    # College submission files are served only by college_upload_file after authorization.
+    RewriteRule ^uploads/college(?:/|$) - [F,L]
+
     # Serve real files and directories (assets, uploads, etc.)
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d

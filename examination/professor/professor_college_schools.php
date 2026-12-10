@@ -1,6 +1,11 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require(
+    $conn,
+    (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') ? 'students.manage' : 'students.view'
+);
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/college_schools.php';
 require_once dirname(__DIR__) . '/includes/college_school_archive.php';
@@ -9,6 +14,7 @@ require_once dirname(__DIR__, 2) . '/includes/platform_access.php';
 $pageTitle = 'Schools';
 $csrf = generateCSRFToken();
 $actorId = (int) (getCurrentUserId() ?? 0);
+$canManageSchools = professor_admin_can($conn, $actorId, 'students.manage');
 $error = null;
 
 if (!college_school_catalog_ready($conn)) {
@@ -140,7 +146,7 @@ $adminHeroMeta = '<span class="lms-status lms-status--info">' . $lmsAll . ' scho
 $adminBreadcrumbs = [['Dashboard', 'professor_admin_dashboard'], ['Students', 'professor_college_students'], ['Schools']];
 $adminBackHref = 'professor_college_students';
 $adminBackLabel = 'Back to Students';
-$adminHeroActions = $isArchivedView
+$adminHeroActions = ($isArchivedView || !$canManageSchools)
     ? ''
     : '<button type="button" class="admin-btn admin-btn--primary admin-btn--sm" id="openAddSchoolBtn"><i class="bi bi-plus-lg"></i> Add School</button>';
 ?>
@@ -241,7 +247,7 @@ $adminHeroActions = $isArchivedView
           <p class="text-sm mt-1 mb-3 opacity-80"><?php echo $isArchivedView
               ? 'After 30 days, a school may become eligible for permanent deletion only when no protected dependencies exist. Deletion is not automatic.'
               : 'Add a school so College Student Registration can offer it in the School dropdown.'; ?></p>
-          <?php if (!$isArchivedView): ?>
+          <?php if (!$isArchivedView && $canManageSchools): ?>
           <button type="button" class="admin-btn admin-btn--primary admin-btn--sm" id="openAddSchoolEmptyBtn"><i class="bi bi-plus-lg"></i> Add School</button>
           <?php endif; ?>
         </div>
@@ -296,6 +302,7 @@ $adminHeroActions = $isArchivedView
                     <?php endif; ?>
                   </td>
                   <td class="student-action-cell" data-label="Actions">
+                    <?php if ($canManageSchools): ?>
                     <div class="student-action-cluster">
                       <button type="button" class="admin-btn admin-btn--secondary admin-btn--sm js-restore-school"
                               data-id="<?php echo $sid; ?>" data-name="<?php echo h($schName); ?>">
@@ -315,6 +322,9 @@ $adminHeroActions = $isArchivedView
                         </div>
                       </div>
                     </div>
+                    <?php else: ?>
+                    <span class="text-xs opacity-70">View only</span>
+                    <?php endif; ?>
                   </td>
                 </tr>
                 <?php if ($blocked && $reason !== ''): ?>
@@ -362,6 +372,7 @@ $adminHeroActions = $isArchivedView
                   </td>
                   <td class="pcs-meta-cell" data-label="Students"><?php echo $studentCount; ?></td>
                   <td class="student-action-cell" data-label="Actions">
+                    <?php if ($canManageSchools): ?>
                     <div class="student-action-cluster">
                       <button type="button" class="admin-btn admin-btn--secondary admin-btn--sm js-edit-school"
                               data-id="<?php echo $sid; ?>"
@@ -385,6 +396,9 @@ $adminHeroActions = $isArchivedView
                         </div>
                       </div>
                     </div>
+                    <?php else: ?>
+                    <span class="text-xs opacity-70">View only</span>
+                    <?php endif; ?>
                   </td>
                 </tr>
               <?php endforeach; ?>

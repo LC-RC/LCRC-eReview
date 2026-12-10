@@ -32,6 +32,11 @@ if (isset($_SESSION['user_id'], $_SESSION['role']) && $_SESSION['role'] === 'col
         ereview_enforce_college_student_session();
     }
 }
+// A disabled, deleted, or unresolved Professor Admin is signed out before the page runs.
+if (isset($_SESSION['user_id'], $_SESSION['role']) && $_SESSION['role'] === 'professor_admin') {
+    require_once __DIR__ . '/examination/includes/professor_admin_permissions.php';
+    professor_admin_assert_enabled();
+}
 
 /**
  * Check if user is logged in
@@ -86,6 +91,10 @@ function requireLogin() {
         $_SESSION['error'] = 'Please login to access this page.';
         ereview_redirect('index');
     }
+    if ((string) ($_SESSION['role'] ?? '') === 'professor_admin') {
+        require_once __DIR__ . '/examination/includes/professor_admin_permissions.php';
+        professor_admin_assert_enabled();
+    }
 }
 
 /**
@@ -112,6 +121,10 @@ function requireRole($role) {
         if (function_exists('ereview_enforce_college_student_session')) {
             ereview_enforce_college_student_session();
         }
+    }
+    if ($role === 'professor_admin') {
+        require_once __DIR__ . '/examination/includes/professor_admin_permissions.php';
+        professor_admin_assert_enabled();
     }
 }
 
@@ -162,6 +175,13 @@ function verifySession() {
     if (!isStaffRole($user['role'])) {
         $gate = ereview_user_can_authenticate($conn, $user);
         if (empty($gate['ok'])) {
+            return false;
+        }
+    }
+
+    if ((string) ($user['role'] ?? '') === 'professor_admin') {
+        require_once __DIR__ . '/examination/includes/professor_admin_permissions.php';
+        if (!professor_admin_login_allowed($conn, (int) $userId)) {
             return false;
         }
     }

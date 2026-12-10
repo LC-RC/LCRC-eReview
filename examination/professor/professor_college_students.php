@@ -1,6 +1,8 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+professor_admin_require($conn, 'students.view');
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/college_sections.php';
 require_once dirname(__DIR__, 2) . '/includes/profile_avatar.php';
@@ -122,6 +124,10 @@ $schoolAssignmentReady = college_school_assignment_schema_ready($conn);
     $schoolAssignmentReady
 );
 $whereSql = implode(' AND ', $whereParts);
+$studentScopeSql = professor_admin_and_user_scope($conn, (int) getCurrentUserId(), 'user_id');
+if ($studentScopeSql !== '') {
+    $whereSql .= $studentScopeSql;
+}
 
 $statsStudents = ['total' => 0, 'archived' => 0];
 $statsRosterSql = $platformColsReady
@@ -131,7 +137,7 @@ $statsQ = mysqli_query(
     $conn,
     "SELECT status, COUNT(*) AS c
      FROM users
-     WHERE review_type='undergrad' AND {$statsRosterSql}
+     WHERE review_type='undergrad' AND {$statsRosterSql}{$studentScopeSql}
      GROUP BY status"
 );
 if ($statsQ) {
@@ -256,7 +262,10 @@ $adminHeroSubtitle = 'Manage College Examination students.';
 $lmsHeroVariant = 'navy';
 $adminHeroMeta = '<span class="lms-status lms-status--info">' . (int) $statsStudents['total'] . ' student' . ((int) $statsStudents['total'] === 1 ? '' : 's') . '</span>';
 $adminBreadcrumbs = [['Dashboard', 'professor_admin_dashboard'], ['Students']];
-$adminHeroActions = '<a class="admin-btn admin-btn--primary admin-btn--sm rounded-xl" href="professor_create_college_student"><i class="bi bi-person-plus"></i> Register Student</a>'
+$teacherViewOnly = professor_admin_student_scope_restricted($conn, (int) getCurrentUserId());
+$adminHeroActions = $teacherViewOnly
+    ? ''
+    : '<a class="admin-btn admin-btn--primary admin-btn--sm rounded-xl" href="professor_create_college_student"><i class="bi bi-person-plus"></i> Register Student</a>'
     . '<a class="admin-btn admin-btn--secondary admin-btn--sm rounded-xl" href="professor_college_schools"><i class="bi bi-building"></i> Manage Schools</a>';
 
 $statusChipMeta = [
@@ -435,7 +444,9 @@ $apiUrl = ereview_url('professor_college_students_api');
             <?php if ($hasActiveFilters): ?>
               <a href="<?php echo h(students_page_query(['q' => null, 'section' => null, 'school' => null, 'sort' => null, 'status' => null, 'page' => null])); ?>" class="admin-btn admin-btn--secondary admin-btn--sm">Clear filters</a>
             <?php endif; ?>
+            <?php if (!$teacherViewOnly): ?>
             <a href="professor_create_college_student" class="admin-btn admin-btn--primary admin-btn--sm"><i class="bi bi-person-plus"></i> Register Student</a>
+            <?php endif; ?>
           </div>
         </div>
       <?php else: ?>

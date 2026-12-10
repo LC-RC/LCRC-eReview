@@ -74,6 +74,12 @@ $meter = static function (?float $pct, int $n, string $label = 'Accuracy') use (
 $topicsAll = $ana['topics'] ?? [];
 $questionsAll = $ana['questions'] ?? [];
 $topicsNeed = [];
+if (!empty($ana['answer_keys_withheld'])) {
+    $examineeProfiles = [];
+    $questionsAll = [];
+    $topicsAll = [];
+    $topicsNeed = [];
+} else {
 foreach (($ana['weak_topics'] ?? []) as $wt) {
     $topicsNeed[] = $wt;
 }
@@ -106,6 +112,7 @@ foreach ($ana['examinee_topics'] ?? [] as $exRow) {
     if (!empty($exRow['weak'])) {
         $examineeProfiles[$exUid]['weak_count']++;
     }
+}
 }
 if (is_file($anaCssFile) && empty($pemAnalyticsCssLinked)) {
     echo '<link rel="stylesheet" href="' . h($anaCssHref) . '?v=' . filemtime($anaCssFile) . '">' . "\n";

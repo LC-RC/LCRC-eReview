@@ -310,9 +310,10 @@ if ($isCollege) {
         <article class="lms-kpi lms-kpi--ok"><span class="lms-kpi__label">Submitted</span><span class="lms-kpi__value" id="kpiSubmittedCount"><?php echo (int)$liveSubmitted; ?></span></article>
         <article class="lms-kpi"><span class="lms-kpi__label">Idle / Away</span><span class="lms-kpi__value" id="kpiIdleCount"><?php echo (int)$liveIdle; ?></span></article>
       </div>
+      <?php $pemCorrectnessWithheld = !isset($delegatedAnswerKeysReleased) || !$delegatedAnswerKeysReleased; ?>
       <div class="lms-kpi-row lms-kpi-row--inset">
         <article class="lms-kpi lms-kpi--total"><span class="lms-kpi__label">Still taking</span><span class="lms-kpi__value" id="kpiTakingCount"><?php echo (int)$metrics['taking_count']; ?></span></article>
-        <article class="lms-kpi lms-kpi--ok"><span class="lms-kpi__label">Avg score</span><span class="lms-kpi__value" id="kpiAvgScore"><?php echo $metrics['avg_score'] !== null ? h(number_format((float)$metrics['avg_score'], 1)) . '%' : '-'; ?></span></article>
+        <article class="lms-kpi lms-kpi--ok"><span class="lms-kpi__label">Avg score</span><span class="lms-kpi__value" id="kpiAvgScore"><?php echo !empty($pemCorrectnessWithheld) || $metrics['avg_score'] === null ? '—' : h(number_format((float)$metrics['avg_score'], 1)) . '%'; ?></span></article>
         <article class="lms-kpi lms-kpi--wait"><span class="lms-kpi__label">Tab leaves</span><span class="lms-kpi__value" id="kpiTabLeavesTotal"><?php echo (int)$totalTabLeaves; ?></span></article>
       </div>
       <?php if ($allFinishedOpenExam): ?>
@@ -520,7 +521,7 @@ if ($isCollege) {
         <thead><tr><th class="px-4 py-3 text-left">Subject</th><th class="px-4 py-3 text-right">Average</th><th class="px-4 py-3 text-right">Attempts</th></tr></thead>
         <tbody>
         <?php foreach ($subjectAvgs as $sub): ?>
-          <tr class="border-t border-[var(--admin-border)]"><td class="px-4 py-3 font-semibold"><?php echo h((string)$sub['subject_code']); ?></td><td class="px-4 py-3 text-right"><?php echo $sub['average_score'] !== null ? h((string)$sub['average_score']) . '%' : '�'; ?></td><td class="px-4 py-3 text-right"><?php echo (int)$sub['attempt_count']; ?></td></tr>
+          <tr class="border-t border-[var(--admin-border)]"><td class="px-4 py-3 font-semibold"><?php echo h((string)$sub['subject_code']); ?></td><td class="px-4 py-3 text-right"><?php echo (!empty($pemCorrectnessWithheld) || ($sub['average_score'] ?? null) === null) ? '—' : h((string)$sub['average_score']) . '%'; ?></td><td class="px-4 py-3 text-right"><?php echo (int)$sub['attempt_count']; ?></td></tr>
         <?php endforeach; ?>
         </tbody>
       </table>
@@ -851,7 +852,11 @@ if ($isCollege) {
                 $scorePrimary = '-';
                 $scorePct = '';
                 $scoreCollegeKind = 'empty';
-                if ($isCollege) {
+                if (!empty($pemCorrectnessWithheld)) {
+                    $scorePrimary = '—';
+                    $scorePct = '';
+                    $correctLive = 0;
+                } elseif ($isCollege) {
                     if ($attemptNorm === 'in_progress') {
                         if ((int)($answeredLive ?? 0) > 0) {
                             $scoreCollegeKind = 'numeric';
@@ -1942,7 +1947,11 @@ if ($isCollege) {
       var m = map[p] || map.not_started;
       return '<span class="admin-badge ' + m[0] + '">' + m[1] + '</span>';
     }
+    var pemCorrectnessWithheld = <?php echo !empty($pemCorrectnessWithheld) ? 'true' : 'false'; ?>;
     function scoreHtml(s) {
+      if (pemCorrectnessWithheld || s.correctness_withheld) {
+        return '<span class="opacity-60">—</span>';
+      }
       var ans = parseInt(s.answered_count, 10) || 0;
       var cor = parseInt(s.correct_count, 10) || 0;
       var tot = parseInt(s.total_questions, 10) || 0;
@@ -1968,6 +1977,9 @@ if ($isCollege) {
       return '<div class="pem-score"><span class="pem-score__n js-score-n">' + esc(cor + ' / ' + ans) + '</span><span class="pem-score__p js-score-p">' + esc(pct + '%') + '</span></div>';
     }
     function scoreText(s) {
+      if (pemCorrectnessWithheld || s.correctness_withheld) {
+        return '—';
+      }
       var ans = parseInt(s.answered_count, 10) || 0;
       var cor = parseInt(s.correct_count, 10) || 0;
       var tot = parseInt(s.total_questions, 10) || 0;
@@ -2419,6 +2431,12 @@ if ($isCollege) {
             }
             prevByUser[uid] = n;
           });
+          var elAvg = document.getElementById('kpiAvgScore');
+          if (elAvg && (pemCorrectnessWithheld || data.correctness_withheld)) {
+            elAvg.textContent = '—';
+          } else if (elAvg && data.avg_score !== undefined && data.avg_score !== null && !pemCorrectnessWithheld && !data.correctness_withheld) {
+            elAvg.textContent = Math.round(Number(data.avg_score) * 10) / 10 + '%';
+          }
           applyRosterFilters();
           var alerts = list.filter(function (x) { return (parseInt(x.tab_switch_count, 10) || 0) > 0; });
           var leaveN = 0;

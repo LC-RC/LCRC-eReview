@@ -1,6 +1,12 @@
 <?php
 require_once dirname(__DIR__, 2) . '/auth.php';
 requireRole('professor_admin');
+require_once dirname(__DIR__) . '/includes/professor_admin_permissions.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    professor_admin_require($conn, 'uploads.manage');
+} else {
+    professor_admin_require($conn, 'uploads.view');
+}
 require_once dirname(__DIR__) . '/includes/college_schema.php';
 require_once dirname(__DIR__) . '/includes/college_upload_helpers.php';
 
@@ -40,25 +46,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $requestId = sanitizeInt($_POST['request_id'] ?? 0);
 
     if ($action === 'request_resubmission' && $targetUser > 0) {
-        $res = college_upload_professor_request_resubmission($conn, $taskId, $targetUser, (int) $uid);
-        if (!empty($res['ok'])) {
-            $_SESSION['message'] = 'Resubmission requested for this student.';
+        $taskOwned = (int) ($task['created_by'] ?? 0) === $uid;
+        $visible = professor_admin_visible_student_ids($conn, $uid, [$targetUser]);
+        $studentVisible = college_upload_submission_access_decision($taskOwned, $visible, $targetUser);
+        if (!college_upload_resubmission_actor_authorized($targetUser, $targetUser, $studentVisible, $taskOwned)) {
+            $_SESSION['error'] = 'Could not request resubmission.';
         } else {
-            $_SESSION['error'] = (string) ($res['error'] ?? 'Could not request resubmission.');
+            $res = college_upload_professor_request_resubmission($conn, $taskId, $targetUser, (int) $uid);
+            if (!empty($res['ok'])) {
+                $_SESSION['message'] = 'Resubmission requested for this student.';
+            } else {
+                $_SESSION['error'] = (string) ($res['error'] ?? 'Could not request resubmission.');
+            }
         }
-    } elseif ($action === 'approve_resubmission' && $requestId > 0) {
-        $res = college_upload_professor_resolve_resubmission($conn, $requestId, (int) $uid, 'approved');
-        if (!empty($res['ok'])) {
-            $_SESSION['message'] = 'Resubmission approved.';
+    } elseif (($action === 'approve_resubmission' || $action === 'reject_resubmission') && $requestId > 0) {
+        $owner = college_upload_resubmission_request_owner($conn, $requestId);
+        $requestStudentId = is_array($owner) ? (int) ($owner['user_id'] ?? 0) : 0;
+        $taskOwned = is_array($owner)
+            && (int) ($owner['created_by'] ?? 0) === $uid
+            && (int) ($owner['task_id'] ?? 0) === $taskId;
+        $visible = professor_admin_visible_student_ids($conn, $uid, $requestStudentId > 0 ? [$requestStudentId] : []);
+        $studentVisible = college_upload_submission_access_decision($taskOwned, $visible, $requestStudentId);
+        if (!college_upload_resubmission_actor_authorized($requestStudentId, 0, $studentVisible, $taskOwned)) {
+            $_SESSION['error'] = $action === 'approve_resubmission'
+                ? 'Could not approve request.'
+                : 'Could not reject request.';
         } else {
-            $_SESSION['error'] = (string) ($res['error'] ?? 'Could not approve request.');
-        }
-    } elseif ($action === 'reject_resubmission' && $requestId > 0) {
-        $res = college_upload_professor_resolve_resubmission($conn, $requestId, (int) $uid, 'rejected');
-        if (!empty($res['ok'])) {
-            $_SESSION['message'] = 'Resubmission request rejected.';
-        } else {
-            $_SESSION['error'] = (string) ($res['error'] ?? 'Could not reject request.');
+            $decision = $action === 'approve_resubmission' ? 'approved' : 'rejected';
+            $res = college_upload_professor_resolve_resubmission($conn, $requestId, (int) $uid, $decision);
+            if (!empty($res['ok'])) {
+                $_SESSION['message'] = $decision === 'approved'
+                    ? 'Resubmission approved.'
+                    : 'Resubmission request rejected.';
+            } else {
+                $_SESSION['error'] = (string) ($res['error'] ?? ($decision === 'approved' ? 'Could not approve request.' : 'Could not reject request.'));
+            }
         }
     } else {
         $_SESSION['error'] = 'Unknown action.';
@@ -70,12 +92,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $resubPolicy = strtolower(trim((string) ($task['resubmission_policy'] ?? 'disabled')));
 
 $subs = [];
+$submissionScope = professor_admin_and_user_scope($conn, $uid, 's.user_id');
 $sq = mysqli_prepare($conn, '
-  SELECT s.submission_id, s.user_id, s.file_name, s.file_size, s.submitted_at, s.file_path,
+  SELECT s.submission_id, s.user_id, s.file_name, s.file_size, s.submitted_at,
     s.submission_number, s.review_status, u.full_name, u.email
   FROM college_submissions s
   INNER JOIN users u ON u.user_id = s.user_id
-  WHERE s.task_id = ? AND s.is_latest = 1
+  WHERE s.task_id = ? AND s.is_latest = 1' . $submissionScope . '
   ORDER BY s.submitted_at DESC
 ');
 mysqli_stmt_bind_param($sq, 'i', $taskId);
@@ -94,10 +117,11 @@ if ($sres) {
 mysqli_stmt_close($sq);
 
 $historyByUser = [];
+$historyScope = professor_admin_and_user_scope($conn, $uid, 'user_id');
 $hq = mysqli_prepare(
     $conn,
     'SELECT submission_id, user_id, submission_number, file_name, submitted_at, review_status, is_latest
-     FROM college_submissions WHERE task_id=? ORDER BY user_id ASC, submission_number DESC'
+     FROM college_submissions WHERE task_id=?' . $historyScope . ' ORDER BY user_id ASC, submission_number DESC'
 );
 if ($hq) {
     mysqli_stmt_bind_param($hq, 'i', $taskId);

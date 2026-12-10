@@ -20,6 +20,24 @@ $ereviewPrefsHref = 'account_preferences';
 $ereviewProfilePageHref = $ereviewProfilePageHref ?? ($t === 'student' ? 'student_profile' : 'staff_profile');
 $ereviewProfileMenuTone = ($t === 'admin') ? 'dark' : 'light';
 $ereviewStaffSubtitle = ($t === 'professor') ? 'Professor workspace' : 'System administrator';
+if (
+    $t === 'admin'
+    && (($_SESSION['role'] ?? '') === 'professor_admin')
+    && isset($conn) && $conn instanceof mysqli
+) {
+    if (!function_exists('professor_admin_load_state')) {
+        $ereviewProfessorAdminPermissions = dirname(__DIR__, 2) . '/examination/includes/professor_admin_permissions.php';
+        if (is_file($ereviewProfessorAdminPermissions)) {
+            require_once $ereviewProfessorAdminPermissions;
+        }
+    }
+    if (function_exists('professor_admin_load_state')) {
+        $ereviewProfessorAdminState = professor_admin_load_state($conn, (int) ($_SESSION['user_id'] ?? 0));
+        if (($ereviewProfessorAdminState['mode'] ?? '') === 'delegated') {
+            $ereviewStaffSubtitle = 'Teacher';
+        }
+    }
+}
 
 /** Student / reviewee: access window (users.access_start / access_end) - countdown, progress, popover */
 $studentAccessEndMs = null;
