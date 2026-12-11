@@ -65,6 +65,50 @@ if (!$result['ok']) {
     exit;
 }
 
+if (isset($_FILES['payment_proof']) && is_array($_FILES['payment_proof']) && (int)($_FILES['payment_proof']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+    $pf = $_FILES['payment_proof'];
+    $pfSize = (int)($pf['size'] ?? 0);
+    if ($pfSize <= 0 || $pfSize > 5 * 1024 * 1024) {
+        http_response_code(422);
+        echo json_encode(['ok' => false, 'error' => 'Proof of payment must be 5 MB or smaller.']);
+        exit;
+    }
+    $pfTmp = (string)($pf['tmp_name'] ?? '');
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $pfMime = $pfTmp !== '' ? (string)$finfo->file($pfTmp) : '';
+    $pfExtMap = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+        'image/gif' => 'gif',
+        'application/pdf' => 'pdf',
+    ];
+    if (!isset($pfExtMap[$pfMime])) {
+        http_response_code(422);
+        echo json_encode(['ok' => false, 'error' => 'Proof of payment must be JPG, PNG, WebP, GIF, or PDF.']);
+        exit;
+    }
+    $pfDir = dirname(__DIR__, 2) . '/uploads/payment_proofs';
+    if (!is_dir($pfDir) && !@mkdir($pfDir, 0755, true)) {
+        http_response_code(500);
+        echo json_encode(['ok' => false, 'error' => 'Could not prepare proof upload folder.']);
+        exit;
+    }
+    $pfName = 'proof_' . $uid . '_' . time() . '.' . $pfExtMap[$pfMime];
+    if (!@move_uploaded_file($pfTmp, $pfDir . '/' . $pfName)) {
+        http_response_code(500);
+        echo json_encode(['ok' => false, 'error' => 'Could not save proof of payment.']);
+        exit;
+    }
+    $pfRel = 'uploads/payment_proofs/' . $pfName;
+    $pfStmt = mysqli_prepare($conn, 'UPDATE users SET payment_proof = ? WHERE user_id = ? LIMIT 1');
+    if ($pfStmt) {
+        mysqli_stmt_bind_param($pfStmt, 'si', $pfRel, $uid);
+        mysqli_stmt_execute($pfStmt);
+        mysqli_stmt_close($pfStmt);
+    }
+}
+
 require_once __DIR__ . '/../../includes/profile_avatar.php';
 $payload = ereview_profile_json_payload($conn, $uid);
 $payload['email_changed'] = !empty($result['email_changed']);

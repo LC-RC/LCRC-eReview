@@ -31,18 +31,16 @@ $apiUrl = 'student_cpa_review_api';
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
 
   <div class="student-dashboard-page cpa-page min-h-full pb-8">
-    <?php require __DIR__ . '/includes/components/cpa_review_back.php'; ?>
-    <section class="mb-5">
-      <div class="rounded-2xl px-6 py-5 bg-gradient-to-r from-[#1665A0] to-[#143D59] text-white shadow-[0_10px_30px_rgba(20,61,89,0.35)] flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="text-xl sm:text-2xl font-bold m-0">Notes</h1>
-          <p class="text-sm text-white/90 mt-1 mb-0">Your digital notebook — capture ideas while studying lessons.</p>
-        </div>
-        <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-semibold bg-white/15 hover:bg-white/25 border border-white/20 transition" data-cpa-action="open_note_modal">
-          <i class="bi bi-plus-lg"></i> Add note
-        </button>
+    <header class="dash-anim delay-1" style="display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.15rem; row-gap: 0.25rem; align-items: center; margin-bottom: 1.25rem;">
+      <span class="block text-xs font-extrabold uppercase tracking-widest text-slate-500" style="grid-column: 2; grid-row: 1;">MY CPA REVIEW</span>
+      <a href="student_profile#ereProfSectionCpaReview" class="cpa-sub-back-btn" style="grid-column: 1; grid-row: 2;" aria-label="Back to Profile" title="Back to Profile">
+        <i class="bi bi-arrow-left text-lg leading-none" aria-hidden="true"></i>
+      </a>
+      <div style="grid-column: 2; grid-row: 2; min-width: 0;">
+        <h1 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight m-0 inline-block" style="background: linear-gradient(90deg, #1F58C3 0%, #D97706 100%); -webkit-background-clip: text; background-clip: text; color: transparent;">NOTES</h1>
+        <p class="text-sm sm:text-base text-slate-600 mt-1 mb-0">Your digital notebook — capture ideas while studying lessons.</p>
       </div>
-    </section>
+    </header>
 
     <?php
       $cpaFilterAction = 'student_cpa_notes';
@@ -53,6 +51,7 @@ $apiUrl = 'student_cpa_review_api';
       $cpaSubjectId = $filters['subject_id'];
       $cpaLessonId = $filters['lesson_id'];
       $cpaSort = $filters['sort'];
+      $cpaFilterActions = '<button type="button" class="cpa-toolbar-btn is-active" style="padding:0.52rem 1.05rem;" data-cpa-action="open_note_modal"><i class="bi bi-plus-lg"></i> Add note</button>';
       require __DIR__ . '/includes/components/cpa_review_filters.php';
     ?>
 
@@ -66,54 +65,45 @@ $apiUrl = 'student_cpa_review_api';
         require __DIR__ . '/includes/components/cpa_review_empty.php';
       ?>
     <?php else: ?>
-      <div class="space-y-4">
+      <div class="cpa-list">
         <?php foreach ($list['rows'] as $n):
           $tags = array_filter(array_map('trim', preg_split('/[,#]+/', (string) ($n['tags'] ?? '')) ?: []));
         ?>
-          <article data-cpa-row class="cpa-note-card rounded-2xl border border-[#1665A0]/12 bg-white overflow-hidden shadow-[0_1px_4px_rgba(15,23,42,0.06)]">
-            <div class="px-4 sm:px-5 pt-4 sm:pt-5">
-              <div class="flex flex-wrap items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <h2 class="text-lg font-bold text-[#143D59] m-0 flex items-center gap-2">
-                    <i class="bi bi-journal-text text-[#1665A0]"></i>
-                    <?php echo h($n['title'] ?: 'Untitled note'); ?>
-                  </h2>
-                  <div class="flex flex-wrap items-center gap-2 mt-2 text-sm">
-                    <?php if (!empty($n['subject_name'])): ?>
-                      <span class="font-semibold text-[#1665A0]"><?php echo h($n['subject_name']); ?></span>
-                    <?php else: ?>
-                      <span class="text-[#94a3b8]">No subject</span>
-                    <?php endif; ?>
-                    <?php if (!empty($n['lesson_title'])): ?>
-                      <span class="text-[#94a3b8]">·</span>
-                      <span class="text-[#475569]"><?php echo h($n['lesson_title']); ?></span>
-                    <?php endif; ?>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1 text-[#1665A0]">
-                  <?php if (!empty($n['is_starred'])): ?><i class="bi bi-star-fill text-amber-500" title="Starred"></i><?php endif; ?>
-                  <?php if (!empty($n['is_pinned'])): ?><i class="bi bi-pin-angle-fill" title="Pinned"></i><?php endif; ?>
-                </div>
-              </div>
-              <div class="mt-3 text-sm text-[#334155] leading-relaxed cpa-note-body"><?php echo student_cpa_sanitize_html((string) ($n['content'] ?? '')); ?></div>
+          <div data-cpa-row class="cpa-list-row">
+            <div class="cpa-list-main">
+              <h2 class="cpa-list-title">
+                <?php echo h($n['title'] ?: 'Untitled note'); ?>
+              </h2>
+              <p class="cpa-list-meta">
+                <?php echo !empty($n['subject_name']) ? h($n['subject_name']) : 'No subject'; ?>
+                <?php if (!empty($n['lesson_title'])): ?> · <?php echo h($n['lesson_title']); ?><?php endif; ?>
+                <?php if (!empty($n['updated_at'])): ?> · <?php echo h(date('M j, Y', strtotime($n['updated_at']))); ?><?php endif; ?>
+              </p>
+              <div class="cpa-list-body cpa-note-body"><?php echo student_cpa_sanitize_html((string) ($n['content'] ?? '')); ?></div>
               <?php if ($tags): ?>
-                <div class="flex flex-wrap gap-1.5 mt-3">
+                <div class="flex flex-wrap gap-1.5 mt-2">
                   <?php foreach ($tags as $tag): ?>
                     <span class="cpa-tag">#<?php echo h(ltrim($tag, '#')); ?></span>
                   <?php endforeach; ?>
                 </div>
               <?php endif; ?>
             </div>
-            <div class="mt-4 px-4 sm:px-5 py-3 bg-[#f8fafc] border-t border-[#1665A0]/8 flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs text-[#64748b]"><?php echo !empty($n['updated_at']) ? h(date('M j, Y', strtotime($n['updated_at']))) : ''; ?></span>
-              <div class="flex flex-wrap gap-2">
+            <div class="cpa-kebab-wrap">
+              <button type="button" class="cpa-kebab-btn" aria-label="Note actions" title="Actions">
+                <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+              </button>
+              <div class="cpa-kebab-menu" role="menu">
                 <?php if (!empty($n['lesson_id'])): ?>
-                  <a href="student_lesson_viewer?lesson_id=<?php echo (int) $n['lesson_id']; ?>&subject_id=<?php echo (int) ($n['subject_id'] ?? 0); ?>" class="cpa-toolbar-btn">Open lesson</a>
+                  <a href="student_lesson_viewer?lesson_id=<?php echo (int) $n['lesson_id']; ?>&subject_id=<?php echo (int) ($n['subject_id'] ?? 0); ?>" class="cpa-kebab-item" role="menuitem">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Open lesson
+                  </a>
                 <?php endif; ?>
-                <button type="button" class="cpa-toolbar-btn" data-cpa-action="note_delete" data-note-id="<?php echo (int) $n['note_id']; ?>" data-confirm="Delete this note?">Delete</button>
+                <button type="button" class="cpa-kebab-item cpa-kebab-item--danger" role="menuitem" data-cpa-action="note_delete" data-note-id="<?php echo (int) $n['note_id']; ?>" data-confirm="Delete this note?">
+                  <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                </button>
               </div>
             </div>
-          </article>
+          </div>
         <?php endforeach; ?>
       </div>
       <?php

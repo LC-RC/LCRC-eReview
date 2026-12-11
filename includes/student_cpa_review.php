@@ -1479,6 +1479,62 @@ function student_cpa_mistake_delete(mysqli $conn, int $userId, int $mistakeId): 
 }
 
 /** @return array{rows:list<array<string,mixed>>,total:int} */
+function student_cpa_sync_quiz_mistakes(mysqli $conn, int $userId, ?int $attemptId = null): int
+{
+    student_cpa_review_ensure_schema($conn);
+    if ($userId <= 0) {
+        return 0;
+    }
+    $hasExplanation = false;
+    $colRes = @mysqli_query($conn, "SHOW COLUMNS FROM quiz_questions LIKE 'explanation'");
+    if ($colRes && mysqli_num_rows($colRes) > 0) {
+        $hasExplanation = true;
+    }
+    $explExpr = $hasExplanation ? "LEFT(COALESCE(qq.explanation, ''), 2000)" : "''";
+
+    $sql = "INSERT IGNORE INTO student_mistake_notebook
+              (user_id, question_id, quiz_id, attempt_id, subject_id, lesson_id, selected_answer, correct_answer, explanation_snapshot, personal_note)
+            SELECT
+              att.user_id,
+              qq.question_id,
+              att.quiz_id,
+              att.attempt_id,
+              NULLIF(q.subject_id, 0),
+              NULL,
+              LEFT(TRIM(qa.selected_answer), 20),
+              LEFT(TRIM(qq.correct_answer), 20),
+              {$explExpr},
+              ''
+            FROM quiz_attempts att
+            INNER JOIN quiz_answers qa ON qa.attempt_id = att.attempt_id
+            INNER JOIN quiz_questions qq ON qq.question_id = qa.question_id
+            LEFT JOIN quizzes q ON q.quiz_id = att.quiz_id
+            WHERE att.user_id = ?
+              AND att.status = 'submitted'
+              AND qa.selected_answer IS NOT NULL
+              AND TRIM(qa.selected_answer) <> ''
+              AND qq.correct_answer IS NOT NULL
+              AND UPPER(TRIM(qa.selected_answer)) <> UPPER(TRIM(qq.correct_answer))";
+    if ($attemptId !== null && $attemptId > 0) {
+        $sql .= " AND att.attempt_id = ?";
+        $stmt = mysqli_prepare($conn, $sql);
+        if (!$stmt) {
+            return 0;
+        }
+        mysqli_stmt_bind_param($stmt, 'ii', $userId, $attemptId);
+    } else {
+        $stmt = mysqli_prepare($conn, $sql);
+        if (!$stmt) {
+            return 0;
+        }
+        mysqli_stmt_bind_param($stmt, 'i', $userId);
+    }
+    mysqli_stmt_execute($stmt);
+    $affected = (int) mysqli_stmt_affected_rows($stmt);
+    mysqli_stmt_close($stmt);
+    return max(0, $affected);
+}
+
 function student_cpa_mistakes_list(mysqli $conn, int $userId, array $filters): array
 {
     student_cpa_review_ensure_schema($conn);
@@ -1530,13 +1586,14 @@ function student_cpa_mistakes_list(mysqli $conn, int $userId, array $filters): a
     $stmt = mysqli_prepare(
         $conn,
         "SELECT m.*, s.subject_name, q.title AS quiz_title,
+                qq.question_text, qq.choice_a, qq.choice_b, qq.choice_c, qq.choice_d,
                 LEFT(qq.question_text, 240) AS question_preview
          FROM student_mistake_notebook m
          LEFT JOIN subjects s ON s.subject_id = m.subject_id
          LEFT JOIN quizzes q ON q.quiz_id = m.quiz_id
          LEFT JOIN quiz_questions qq ON qq.question_id = m.question_id
          WHERE {$whereSql}
-         ORDER BY m.is_reviewed ASC, m.updated_at DESC
+         ORDER BY m.updated_at DESC
          LIMIT ? OFFSET ?"
     );
     if (!$stmt) {

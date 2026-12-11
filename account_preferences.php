@@ -64,7 +64,21 @@ if ($role === 'student') {
     </section>
     <div class="ereview-static-card px-6 py-6 rounded-2xl border border-slate-200/80 bg-white shadow-[0_12px_40px_-24px_rgba(15,23,42,0.25)]">
       <p class="text-slate-600 m-0 text-sm leading-relaxed"><?php echo h($blurb); ?></p>
-      <div class="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div class="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 m-0">Password</h2>
+          <p class="mt-1 mb-0 text-xs text-slate-600">Update your account password anytime.</p>
+        </div>
+        <button
+          type="button"
+          id="ereviewSettingsChangePwBtn"
+          onclick="if (window.ereviewOpenProfileEditModal) { window.ereviewOpenProfileEditModal(); }"
+          style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.5rem 1rem;border-radius:10px;background:linear-gradient(135deg, #f59e0b 0%, #d97706 100%);color:#fff;font-size:0.82rem;font-weight:600;border:0;cursor:pointer;box-shadow:0 2px 8px rgba(217, 119, 6, 0.25);"
+        >
+          <i class="bi bi-key" aria-hidden="true"></i> Change password
+        </button>
+      </div>
+      <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
         <h2 class="text-base font-bold text-slate-800 m-0">Remembered devices</h2>
         <p class="mt-1 text-xs text-slate-600">Manage browsers that can auto sign-in using Remember Me.</p>
         <?php if ($rememberMessage): ?><p class="mt-3 text-sm text-emerald-700"><?php echo h($rememberMessage); ?></p><?php endif; ?>

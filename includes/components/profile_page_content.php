@@ -104,6 +104,359 @@ $attrReviewType = $ereviewProfileTheme === 'student' ? ' data-ere-review-type="'
 $pwLabel = $ereviewProfileTheme === 'staff' ? 'Change password' : 'Change password in editor';
 $ereviewProfileDebugUrl = isset($ereviewProfileDebugUrl) ? trim((string)$ereviewProfileDebugUrl) : '';
 $debugAttr = $ereviewProfileDebugUrl !== '' ? ' data-ere-debug-url="' . h($ereviewProfileDebugUrl) . '"' : '';
+
+if ($ereviewProfileTheme === 'student'):
+    $enrollPillClass = 'sp-pill sp-pill--gold';
+    if (isset($enrollDaysLeft) && is_int($enrollDaysLeft) && $enrollDaysLeft < 0) {
+        $enrollPillClass = 'sp-pill sp-pill--danger';
+    }
+?>
+<div
+  class="ere-prof sp-prof"
+  id="ereviewProfilePage"
+  data-ere-profile-root
+  data-ere-profile-theme="student"<?php echo $attrVar; ?><?php echo $attrReviewType; ?>
+  data-ere-edit-btn-id="<?php echo h($ereviewProfileEditBtnId); ?>"
+  data-ere-pw-btn-id="<?php echo h($ereviewProfilePwBtnId); ?>"
+  <?php echo $debugAttr; ?>
+>
+  <header class="sp-hero" aria-labelledby="ereProfHeading">
+    <div class="sp-hero__cover">
+      <?php if (!empty($coverSrc)): ?>
+        <img src="<?php echo h($coverSrc); ?>" alt="" class="sp-hero__cover-img">
+      <?php endif; ?>
+      <div class="sp-hero__cover-overlay" aria-hidden="true"></div>
+      <div class="sp-hero__cover-form" style="display:flex;align-items:center;gap:0.4rem;">
+        <button type="button" class="sp-hero__cover-btn sp-view-only" id="spInlineEditBtn">
+          <i class="bi bi-pencil-square" aria-hidden="true"></i> Edit profile
+        </button>
+        <button type="button" class="sp-hero__cover-btn sp-edit-only" id="spInlineCancelBtn">
+          Cancel
+        </button>
+        <button type="button" class="sp-hero__cover-btn sp-hero__cover-btn--gold sp-edit-only" id="spInlineSaveBtn">
+          <i class="bi bi-check2" aria-hidden="true"></i> Save
+        </button>
+      </div>
+    </div>
+
+    <div class="sp-hero__body">
+      <div class="sp-hero__left">
+        <div class="sp-hero__avatar-wrap">
+          <input type="file" id="spInlineAvatarInput" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only">
+          <button type="button" class="sp-hero__avatar-btn" id="spInlineAvatarBtn" aria-label="Change profile photo" tabindex="-1">
+            <?php if ($avatarSrc !== ''): ?>
+              <img src="<?php echo h($avatarSrc); ?>" alt="" class="sp-hero__avatar-img" id="spInlineAvatarImg" width="88" height="88">
+            <?php else: ?>
+              <span id="spInlineAvatarInitial"><?php echo h($avatarInitial); ?></span>
+              <img src="" alt="" class="sp-hero__avatar-img" id="spInlineAvatarImg" width="88" height="88" style="display:none;">
+            <?php endif; ?>
+            <span class="sp-hero__avatar-hint" aria-hidden="true"><i class="bi bi-camera"></i> Change</span>
+          </button>
+        </div>
+
+        <div class="sp-hero__identity">
+          <div class="sp-hero__name-row">
+            <h1 class="sp-hero__name" id="ereProfHeading"><?php echo h($fullNameDisplay !== '' ? $fullNameDisplay : 'N/A'); ?></h1>
+          </div>
+          <?php if ($headerContextLineStr !== ''): ?>
+            <p class="sp-hero__sub"><?php echo h($headerContextLineStr); ?></p>
+          <?php endif; ?>
+          <?php if ($bioRaw !== ''): ?>
+            <p class="sp-hero__bio sp-view-only"><?php echo h($bioRaw); ?></p>
+          <?php endif; ?>
+          <input type="text" class="sp-input sp-edit-only sp-edit-only--block" id="spInputBio" value="<?php echo h($bioRaw); ?>" placeholder="Short bio (optional)" style="margin-top:0.4rem;max-width:460px;">
+        </div>
+      </div>
+
+      <div class="sp-hero__actions">
+        <span class="sp-pill sp-pill--blue"><?php echo h($roleLabel); ?></span>
+        <?php if ($enrollmentBadgeText !== null): ?>
+          <span class="<?php echo $enrollPillClass; ?>"><?php echo h($enrollmentBadgeText); ?></span>
+        <?php endif; ?>
+      </div>
+    </div>
+  </header>
+
+  <div id="spInlineError" class="sp-edit-error" style="display:none;" role="alert"></div>
+
+  <?php require __DIR__ . '/profile_cpa_review_section.php'; ?>
+
+  <section class="sp-section" id="ereProfSectionDetails" aria-labelledby="ereProfDetailsTitle">
+    <div class="sp-section__head">
+      <h2 class="sp-section__title" id="ereProfDetailsTitle"><i class="bi bi-person-vcard" aria-hidden="true"></i> Account &amp; Enrollment</h2>
+    </div>
+    <div class="sp-card">
+      <div class="sp-details-grid">
+        <?php
+          $naHtml = '<span style="color:#94A3B8;font-weight:500;">N/A</span>';
+          $enrollStartTs = (!empty($cols['access_start']) && !empty($row['access_start'])) ? strtotime((string)$row['access_start']) : false;
+          $enrollEndTs = (!empty($cols['access_end']) && !empty($row['access_end'])) ? strtotime((string)$row['access_end']) : false;
+          $enrollDateParts = [];
+          $enrollTimeParts = [];
+          if ($enrollStartTs !== false) {
+              $enrollDateParts[] = date('M j, Y', $enrollStartTs);
+              $enrollTimeParts[] = date('g:i A', $enrollStartTs);
+          }
+          if ($enrollEndTs !== false) {
+              $enrollDateParts[] = date('M j, Y', $enrollEndTs);
+              $enrollTimeParts[] = date('g:i A', $enrollEndTs);
+          }
+          $enrollDateRange = implode(' — ', $enrollDateParts);
+          $enrollTimeRange = implode(' — ', $enrollTimeParts);
+        ?>
+        <div class="sp-detail-item">
+          <span class="sp-detail-label">Email</span>
+          <span class="sp-detail-value">
+            <?php if ($signInEmail !== ''): ?>
+              <span><?php echo h($signInEmail); ?></span>
+              <button type="button" class="sp-copy-btn" data-ere-prof-copy="<?php echo h($signInEmail); ?>" aria-label="Copy sign-in email" title="Copy email">
+                <i class="bi bi-clipboard" aria-hidden="true"></i>
+              </button>
+            <?php else: ?>
+              <?php echo $naHtml; ?>
+            <?php endif; ?>
+          </span>
+        </div>
+
+        <?php if (!empty($cols['phone'])): ?>
+          <div class="sp-detail-item">
+            <span class="sp-detail-label">Phone</span>
+            <span class="sp-detail-value sp-view-only">
+              <?php if ($phoneDisp !== ''): ?>
+                <span><?php echo h($phoneDisp); ?></span>
+                <button type="button" class="sp-copy-btn" data-ere-prof-copy="<?php echo h($phoneDisp); ?>" aria-label="Copy phone number" title="Copy phone">
+                  <i class="bi bi-clipboard" aria-hidden="true"></i>
+                </button>
+              <?php else: ?>
+                <?php echo $naHtml; ?>
+              <?php endif; ?>
+            </span>
+            <input type="text" class="sp-input sp-edit-only sp-edit-only--block" id="spInputPhone" value="<?php echo h($phoneDisp); ?>" placeholder="Phone number">
+          </div>
+        <?php endif; ?>
+
+        <div class="sp-detail-item">
+          <span class="sp-detail-label">Review type</span>
+          <span class="sp-detail-value" id="ereProfStatReviewType"><?php echo $reviewTypeDisplay !== 'Not set' ? h($reviewTypeDisplay) : $naHtml; ?></span>
+        </div>
+
+        <div class="sp-detail-item">
+          <span class="sp-detail-label">School</span>
+          <span class="sp-detail-value" id="ereProfStatSchool"><?php echo $schoolDisplay !== 'Not set' ? h($schoolDisplay) : $naHtml; ?></span>
+        </div>
+
+        <div class="sp-detail-item">
+          <span class="sp-detail-label">Proof of payment</span>
+          <span class="sp-detail-value sp-view-only" id="ereProfStatProof">
+            <?php if ($hasPaymentProof): ?>
+              <a class="sp-proof-link" id="ereProfProofLink" href="<?php echo h($paymentProofUrl); ?>" target="_blank" rel="noopener">
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> View file
+              </a>
+            <?php else: ?>
+              <?php echo $naHtml; ?>
+            <?php endif; ?>
+          </span>
+          <div class="sp-edit-only sp-edit-only--block">
+            <input type="file" class="sp-input" id="spInputPaymentProof" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" style="padding:0.32rem 0.5rem;font-size:0.78rem;">
+            <?php if ($hasPaymentProof): ?>
+              <div style="font-size:0.72rem;color:#64748B;margin-top:0.2rem;">Leave empty to keep current file.</div>
+            <?php endif; ?>
+          </div>
+        </div>
+
+        <?php if ($ereviewProfileShowEnrollment): ?>
+          <div class="sp-detail-item">
+            <span class="sp-detail-label">Enrollment access</span>
+            <span class="sp-detail-value" style="flex-direction:column;align-items:flex-start;gap:0.1rem;">
+              <?php if ($enrollDateRange !== ''): ?>
+                <span><?php echo h($enrollDateRange); ?></span>
+                <?php if ($enrollTimeRange !== ''): ?>
+                  <span style="font-size:0.78rem;font-weight:500;color:#64748B;"><?php echo h($enrollTimeRange); ?></span>
+                <?php endif; ?>
+              <?php else: ?>
+                <?php echo $naHtml; ?>
+              <?php endif; ?>
+            </span>
+          </div>
+        <?php endif; ?>
+
+        <div class="sp-detail-item">
+          <span class="sp-detail-label">Member since</span>
+          <span class="sp-detail-value"><?php echo ($createdAt !== '' && $createdAt !== '-') ? h($createdAt) : $naHtml; ?></span>
+        </div>
+
+        <div class="sp-detail-item">
+          <span class="sp-detail-label">Last login</span>
+          <span class="sp-detail-value">
+            <?php echo $lastLogin ? h($lastLogin) : $naHtml; ?>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sp-section" id="ereProfSectionActivity" aria-labelledby="ereProfActivityTitle">
+    <div class="sp-section__head">
+      <h2 class="sp-section__title" id="ereProfActivityTitle"><i class="bi bi-activity" aria-hidden="true"></i> Recent Activity</h2>
+    </div>
+    <div class="sp-activity-grid">
+      <div class="sp-card">
+        <h3 class="sp-subcard-title"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Quizzes &amp; Preboards</h3>
+        <?php if ($activity): ?>
+          <ul class="sp-activity-list">
+            <?php foreach ($activity as $act): ?>
+              <li class="sp-activity-row">
+                <span><strong><?php echo h($act['label']); ?></strong> · <?php echo h($act['detail']); ?></span>
+                <span class="sp-activity-time"><?php echo h($act['time']); ?></span>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        <?php else: ?>
+          <p class="sp-empty">No recent quiz or preboard submissions yet.</p>
+        <?php endif; ?>
+      </div>
+
+      <div class="sp-card">
+        <h3 class="sp-subcard-title"><i class="bi bi-journal-text" aria-hidden="true"></i> CPA Study Activity</h3>
+        <?php if (!empty($cpaVisibleActivity)): ?>
+          <ul class="sp-activity-list">
+            <?php foreach ($cpaVisibleActivity as $a): ?>
+              <li class="sp-activity-row">
+                <span><?php echo h($a['_sum']); ?></span>
+                <span class="sp-activity-time"><?php echo !empty($a['created_at']) ? h(date('M j, g:i A', strtotime($a['created_at']))) : ''; ?></span>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        <?php else: ?>
+          <p class="sp-empty">No study activity yet. Add a note or bookmark on a lesson to track it here.</p>
+        <?php endif; ?>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('ereviewProfilePage');
+  var editBtn = document.getElementById('spInlineEditBtn');
+  var cancelBtn = document.getElementById('spInlineCancelBtn');
+  var saveBtn = document.getElementById('spInlineSaveBtn');
+  var avatarBtn = document.getElementById('spInlineAvatarBtn');
+  var avatarInput = document.getElementById('spInlineAvatarInput');
+  var avatarImg = document.getElementById('spInlineAvatarImg');
+  var avatarInitial = document.getElementById('spInlineAvatarInitial');
+  var errBox = document.getElementById('spInlineError');
+  var inBio = document.getElementById('spInputBio');
+  var inPhone = document.getElementById('spInputPhone');
+  var inProof = document.getElementById('spInputPaymentProof');
+  if (!root || !editBtn || !cancelBtn || !saveBtn) return;
+
+  var origAvatarSrc = avatarImg ? avatarImg.getAttribute('src') || '' : '';
+  var origVals = {
+    bio: inBio ? inBio.value : '',
+    phone: inPhone ? inPhone.value : ''
+  };
+  var pendingFile = null;
+
+  function showErr(msg) {
+    if (!errBox) return;
+    errBox.textContent = msg || '';
+    errBox.style.display = msg ? 'block' : 'none';
+  }
+
+  function setEditing(on) {
+    root.classList.toggle('is-editing', !!on);
+    if (avatarBtn) avatarBtn.tabIndex = on ? 0 : -1;
+    if (!on) showErr('');
+  }
+
+  editBtn.addEventListener('click', function () {
+    setEditing(true);
+    if (inBio) inBio.focus();
+  });
+
+  cancelBtn.addEventListener('click', function () {
+    if (inBio) inBio.value = origVals.bio;
+    if (inPhone) inPhone.value = origVals.phone;
+    if (inProof) inProof.value = '';
+    pendingFile = null;
+    if (avatarInput) avatarInput.value = '';
+    if (avatarImg) {
+      if (origAvatarSrc) {
+        avatarImg.src = origAvatarSrc;
+        avatarImg.style.display = '';
+        if (avatarInitial) avatarInitial.style.display = 'none';
+      } else {
+        avatarImg.src = '';
+        avatarImg.style.display = 'none';
+        if (avatarInitial) avatarInitial.style.display = '';
+      }
+    }
+    setEditing(false);
+  });
+
+  if (avatarBtn && avatarInput) {
+    avatarBtn.addEventListener('click', function () {
+      if (!root.classList.contains('is-editing')) return;
+      avatarInput.click();
+    });
+    avatarInput.addEventListener('change', function () {
+      var f = avatarInput.files && avatarInput.files[0];
+      if (!f) return;
+      pendingFile = f;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        if (avatarImg && ev.target && ev.target.result) {
+          avatarImg.src = ev.target.result;
+          avatarImg.style.display = '';
+          if (avatarInitial) avatarInitial.style.display = 'none';
+        }
+      };
+      reader.readAsDataURL(f);
+    });
+  }
+
+  saveBtn.addEventListener('click', function () {
+    showErr('');
+    var fd = new FormData();
+    fd.append('csrf_token', <?php echo json_encode($csrf); ?>);
+    fd.append('full_name', <?php echo json_encode($fullNameDisplay); ?>);
+    fd.append('email', <?php echo json_encode($signInEmail); ?>);
+    if (inBio) fd.append('profile_bio', inBio.value.trim());
+    if (inPhone) fd.append('phone', inPhone.value.trim());
+    if (pendingFile) fd.append('profile_image', pendingFile);
+    if (inProof && inProof.files && inProof.files[0]) {
+      fd.append('payment_proof', inProof.files[0]);
+    }
+
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = '<i class="bi bi-arrow-repeat" aria-hidden="true"></i> Saving...';
+
+    fetch('api/profile/update_profile', {
+      method: 'POST',
+      body: fd,
+      credentials: 'same-origin'
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok) {
+          window.location.reload();
+        } else {
+          showErr((data && data.error) ? data.error : 'Could not save profile changes.');
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i> Save';
+        }
+      })
+      .catch(function () {
+        showErr('Network error while saving profile.');
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i> Save';
+      });
+  });
+})();
+</script>
+<?php
+    return;
+endif;
 ?>
 <div
   class="ere-prof profile-page<?php echo $ereviewProfileTheme === 'student' ? ' ere-prof--student-refresh' : ''; ?>"

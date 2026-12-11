@@ -165,7 +165,7 @@ $ereviewProfilePwBtnId = 'ereviewProfilePageEditPwBtn';
 
 $base = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
 $ereviewProfileDebugUrl = $base . '/api/profile/debug_student_profile';
-$profileCss = __DIR__ . '/assets/css/profile-page.css';
+$profileCss = __DIR__ . '/assets/css/profile-student.css';
 $profileJs = __DIR__ . '/assets/js/profile-page.js';
 $profileCssV = file_exists($profileCss) ? filemtime($profileCss) : 0;
 $profileJsV = file_exists($profileJs) ? filemtime($profileJs) : 0;
@@ -174,13 +174,12 @@ $profileJsV = file_exists($profileJs) ? filemtime($profileJs) : 0;
 <html lang="en">
 <head>
   <?php require_once __DIR__ . '/includes/head_app.php'; ?>
-  <link rel="stylesheet" href="<?php echo h($base); ?>/assets/css/profile-page.css?v=<?php echo (int)$profileCssV; ?>">
-  <?php require __DIR__ . '/includes/components/cpa_review_styles.php'; ?>
+  <link rel="stylesheet" href="<?php echo h($base); ?>/assets/css/profile-student.css?v=<?php echo (int)$profileCssV; ?>">
 </head>
 <body class="font-sans antialiased">
   <?php include __DIR__ . '/student_sidebar.php'; ?>
 
-  <div class="student-dashboard-page student-dashboard-page--profile min-h-full pb-10">
+  <div class="student-dashboard-page student-dashboard-page--profile min-h-full" style="padding: 0.5rem clamp(1.25rem, 3.5vw, 3rem) 3.5rem;">
     <?php require __DIR__ . '/includes/components/profile_page_content.php'; ?>
   </div>
 </main>

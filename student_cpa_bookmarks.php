@@ -28,13 +28,16 @@ $apiUrl = function_exists('ereview_url') ? ereview_url('student_cpa_review_api')
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
 
   <div class="student-dashboard-page cpa-page min-h-full pb-8">
-    <?php require __DIR__ . '/includes/components/cpa_review_back.php'; ?>
-    <section class="mb-5">
-      <div class="rounded-2xl px-6 py-5 bg-gradient-to-r from-[#1665A0] to-[#143D59] text-white shadow-[0_10px_30px_rgba(20,61,89,0.35)]">
-        <h1 class="text-xl sm:text-2xl font-bold m-0">Bookmarks</h1>
-        <p class="text-sm text-white/90 mt-1 mb-0">Lessons and resources to return to later before quizzes or preboards.</p>
+    <header class="dash-anim delay-1" style="display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.15rem; row-gap: 0.25rem; align-items: center; margin-bottom: 1.25rem;">
+      <span class="block text-xs font-extrabold uppercase tracking-widest text-slate-500" style="grid-column: 2; grid-row: 1;">MY CPA REVIEW</span>
+      <a href="student_profile#ereProfSectionCpaReview" class="cpa-sub-back-btn" style="grid-column: 1; grid-row: 2;" aria-label="Back to Profile" title="Back to Profile">
+        <i class="bi bi-arrow-left text-lg leading-none" aria-hidden="true"></i>
+      </a>
+      <div style="grid-column: 2; grid-row: 2; min-width: 0;">
+        <h1 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight m-0 inline-block" style="background: linear-gradient(90deg, #1F58C3 0%, #D97706 100%); -webkit-background-clip: text; background-clip: text; color: transparent;">BOOKMARKS</h1>
+        <p class="text-sm sm:text-base text-slate-600 mt-1 mb-0">Lessons and resources to return to later before quizzes or preboards.</p>
       </div>
-    </section>
+    </header>
 
     <?php
       $cpaFilterAction = 'student_cpa_bookmarks';
@@ -56,36 +59,43 @@ $apiUrl = function_exists('ereview_url') ? ereview_url('student_cpa_review_api')
         require __DIR__ . '/includes/components/cpa_review_empty.php';
       ?>
     <?php else: ?>
-      <div class="space-y-3">
+      <div class="cpa-list">
         <?php foreach ($list['rows'] as $b):
           $href = trim((string) ($b['url'] ?? ''));
           if ($href === '' && ($b['item_type'] ?? '') === 'lesson' && !empty($b['item_id'])) {
               $href = 'student_lesson_viewer?lesson_id=' . (int) $b['item_id'] . '&subject_id=' . (int) ($b['subject_id'] ?? 0);
           }
         ?>
-          <article data-cpa-row class="rounded-2xl border border-[#1665A0]/12 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="min-w-0">
-              <h2 class="text-base font-bold text-[#143D59] m-0"><?php echo h($b['title'] ?: 'Bookmark'); ?></h2>
-              <p class="text-xs text-[#64748b] mt-1 mb-0">
+          <div data-cpa-row class="cpa-list-row" style="align-items:center;">
+            <div class="cpa-list-main">
+              <h2 class="cpa-list-title"><?php echo h($b['title'] ?: 'Bookmark'); ?></h2>
+              <p class="cpa-list-meta">
                 <?php echo h(ucfirst((string) ($b['item_type'] ?? 'item'))); ?>
                 <?php if (!empty($b['subject_name'])): ?> · <?php echo h($b['subject_name']); ?><?php endif; ?>
                 · <?php echo !empty($b['created_at']) ? h(date('M j, Y', strtotime($b['created_at']))) : ''; ?>
               </p>
             </div>
-            <div class="flex gap-2">
-              <?php if ($href !== ''): ?>
-                <a href="<?php echo h($href); ?>" class="cpa-toolbar-btn">Open</a>
-              <?php endif; ?>
-              <button type="button" class="cpa-toolbar-btn is-active" data-cpa-action="bookmark_toggle"
-                data-item-type="<?php echo h($b['item_type']); ?>"
-                data-item-id="<?php echo (int) $b['item_id']; ?>"
-                data-title="<?php echo h($b['title']); ?>"
-                data-subject-id="<?php echo (int) ($b['subject_id'] ?? 0); ?>"
-                data-lesson-id="<?php echo (int) ($b['lesson_id'] ?? 0); ?>">
-                <span data-cpa-label>Remove</span>
+            <div class="cpa-kebab-wrap">
+              <button type="button" class="cpa-kebab-btn" aria-label="Bookmark actions" title="Actions">
+                <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
               </button>
+              <div class="cpa-kebab-menu" role="menu">
+                <?php if ($href !== ''): ?>
+                  <a href="<?php echo h($href); ?>" class="cpa-kebab-item" role="menuitem">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Open
+                  </a>
+                <?php endif; ?>
+                <button type="button" class="cpa-kebab-item cpa-kebab-item--danger" role="menuitem" data-cpa-action="bookmark_toggle"
+                  data-item-type="<?php echo h($b['item_type']); ?>"
+                  data-item-id="<?php echo (int) $b['item_id']; ?>"
+                  data-title="<?php echo h($b['title']); ?>"
+                  data-subject-id="<?php echo (int) ($b['subject_id'] ?? 0); ?>"
+                  data-lesson-id="<?php echo (int) ($b['lesson_id'] ?? 0); ?>">
+                  <i class="bi bi-trash" aria-hidden="true"></i> <span data-cpa-label>Remove</span>
+                </button>
+              </div>
             </div>
-          </article>
+          </div>
         <?php endforeach; ?>
       </div>
       <?php

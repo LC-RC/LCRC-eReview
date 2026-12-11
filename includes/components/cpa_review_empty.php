@@ -1,7 +1,6 @@
 <?php
 /**
- * Empty state for My CPA Review list pages.
- * Vars: $cpaEmptyIcon, $cpaEmptyTitle, $cpaEmptyText, $cpaEmptyCtaHref, $cpaEmptyCtaLabel
+ * Empty state for My CPA Review list pages (clean white card, no icon bg, gold primary CTA).
  */
 $cpaEmptyIcon = $cpaEmptyIcon ?? 'bi-inbox';
 $cpaEmptyTitle = $cpaEmptyTitle ?? 'Nothing here yet';
@@ -9,17 +8,19 @@ $cpaEmptyText = $cpaEmptyText ?? '';
 $cpaEmptyCtaHref = $cpaEmptyCtaHref ?? '';
 $cpaEmptyCtaLabel = $cpaEmptyCtaLabel ?? 'Get started';
 ?>
-<div class="cpa-empty rounded-2xl border border-[#1665A0]/12 bg-gradient-to-b from-[#f4f8fe] to-white shadow-[0_1px_4px_rgba(15,23,42,0.08)] p-10 text-center text-[#143D59]/80">
-  <i class="bi <?php echo h($cpaEmptyIcon); ?> text-5xl mb-3 text-[#1665A0]" aria-hidden="true"></i>
-  <p class="text-lg font-semibold m-0"><?php echo h($cpaEmptyTitle); ?></p>
+<div class="cpa-empty rounded-xl border border-slate-200 bg-white text-center" style="padding:2.75rem 1.5rem;box-shadow:0 1px 2px rgba(15,23,42,0.04);">
+  <i class="bi <?php echo h($cpaEmptyIcon); ?>" aria-hidden="true" style="display:inline-block;font-size:2.25rem;line-height:1;color:#D97706;margin-bottom:0.85rem;"></i>
+  <p class="text-base font-bold text-slate-900 m-0"><?php echo h($cpaEmptyTitle); ?></p>
   <?php if ($cpaEmptyText !== ''): ?>
-    <p class="text-sm mt-1 mb-0"><?php echo h($cpaEmptyText); ?></p>
+    <p class="text-sm text-slate-600" style="margin:0.35rem auto 0;max-width:520px;line-height:1.5;"><?php echo h($cpaEmptyText); ?></p>
   <?php endif; ?>
   <?php if ($cpaEmptyCtaHref !== '' && $cpaEmptyCtaHref !== '#'): ?>
-    <a href="<?php echo h($cpaEmptyCtaHref); ?>" class="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-xl font-semibold bg-[#1665A0] text-white hover:bg-[#0f4d7a] transition">
-      <?php echo h($cpaEmptyCtaLabel); ?>
-    </a>
+    <div style="margin-top:1.15rem;">
+      <a href="<?php echo h($cpaEmptyCtaHref); ?>" class="cpa-toolbar-btn is-active">
+        <?php echo h($cpaEmptyCtaLabel); ?>
+      </a>
+    </div>
   <?php elseif ($cpaEmptyCtaHref === '#' && $cpaEmptyCtaLabel !== ''): ?>
-    <p class="text-sm font-semibold text-[#1665A0] mt-4 mb-0"><?php echo h($cpaEmptyCtaLabel); ?></p>
+    <p class="text-sm font-semibold" style="color:#1F58C3;margin:1rem 0 0;"><?php echo h($cpaEmptyCtaLabel); ?></p>
   <?php endif; ?>
 </div>

@@ -51,13 +51,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'save_co
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
 
   <div class="student-dashboard-page cpa-page min-h-full pb-8">
-    <?php require __DIR__ . '/includes/components/cpa_review_back.php'; ?>
-    <section class="mb-5">
-      <div class="rounded-2xl px-6 py-5 bg-gradient-to-r from-[#1665A0] to-[#143D59] text-white shadow-[0_10px_30px_rgba(20,61,89,0.35)]">
-        <h1 class="text-xl sm:text-2xl font-bold m-0">Important Concepts</h1>
-        <p class="text-sm text-white/90 mt-1 mb-0">Must-know CPA concepts you write yourself — separate from notes.</p>
+    <header class="dash-anim delay-1" style="display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.15rem; row-gap: 0.25rem; align-items: center; margin-bottom: 1.25rem;">
+      <span class="block text-xs font-extrabold uppercase tracking-widest text-slate-500" style="grid-column: 2; grid-row: 1;">MY CPA REVIEW</span>
+      <a href="student_profile#ereProfSectionCpaReview" class="cpa-sub-back-btn" style="grid-column: 1; grid-row: 2;" aria-label="Back to Profile" title="Back to Profile">
+        <i class="bi bi-arrow-left text-lg leading-none" aria-hidden="true"></i>
+      </a>
+      <div style="grid-column: 2; grid-row: 2; min-width: 0;">
+        <h1 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight m-0 inline-block" style="background: linear-gradient(90deg, #1F58C3 0%, #D97706 100%); -webkit-background-clip: text; background-clip: text; color: transparent;">IMPORTANT CONCEPTS</h1>
+        <p class="text-sm sm:text-base text-slate-600 mt-1 mb-0">Must-know CPA concepts you write yourself — separate from notes.</p>
       </div>
-    </section>
+    </header>
 
     <?php if ($flash !== ''): ?>
       <div class="mb-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 px-4 py-2 text-sm"><?php echo h($flash); ?></div>
@@ -120,42 +123,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'save_co
         require __DIR__ . '/includes/components/cpa_review_empty.php';
       ?>
     <?php else: ?>
-      <div class="space-y-3">
+      <div class="cpa-list">
         <?php foreach ($list['rows'] as $row): ?>
-          <article data-cpa-row class="cpa-concept-card rounded-2xl border border-[#1665A0]/12 bg-white p-4 sm:p-5">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div class="min-w-0">
-                <h2 class="text-base sm:text-lg font-bold text-[#143D59] m-0 flex items-center gap-2">
-                  <i class="bi bi-star-fill text-amber-500"></i>
-                  <?php echo h($row['title'] ?: 'Concept'); ?>
-                  <?php if (!empty($row['is_last_minute'])): ?>
-                    <span class="text-[0.65rem] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Last-minute</span>
-                  <?php endif; ?>
-                </h2>
-                <p class="text-sm text-[#64748b] mt-1 mb-0">
-                  <?php echo h($row['subject_name'] ?? 'No subject'); ?>
-                  <?php if (!empty($row['topic'])): ?> · <?php echo h($row['topic']); ?><?php endif; ?>
-                </p>
-              </div>
-              <div class="flex flex-wrap gap-2">
+          <div data-cpa-row class="cpa-list-row">
+            <div class="cpa-list-main">
+              <h2 class="cpa-list-title">
+                <i class="bi bi-star-fill text-amber-500" aria-hidden="true"></i>
+                <?php echo h($row['title'] ?: 'Concept'); ?>
+              </h2>
+              <p class="cpa-list-meta">
+                <?php echo h($row['subject_name'] ?? 'No subject'); ?>
+                <?php if (!empty($row['topic'])): ?> · <?php echo h($row['topic']); ?><?php endif; ?>
+              </p>
+              <?php if (!empty($row['body'])): ?>
+                <p class="cpa-list-body whitespace-pre-wrap"><?php echo h($row['body']); ?></p>
+              <?php endif; ?>
+            </div>
+            <div class="cpa-kebab-wrap">
+              <button type="button" class="cpa-kebab-btn" aria-label="Concept actions" title="Actions">
+                <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+              </button>
+              <div class="cpa-kebab-menu" role="menu">
                 <?php if (!empty($row['subject_id'])): ?>
-                  <a href="student_subject?subject_id=<?php echo (int) $row['subject_id']; ?>" class="cpa-toolbar-btn">Open</a>
+                  <a href="student_subject?subject_id=<?php echo (int) $row['subject_id']; ?>" class="cpa-kebab-item" role="menuitem">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Open
+                  </a>
                 <?php endif; ?>
-                <a href="student_cpa_important?edit=<?php echo (int) $row['important_id']; ?>" class="cpa-toolbar-btn">Edit</a>
-                <button type="button" class="cpa-toolbar-btn" data-cpa-action="concept_last_minute"
+                <a href="student_cpa_important?edit=<?php echo (int) $row['important_id']; ?>" class="cpa-kebab-item" role="menuitem">
+                  <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                </a>
+                <button type="button" class="cpa-kebab-item" role="menuitem" data-cpa-action="concept_last_minute"
                   data-important-id="<?php echo (int) $row['important_id']; ?>"
                   data-is-last-minute="<?php echo empty($row['is_last_minute']) ? '1' : '0'; ?>">
-                  <?php echo empty($row['is_last_minute']) ? 'Pin last-minute' : 'Unpin'; ?>
+                  <i class="bi bi-pin-angle" aria-hidden="true"></i> <?php echo empty($row['is_last_minute']) ? 'Pin last-minute' : 'Unpin'; ?>
                 </button>
-                <button type="button" class="cpa-toolbar-btn" data-cpa-action="concept_delete"
+                <button type="button" class="cpa-kebab-item cpa-kebab-item--danger" role="menuitem" data-cpa-action="concept_delete"
                   data-important-id="<?php echo (int) $row['important_id']; ?>"
-                  data-confirm="Remove this concept?">Remove</button>
+                  data-confirm="Remove this concept?">
+                  <i class="bi bi-trash" aria-hidden="true"></i> Remove
+                </button>
               </div>
             </div>
-            <?php if (!empty($row['body'])): ?>
-              <p class="text-sm text-[#334155] mt-3 mb-0 whitespace-pre-wrap leading-relaxed"><?php echo h($row['body']); ?></p>
-            <?php endif; ?>
-          </article>
+          </div>
         <?php endforeach; ?>
       </div>
       <?php

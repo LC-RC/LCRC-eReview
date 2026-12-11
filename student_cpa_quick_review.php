@@ -50,13 +50,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'quick_s
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
 
   <div class="student-dashboard-page cpa-page min-h-full pb-8">
-    <?php require __DIR__ . '/includes/components/cpa_review_back.php'; ?>
-    <section class="mb-5">
-      <div class="rounded-2xl px-6 py-5 bg-gradient-to-r from-[#1665A0] to-[#143D59] text-white shadow-[0_10px_30px_rgba(20,61,89,0.35)]">
-        <h1 class="text-xl sm:text-2xl font-bold m-0">Quick Review</h1>
-        <p class="text-sm text-white/90 mt-1 mb-0">Short cards for rapid recall before exams.</p>
+    <header class="dash-anim delay-1" style="display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.15rem; row-gap: 0.25rem; align-items: center; margin-bottom: 1.25rem;">
+      <span class="block text-xs font-extrabold uppercase tracking-widest text-slate-500" style="grid-column: 2; grid-row: 1;">MY CPA REVIEW</span>
+      <a href="student_profile#ereProfSectionCpaReview" class="cpa-sub-back-btn" style="grid-column: 1; grid-row: 2;" aria-label="Back to Profile" title="Back to Profile">
+        <i class="bi bi-arrow-left text-lg leading-none" aria-hidden="true"></i>
+      </a>
+      <div style="grid-column: 2; grid-row: 2; min-width: 0;">
+        <h1 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight m-0 inline-block" style="background: linear-gradient(90deg, #1F58C3 0%, #D97706 100%); -webkit-background-clip: text; background-clip: text; color: transparent;">QUICK REVIEW</h1>
+        <p class="text-sm sm:text-base text-slate-600 mt-1 mb-0">Short cards for rapid recall before exams.</p>
       </div>
-    </section>
+    </header>
 
     <?php if ($flash !== ''): ?>
       <div class="mb-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 px-4 py-2 text-sm"><?php echo h($flash); ?></div>
@@ -109,22 +112,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'quick_s
         require __DIR__ . '/includes/components/cpa_review_empty.php';
       ?>
     <?php else: ?>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="cpa-list">
         <?php foreach ($list['rows'] as $q): ?>
-          <article data-cpa-row class="rounded-2xl border border-[#1665A0]/12 bg-gradient-to-b from-[#f4f8fe] to-white p-4">
-            <div class="flex items-start justify-between gap-2">
-              <h2 class="text-base font-bold text-[#143D59] m-0">
-                <?php if (!empty($q['is_important'])): ?><i class="bi bi-star-fill text-amber-500"></i> <?php endif; ?>
+          <div data-cpa-row class="cpa-list-row">
+            <div class="cpa-list-main">
+              <h2 class="cpa-list-title">
                 <?php echo h($q['title']); ?>
+                <?php if (!empty($q['is_important'])): ?>
+                  <span class="cpa-tag">Important</span>
+                <?php endif; ?>
               </h2>
-              <button type="button" class="cpa-toolbar-btn" data-cpa-action="quick_delete" data-quick-id="<?php echo (int) $q['quick_id']; ?>" data-confirm="Delete this card?">Delete</button>
+              <p class="cpa-list-meta"><?php echo h($q['subject_name'] ?? 'No subject'); ?><?php if (!empty($q['tags'])): ?> · <?php echo h($q['tags']); ?><?php endif; ?></p>
+              <p class="cpa-list-body whitespace-pre-wrap"><?php echo h($q['content']); ?></p>
             </div>
-            <p class="text-xs text-[#64748b] mt-1 mb-2"><?php echo h($q['subject_name'] ?? 'No subject'); ?></p>
-            <p class="text-sm text-[#334155] whitespace-pre-wrap m-0"><?php echo h($q['content']); ?></p>
-            <?php if (!empty($q['tags'])): ?>
-              <p class="text-xs text-[#64748b] mt-2 mb-0"><?php echo h($q['tags']); ?></p>
-            <?php endif; ?>
-          </article>
+            <div class="cpa-kebab-wrap">
+              <button type="button" class="cpa-kebab-btn" aria-label="Card actions" title="Actions">
+                <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+              </button>
+              <div class="cpa-kebab-menu" role="menu">
+                <button type="button" class="cpa-kebab-item cpa-kebab-item--danger" role="menuitem" data-cpa-action="quick_delete" data-quick-id="<?php echo (int) $q['quick_id']; ?>" data-confirm="Delete this card?">
+                  <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                </button>
+              </div>
+            </div>
+          </div>
         <?php endforeach; ?>
       </div>
       <?php

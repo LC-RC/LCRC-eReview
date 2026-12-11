@@ -247,7 +247,11 @@ $dashboardPrefetchJson = isset($_GET['dashboard_prefetch']) && $_GET['dashboard_
                   $spDone = (int)($sp['quiz_done'] ?? 0);
                   $spTotal = (int)($sp['quiz_total'] ?? 0);
                   $spNameLower = strtolower(trim($spName));
-                  if (str_contains($spNameLower, 'advanced financial accounting')) {
+                  if ($spNameLower === 'aud prob' || str_contains($spNameLower, 'auditing problem')) {
+                      $initials = 'AUD P';
+                  } elseif ($spNameLower === 'aud theories' || str_contains($spNameLower, 'auditing theor')) {
+                      $initials = 'AUD T';
+                  } elseif (str_contains($spNameLower, 'advanced financial')) {
                       $initials = 'AFAR';
                   } elseif (str_contains($spNameLower, 'financial accounting')) {
                       $initials = 'FAR';
@@ -259,17 +263,10 @@ $dashboardPrefetchJson = isset($_GET['dashboard_prefetch']) && $_GET['dashboard_
                       $initials = 'RFBT';
                   } elseif (str_contains($spNameLower, 'management advisory')) {
                       $initials = 'MAS';
+                  } elseif (strlen(trim($spName)) <= 6) {
+                      $initials = strtoupper(trim($spName));
                   } else {
-                      $words = preg_split('/[\s&\-]+/', trim($spName)) ?: [];
-                      $initials = '';
-                      foreach ($words as $w) {
-                          if ($w !== '' && strlen($initials) < 4) {
-                              $initials .= strtoupper(substr($w, 0, 1));
-                          }
-                      }
-                      if ($initials === '') {
-                          $initials = 'SUB';
-                      }
+                      $initials = strtoupper(substr(trim($spName), 0, 4));
                   }
                   $pal = $badgePalettes[$sIdx % count($badgePalettes)];
                   $spTooltip = $spTotal > 0 ? ($spDone . ' of ' . $spTotal . ' quizzes completed') : 'No quizzes yet';

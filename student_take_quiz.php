@@ -223,6 +223,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_quiz'])) {
         'page_key' => 'student_take_quiz', 'page_title' => 'Quiz submitted',
         'meta' => ['score' => $score, 'correct' => $correct, 'total' => $total],
     ]);
+    require_once __DIR__ . '/includes/student_cpa_review.php';
+    student_cpa_sync_quiz_mistakes($conn, $userId, $attemptId);
     $_SESSION['quiz_result'] = ['quiz_id' => $quizId, 'score' => $score, 'correct' => $correct, 'total' => $total, 'attempt_id' => $attemptId];
     header('Location: student_take_quiz?quiz_id='.$quizId.'&result=1&subject_id='.$subjectId);
     exit;
@@ -1827,23 +1829,6 @@ if ($userId) {
                   <div class="pt-3 mt-3 border-t border-[#e2e8f0]">
                     <p class="text-xs font-bold uppercase tracking-wide text-[#64748b] mb-1">Explanation</p>
                     <div class="text-sm text-[#475569] leading-relaxed quiz-rich-text"><?php echo renderQuizRichText($q['explanation']); ?></div>
-                  </div>
-                <?php endif; ?>
-                <?php if (!$isCorrect): ?>
-                  <div class="pt-3 mt-3 border-t border-[#e2e8f0]">
-                    <button type="button"
-                      class="cpa-toolbar-btn js-cpa-mistake-add"
-                      data-cpa-action="mistake_add"
-                      data-question-id="<?php echo (int) ($q['question_id'] ?? 0); ?>"
-                      data-attempt-id="<?php echo (int) ($result['attempt_id'] ?? 0); ?>"
-                      data-quiz-id="<?php echo (int) $quizId; ?>"
-                      data-subject-id="<?php echo (int) $subjectId; ?>"
-                      data-selected="<?php echo h((string) $sel); ?>"
-                      data-correct="<?php echo h((string) $correctAns); ?>"
-                      data-explanation="<?php echo h(mb_substr(strip_tags((string) ($q['explanation'] ?? '')), 0, 2000)); ?>">
-                      <i class="bi bi-exclamation-diamond"></i>
-                      <span data-cpa-label>Add to Mistake Notebook</span>
-                    </button>
                   </div>
                 <?php endif; ?>
               </div>

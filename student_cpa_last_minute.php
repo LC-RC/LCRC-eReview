@@ -7,6 +7,24 @@ $userId = (int) getCurrentUserId();
 student_cpa_review_ensure_schema($conn);
 $csrf = generateCSRFToken();
 $pack = student_cpa_last_minute_pack($conn, $userId);
+if (!empty($_GET['preview'])) {
+    $pack = [
+        'total' => 4,
+        'concepts' => [
+            ['important_id' => 0, 'title' => 'PAS 2 — Inventories Lower of Cost and NRV', 'subject_name' => 'FAR', 'topic' => 'Inventories', 'body' => 'Inventories are measured at the lower of cost and net realizable value (NRV). Write-downs are recognized as expense in the period they occur.'],
+        ],
+        'notes' => [
+            ['title' => 'Lease Liability Initial Measurement', 'subject_name' => 'FAR', 'lesson_title' => 'PFRS 16 Leases'],
+        ],
+        'mistakes' => [
+            ['subject_name' => 'MAS', 'quiz_title' => 'CVP Analysis Quiz 1', 'question_preview' => 'If fixed costs increase by P20,000 and contribution margin ratio is 40%, break-even sales will increase by', 'selected_answer' => 'A', 'correct_answer' => 'C'],
+        ],
+        'quick' => [
+            ['title' => 'Audit Risk Formula', 'subject_name' => 'AUD Theories', 'content' => 'AR = IR × CR × DR. Detection risk is inversely related to the assessed risk of material misstatement (RMM = IR × CR).'],
+            ['title' => 'VAT Zero-Rated vs Exempt', 'subject_name' => 'TAX', 'content' => 'Zero-rated sales allow input VAT credit/refund; VAT-exempt sales do not allow input VAT credit (input VAT becomes part of cost/expense).'],
+        ],
+    ];
+}
 $pageTitle = 'Last-Minute Review';
 $apiUrl = 'student_cpa_review_api';
 $empty = $pack['total'] <= 0;
@@ -22,13 +40,16 @@ $empty = $pack['total'] <= 0;
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
 
   <div class="student-dashboard-page cpa-page min-h-full pb-8">
-    <?php require __DIR__ . '/includes/components/cpa_review_back.php'; ?>
-    <section class="mb-5">
-      <div class="cpa-hero rounded-2xl px-6 py-5 shadow-[0_10px_30px_rgba(20,61,89,0.35)]">
-        <h1 class="text-xl sm:text-2xl font-bold m-0 text-white flex items-center gap-2"><i class="bi bi-pin-angle-fill text-[#F2B01E]"></i> Last-Minute Review</h1>
-        <p class="text-sm text-white/90 mt-1 mb-0">Your pre-exam sprint board — pinned concepts, starred notes, unreviewed mistakes, and important quick cards.</p>
+    <header class="dash-anim delay-1" style="display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.15rem; row-gap: 0.25rem; align-items: center; margin-bottom: 1.25rem;">
+      <span class="block text-xs font-extrabold uppercase tracking-widest text-slate-500" style="grid-column: 2; grid-row: 1;">MY CPA REVIEW</span>
+      <a href="student_profile#ereProfSectionCpaReview" class="cpa-sub-back-btn" style="grid-column: 1; grid-row: 2;" aria-label="Back to Profile" title="Back to Profile">
+        <i class="bi bi-arrow-left text-lg leading-none" aria-hidden="true"></i>
+      </a>
+      <div style="grid-column: 2; grid-row: 2; min-width: 0;">
+        <h1 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight m-0 inline-block" style="background: linear-gradient(90deg, #1F58C3 0%, #D97706 100%); -webkit-background-clip: text; background-clip: text; color: transparent;">LAST-MINUTE REVIEW</h1>
+        <p class="text-sm sm:text-base text-slate-600 mt-1 mb-0">Your pre-exam sprint board — pinned concepts, starred notes, unreviewed mistakes, and important quick cards.</p>
       </div>
-    </section>
+    </header>
 
     <?php if ($empty): ?>
       <?php

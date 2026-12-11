@@ -59,12 +59,11 @@ $appShellProfileImage = ($avatarPath !== '' && !$useDefaultAvatar) ? $avatarPath
 $appShellTopbarAvatarImage = $appShellProfileImage;
 $appShellTopbarAvatarInitial = $avatarInitial;
 
-$modulesItems = [
-    ['label' => 'Preboards', 'href' => 'student_preboards', 'icon' => 'bi-clipboard-check', 'active' => ['student_preboards', 'student_preboards_view']],
-    ['label' => 'Preweek', 'href' => 'student_preweek', 'icon' => 'bi-lightning-charge', 'active' => ['student_preweek', 'student_preweek_topics', 'student_preweek_viewer']],
+$myLearningItems = [
+    ['label' => 'Dashboard', 'href' => 'student_dashboard', 'icon' => 'bi-speedometer2', 'active' => ['student_dashboard']],
 ];
 if ($playgroundEnabled) {
-    $modulesItems[] = [
+    $myLearningItems[] = [
         'label' => 'CPA Playground',
         'href' => 'student_playground',
         'icon' => 'bi-controller',
@@ -80,13 +79,16 @@ if ($playgroundEnabled) {
     ];
 }
 
+$modulesItems = [
+    ['label' => 'Subjects', 'href' => 'student_subjects', 'icon' => 'bi-journal-bookmark', 'active' => ['student_subjects']],
+    ['label' => 'Preboards', 'href' => 'student_preboards', 'icon' => 'bi-clipboard-check', 'active' => ['student_preboards', 'student_preboards_view']],
+    ['label' => 'Preweek', 'href' => 'student_preweek', 'icon' => 'bi-lightning-charge', 'active' => ['student_preweek', 'student_preweek_topics', 'student_preweek_viewer']],
+];
+
 $appShellNavConfig = [
     [
         'label' => 'My learning',
-        'items' => [
-            ['label' => 'Dashboard', 'href' => 'student_dashboard', 'icon' => 'bi-speedometer2', 'active' => ['student_dashboard']],
-            ['label' => 'Subjects', 'href' => 'student_subjects', 'icon' => 'bi-journal-bookmark', 'active' => ['student_subjects']],
-        ],
+        'items' => $myLearningItems,
     ],
     [
         'label' => 'Modules',
