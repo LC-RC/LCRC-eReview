@@ -224,7 +224,11 @@ function ereview_student_dashboard_aggregate(mysqli $conn, int $uid, callable $t
             WHERE s.status = 'active'
             ORDER BY s.subject_name ASC
         ";
-        $sr = @mysqli_query($conn, $sql);
+        try {
+            $sr = @mysqli_query($conn, $sql);
+        } catch (\Throwable $e) {
+            $sr = false;
+        }
         if ($sr) {
             while ($srow = mysqli_fetch_assoc($sr)) {
                 $sid = (int)($srow['subject_id'] ?? 0);

@@ -278,24 +278,71 @@
     }
   }
 
+  var noteEditor = document.getElementById('cpa-note-content');
+  if (noteEditor) {
+    noteEditor.style.userSelect = 'text';
+    noteEditor.style.webkitUserSelect = 'text';
+  }
+
+  function updateToolbarStates() {
+    if (!noteEditor) return;
+    document.querySelectorAll('.cpa-editor-toolbar [data-cmd]').forEach(function (btn) {
+      var cmd = btn.getAttribute('data-cmd');
+      var active = false;
+      try {
+        if (cmd === 'bold' || cmd === 'italic' || cmd === 'underline' || cmd === 'insertUnorderedList') {
+          active = document.queryCommandState(cmd);
+        } else if (cmd === 'formatBlock') {
+          var blockVal = (document.queryCommandValue('formatBlock') || '').toLowerCase();
+          active = blockVal === 'h3' || blockVal === 'h2';
+        }
+      } catch (err) {
+        active = false;
+      }
+      btn.classList.toggle('is-active', !!active);
+    });
+  }
+
   document.querySelectorAll('.cpa-editor-toolbar [data-cmd]').forEach(function (btn) {
+    btn.addEventListener('mousedown', function (e) {
+      e.preventDefault();
+    });
     btn.addEventListener('click', function (e) {
       e.preventDefault();
+      if (noteEditor && document.activeElement !== noteEditor) {
+        noteEditor.focus();
+      }
       var cmd = btn.getAttribute('data-cmd');
       var val = btn.getAttribute('data-value') || null;
       if (cmd === 'createLink') {
-        var url = window.prompt('Link URL');
+        var url = window.prompt('Link URL', 'https://');
         if (!url) return;
         document.execCommand('createLink', false, url);
+        updateToolbarStates();
         return;
       }
       if (cmd === 'formatBlock' && val) {
-        document.execCommand('formatBlock', false, val);
+        var curBlock = '';
+        try { curBlock = (document.queryCommandValue('formatBlock') || '').toLowerCase(); } catch (err) {}
+        document.execCommand('formatBlock', false, (curBlock === 'h3' || curBlock === 'h2') ? 'p' : val);
+        updateToolbarStates();
         return;
       }
       document.execCommand(cmd, false, null);
+      updateToolbarStates();
     });
   });
+
+  if (noteEditor) {
+    noteEditor.addEventListener('keyup', updateToolbarStates);
+    noteEditor.addEventListener('mouseup', updateToolbarStates);
+    noteEditor.addEventListener('focus', updateToolbarStates);
+    document.addEventListener('selectionchange', function () {
+      if (document.activeElement === noteEditor) {
+        updateToolbarStates();
+      }
+    });
+  }
 
   window.CPA_REVIEW.post = post;
   window.CPA_REVIEW.openNoteModal = openNoteModal;

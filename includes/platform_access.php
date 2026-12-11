@@ -64,16 +64,19 @@ function ereview_user_load_platform_row(mysqli $conn, int $userId): ?array
         }
         $selectCols = $present !== [] ? implode(', ', $present) : 'user_id, role, status';
     }
-    $st = mysqli_prepare($conn, "SELECT {$selectCols} FROM users WHERE user_id=? LIMIT 1");
-    if (!$st) {
+    try {
+        $st = mysqli_prepare($conn, "SELECT {$selectCols} FROM users WHERE user_id=? LIMIT 1");
+        if (!$st) {
+            return null;
+        }
+        mysqli_stmt_bind_param($st, 'i', $userId);
+        mysqli_stmt_execute($st);
+        $row = mysqli_fetch_assoc(mysqli_stmt_get_result($st));
+        mysqli_stmt_close($st);
+        return $row ?: null;
+    } catch (Throwable $e) {
         return null;
     }
-    mysqli_stmt_bind_param($st, 'i', $userId);
-    mysqli_stmt_execute($st);
-    $row = mysqli_fetch_assoc(mysqli_stmt_get_result($st));
-    mysqli_stmt_close($st);
-
-    return $row ?: null;
 }
 
 /**

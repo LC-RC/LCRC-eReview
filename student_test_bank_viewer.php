@@ -20,7 +20,7 @@ if ($id <= 0) {
     exit;
 }
 
-$stmt = mysqli_prepare($conn, "SELECT id, title, description, question_file_path, solution_file_path FROM test_bank WHERE id=? LIMIT 1");
+$stmt = mysqli_prepare($conn, "SELECT id, subject_id, title, description, question_file_path, solution_file_path FROM test_bank WHERE id=? LIMIT 1");
 mysqli_stmt_bind_param($stmt, 'i', $id);
 mysqli_stmt_execute($stmt);
 $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
@@ -29,6 +29,23 @@ if (!$row) {
     $_SESSION['error'] = 'Test bank entry not found.';
     header('Location: student_subjects');
     exit;
+}
+
+if ($subjectId <= 0 && !empty($row['subject_id'])) {
+    $subjectId = (int)$row['subject_id'];
+}
+$subjectName = 'Practice Tests';
+if ($subjectId > 0) {
+    $sStmt = mysqli_prepare($conn, "SELECT subject_name FROM subjects WHERE subject_id=? LIMIT 1");
+    if ($sStmt) {
+        mysqli_stmt_bind_param($sStmt, 'i', $subjectId);
+        mysqli_stmt_execute($sStmt);
+        $sRow = mysqli_fetch_assoc(mysqli_stmt_get_result($sStmt));
+        mysqli_stmt_close($sStmt);
+        if ($sRow && !empty($sRow['subject_name'])) {
+            $subjectName = $sRow['subject_name'];
+        }
+    }
 }
 
 if (hasRole('student')) {
@@ -47,8 +64,8 @@ $hasSolution = !empty(trim($row['solution_file_path'] ?? ''));
 $questionExt = $hasQuestion ? strtolower(pathinfo($row['question_file_path'], PATHINFO_EXTENSION)) : '';
 $solutionExt = $hasSolution ? strtolower(pathinfo($row['solution_file_path'], PATHINFO_EXTENSION)) : '';
 $viewMode = isset($_GET['view']) ? trim($_GET['view']) : '';
-if (!in_array($viewMode, ['split', 'questions', 'solutions'], true)) {
-    $viewMode = ($hasQuestion && $hasSolution) ? 'split' : ($hasQuestion ? 'questions' : 'solutions');
+if (!in_array($viewMode, ['questions', 'solutions', 'split'], true)) {
+    $viewMode = $hasQuestion ? 'questions' : 'solutions';
 }
 
 $title = $row['title'] ?: 'Test Bank';
@@ -68,42 +85,168 @@ $pageTitle = $title . ' - Test Bank';
 <head>
   <?php require_once __DIR__ . '/includes/head_app.php'; ?>
   <style>
-    .viewer-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; min-height: 60vh; }
+    .dash-anim { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .tb-sub-back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .tb-sub-back-btn:hover {
+      border-color: #1F58C3;
+      color: #1F58C3;
+      background: #f8fafc;
+    }
+    .tb-sub-title {
+      background: linear-gradient(90deg, #1F58C3 0%, #D97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    /* Unified white card shell matching student_lesson_viewer.php & student_subject.php */
+    .tb-main-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+    .tb-main-card__header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.65rem 0.85rem;
+      padding: 0.9rem 1.5rem;
+      border-bottom: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
+    .tb-main-card__body {
+      padding: 1.25rem 1.5rem 1.5rem;
+      background: #ffffff;
+    }
+    .tb-view-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .tb-view-toggle__label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+    .tb-view-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      height: 36px;
+      padding: 2px;
+      border-radius: 9999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+    }
+    .tb-view-seg a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      height: 30px;
+      padding: 0 0.75rem;
+      border-radius: 9999px;
+      border: 0;
+      background: transparent;
+      color: #475569;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tb-view-seg a:hover:not(.is-active) {
+      color: #1F58C3;
+    }
+    .tb-view-seg a.is-active {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.25);
+    }
+    .tb-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      height: 36px;
+      padding: 0 0.85rem;
+      border-radius: 9999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .tb-pill-btn:hover {
+      border-color: #94a3b8;
+      color: #1F58C3;
+      background: #f8fafc;
+    }
+    .viewer-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; min-height: 62vh; }
     @media (max-width: 768px) {
-      .viewer-split { grid-template-columns: 1fr; min-height: 50vh; gap: 0.5rem; }
+      .viewer-split { grid-template-columns: 1fr; min-height: 50vh; gap: 0.75rem; }
       .viewer-iframe { min-height: 45vh !important; }
     }
-    .viewer-pane { display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--student-glass-strong, #fff); border: 1px solid var(--student-border, #e2e8f0); border-radius: 12px; box-shadow: var(--student-shadow, 0 1px 3px rgba(0,0,0,0.06)); color: var(--student-text, inherit); }
-    .viewer-iframe { flex: 1; width: 100%; min-height: 55vh; border: 0; border-radius: 0 0 12px 12px; }
+    .viewer-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      color: #0f172a;
+    }
+    .viewer-pane__head {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .viewer-iframe { flex: 1; width: 100%; min-height: 58vh; border: 0; border-radius: 0 0 12px 12px; }
     @media (max-width: 640px) {
-      .testbank-title-card { padding: 1rem 1rem !important; flex-direction: column; align-items: flex-start !important; gap: 0.75rem !important; }
-      .testbank-title-card .testbank-title-block { min-width: 0; }
-      .testbank-title-card .testbank-title-block h1 { font-size: 1.125rem !important; }
-      .testbank-title-card .testbank-title-block p { font-size: 0.8125rem !important; }
-      .testbank-view-row { flex-direction: column; align-items: stretch !important; }
-      .testbank-view-row .testbank-view-links { width: 100%; }
-      .testbank-view-row #testbank-fullscreen-btn { width: 100%; justify-content: center; }
-      #testbank-viewer-wrap { min-height: 50vh !important; }
+      .student-dashboard-page { padding-left: 0.75rem; padding-right: 0.75rem; }
+      .student-dashboard-page header h1 { font-size: 1.45rem !important; line-height: 1.18 !important; word-break: break-word; }
+      .tb-main-card__header { padding: 0.75rem 0.9rem; justify-content: flex-start; gap: 0.5rem; }
+      .tb-main-card__body { padding: 0.85rem 0.9rem 1rem; }
+      .tb-view-seg a { padding: 0 0.6rem; font-size: 0.76rem; }
+      .tb-pill-btn { height: 34px; padding: 0 0.7rem; font-size: 0.76rem; }
+      #testbank-viewer-wrap { min-height: 55vh !important; }
+      .viewer-iframe { min-height: 55vh !important; }
     }
-    @media (max-width: 480px) {
-      #testbank-viewer-wrap:fullscreen .testbank-fs-header,
-      #testbank-viewer-wrap:-webkit-full-screen .testbank-fs-header { padding: 0.5rem 0.75rem; flex-wrap: wrap; gap: 0.5rem; }
-      #testbank-viewer-wrap:fullscreen .testbank-fs-header .testbank-fs-title,
-      #testbank-viewer-wrap:-webkit-full-screen .testbank-fs-header .testbank-fs-title { font-size: 0.8125rem; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      #testbank-viewer-wrap:fullscreen .testbank-exit-fullscreen,
-      #testbank-viewer-wrap:-webkit-full-screen .testbank-exit-fullscreen { padding: 0.4rem 0.75rem; font-size: 0.8125rem; }
-    }
-    /* Full screen: clean top bar + content */
+    /* Full screen: clean light-mode top bar + content matching student_lesson_viewer.php */
     #testbank-viewer-wrap { display: flex; flex-direction: column; }
     #testbank-viewer-wrap .testbank-fs-header { display: none; }
     #testbank-viewer-wrap:fullscreen,
-    #testbank-viewer-wrap:-webkit-full-screen { display: flex; flex-direction: column; background: #0f172a; padding: 0; }
+    #testbank-viewer-wrap:-webkit-full-screen { display: flex; flex-direction: column; background: #ffffff; padding: 0; }
     #testbank-viewer-wrap:fullscreen .testbank-fs-header,
-    #testbank-viewer-wrap:-webkit-full-screen .testbank-fs-header { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; padding: 0.75rem 1rem; background: #1e293b; border-bottom: 1px solid #334155; }
+    #testbank-viewer-wrap:-webkit-full-screen .testbank-fs-header { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; padding: 0.85rem 1.5rem; background: #ffffff; border-bottom: 1px solid #e2e8f0; }
     #testbank-viewer-wrap:fullscreen .testbank-fs-header .testbank-fs-title,
-    #testbank-viewer-wrap:-webkit-full-screen .testbank-fs-header .testbank-fs-title { color: #f1f5f9; font-size: 0.9375rem; font-weight: 600; }
+    #testbank-viewer-wrap:-webkit-full-screen .testbank-fs-header .testbank-fs-title { color: #0f172a; font-size: 0.95rem; font-weight: 700; }
     #testbank-viewer-wrap:fullscreen .testbank-fs-body,
-    #testbank-viewer-wrap:-webkit-full-screen .testbank-fs-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0.75rem; }
+    #testbank-viewer-wrap:-webkit-full-screen .testbank-fs-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 1.25rem 1.5rem; background: #ffffff; overflow: auto; }
     #testbank-viewer-wrap:fullscreen .viewer-split,
     #testbank-viewer-wrap:-webkit-full-screen .viewer-split { min-height: 0; flex: 1; }
     #testbank-viewer-wrap:fullscreen .viewer-pane,
@@ -112,9 +255,9 @@ $pageTitle = $title . ' - Test Bank';
     #testbank-viewer-wrap:-webkit-full-screen .viewer-iframe { min-height: 0; flex: 1; }
     #testbank-viewer-wrap .testbank-exit-fullscreen { display: none; }
     #testbank-viewer-wrap:fullscreen .testbank-exit-fullscreen,
-    #testbank-viewer-wrap:-webkit-full-screen .testbank-exit-fullscreen { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; color: #f1f5f9; background: #334155; border: 1px solid #475569; border-radius: 8px; cursor: pointer; }
+    #testbank-viewer-wrap:-webkit-full-screen .testbank-exit-fullscreen { display: inline-flex; align-items: center; gap: 0.4rem; height: 36px; padding: 0 0.9rem; font-size: 0.8rem; font-weight: 600; color: #334155; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 9999px; cursor: pointer; transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease; }
     #testbank-viewer-wrap:fullscreen .testbank-exit-fullscreen:hover,
-    #testbank-viewer-wrap:-webkit-full-screen .testbank-exit-fullscreen:hover { background: #475569; color: #fff; }
+    #testbank-viewer-wrap:-webkit-full-screen .testbank-exit-fullscreen:hover { border-color: #94a3b8; color: #1F58C3; background: #f8fafc; }
     @media print { body, .viewer-full { display: none !important; } }
   </style>
   <style>
@@ -134,95 +277,106 @@ $pageTitle = $title . ' - Test Bank';
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
 
   <div class="student-dashboard-page min-h-full pb-8">
-    <!-- Title card (same style as Subjects page) -->
-    <section class="mb-4 sm:mb-5">
-      <div class="testbank-title-card rounded-2xl px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-[#1665A0] to-[#143D59] text-white shadow-[0_10px_30px_rgba(20,61,89,0.35)] flex flex-wrap items-center justify-between gap-3">
-        <div class="testbank-title-block flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-          <a href="<?php echo htmlspecialchars($backUrl); ?>" class="student-hero-icon-btn flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/20 shadow-md hover:bg-white/25 transition" aria-label="Back"><i class="bi bi-arrow-left text-lg sm:text-xl" aria-hidden="true"></i></a>
-          <span class="student-hero-icon-btn flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/20 shadow-md">
-            <i class="bi bi-folder2-open text-lg sm:text-xl" aria-hidden="true"></i>
-          </span>
-          <div class="min-w-0 flex-1">
-            <h1 class="text-lg sm:text-xl md:text-2xl font-bold m-0 tracking-tight truncate"><?php echo h($title); ?></h1>
-            <p class="text-xs sm:text-sm md:text-base text-white/90 mt-1 mb-0"><?php echo $description !== '' ? h(mb_substr($description, 0, 80)) . (mb_strlen($description) > 80 ? '...' : '') : 'Practice questions and answers. View only - no download.'; ?></p>
-          </div>
+    <!-- Flat header matching student_subject.php & student_lesson_viewer.php -->
+    <section class="mb-6">
+      <header style="display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.15rem; row-gap: 0.25rem; align-items: center;">
+        <span class="block text-xs font-extrabold uppercase tracking-widest text-slate-500" style="grid-column: 2; grid-row: 1;">
+          <?php echo h($subjectName); ?>
+        </span>
+        <a href="<?php echo htmlspecialchars($backUrl); ?>"
+           class="tb-sub-back-btn"
+           style="grid-column: 1; grid-row: 2; width: 2.5rem; height: 2.5rem;"
+           aria-label="Back to subject"
+           title="Back to subject">
+          <i class="bi bi-arrow-left text-lg leading-none" aria-hidden="true"></i>
+        </a>
+        <div style="grid-column: 2; grid-row: 2; min-width: 0;">
+          <h1 class="tb-sub-title text-3xl sm:text-4xl font-extrabold m-0 tracking-tight inline-block" style="line-height: 1.12;">
+            <?php echo h($title); ?>
+          </h1>
         </div>
-        <div class="text-xs sm:text-sm text-white/80 flex flex-col items-start sm:items-end gap-1 shrink-0">
-          <span class="uppercase tracking-[0.16em] text-white/60 font-semibold">Overview</span>
-          <span><?php echo h($overviewLabel); ?></span>
-          <span class="text-amber-200 text-xs mt-0.5"><i class="bi bi-eye mr-1"></i>View only</span>
-        </div>
-      </div>
+        <p class="text-sm sm:text-base text-slate-500 mt-1 mb-0" style="grid-column: 2; grid-row: 3;">
+          <?php echo $description !== '' ? h(mb_substr($description, 0, 100)) . (mb_strlen($description) > 100 ? '...' : '') : h($overviewLabel) . ' &middot; View only'; ?>
+        </p>
+      </header>
     </section>
 
-    <!-- View mode + Full screen -->
-    <div class="testbank-view-row flex flex-wrap items-center justify-between gap-3 mb-4">
-      <div class="testbank-view-links flex flex-wrap items-center gap-2">
-        <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider mr-1 hidden sm:inline">View:</span>
-        <?php if ($hasQuestion && $hasSolution): ?>
-          <a href="?id=<?php echo $id; ?>&subject_id=<?php echo $subjectId; ?>&view=split" class="px-4 py-2 rounded-lg text-sm font-semibold transition <?php echo $viewMode === 'split' ? 'bg-[#1665A0] text-white shadow-md' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'; ?>"><i class="bi bi-layout-split mr-1"></i> Split (Questions + Answers)</a>
-        <?php endif; ?>
-        <?php if ($hasQuestion): ?>
-          <a href="?id=<?php echo $id; ?>&subject_id=<?php echo $subjectId; ?>&view=questions" class="px-4 py-2 rounded-lg text-sm font-semibold transition <?php echo $viewMode === 'questions' ? 'bg-[#1665A0] text-white shadow-md' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'; ?>"><i class="bi bi-file-earmark-text mr-1"></i> Questions only</a>
-        <?php endif; ?>
-        <?php if ($hasSolution): ?>
-          <a href="?id=<?php echo $id; ?>&subject_id=<?php echo $subjectId; ?>&view=solutions" class="px-4 py-2 rounded-lg text-sm font-semibold transition <?php echo $viewMode === 'solutions' ? 'bg-[#1665A0] text-white shadow-md' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'; ?>"><i class="bi bi-file-earmark-check mr-1"></i> Answers only</a>
-        <?php endif; ?>
+    <!-- Unified white card: toolbar header on right + viewer content below -->
+    <div class="tb-main-card">
+      <div class="tb-main-card__header">
+        <div class="tb-view-toggle">
+          <span class="tb-view-toggle__label hidden sm:inline">View</span>
+          <div class="tb-view-seg">
+            <?php if ($hasQuestion): ?>
+              <a href="?id=<?php echo $id; ?>&subject_id=<?php echo $subjectId; ?>&view=questions" class="<?php echo $viewMode === 'questions' ? 'is-active' : ''; ?>"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Questions</a>
+            <?php endif; ?>
+            <?php if ($hasSolution): ?>
+              <a href="?id=<?php echo $id; ?>&subject_id=<?php echo $subjectId; ?>&view=solutions" class="<?php echo $viewMode === 'solutions' ? 'is-active' : ''; ?>"><i class="bi bi-file-earmark-check" aria-hidden="true"></i> Answers</a>
+            <?php endif; ?>
+            <?php if ($hasQuestion && $hasSolution): ?>
+              <a href="?id=<?php echo $id; ?>&subject_id=<?php echo $subjectId; ?>&view=split" class="<?php echo $viewMode === 'split' ? 'is-active' : ''; ?>"><i class="bi bi-layout-split" aria-hidden="true"></i> Split</a>
+            <?php endif; ?>
+          </div>
+        </div>
+        <button type="button" id="testbank-fullscreen-btn" class="tb-pill-btn" title="Full screen">
+          <i class="bi bi-fullscreen" aria-hidden="true"></i> Full screen
+        </button>
       </div>
-      <button type="button" id="testbank-fullscreen-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200 transition" title="Full screen"><i class="bi bi-fullscreen"></i> Full screen</button>
-    </div>
 
-    <!-- Viewer content (can go full screen) -->
-    <div id="testbank-viewer-wrap" class="relative bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden min-h-[60vh]">
-      <div class="testbank-fs-header">
-        <span class="testbank-fs-title"><?php echo h($title); ?></span>
-        <button type="button" id="testbank-exit-fullscreen-btn" class="testbank-exit-fullscreen" title="Exit full screen"><i class="bi bi-fullscreen-exit"></i> Exit full screen</button>
-      </div>
-      <div class="testbank-fs-body">
-      <?php if ($viewMode === 'split' && $hasQuestion && $hasSolution): ?>
-        <div class="viewer-split p-2 sm:p-3">
-          <div class="viewer-pane">
-            <div class="px-4 py-2 bg-[#e8f2fa] border-b border-[#1665A0]/20 text-sm font-semibold text-[#143D59]"><i class="bi bi-file-earmark-text mr-1"></i> Questions</div>
-            <?php if ($questionExt === 'pdf'): ?>
-              <div id="tb-question-viewer" class="viewer-iframe bg-[#111827] flex items-center justify-center">
-                <div class="text-gray-200 text-sm">Loading questions...</div>
-              </div>
-            <?php else: ?>
-              <iframe class="viewer-iframe" src="<?php echo $fileUrl('question'); ?>" title="Questions"></iframe>
-            <?php endif; ?>
+      <div class="tb-main-card__body">
+        <!-- Viewer content (can go full screen) -->
+        <div id="testbank-viewer-wrap" class="relative overflow-hidden min-h-[60vh]">
+          <div class="testbank-fs-header">
+            <span class="testbank-fs-title"><?php echo h($title); ?></span>
+            <button type="button" id="testbank-exit-fullscreen-btn" class="testbank-exit-fullscreen" title="Exit full screen"><i class="bi bi-fullscreen-exit"></i> Exit full screen</button>
           </div>
-          <div class="viewer-pane">
-            <div class="px-4 py-2 bg-[#dcfce7] border-b border-emerald-500/20 text-sm font-semibold text-[#166534]"><i class="bi bi-file-earmark-check mr-1"></i> Answers</div>
-            <?php if ($solutionExt === 'pdf'): ?>
-              <div id="tb-solution-viewer" class="viewer-iframe bg-[#111827] flex items-center justify-center">
-                <div class="text-gray-200 text-sm">Loading answers...</div>
+          <div class="testbank-fs-body">
+          <?php if ($viewMode === 'split' && $hasQuestion && $hasSolution): ?>
+            <div class="viewer-split">
+              <div class="viewer-pane">
+                <div class="viewer-pane__head"><i class="bi bi-file-earmark-text text-[#1F58C3]" aria-hidden="true"></i> Questions</div>
+                <?php if ($questionExt === 'pdf'): ?>
+                  <div id="tb-question-viewer" class="viewer-iframe bg-[#111827] flex items-center justify-center">
+                    <div class="text-gray-200 text-sm">Loading questions...</div>
+                  </div>
+                <?php else: ?>
+                  <iframe class="viewer-iframe" src="<?php echo $fileUrl('question'); ?>" title="Questions"></iframe>
+                <?php endif; ?>
               </div>
-            <?php else: ?>
-              <iframe class="viewer-iframe" src="<?php echo $fileUrl('solution'); ?>" title="Answers"></iframe>
-            <?php endif; ?>
+              <div class="viewer-pane">
+                <div class="viewer-pane__head"><i class="bi bi-file-earmark-check text-emerald-600" aria-hidden="true"></i> Answers</div>
+                <?php if ($solutionExt === 'pdf'): ?>
+                  <div id="tb-solution-viewer" class="viewer-iframe bg-[#111827] flex items-center justify-center">
+                    <div class="text-gray-200 text-sm">Loading answers...</div>
+                  </div>
+                <?php else: ?>
+                  <iframe class="viewer-iframe" src="<?php echo $fileUrl('solution'); ?>" title="Answers"></iframe>
+                <?php endif; ?>
+              </div>
+            </div>
+          <?php elseif ($viewMode === 'questions' && $hasQuestion): ?>
+            <div class="viewer-pane" style="min-height: 65vh;">
+              <?php if ($questionExt === 'pdf'): ?>
+                <div id="tb-question-viewer" class="viewer-iframe bg-[#111827] flex items-center justify-center" style="min-height: 64vh;">
+                  <div class="text-gray-200 text-sm">Loading questions...</div>
+                </div>
+              <?php else: ?>
+                <iframe class="viewer-iframe" src="<?php echo $fileUrl('question'); ?>" title="Questions" style="min-height: 64vh;"></iframe>
+              <?php endif; ?>
+            </div>
+          <?php elseif ($viewMode === 'solutions' && $hasSolution): ?>
+            <div class="viewer-pane" style="min-height: 65vh;">
+              <?php if ($solutionExt === 'pdf'): ?>
+                <div id="tb-solution-viewer" class="viewer-iframe bg-[#111827] flex items-center justify-center" style="min-height: 64vh;">
+                  <div class="text-gray-200 text-sm">Loading answers...</div>
+                </div>
+              <?php else: ?>
+                <iframe class="viewer-iframe" src="<?php echo $fileUrl('solution'); ?>" title="Answers" style="min-height: 64vh;"></iframe>
+              <?php endif; ?>
+            </div>
+          <?php endif; ?>
           </div>
         </div>
-      <?php elseif ($viewMode === 'questions' && $hasQuestion): ?>
-        <div class="viewer-pane" style="min-height: 65vh;">
-          <?php if ($questionExt === 'pdf'): ?>
-            <div id="tb-question-viewer" class="viewer-iframe bg-[#111827] flex items-center justify-center" style="min-height: 64vh;">
-              <div class="text-gray-200 text-sm">Loading questions...</div>
-            </div>
-          <?php else: ?>
-            <iframe class="viewer-iframe" src="<?php echo $fileUrl('question'); ?>" title="Questions" style="min-height: 64vh;"></iframe>
-          <?php endif; ?>
-        </div>
-      <?php elseif ($viewMode === 'solutions' && $hasSolution): ?>
-        <div class="viewer-pane" style="min-height: 65vh;">
-          <?php if ($solutionExt === 'pdf'): ?>
-            <div id="tb-solution-viewer" class="viewer-iframe bg-[#111827] flex items-center justify-center" style="min-height: 64vh;">
-              <div class="text-gray-200 text-sm">Loading answers...</div>
-            </div>
-          <?php else: ?>
-            <iframe class="viewer-iframe" src="<?php echo $fileUrl('solution'); ?>" title="Answers" style="min-height: 64vh;"></iframe>
-          <?php endif; ?>
-        </div>
-      <?php endif; ?>
       </div>
     </div>
   </div>

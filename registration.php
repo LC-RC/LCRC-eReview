@@ -2127,7 +2127,7 @@ $regUiForceStep = 1;
             <div id="reg-step-1" x-show="regStep === 1" x-cloak>
             <div class="reg-section-block">
               <span class="reg-section-label" id="reg-label-account">Account</span>
-              <div class="reg-section reg-frame8-grid reg-frame8-grid-2">
+            <div class="reg-section reg-frame8-grid reg-frame8-grid-2">
                 <div class="reg-field reg-frame8-full reg-avatar-field">
                   <label class="reg-top-label" for="register-profile-picture">Profile picture</label>
                   <div class="reg-avatar-circle" id="reg-avatar-zone" role="button" tabindex="0" aria-label="Upload profile picture" aria-describedby="reg-error-profile_picture">
@@ -2135,12 +2135,12 @@ $regUiForceStep = 1;
                     <div class="reg-avatar-circle__empty" id="reg-avatar-placeholder">
                       <i class="bi bi-person" aria-hidden="true"></i>
                       <span class="reg-avatar-circle__cta">Add photo</span>
-                    </div>
+                </div>
                     <img id="reg-avatar-thumb" class="reg-avatar-circle__img hidden" src="" alt="Profile preview">
                     <button type="button" class="reg-avatar-circle__clear hidden" id="reg-avatar-clear" aria-label="Remove photo">
                       <i class="bi bi-x-lg" aria-hidden="true"></i>
                     </button>
-                  </div>
+              </div>
                   <span id="reg-error-profile_picture" class="reg-inline-error" role="alert" aria-live="polite"></span>
                 </div>
                 <div class="reg-field">
@@ -2151,28 +2151,28 @@ $regUiForceStep = 1;
                 <div class="reg-field">
                   <label class="reg-top-label" for="reg-email">Email address</label>
                   <input type="email" name="email" id="reg-email" required placeholder="Enter your email address" class="auth-input w-full rounded-xl border px-4 py-3 text-sm" aria-describedby="reg-error-email">
-                  <span id="reg-error-email" class="reg-inline-error" role="alert" aria-live="polite"></span>
-                </div>
+                <span id="reg-error-email" class="reg-inline-error" role="alert" aria-live="polite"></span>
+              </div>
                 <div class="reg-field">
-                  <label class="reg-top-label" for="reg-school">School</label>
-                  <select name="school" id="reg-school" x-model="school" required class="auth-input w-full rounded-xl border px-4 py-3 text-sm" aria-describedby="reg-error-school" data-school-dynamic="1">
-                    <option value="" selected disabled>Select school</option>
-                    <?php foreach ($schoolDropdownOptions as $schoolOpt): ?>
-                      <?php if ($schoolOpt === 'Other') { continue; } ?>
-                      <option value="<?php echo h($schoolOpt); ?>"><?php echo h($schoolOpt); ?></option>
-                    <?php endforeach; ?>
-                    <option value="Other">Other</option>
-                  </select>
-                  <span id="reg-error-school" class="reg-inline-error" role="alert" aria-live="polite"></span>
-                </div>
+                <label class="reg-top-label" for="reg-school">School</label>
+                <select name="school" id="reg-school" x-model="school" required class="auth-input w-full rounded-xl border px-4 py-3 text-sm" aria-describedby="reg-error-school" data-school-dynamic="1">
+                  <option value="" selected disabled>Select school</option>
+                  <?php foreach ($schoolDropdownOptions as $schoolOpt): ?>
+                    <?php if ($schoolOpt === 'Other') { continue; } ?>
+                    <option value="<?php echo h($schoolOpt); ?>"><?php echo h($schoolOpt); ?></option>
+                  <?php endforeach; ?>
+                  <option value="Other">Other</option>
+                </select>
+                <span id="reg-error-school" class="reg-inline-error" role="alert" aria-live="polite"></span>
+              </div>
                 <div class="reg-field">
                   <label class="reg-top-label" for="reg-review_type">Reviewee type</label>
-                  <select name="review_type" id="reg-review_type" required class="auth-input w-full rounded-xl border px-4 py-3 text-sm" aria-describedby="reg-error-review_type">
-                    <option value="" selected disabled>Select type</option>
-                    <option value="reviewee">Reviewee</option>
-                    <option value="undergrad">Undergrad</option>
-                  </select>
-                  <span id="reg-error-review_type" class="reg-inline-error" role="alert" aria-live="polite"></span>
+                <select name="review_type" id="reg-review_type" required class="auth-input w-full rounded-xl border px-4 py-3 text-sm" aria-describedby="reg-error-review_type">
+                  <option value="" selected disabled>Select type</option>
+                  <option value="reviewee">Reviewee</option>
+                  <option value="undergrad">Undergrad</option>
+                </select>
+                <span id="reg-error-review_type" class="reg-inline-error" role="alert" aria-live="polite"></span>
                 </div>
               </div>
             </div>
@@ -2197,16 +2197,16 @@ $regUiForceStep = 1;
                 </div>
               </div>
               <div class="reg-section-block__body">
-              <div class="reg-section reg-frame8-full space-y-2">
+            <div class="reg-section reg-frame8-full space-y-2">
               <div class="reg-field">
                 <label class="reg-top-label" for="register-password">Password</label>
                 <div class="reg-password-field-wrap auth-password-wrap" id="reg-password-wrap">
                   <input type="password" name="password" id="register-password" required minlength="8" placeholder="Enter password" class="auth-input w-full rounded-xl border px-4 pr-12 py-3 text-sm" autocomplete="new-password" aria-describedby="reg-error-password reg-pw-strength-label reg-pw-checklist">
-                  <button type="button" id="toggle-register-password" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 transition-colors" aria-label="Show password">
-                    <i id="toggle-register-password-icon" class="bi bi-eye-fill text-lg"></i>
-                  </button>
-                </div>
-                <span id="reg-error-password" class="reg-inline-error" role="alert" aria-live="polite"></span>
+                <button type="button" id="toggle-register-password" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 transition-colors" aria-label="Show password">
+                  <i id="toggle-register-password-icon" class="bi bi-eye-fill text-lg"></i>
+                </button>
+              </div>
+              <span id="reg-error-password" class="reg-inline-error" role="alert" aria-live="polite"></span>
               </div>
               <div class="reg-pw-strength-wrap" id="reg-pw-strength-wrap" aria-live="polite">
                 <div class="reg-pw-strength-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="5" aria-label="Password strength">
@@ -2241,15 +2241,15 @@ $regUiForceStep = 1;
                 <label class="reg-top-label" for="register-password-confirm">Confirm password</label>
                 <div class="reg-password-field-wrap auth-password-wrap" id="reg-password-confirm-wrap">
                   <input type="password" name="password_confirm" id="register-password-confirm" required minlength="8" placeholder="Confirm password" class="auth-input w-full rounded-xl border px-4 pr-12 py-3 text-sm" autocomplete="new-password" aria-describedby="reg-confirm-error reg-confirm-success">
-                  <button type="button" id="toggle-register-password-confirm" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 transition-colors" aria-label="Show confirm password">
-                    <i id="toggle-register-password-confirm-icon" class="bi bi-eye-fill text-lg"></i>
-                  </button>
-                </div>
+                <button type="button" id="toggle-register-password-confirm" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 transition-colors" aria-label="Show confirm password">
+                  <i id="toggle-register-password-confirm-icon" class="bi bi-eye-fill text-lg"></i>
+                </button>
+              </div>
                 <span class="reg-inline-error reg-confirm-error hidden" id="reg-confirm-error" role="alert"></span>
-                <p class="reg-confirm-success hidden" id="reg-confirm-success" role="status" aria-live="polite"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Passwords match</p>
+              <p class="reg-confirm-success hidden" id="reg-confirm-success" role="status" aria-live="polite"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Passwords match</p>
               </div>
               <p class="login-security-hint text-xs">Secure sign-in. We never share your data.</p>
-              </div>
+            </div>
               </div>
             </div>
             </div><!-- /#reg-step-1 -->
@@ -2261,12 +2261,12 @@ $regUiForceStep = 1;
                   <div class="reg-loading-orb-inner">
                     <img src="assets/branding/lcrc-logo.png" alt="" class="reg-loading-orb-logo" width="48" height="48" decoding="async">
                   </div>
-                </div>
+                      </div>
                 <p class="reg-verify-step__body">Open the verification email and click the link. This page will update automatically when verification is complete.</p>
                 <p class="reg-verify-step__email" x-show="pendingEmail" x-text="pendingEmail"></p>
                 <p class="reg-verify-step__hint">After verification, paid enrollments continue to payment. Free Access waits for admin approval.</p>
-              </div>
-            </div>
+                    </div>
+                  </div>
 
             <div id="reg-step-3" class="reg-pay-step" x-show="regStep === 3 && enrollmentPath !== 'free_access'" x-cloak>
               <div class="reg-pay-step__block">
@@ -2275,7 +2275,7 @@ $regUiForceStep = 1;
                   <div>
                     <div x-text="(selectedPackage && selectedPackage.name) ? selectedPackage.name : '6 Months'"></div>
                     <div class="muted" style="font-size:0.78rem;margin-top:0.15rem;">Full LMS · package access</div>
-                  </div>
+                </div>
                   <div x-text="(selectedPackage && selectedPackage.price_display) ? selectedPackage.price_display : '₱2,000.00'"></div>
                 </div>
                 <div class="reg-pay-row">
@@ -2301,9 +2301,9 @@ $regUiForceStep = 1;
                     <span class="reg-pay-proof-square__label">Click to upload</span>
                     <img class="reg-pay-proof-square__preview" id="reg-pay-proof-preview" alt="Payment proof preview">
                   </div>
-                </div>
               </div>
             </div>
+          </div>
 
             <div id="reg-step-4" class="reg-verify-step" x-show="regStep === 4" x-cloak>
               <div class="reg-verify-step__card">
@@ -2675,7 +2675,7 @@ $regUiForceStep = 1;
         var school = document.getElementById('reg-school');
         var reviewType = document.getElementById('reg-review_type');
         var pw = (passwordInput ? passwordInput.value : '').trim();
-        var confirm = (confirmInput ? confirmInput.value : '').trim();
+        var confirm = (conimage.pngfirmInput ? confirmInput.value : '').trim();
         var avatarInputEl = document.getElementById('register-profile-picture');
         if (!validateFullNameValue(fullName ? fullName.value : '').valid) return false;
         if (!validateEmailValue(email ? email.value : '').valid) return false;
@@ -3027,7 +3027,7 @@ $regUiForceStep = 1;
             } catch (err) {
               try { avatarInput.files = e.dataTransfer.files; } catch (err2) {}
             }
-            avatarInput.dispatchEvent(new Event('change', { bubbles: true }));
+          avatarInput.dispatchEvent(new Event('change', { bubbles: true }));
           }
         });
       }
@@ -3134,13 +3134,13 @@ $regUiForceStep = 1;
               if (app && typeof app.goToVerifyStep === 'function') {
                 app.goToVerifyStep(pendingEmail);
               }
-              var pollUrl = 'check_verification?email=' + encodeURIComponent(pendingEmail);
-              var pollInterval = setInterval(function () {
-                fetch(pollUrl).then(function (r) { return r.json(); }).then(function (res) {
-                  if (res.verified) {
-                    clearInterval(pollInterval);
-                    var pathEl = document.getElementById('reg-enrollment_path');
-                    var path = pathEl ? String(pathEl.value || '') : '';
+                var pollUrl = 'check_verification?email=' + encodeURIComponent(pendingEmail);
+                var pollInterval = setInterval(function () {
+                  fetch(pollUrl).then(function (r) { return r.json(); }).then(function (res) {
+                    if (res.verified) {
+                      clearInterval(pollInterval);
+                      var pathEl = document.getElementById('reg-enrollment_path');
+                      var path = pathEl ? String(pathEl.value || '') : '';
                     var appAfter = getRegApp();
                     if (path === 'package' && appAfter && typeof appAfter.goToPaymentStep === 'function') {
                       appAfter.goToPaymentStep();
@@ -3150,9 +3150,9 @@ $regUiForceStep = 1;
                         'Please wait for an administrator to review and approve your Free Access request. You will be notified once access is ready.'
                       );
                     }
-                  }
-                }).catch(function () {});
-              }, 2500);
+                    }
+                  }).catch(function () {});
+                }, 2500);
             } else {
               regSubmitText.textContent = 'Create Account';
               regSubmitSpinner.classList.add('hidden');
@@ -3263,10 +3263,10 @@ $regUiForceStep = 1;
 
         var headline = 'Track. Practice. Improve. All in one place.';
         var metricsSlides = [
-          'Mock exam cohort 71% · Drill sets 69%',
+        'Mock exam cohort 71% · Drill sets 69%',
           'FAR 78% · RFBT 82% · AUD 65%',
-          'Tax intensive 74% · Practice quizzes 80%'
-        ];
+        'Tax intensive 74% · Practice quizzes 80%'
+      ];
         var blurbs = [
           'Benchmarked vs national pass rates.',
           'Master simulations with timed drills.',

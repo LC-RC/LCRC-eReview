@@ -25,7 +25,7 @@ $pageTitle = 'Upload Payment Proof';
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?> · LCRC eReview</title>
+  <title>LCRC eReview</title>
   <style>
     body { font-family: Arial, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 2rem 1rem; }
     .card { max-width: 28rem; margin: 3rem auto; background: #fff; border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 8px 24px rgba(15,23,42,.08); }

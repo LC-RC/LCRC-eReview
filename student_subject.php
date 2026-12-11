@@ -231,6 +231,8 @@ if ($userId) {
 $totalQuizzes = 0;
 $quizzesPassed = 0;
 $quizzesFailed = 0;
+$quizzesInProgress = 0;
+$quizzesNotTaken = 0;
 $scoreSum = 0;
 $scoreCount = 0;
 $quizTypeCounts = ['topical' => 0];
@@ -241,11 +243,15 @@ while ($q = mysqli_fetch_assoc($quizzesAll)) {
     $quizTypeCounts[$qType]++;
     $qid = (int)$q['quiz_id'];
     $lastScore = $lastScoreByQuiz[$qid] ?? null;
-    if ($lastScore !== null && (int)($lastScore['total'] ?? 0) > 0) {
+    if (!empty($attemptsByQuiz[$qid])) {
+        $quizzesInProgress++;
+    } elseif ($lastScore !== null && (int)($lastScore['total'] ?? 0) > 0) {
         $pct = round(100 * (int)($lastScore['correct'] ?? 0) / (int)$lastScore['total']);
         $scoreSum += $pct;
         $scoreCount++;
         if ($pct >= 50) $quizzesPassed++; else $quizzesFailed++;
+    } else {
+        $quizzesNotTaken++;
     }
 }
 mysqli_data_seek($quizzesAll, 0);
@@ -881,22 +887,51 @@ $pageTitle = 'Subject - ' . $subject['subject_name'];
       margin-bottom: 0.65rem;
     }
     @media (max-width: 900px) {
+      .quizzers-section .quiz-table-scroll {
+        overflow-x: visible;
+      }
+      .quizzers-section .quiz-table-shell.qq-list-shell {
+        min-width: 0 !important;
+      }
       .quizzers-section .qq-grid-head {
-        display: none;
+        display: none !important;
       }
       .quizzers-section .qq-grid-row {
-        grid-template-columns: 1fr;
-        padding: 0.72rem 0.9rem;
-        align-items: start;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.65rem 0.85rem !important;
+        padding: 0.95rem 0.9rem !important;
+        align-items: start !important;
+      }
+      .quizzers-section .qq-cell {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        gap: 0.18rem !important;
+        padding: 0 !important;
+        min-width: 0 !important;
+        text-align: left !important;
+      }
+      .quizzers-section .qq-cell--title,
+      .quizzers-section .qq-cell--action {
+        grid-column: 1 / -1 !important;
+      }
+      .quizzers-section .qq-cell--title {
+        padding-bottom: 0.35rem !important;
+        border-bottom: 1px solid #f1f5f9;
+      }
+      .quizzers-section .qq-cell--action {
+        padding-top: 0.35rem !important;
       }
       .quizzers-section .qq-cell::before {
         display: block;
         font-size: 0.64rem;
         font-weight: 800;
         text-transform: uppercase;
-        color: #64748b;
-        letter-spacing: 0.05em;
-        margin-bottom: 0.2rem;
+        color: #94a3b8;
+        letter-spacing: 0.06em;
+        margin: 0 !important;
       }
       .quizzers-section .qq-cell--title::before { content: "Quiz title"; }
       .quizzers-section .qq-cell--questions::before { content: "Questions"; }
@@ -904,17 +939,7 @@ $pageTitle = 'Subject - ' . $subject['subject_name'];
       .quizzers-section .qq-cell--attempt::before { content: "Last attempt"; }
       .quizzers-section .qq-cell--status::before { content: "Status"; }
       .quizzers-section .qq-cell--attempts::before { content: "Attempts"; }
-      .quizzers-section .qq-cell--action::before { content: "Action"; }
-      .quizzers-section .qq-cell--duration,
-      .quizzers-section .qq-cell--attempts {
-        text-align: left;
-      }
-      .quizzers-section .qq-cell--status {
-        text-align: left;
-      }
-      .quizzers-section .qq-cell--action {
-        justify-content: flex-start;
-      }
+      .quizzers-section .qq-cell--action::before { display: none; }
       .quizzers-section .qq-last-stack {
         align-items: flex-start;
       }
@@ -2962,101 +2987,632 @@ document.addEventListener('alpine:init', function() {
   });
 });
 </script>
+  <style>
+    .dash-anim { animation: none !important; opacity: 1 !important; transform: none !important; }
+    @media (max-width: 640px) {
+      .student-subject-page .student-dashboard-page { padding-left: 0.75rem; padding-right: 0.75rem; }
+      .student-subject-page header h1 { font-size: 1.5rem !important; line-height: 1.18 !important; word-break: break-word; }
+      .subject-folder-tabs {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 0.25rem;
+      }
+      .subject-folder-tabs::-webkit-scrollbar { display: none; }
+      .subject-folder-tab {
+        white-space: nowrap;
+        flex: 0 0 auto;
+        padding: 0.65rem 0.9rem !important;
+        font-size: 0.82rem !important;
+      }
+      .subject-folder-panel {
+        padding: 1rem 0.85rem !important;
+        border-radius: 0 14px 14px 14px !important;
+      }
+      .subject-materials-toolbar,
+      .qq-toolbar,
+      .testbank-toolbar {
+        gap: 0.55rem !important;
+      }
+      .subject-materials-search,
+      .qq-search,
+      .testbank-search {
+        flex: 1 1 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+      .lesson-list__link {
+        display: grid !important;
+        grid-template-columns: auto minmax(0, 1fr) !important;
+        align-items: start !important;
+        gap: 0.45rem 0.85rem !important;
+        padding: 0.9rem 0.65rem !important;
+      }
+      .lesson-list__idx {
+        display: none !important;
+      }
+      .lesson-list__thumb-wrap {
+        width: 5.5rem !important;
+        align-self: start !important;
+        margin-top: 0.15rem;
+      }
+      .lesson-list__body {
+        min-width: 0 !important;
+      }
+      .lesson-list__title {
+        font-size: 0.92rem !important;
+        line-height: 1.3 !important;
+      }
+      .lesson-list__meta {
+        grid-column: 2 !important;
+        justify-content: flex-start !important;
+        margin-left: 0 !important;
+        padding-top: 0.1rem;
+      }
+      .quiz-confirm-overlay {
+        padding: 1rem !important;
+      }
+      .quiz-confirm-card {
+        max-width: calc(100vw - 2rem) !important;
+        padding: 1.35rem 1.15rem !important;
+      }
+    }
+  </style>
 </head>
 <body class="font-sans antialiased student-protected student-subject-page student-shell-page" x-data="subjectPage">
   <?php include 'student_sidebar.php'; ?>
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
 
-  <section class="mb-4 sm:mb-5 dash-anim delay-1">
+  <div class="student-dashboard-page min-h-full" style="padding: 0.5rem clamp(1.25rem, 3.5vw, 3rem) 3.5rem;">
+  <section class="dash-anim delay-1" style="margin-bottom: 1.75rem;">
     <?php
       $subjectHeroLessonCount = count($lessonsRows);
       $subjectHeroQuizCount = count($quizIds);
-      $subjectHeroDesc = trim((string)($subject['description'] ?? ''));
+      $rawSubjName = trim((string)($subject['subject_name'] ?? ''));
+      $snLower = strtolower($rawSubjName);
+      $fullTitleMap = [
+          'far' => 'Financial Accounting and Reporting',
+          'afar' => 'Advanced Financial Accounting and Reporting',
+          'aud prob' => 'Auditing Problems',
+          'aud theories' => 'Auditing Theory',
+          'tax' => 'Taxation',
+          'rfbt' => 'Regulatory Framework for Business Transactions',
+          'mas' => 'Management Advisory Services',
+      ];
+      $subjectFullTitle = $fullTitleMap[$snLower] ?? $rawSubjName;
+      $subjectAcronym = strlen($rawSubjName) <= 12 ? strtoupper($rawSubjName) : strtoupper(substr($rawSubjName, 0, 4));
+
+      $rawHeroDesc = trim((string)($subject['description'] ?? ''));
+      if ($rawHeroDesc !== '' && preg_match('/^(?:.*?)(?:\s*[—–]\s*|\s*---+\s*)(.+)$/u', $rawHeroDesc, $dm)) {
+          $subjectHeroDesc = ucfirst(trim($dm[1]));
+      } else {
+          $subjectHeroDesc = $rawHeroDesc !== '' ? ucfirst($rawHeroDesc) : 'Lessons, quizzes, and test bank for this subject.';
+      }
     ?>
-    <div class="student-hero px-4 sm:px-6 py-4 sm:py-5 text-white flex flex-col <?php echo $subjectHeroCoverSrc !== '' ? 'student-hero--has-cover' : 'student-hero--brand'; ?>"
-         data-subject-theme="<?php echo h($subjectHeroTheme); ?>">
-      <?php if ($subjectHeroCoverSrc !== ''): ?>
-      <div class="student-hero__media" aria-hidden="true">
-        <img class="student-hero__img" src="<?php echo h($subjectHeroCoverSrc); ?>" alt="" width="1280" height="420" loading="eager" fetchpriority="high" decoding="async">
+    <header style="display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.15rem; row-gap: 0.25rem; align-items: center;">
+      <span class="block text-xs font-extrabold uppercase tracking-widest text-slate-500" style="grid-column: 2; grid-row: 1;"><?php echo h($subjectAcronym); ?></span>
+      <a href="student_subjects" class="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white text-[#143D59] hover:border-[#1F58C3] hover:text-[#1F58C3] transition shrink-0 no-underline" style="grid-column: 1; grid-row: 2; width: 2.5rem; height: 2.5rem;" aria-label="Back to Subjects" title="Back to Subjects">
+        <i class="bi bi-arrow-left text-lg leading-none" aria-hidden="true"></i>
+      </a>
+      <div style="grid-column: 2; grid-row: 2; min-width: 0;">
+        <h1 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight m-0 inline-block" style="background: linear-gradient(90deg, #1F58C3 0%, #D97706 100%); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.12;"><?php echo h($subjectFullTitle); ?></h1>
       </div>
-      <div class="student-hero__veil" aria-hidden="true"></div>
-      <?php endif; ?>
-      <div class="student-hero__body flex-1">
-        <div class="student-hero__nav">
-          <a href="student_subjects" class="btn-back-subjects">
-            <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Subjects
-          </a>
-        </div>
-        <div class="student-hero__main">
-          <div class="student-hero__identity">
-            <span class="student-hero__icon-chip" aria-hidden="true">
-              <i class="bi bi-book text-xl sm:text-2xl"></i>
-            </span>
-            <div class="min-w-0 hero-title-wrap">
-              <h1><?php echo h($subject['subject_name']); ?></h1>
-              <?php if ($subjectHeroDesc !== ''): ?>
-                <p><?php echo h($subjectHeroDesc); ?></p>
-              <?php else: ?>
-                <p>Lessons, quizzes, and test bank for this subject.</p>
-              <?php endif; ?>
-            </div>
-          </div>
-          <div class="student-hero__meta" role="list" aria-label="Subject summary">
-            <div class="student-hero__meta-item" role="listitem">
-              <span class="student-hero__meta-label">Lessons</span>
-              <span class="student-hero__meta-value"><?php echo (int)$subjectHeroLessonCount; ?></span>
-            </div>
-            <div class="student-hero__meta-item" role="listitem">
-              <span class="student-hero__meta-label">Quizzes</span>
-              <span class="student-hero__meta-value"><?php echo (int)$subjectHeroQuizCount; ?></span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+      <p class="text-sm sm:text-base text-slate-600 mt-1 mb-0" style="grid-column: 2; grid-row: 3;"><?php echo h($subjectHeroDesc); ?></p>
+    </header>
   </section>
 
-  <!-- Tabs (active tab persisted via URL hash so refresh keeps same tab) -->
-  <nav class="flex flex-wrap gap-2 mb-4 dash-anim delay-2" role="tablist">
-    <button type="button" @click="activeTab = 'materials'; window.location.hash = '#materials'" :class="activeTab === 'materials' ? 'bg-[#1665A0] text-white border-[#1665A0]' : 'bg-[#e8f2fa]/80 text-[#143D59] border-[#1665A0]/20 hover:bg-[#e8f2fa]'" class="subject-tab-btn px-3 py-2 sm:px-4 rounded-lg text-sm sm:text-base font-medium border-2 inline-flex items-center gap-1.5 sm:gap-2 min-h-[44px]"><i class="bi bi-collection-play shrink-0"></i> <span class="sm:hidden">Materials</span><span class="hidden sm:inline">Materials (Videos + Handouts)</span></button>
-    <button type="button" @click="activeTab = 'quizzers'; window.location.hash = '#quizzers-topical'" :class="activeTab === 'quizzers' ? 'bg-[#1665A0] text-white border-[#1665A0]' : 'bg-[#e8f2fa]/80 text-[#143D59] border-[#1665A0]/20 hover:bg-[#e8f2fa]'" class="subject-tab-btn px-3 py-2 sm:px-4 rounded-lg text-sm sm:text-base font-medium border-2 inline-flex items-center gap-1.5 sm:gap-2 min-h-[44px]"><i class="bi bi-question-circle shrink-0"></i> Quizzers</button>
-    <button type="button" @click="activeTab = 'testbank'; window.location.hash = '#testbank'" :class="activeTab === 'testbank' ? 'bg-[#1665A0] text-white border-[#1665A0]' : 'bg-[#e8f2fa]/80 text-[#143D59] border-[#1665A0]/20 hover:bg-[#e8f2fa]'" class="subject-tab-btn px-3 py-2 sm:px-4 rounded-lg text-sm sm:text-base font-medium border-2 inline-flex items-center gap-1.5 sm:gap-2 min-h-[44px]"><i class="bi bi-folder2-open shrink-0"></i> Test Bank</button>
+  <!-- Folder Tabs (active tab persisted via URL hash so refresh keeps same tab) -->
+  <style>
+    .subject-folder-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.35rem;
+      margin: 0 0 -1px 0;
+      padding: 0;
+      position: relative;
+      z-index: 3;
+    }
+    .subject-folder-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.68rem 1.35rem;
+      border-radius: 0.85rem 0.85rem 0 0;
+      border: 1px solid #e2e8f0;
+      border-bottom-color: #e2e8f0;
+      background: #f1f5f9;
+      color: #64748b;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .subject-folder-tab:hover:not(.is-active) {
+      background: #e8eef5;
+      color: #143D59;
+    }
+    .subject-folder-tab.is-active {
+      background: #ffffff;
+      color: #1F58C3;
+      border-color: #e2e8f0;
+      border-bottom: 2px solid #ffffff;
+      margin-bottom: -1px;
+      position: relative;
+      z-index: 4;
+    }
+    .subject-folder-panel,
+    body.app-shell--student .subject-folder-panel,
+    body.app-shell--student .materials-section.subject-folder-panel,
+    body.app-shell--student .quizzers-section.subject-folder-panel {
+      position: relative;
+      z-index: 2;
+      margin-top: 0 !important;
+      background: #ffffff !important;
+      background-image: none !important;
+      border: 1px solid #e2e8f0 !important;
+      border-left: 1px solid #e2e8f0 !important;
+      border-radius: 0 1rem 1rem 1rem !important;
+      border-top-left-radius: 0 !important;
+      box-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.16) !important;
+    }
+    .subject-folder-panel .quizzers-header,
+    .subject-folder-panel > div:first-child {
+      background: #ffffff !important;
+      background-image: none !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    /* Unified compact 36px pill controls (Search, View, Sort) matching the navbar */
+    .subject-folder-panel .materials-search-input,
+    .subject-folder-panel .quiz-title-filter-input {
+      height: 36px !important;
+      min-height: 36px !important;
+      border-radius: 999px !important;
+      background: #ffffff !important;
+      border: 1px solid #d1d5db !important;
+      box-shadow: none !important;
+      font-size: 0.8125rem !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      padding-right: 0.9rem !important;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .subject-folder-panel .materials-search-input:focus,
+    .subject-folder-panel .quiz-title-filter-input:focus {
+      border-color: #F59E0B !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15) !important;
+      outline: none !important;
+    }
+    .subject-folder-panel .materials-sort-select,
+    .subject-folder-panel .quiz-sort-select {
+      height: 36px !important;
+      min-height: 36px !important;
+      border-radius: 999px !important;
+      background-color: #ffffff !important;
+      border: 1px solid #d1d5db !important;
+      box-shadow: none !important;
+      font-size: 0.8125rem !important;
+      font-weight: 600 !important;
+      color: #334155 !important;
+      padding: 0 2rem 0 0.9rem !important;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .subject-folder-panel .materials-sort-select:focus,
+    .subject-folder-panel .quiz-sort-select:focus {
+      border-color: #F59E0B !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15) !important;
+      outline: none !important;
+    }
+    .subject-folder-panel .materials-view-seg {
+      height: 36px !important;
+      min-height: 36px !important;
+      padding: 2px !important;
+      border-radius: 999px !important;
+      background: #ffffff !important;
+      border: 1px solid #d1d5db !important;
+      box-shadow: none !important;
+      display: inline-flex !important;
+      align-items: center !important;
+    }
+    .subject-folder-panel .materials-view-seg button {
+      height: 30px !important;
+      min-height: 30px !important;
+      padding: 0 0.75rem !important;
+      border-radius: 999px !important;
+      background: transparent !important;
+      color: #64748b !important;
+      font-size: 0.8125rem !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      box-shadow: none !important;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .subject-folder-panel .materials-view-seg button:not(.is-active):hover {
+      background: transparent !important;
+      color: #1F58C3 !important;
+    }
+    .subject-folder-panel .materials-view-seg button.is-active {
+      background: linear-gradient(90deg, #F59E0B 0%, #D97706 100%) !important;
+      color: #ffffff !important;
+    }
+    .subject-folder-panel .materials-view-toggle__label,
+    .subject-folder-panel .materials-sort-group__label {
+      font-size: 0.72rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.05em !important;
+      color: #64748b !important;
+    }
+
+    /* Flat Materials list inside the folder (no inner card, clean divider lines, neutral numbers) */
+    .subject-folder-panel .lesson-list-wrap {
+      padding: 0 !important;
+    }
+    .subject-folder-panel .lesson-list {
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      margin: 0 !important;
+    }
+    .subject-folder-panel .lesson-list__item {
+      border: 0 !important;
+    }
+    .subject-folder-panel .lesson-list__item + .lesson-list__item {
+      border-top: 1px solid #e2e8f0 !important;
+    }
+    .subject-folder-panel .lesson-list__link {
+      cursor: pointer;
+      padding: 1rem 1.5rem !important;
+      background: transparent !important;
+      transition: background 0.15s ease;
+    }
+    .subject-folder-panel .lesson-list__link:hover {
+      background: #f8fafc !important;
+    }
+    .subject-folder-panel .lesson-list__link:hover .lesson-list__title {
+      color: #1F58C3 !important;
+    }
+    .subject-folder-panel .lesson-list__idx {
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      color: #64748b !important;
+      font-weight: 700 !important;
+      width: auto !important;
+      min-width: 1.5rem !important;
+      height: auto !important;
+    }
+
+    /* Centered landing-page-style play button on lesson card thumbnails */
+    .subject-folder-panel .lesson-card__play-center {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .subject-folder-panel .lesson-card__play-center > span {
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.95);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s ease;
+    }
+    .subject-folder-panel .lesson-card__play-center i {
+      font-size: 1.6rem;
+      color: #F59E0B;
+      margin-left: 2px;
+      line-height: 1;
+    }
+    .subject-folder-panel .lesson-card:hover .lesson-card__play-center > span {
+      transform: scale(1.08);
+    }
+
+    /* Clean status text on the right side of Materials list view (no pill) */
+    .subject-folder-panel .lesson-list__status-text {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: #64748b;
+    }
+    .subject-folder-panel .lesson-list__status-text.is-done {
+      color: #059669;
+    }
+    .subject-folder-panel .lesson-list__status-text.is-progress {
+      color: #d97706;
+    }
+    .subject-folder-panel .lesson-list__status-text.is-new {
+      color: #64748b;
+    }
+
+    /* Plain pure white lesson & testbank cards (no background tint) */
+    .subject-folder-panel .lesson-card,
+    .subject-folder-panel .lesson-card__body,
+    .subject-folder-panel .lesson-card__foot,
+    .subject-folder-panel .testbank-card {
+      background: #ffffff !important;
+    }
+    .subject-folder-panel .testbank-card::before {
+      display: none !important;
+    }
+    /* More breathing room above the muted horizontal divider on both tab cards */
+    .subject-folder-panel .lesson-card__foot,
+    .subject-folder-panel .testbank-card__meta {
+      margin-top: 1.15rem !important;
+      padding-top: 0.85rem !important;
+    }
+
+    /* Flatten Quizzes header & content directly onto the folder panel (matching Materials) */
+    .subject-folder-panel .quiz-control-panel {
+      margin: 0 !important;
+      padding: 1rem 1.5rem !important;
+      background: #ffffff !important;
+      border: 0 !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    .subject-folder-panel .quiz-control-panel__row--bottom {
+      margin-top: 0.75rem !important;
+      padding-top: 0.75rem !important;
+      border-top: 1px solid #f1f5f9 !important;
+      background: transparent !important;
+    }
+    .subject-folder-panel .quizzers-table-wrap,
+    .subject-folder-panel .quiz-cards-wrap {
+      margin: 0 !important;
+      background: #ffffff !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+
+    /* Quizzes Filter dropdown next to Search bar */
+    .subject-folder-panel .quiz-filter-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      height: 36px;
+      padding: 0 0.85rem;
+      border-radius: 9999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .subject-folder-panel .quiz-filter-trigger:hover {
+      border-color: #94a3b8;
+      color: #1F58C3;
+    }
+    .subject-folder-panel .quiz-filter-trigger__caret {
+      font-size: 0.7rem;
+      transition: transform 0.15s ease;
+    }
+    .subject-folder-panel .quiz-filter-trigger__caret.is-open {
+      transform: rotate(180deg);
+    }
+    .subject-folder-panel .quiz-filter-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 40;
+      min-width: 196px;
+      padding: 0.4rem;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .subject-folder-panel .quiz-filter-menu .quiz-status-filter-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 34px;
+      padding: 0 0.7rem !important;
+      border-radius: 8px !important;
+      border: 0 !important;
+      background: transparent !important;
+      color: #334155 !important;
+      font-size: 0.8rem !important;
+      font-weight: 600 !important;
+      line-height: 1 !important;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .subject-folder-panel .quiz-filter-menu .quiz-status-filter-pill:hover {
+      background: #f8fafc !important;
+      color: #1F58C3 !important;
+    }
+    .subject-folder-panel .quiz-filter-menu .quiz-status-filter-pill.is-active {
+      background: #1F58C3 !important;
+      color: #ffffff !important;
+    }
+    .subject-folder-panel .quiz-filter-menu .quiz-status-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.35rem;
+      height: 1.25rem;
+      padding: 0 0.35rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .subject-folder-panel .quiz-filter-menu .quiz-status-filter-pill.is-active .quiz-status-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+    .subject-folder-panel .quiz-meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      height: 36px;
+      padding: 0 0.8rem;
+      border-radius: 9999px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .subject-folder-panel .quiz-meta-chip b {
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    /* Breathing room above Quizzes table + vertically centered row cells */
+    .subject-folder-panel .quiz-quizzers-page-body {
+      padding-top: 1.25rem !important;
+    }
+    .subject-folder-panel .quiz-table-pager {
+      margin: 0 !important;
+    }
+    .subject-folder-panel .qq-grid-row {
+      align-items: center !important;
+      padding-top: 0.95rem !important;
+      padding-bottom: 0.95rem !important;
+      min-height: 0 !important;
+    }
+    .subject-folder-panel .qq-cell {
+      display: flex !important;
+      align-items: center !important;
+    }
+    /* Plain text values inside Quizzes table rows (no pills/backgrounds) */
+    .subject-folder-panel .qq-grid-row .qq-qcount,
+    .subject-folder-panel .qq-grid-row .qq-date-chip,
+    .subject-folder-panel .qq-grid-row .qq-attempt-empty,
+    .subject-folder-panel .qq-grid-row .quiz-score-badge-lg,
+    .subject-folder-panel .qq-grid-row .quiz-status-badge {
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      min-width: 0 !important;
+      height: auto !important;
+    }
+    /* Primary gold for Take quiz / Take again; blue for Resume / secondary actions */
+    .quizzers-section.subject-folder-panel .qq-grid-row .quiz-btn-primary,
+    .quizzers-section.subject-folder-panel .qq-grid-row .quiz-take-again-btn,
+    .quizzers-section.subject-folder-panel .quiz-card .quiz-btn-primary,
+    .quizzers-section.subject-folder-panel .quiz-card .quiz-take-again-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+      border-color: transparent !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25) !important;
+    }
+    .quizzers-section.subject-folder-panel .qq-grid-row .quiz-btn-primary:hover,
+    .quizzers-section.subject-folder-panel .qq-grid-row .quiz-take-again-btn:hover,
+    .quizzers-section.subject-folder-panel .quiz-card .quiz-btn-primary:hover,
+    .quizzers-section.subject-folder-panel .quiz-card .quiz-take-again-btn:hover {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+      color: #ffffff !important;
+    }
+    .quizzers-section.subject-folder-panel .qq-grid-row .quiz-btn-amber,
+    .quizzers-section.subject-folder-panel .qq-grid-row .quiz-resume-link,
+    .quizzers-section.subject-folder-panel .qq-grid-row .quiz-btn-outline,
+    .quizzers-section.subject-folder-panel .quiz-card .quiz-btn-amber,
+    .quizzers-section.subject-folder-panel .quiz-card .quiz-resume-link,
+    .quizzers-section.subject-folder-panel .quiz-card .quiz-btn-outline {
+      background: #1F58C3 !important;
+      border-color: transparent !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(31, 88, 195, 0.22) !important;
+    }
+    .quizzers-section.subject-folder-panel .qq-grid-row .quiz-btn-amber:hover,
+    .quizzers-section.subject-folder-panel .qq-grid-row .quiz-resume-link:hover,
+    .quizzers-section.subject-folder-panel .qq-grid-row .quiz-btn-outline:hover,
+    .quizzers-section.subject-folder-panel .quiz-card .quiz-btn-amber:hover,
+    .quizzers-section.subject-folder-panel .quiz-card .quiz-resume-link:hover,
+    .quizzers-section.subject-folder-panel .quiz-card .quiz-btn-outline:hover {
+      background: #17469e !important;
+      color: #ffffff !important;
+    }
+    .subject-folder-panel .quiz-filter-menu--right {
+      left: auto !important;
+      right: 0 !important;
+    }
+    /* Consistent View toggle spacing across Materials, Quizzes, and Tests */
+    .subject-folder-panel .materials-view-toggle {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 0.5rem !important;
+    }
+    .subject-folder-panel .materials-view-seg {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 0.25rem !important;
+      padding: 2px !important;
+    }
+    .subject-folder-panel .materials-view-seg button {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 0.35rem !important;
+      padding: 0 0.75rem !important;
+    }
+
+    /* Hide table/cards when filter yields 0 results; flat empty state */
+    .subject-folder-panel .quiz-quizzers-page-body.is-empty-filter .quiz-table-view,
+    .subject-folder-panel .quiz-quizzers-page-body.is-empty-filter .quiz-cards-view {
+      display: none !important;
+    }
+    .subject-folder-panel .quiz-quizzers-filter-empty {
+      padding: 2.5rem 1.5rem !important;
+      background: transparent !important;
+    }
+    .subject-folder-panel .quiz-quizzers-filter-empty__card {
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+    .subject-folder-panel .quiz-quizzers-filter-empty__icon-wrap {
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      width: auto !important;
+      height: auto !important;
+      margin-bottom: 0.75rem !important;
+    }
+  </style>
+  <nav class="subject-folder-tabs dash-anim delay-2" role="tablist">
+    <button type="button" role="tab" :aria-selected="activeTab === 'materials'" @click="activeTab = 'materials'; window.location.hash = '#materials'" :class="activeTab === 'materials' ? 'is-active' : ''" class="subject-folder-tab">
+      <i class="bi bi-collection-play shrink-0" aria-hidden="true"></i>
+      <span>Materials</span>
+    </button>
+    <button type="button" role="tab" :aria-selected="activeTab === 'quizzers'" @click="activeTab = 'quizzers'; window.location.hash = '#quizzers-topical'" :class="activeTab === 'quizzers' ? 'is-active' : ''" class="subject-folder-tab">
+      <i class="bi bi-question-circle shrink-0" aria-hidden="true"></i>
+      <span>Quizzes</span>
+    </button>
+    <button type="button" role="tab" :aria-selected="activeTab === 'testbank'" @click="activeTab = 'testbank'; window.location.hash = '#testbank'" :class="activeTab === 'testbank' ? 'is-active' : ''" class="subject-folder-tab">
+      <i class="bi bi-folder2-open shrink-0" aria-hidden="true"></i>
+      <span>Practice Tests</span>
+    </button>
   </nav>
 
   <!-- Tab: Materials (lessons - card or list view; click to open viewer) -->
-  <div x-show="activeTab === 'materials'" x-cloak class="materials-section dash-anim delay-2 rounded-2xl border border-[#1665A0]/15 shadow-[0_2px_8px_rgba(20,61,89,0.1),0_4px_16px_rgba(20,61,89,0.06)] overflow-hidden mb-5 bg-gradient-to-b from-[#f0f7fc] to-white border-l-4 border-l-[#1665A0]">
-    <div class="px-4 sm:px-6 py-4 border-b border-[#1665A0]/10 bg-[#e8f2fa]/50 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex items-center gap-3 min-w-0">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1665A0] text-white shadow-lg shadow-[#1665A0]/25">
-          <i class="bi bi-play-circle-fill text-lg" aria-hidden="true"></i>
-        </span>
-        <div class="min-w-0">
-          <h2 class="text-lg font-bold text-[#143D59] m-0">Materials</h2>
-          <p class="text-sm text-[#143D59]/70 mt-0.5 mb-0">See Done watching / In progress before you open a lesson. Resume where you stopped.</p>
-        </div>
-      </div>
-      <?php if (!empty($lessonsRows)): ?>
-      <div class="materials-view-toggle" role="group" aria-label="Lesson layout">
-        <span class="materials-view-toggle__label">View</span>
-        <div class="materials-view-seg">
-          <button type="button"
-            @click="materialsView = 'cards'; persistPref('ereview_materials_view', 'cards')"
-            :class="materialsView === 'cards' ? 'is-active' : ''"
-            :aria-pressed="materialsView === 'cards'"
-            aria-label="Card view">
-            <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i><span class="hidden sm:inline">Cards</span>
-          </button>
-          <button type="button"
-            @click="materialsView = 'list'; persistPref('ereview_materials_view', 'list')"
-            :class="materialsView === 'list' ? 'is-active' : ''"
-            :aria-pressed="materialsView === 'list'"
-            aria-label="List view">
-            <i class="bi bi-list-ul" aria-hidden="true"></i><span class="hidden sm:inline">List</span>
-          </button>
-        </div>
-      </div>
-      <?php endif; ?>
-    </div>
+  <div x-show="activeTab === 'materials'" x-cloak class="materials-section subject-folder-panel dash-anim delay-2 overflow-visible mb-5">
     <?php if (empty($lessonsRows)): ?>
       <div class="lesson-cards-wrap">
         <div class="lesson-empty-state" role="status">
@@ -3065,8 +3621,8 @@ document.addEventListener('alpine:init', function() {
         </div>
       </div>
     <?php else: ?>
-      <div class="materials-toolbar" role="search">
-        <div class="materials-search-wrap">
+      <div class="px-4 sm:px-6 py-4 border-b border-slate-200" style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;" role="search">
+        <div class="materials-search-wrap" style="flex: 1 1 240px; max-width: 24rem;">
           <i class="bi bi-search materials-search-icon" aria-hidden="true"></i>
           <label for="materials-search-input" class="sr-only">Search lessons</label>
           <input
@@ -3077,42 +3633,51 @@ document.addEventListener('alpine:init', function() {
             autocomplete="off"
             x-model.debounce.300ms="materialsSearch"
           >
-          <button
-            type="button"
-            class="materials-search-clear"
-            x-show="(materialsSearch || '').trim().length > 0"
-            x-cloak
-            @click="materialsSearch = ''"
-            aria-label="Clear search"
-          >
-            <i class="bi bi-x-lg" aria-hidden="true"></i>
-          </button>
         </div>
-        <div class="materials-sort-group">
-          <span class="materials-sort-group__label" id="materials-sort-lbl">Sort</span>
-          <select
-            id="materials-sort-select"
-            class="materials-sort-select"
-            aria-labelledby="materials-sort-lbl"
-            x-model="materialsSort"
-            @change="persistPref('ereview_materials_sort', materialsSort)"
-          >
-            <option value="lesson_asc">Oldest first</option>
-            <option value="lesson_desc">Newest first</option>
-            <option value="title_asc">Title A-Z</option>
-            <option value="title_desc">Title Z-A</option>
-          </select>
+        <div style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 1rem;">
+          <div class="materials-view-toggle" role="group" aria-label="Lesson layout">
+            <span class="materials-view-toggle__label">View</span>
+            <div class="materials-view-seg">
+              <button type="button"
+                @click="materialsView = 'cards'; persistPref('ereview_materials_view', 'cards')"
+                :class="materialsView === 'cards' ? 'is-active' : ''"
+                :aria-pressed="materialsView === 'cards'"
+                aria-label="Card view">
+                <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i><span class="hidden sm:inline">Cards</span>
+              </button>
+              <button type="button"
+                @click="materialsView = 'list'; persistPref('ereview_materials_view', 'list')"
+                :class="materialsView === 'list' ? 'is-active' : ''"
+                :aria-pressed="materialsView === 'list'"
+                aria-label="List view">
+                <i class="bi bi-list-ul" aria-hidden="true"></i><span class="hidden sm:inline">List</span>
+              </button>
+            </div>
+          </div>
+          <div class="materials-sort-group" x-data="{ sortOpen: false }" @click.outside="sortOpen = false" style="position: relative;">
+            <span class="materials-sort-group__label" id="materials-sort-lbl">Sort</span>
+            <button type="button"
+                    class="quiz-filter-trigger"
+                    @click="sortOpen = !sortOpen"
+                    :aria-expanded="sortOpen"
+                    aria-haspopup="true"
+                    aria-labelledby="materials-sort-lbl">
+              <span x-text="materialsSort === 'lesson_asc' ? 'Oldest first' : (materialsSort === 'lesson_desc' ? 'Newest first' : (materialsSort === 'title_asc' ? 'Title A-Z' : 'Title Z-A'))"></span>
+              <i class="bi bi-chevron-down quiz-filter-trigger__caret" :class="sortOpen ? 'is-open' : ''" aria-hidden="true"></i>
+            </button>
+            <div class="quiz-filter-menu quiz-filter-menu--right"
+                 x-show="sortOpen"
+                 x-cloak
+                 x-transition.opacity.duration.150ms
+                 role="menu">
+              <button type="button" class="quiz-status-filter-pill" :class="materialsSort === 'lesson_asc' ? 'is-active' : ''" @click="materialsSort = 'lesson_asc'; persistPref('ereview_materials_sort', 'lesson_asc'); sortOpen = false"><span>Oldest first</span></button>
+              <button type="button" class="quiz-status-filter-pill" :class="materialsSort === 'lesson_desc' ? 'is-active' : ''" @click="materialsSort = 'lesson_desc'; persistPref('ereview_materials_sort', 'lesson_desc'); sortOpen = false"><span>Newest first</span></button>
+              <button type="button" class="quiz-status-filter-pill" :class="materialsSort === 'title_asc' ? 'is-active' : ''" @click="materialsSort = 'title_asc'; persistPref('ereview_materials_sort', 'title_asc'); sortOpen = false"><span>Title A-Z</span></button>
+              <button type="button" class="quiz-status-filter-pill" :class="materialsSort === 'title_desc' ? 'is-active' : ''" @click="materialsSort = 'title_desc'; persistPref('ereview_materials_sort', 'title_desc'); sortOpen = false"><span>Title Z-A</span></button>
+            </div>
+          </div>
         </div>
       </div>
-      <p class="materials-results-hint" x-show="materialsLessons.length > 0" x-cloak>
-        <span x-show="(materialsSearch || '').trim().length > 0">
-          Showing <strong x-text="materialsFiltered.length"></strong> of <strong x-text="materialsLessons.length"></strong> lesson<span x-show="materialsLessons.length !== 1">s</span>
-        </span>
-        <span x-show="(materialsSearch || '').trim().length === 0" class="text-[#143D59]/60">
-          <strong x-text="materialsLessons.length"></strong> lesson<span x-show="materialsLessons.length !== 1">s</span>
-          <span class="text-[#143D59]/45"> · Search or sort to find what you need.</span>
-        </span>
-      </p>
       <div x-show="materialsView === 'cards'" x-cloak class="lesson-cards-wrap">
         <div class="lesson-cards-grid" role="list">
           <template x-for="(lesson, idx) in materialsFiltered" :key="lesson.id">
@@ -3124,16 +3689,10 @@ document.addEventListener('alpine:init', function() {
                 <div class="lesson-card__media-scrim" aria-hidden="true"></div>
                 <div class="lesson-card__media-bar">
                   <span class="lesson-card__badge" aria-hidden="true" x-text="idx + 1"></span>
-                  <span class="lesson-card__icon" aria-hidden="true"><i class="bi bi-play-fill"></i></span>
                 </div>
-                <span class="lesson-watch-badge"
-                      x-show="!lesson.locked && lesson.watchStatus && lesson.watchStatus !== 'no_videos'"
-                      :class="{
-                        'lesson-watch-badge--done': lesson.watchStatus === 'done',
-                        'lesson-watch-badge--progress': lesson.watchStatus === 'in_progress',
-                        'lesson-watch-badge--new': lesson.watchStatus === 'not_started'
-                      }"
-                      x-text="lesson.watchLabel"></span>
+                <span class="lesson-card__play-center" aria-hidden="true">
+                  <span><i class="bi bi-play-fill"></i></span>
+                </span>
               </div>
               <div class="lesson-card__body">
                 <h3 class="lesson-card__title" x-text="lesson.title"></h3>
@@ -3158,7 +3717,7 @@ document.addEventListener('alpine:init', function() {
         <ul class="lesson-list" role="list">
           <template x-for="(lesson, idx) in materialsFiltered" :key="lesson.id">
             <li class="lesson-list__item" role="listitem">
-              <a :href="lesson.locked ? '#' : lesson.href" @click="lesson.locked && $event.preventDefault()" class="lesson-list__link" :class="lesson.locked ? 'lms-locked-card' : ''">
+              <a :href="lesson.locked ? '#' : lesson.href" @click="lesson.locked && $event.preventDefault()" class="lesson-list__link" :class="lesson.locked ? 'lms-locked-card' : ''" :title="lesson.locked ? 'Locked' : 'Open'">
                 <span class="lms-lock-badge" x-show="lesson.locked" style="margin-left:auto;"><i class="bi bi-lock-fill"></i> Locked</span>
                 <span class="lesson-list__idx" aria-hidden="true" x-text="idx + 1"></span>
                 <div class="lesson-list__thumb-wrap">
@@ -3167,31 +3726,28 @@ document.addEventListener('alpine:init', function() {
                 </div>
                 <div class="lesson-list__body">
                   <h3 class="lesson-list__title" x-text="lesson.title"></h3>
-                  <span class="lesson-list__sub"
-                        x-text="lesson.locked ? 'Locked' : (
-                          lesson.watchStatus === 'done' ? 'Done watching · ' + (lesson.doneCount || 0) + '/' + (lesson.videoCount || 0) + ' videos' :
-                          lesson.watchStatus === 'in_progress' ? 'In progress · ' + (lesson.doneCount || 0) + '/' + (lesson.videoCount || 0) + ' done · Resume' :
-                          lesson.videoCount > 0 ? 'Not started · ' + (lesson.videoCount || 0) + ' video(s)' :
-                          'Lesson · No videos yet'
-                        )"></span>
-                  <div class="lesson-watch-bar lesson-watch-bar--list" x-show="!lesson.locked && lesson.videoCount > 0" x-cloak>
+                  <div class="lesson-watch-bar lesson-watch-bar--list" x-show="!lesson.locked && lesson.videoCount > 0" x-cloak style="margin-top:0.35rem; margin-bottom:0.3rem;">
                     <div class="lesson-watch-bar__track">
                       <div class="lesson-watch-bar__fill"
                            :class="lesson.watchStatus === 'done' ? 'is-done' : ''"
                            :style="'width:' + (lesson.watchPct || 0) + '%'"></div>
                     </div>
                   </div>
+                  <span class="lesson-list__sub"
+                        x-text="lesson.locked ? 'Locked' : (
+                          lesson.videoCount > 0 ? (lesson.doneCount || 0) + '/' + (lesson.videoCount || 0) + ' ' + (lesson.videoCount === 1 ? 'video' : 'videos') :
+                          'No videos yet'
+                        )"></span>
                 </div>
-                <span class="lesson-list__action flex flex-col items-end gap-1">
-                  <span class="lesson-watch-badge"
+                <span class="lesson-list__action">
+                  <span class="lesson-list__status-text"
                         x-show="!lesson.locked && lesson.watchStatus && lesson.watchStatus !== 'no_videos'"
                         :class="{
-                          'lesson-watch-badge--done': lesson.watchStatus === 'done',
-                          'lesson-watch-badge--progress': lesson.watchStatus === 'in_progress',
-                          'lesson-watch-badge--new': lesson.watchStatus === 'not_started'
+                          'is-done': lesson.watchStatus === 'done',
+                          'is-progress': lesson.watchStatus === 'in_progress',
+                          'is-new': lesson.watchStatus === 'not_started'
                         }"
-                        x-text="lesson.watchLabel"></span>
-                  <span class="lesson-list__pill"><span x-text="lesson.watchStatus === 'in_progress' ? 'Resume' : 'Open'"></span> <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span>
+                        x-text="lesson.watchStatus === 'done' ? 'Done watching' : (lesson.watchStatus === 'in_progress' ? 'In progress' : 'Not started')"></span>
                 </span></a>
             </li>
           </template>
@@ -3212,107 +3768,139 @@ document.addEventListener('alpine:init', function() {
        x-transition:leave="tab-panel-leave-active"
        x-transition:leave-start="tab-panel-leave"
        x-transition:leave-end="tab-panel-leave-to"
-       class="quizzers-section dash-anim delay-2 rounded-2xl border border-[#1665A0]/15 shadow-[0_2px_8px_rgba(20,61,89,0.1),0_4px_16px_rgba(20,61,89,0.06)] overflow-hidden mb-5 bg-gradient-to-b from-[#f0f7fc] to-white border-l-4 border-l-[#1665A0]">
-    <div class="quizzers-header quizzers-header--triple">
-      <div class="quizzers-header__lead flex items-center gap-3 min-w-0">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1665A0] text-white shadow-lg shadow-[#1665A0]/25">
-          <i class="bi bi-question-circle-fill text-lg" aria-hidden="true"></i>
-        </span>
-        <div class="min-w-0 flex-1">
-          <h2 class="quizzers-title">Quizzers</h2>
-          <p class="quizzers-subtitle">Take or review your quizzes. Passing score is 50%. This subject has <strong><?php echo (int)$totalSubjectQuestions; ?></strong> question<?php echo (int)$totalSubjectQuestions === 1 ? '' : 's'; ?> total.</p>
-        </div>
-      </div>
-      <div class="quizzers-header__type flex justify-center w-full md:w-auto shrink-0 px-1">
-        <span class="quizzers-type-switch__btn is-active is-active--topical inline-flex items-center gap-2">
-          <i class="bi bi-bookmarks" aria-hidden="true"></i><span>Topical only</span>
-        </span>
-      </div>
-      <?php if (!empty($quizRows)): ?>
-      <div class="quizzers-header__view materials-view-toggle justify-center md:justify-end w-full md:w-auto" role="group" aria-label="Quizzers layout">
-        <span class="materials-view-toggle__label">View</span>
-        <div class="materials-view-seg">
-          <button type="button"
-            @click="quizzersView = 'cards'; persistPref('ereview_quizzers_view', 'cards')"
-            :class="quizzersView === 'cards' ? 'is-active' : ''"
-            :aria-pressed="quizzersView === 'cards'"
-            aria-label="Card view">
-            <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i><span class="hidden sm:inline">Cards</span>
-          </button>
-          <button type="button"
-            @click="quizzersView = 'list'; persistPref('ereview_quizzers_view', 'list')"
-            :class="quizzersView === 'list' ? 'is-active' : ''"
-            :aria-pressed="quizzersView === 'list'"
-            aria-label="List view">
-            <i class="bi bi-list-ul" aria-hidden="true"></i><span class="hidden sm:inline">List</span>
-          </button>
-        </div>
-      </div>
-      <?php endif; ?>
-    </div>
+       class="quizzers-section subject-folder-panel dash-anim delay-2 overflow-visible mb-5">
     <div class="quiz-control-panel" aria-label="Quiz search, sort, and filters">
-      <div class="quiz-control-panel__row quiz-control-panel__row--top">
-        <div class="quiz-control-search">
-          <label for="quizTitleFilter" class="sr-only">Search quizzes by title</label>
-          <input
-            type="text"
-            id="quizTitleFilter"
-            class="quiz-title-filter-input"
-            placeholder="Search by quiz title..."
-            autocomplete="off"
-          >
-          <i class="bi bi-search" aria-hidden="true"></i>
+      <div class="quiz-control-panel__row quiz-control-panel__row--top" style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+        <div style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.6rem; flex: 1 1 280px;">
+          <div class="materials-search-wrap" style="flex: 1 1 220px; max-width: 24rem;">
+            <i class="bi bi-search materials-search-icon" aria-hidden="true"></i>
+            <label for="quizTitleFilter" class="sr-only">Search quizzes by title</label>
+            <input
+              type="search"
+              id="quizTitleFilter"
+              class="materials-search-input quiz-title-filter-input"
+              placeholder="Search by quiz title..."
+              autocomplete="off"
+            >
+          </div>
+          <div class="quiz-filter-dropdown" x-data="{ filterOpen: false }" @click.outside="filterOpen = false" style="position: relative;">
+            <button type="button"
+                    class="quiz-filter-trigger"
+                    @click="filterOpen = !filterOpen"
+                    :aria-expanded="filterOpen"
+                    aria-haspopup="true">
+              <i class="bi bi-funnel" aria-hidden="true"></i>
+              <span>Filter</span>
+              <i class="bi bi-chevron-down quiz-filter-trigger__caret" :class="filterOpen ? 'is-open' : ''" aria-hidden="true"></i>
+            </button>
+            <div class="quiz-filter-menu quiz-filter-pills quiz-filter-pills--modern"
+                 x-show="filterOpen"
+                 x-cloak
+                 x-transition.opacity.duration.150ms
+                 role="menu"
+                 aria-label="Filter quizzes by status">
+              <button type="button" class="quiz-status-filter-pill quiz-filter-pill--all is-active" data-status="" @click="filterOpen = false">
+                <span>All</span><b class="quiz-status-count"><?php echo (int)$totalQuizzes; ?></b>
+              </button>
+              <button type="button" class="quiz-status-filter-pill quiz-filter-pill--passed" data-status="passed" @click="filterOpen = false">
+                <span>Passed</span><b class="quiz-status-count"><?php echo (int)$quizzesPassed; ?></b>
+              </button>
+              <button type="button" class="quiz-status-filter-pill quiz-filter-pill--failed" data-status="need_retake" @click="filterOpen = false">
+                <span>Failed</span><b class="quiz-status-count"><?php echo (int)$quizzesFailed; ?></b>
+              </button>
+              <button type="button" class="quiz-status-filter-pill quiz-filter-pill--progress" data-status="in_progress" @click="filterOpen = false">
+                <span>In Progress</span><b class="quiz-status-count"><?php echo (int)$quizzesInProgress; ?></b>
+              </button>
+              <button type="button" class="quiz-status-filter-pill quiz-filter-pill--notstarted" data-status="not_taken" @click="filterOpen = false">
+                <span>Not Started</span><b class="quiz-status-count"><?php echo (int)$quizzesNotTaken; ?></b>
+              </button>
+            </div>
+          </div>
+          <span class="quiz-meta-chip shrink-0">Avg<b><?php echo $averageScore !== null ? (int)$averageScore . '%' : '-'; ?></b></span>
         </div>
-        <div class="quiz-control-actions">
-          <div class="quiz-control-pagesize">
-            <label for="quizPageSizeSelect" class="quiz-control-pagesize__label">Show</label>
-            <select id="quizPageSizeSelect" title="Rows per page">
+        <div style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 1rem;">
+          <?php if (!empty($quizRows)): ?>
+          <div class="materials-view-toggle" role="group" aria-label="Quizzers layout">
+            <span class="materials-view-toggle__label">View</span>
+            <div class="materials-view-seg">
+              <button type="button"
+                @click="quizzersView = 'cards'; persistPref('ereview_quizzers_view', 'cards')"
+                :class="quizzersView === 'cards' ? 'is-active' : ''"
+                :aria-pressed="quizzersView === 'cards'"
+                aria-label="Card view">
+                <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i><span class="hidden sm:inline">Cards</span>
+              </button>
+              <button type="button"
+                @click="quizzersView = 'list'; persistPref('ereview_quizzers_view', 'list')"
+                :class="quizzersView === 'list' ? 'is-active' : ''"
+                :aria-pressed="quizzersView === 'list'"
+                aria-label="List view">
+                <i class="bi bi-list-ul" aria-hidden="true"></i><span class="hidden sm:inline">List</span>
+              </button>
+            </div>
+          </div>
+          <?php endif; ?>
+          <div class="materials-sort-group" x-data="{ showOpen: false, showVal: '10' }" @click.outside="showOpen = false" style="position: relative;">
+            <span class="materials-sort-group__label">Show</span>
+            <select id="quizPageSizeSelect" class="sr-only" tabindex="-1" aria-hidden="true" title="Rows per page">
               <option value="5">5</option>
               <option value="10" selected>10</option>
               <option value="25">25</option>
               <option value="0">All</option>
             </select>
+            <button type="button"
+                    class="quiz-filter-trigger"
+                    @click="showOpen = !showOpen"
+                    :aria-expanded="showOpen"
+                    aria-haspopup="true">
+              <span x-text="showVal === '0' ? 'All' : showVal"></span>
+              <i class="bi bi-chevron-down quiz-filter-trigger__caret" :class="showOpen ? 'is-open' : ''" aria-hidden="true"></i>
+            </button>
+            <div class="quiz-filter-menu quiz-filter-menu--right"
+                 style="min-width: 110px;"
+                 x-show="showOpen"
+                 x-cloak
+                 x-transition.opacity.duration.150ms
+                 role="menu">
+              <button type="button" class="quiz-status-filter-pill" :class="showVal === '5' ? 'is-active' : ''" @click="showVal = '5'; showOpen = false; var s = document.getElementById('quizPageSizeSelect'); if(s){ s.value = '5'; s.dispatchEvent(new Event('change')); }"><span>5</span></button>
+              <button type="button" class="quiz-status-filter-pill" :class="showVal === '10' ? 'is-active' : ''" @click="showVal = '10'; showOpen = false; var s = document.getElementById('quizPageSizeSelect'); if(s){ s.value = '10'; s.dispatchEvent(new Event('change')); }"><span>10</span></button>
+              <button type="button" class="quiz-status-filter-pill" :class="showVal === '25' ? 'is-active' : ''" @click="showVal = '25'; showOpen = false; var s = document.getElementById('quizPageSizeSelect'); if(s){ s.value = '25'; s.dispatchEvent(new Event('change')); }"><span>25</span></button>
+              <button type="button" class="quiz-status-filter-pill" :class="showVal === '0' ? 'is-active' : ''" @click="showVal = '0'; showOpen = false; var s = document.getElementById('quizPageSizeSelect'); if(s){ s.value = '0'; s.dispatchEvent(new Event('change')); }"><span>All</span></button>
+            </div>
           </div>
-          <label for="quizSortSelect" class="sr-only">Sort quizzes</label>
-          <select id="quizSortSelect" class="quiz-control-sort" title="Sort order">
-            <option value="default">Default order</option>
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="title_asc">Title A-Z</option>
-            <option value="title_desc">Title Z-A</option>
-            <option value="duration_asc">Short duration first</option>
-            <option value="duration_desc">Long duration first</option>
-          </select>
-        </div>
-      </div>
-      <div class="quiz-control-panel__row quiz-control-panel__row--bottom">
-        <div class="quiz-control-status">
-          <span class="quiz-control-panel__hint">Status</span>
-          <div class="quiz-filter-pills quiz-filter-pills--modern">
-            <button type="button" class="quiz-status-filter-pill quiz-filter-pill--all is-active shrink-0" data-status="">
-              <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>All</span>
+          <div class="materials-sort-group" x-data="{ sortOpen: false, sortVal: 'default', sortLabel: 'Default order' }" @click.outside="sortOpen = false" style="position: relative;">
+            <span class="materials-sort-group__label">Sort</span>
+            <select id="quizSortSelect" class="sr-only" tabindex="-1" aria-hidden="true" title="Sort order">
+              <option value="default">Default order</option>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="title_asc">Title A-Z</option>
+              <option value="title_desc">Title Z-A</option>
+              <option value="duration_asc">Short duration first</option>
+              <option value="duration_desc">Long duration first</option>
+            </select>
+            <button type="button"
+                    class="quiz-filter-trigger"
+                    @click="sortOpen = !sortOpen"
+                    :aria-expanded="sortOpen"
+                    aria-haspopup="true">
+              <span x-text="sortLabel"></span>
+              <i class="bi bi-chevron-down quiz-filter-trigger__caret" :class="sortOpen ? 'is-open' : ''" aria-hidden="true"></i>
             </button>
-            <button type="button" class="quiz-status-filter-pill quiz-filter-pill--passed shrink-0" data-status="passed">
-              <i class="bi bi-check2-circle" aria-hidden="true"></i><span>Passed</span>
-            </button>
-            <button type="button" class="quiz-status-filter-pill quiz-filter-pill--failed shrink-0" data-status="need_retake">
-              <i class="bi bi-exclamation-octagon" aria-hidden="true"></i><span>Failed</span>
-            </button>
-            <button type="button" class="quiz-status-filter-pill quiz-filter-pill--progress shrink-0" data-status="in_progress">
-              <i class="bi bi-hourglass-split" aria-hidden="true"></i><span>In Progress</span>
-            </button>
-            <button type="button" class="quiz-status-filter-pill quiz-filter-pill--notstarted shrink-0" data-status="not_taken">
-              <i class="bi bi-circle" aria-hidden="true"></i><span>Not Started</span>
-            </button>
+            <div class="quiz-filter-menu quiz-filter-menu--right"
+                 x-show="sortOpen"
+                 x-cloak
+                 x-transition.opacity.duration.150ms
+                 role="menu">
+              <button type="button" class="quiz-status-filter-pill" :class="sortVal === 'default' ? 'is-active' : ''" @click="sortVal = 'default'; sortLabel = 'Default order'; sortOpen = false; var s = document.getElementById('quizSortSelect'); if(s){ s.value = 'default'; s.dispatchEvent(new Event('change')); }"><span>Default order</span></button>
+              <button type="button" class="quiz-status-filter-pill" :class="sortVal === 'newest' ? 'is-active' : ''" @click="sortVal = 'newest'; sortLabel = 'Newest first'; sortOpen = false; var s = document.getElementById('quizSortSelect'); if(s){ s.value = 'newest'; s.dispatchEvent(new Event('change')); }"><span>Newest first</span></button>
+              <button type="button" class="quiz-status-filter-pill" :class="sortVal === 'oldest' ? 'is-active' : ''" @click="sortVal = 'oldest'; sortLabel = 'Oldest first'; sortOpen = false; var s = document.getElementById('quizSortSelect'); if(s){ s.value = 'oldest'; s.dispatchEvent(new Event('change')); }"><span>Oldest first</span></button>
+              <button type="button" class="quiz-status-filter-pill" :class="sortVal === 'title_asc' ? 'is-active' : ''" @click="sortVal = 'title_asc'; sortLabel = 'Title A-Z'; sortOpen = false; var s = document.getElementById('quizSortSelect'); if(s){ s.value = 'title_asc'; s.dispatchEvent(new Event('change')); }"><span>Title A-Z</span></button>
+              <button type="button" class="quiz-status-filter-pill" :class="sortVal === 'title_desc' ? 'is-active' : ''" @click="sortVal = 'title_desc'; sortLabel = 'Title Z-A'; sortOpen = false; var s = document.getElementById('quizSortSelect'); if(s){ s.value = 'title_desc'; s.dispatchEvent(new Event('change')); }"><span>Title Z-A</span></button>
+              <button type="button" class="quiz-status-filter-pill" :class="sortVal === 'duration_asc' ? 'is-active' : ''" @click="sortVal = 'duration_asc'; sortLabel = 'Short duration first'; sortOpen = false; var s = document.getElementById('quizSortSelect'); if(s){ s.value = 'duration_asc'; s.dispatchEvent(new Event('change')); }"><span>Short duration first</span></button>
+              <button type="button" class="quiz-status-filter-pill" :class="sortVal === 'duration_desc' ? 'is-active' : ''" @click="sortVal = 'duration_desc'; sortLabel = 'Long duration first'; sortOpen = false; var s = document.getElementById('quizSortSelect'); if(s){ s.value = 'duration_desc'; s.dispatchEvent(new Event('change')); }"><span>Long duration first</span></button>
+            </div>
           </div>
-        </div>
-        <div class="quiz-control-counters" role="group" aria-label="Quiz counts">
-          <span class="quiz-counter-chip"><i class="bi bi-collection" aria-hidden="true"></i> Quizzes<b><?php echo (int)$totalQuizzes; ?></b></span>
-          <span class="quiz-counter-chip quiz-counter-chip--questions" title="All questions uploaded across every quiz in this subject"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i> Questions<b><?php echo (int)$totalSubjectQuestions; ?></b></span>
-          <span class="quiz-counter-chip"><i class="bi bi-check-circle" aria-hidden="true"></i> Passed<b><?php echo (int)$quizzesPassed; ?></b></span>
-          <span class="quiz-counter-chip"><i class="bi bi-x-circle" aria-hidden="true"></i> Failed<b><?php echo (int)$quizzesFailed; ?></b></span>
-          <span class="quiz-counter-chip"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Avg<b><?php echo $averageScore !== null ? (int)$averageScore . '%' : '-'; ?></b></span>
-          <span class="quiz-counter-chip"><i class="bi bi-bookmarks" aria-hidden="true"></i> Topic<b><?php echo (int)($quizTypeCounts['topical'] ?? 0); ?></b></span>
         </div>
       </div>
     </div>
@@ -3342,10 +3930,6 @@ document.addEventListener('alpine:init', function() {
             <div class="qq-grid-row quiz-table-row" role="row" data-qid="<?php echo (int)$qr['qid']; ?>" data-duration-sec="<?php echo (int)($qr['duration_seconds'] ?? 0); ?>" data-status="<?php echo h($qr['row_status']); ?>" data-title="<?php echo h(function_exists('mb_strtolower') ? mb_strtolower((string)$qr['title'], 'UTF-8') : strtolower((string)$qr['title'])); ?>" data-quiz-type="<?php echo h($qr['quiz_type']); ?>">
               <div class="qq-cell qq-cell--title" role="cell">
                 <span class="qq-title-line"><?php echo h($qr['title']); ?></span>
-                <span class="qq-type-tag qq-type-tag--<?php echo h($qtype); ?>">
-                  <i class="bi bi-bookmarks" aria-hidden="true"></i>
-                  <?php echo h($qr['quiz_type_label']); ?>
-                </span>
               </div>
               <div class="qq-cell qq-cell--questions" role="cell" title="<?php echo (int)$qr['count']; ?> question(s) in this quiz">
                 <span class="qq-qcount"><?php echo (int)$qr['count']; ?></span>
@@ -3374,7 +3958,7 @@ document.addEventListener('alpine:init', function() {
                 <?php if (!empty($qr['locked'])): ?>
                   <span class="lms-lock-badge"><i class="bi bi-lock-fill"></i> Locked</span>
                 <?php elseif ((int)$qr['count'] <= 0): ?>
-                  <span class="text-slate-400 text-xs font-semibold">No questions yet</span>
+                  <span class="text-slate-400 text-xs font-semibold">Unavailable</span>
                 <?php elseif (!empty($qr['in_progress_attempt_id'])): ?>
                   <a href="<?php echo h($qr['take_url']); ?>&attempt_id=<?php echo (int)$qr['in_progress_attempt_id']; ?>" class="quiz-btn quiz-btn-amber quiz-resume-link shrink-0"><i class="bi bi-play-fill"></i> Resume</a>
                 <?php else: ?>
@@ -3392,22 +3976,18 @@ document.addEventListener('alpine:init', function() {
             </div>
           <?php endforeach; ?>
           </div>
+          <div class="quiz-table-pager" id="quizTablePager" aria-label="Quiz list pagination" style="justify-content: center; gap: 0.75rem; border-top: 1px solid #e2e8f0; background: #ffffff; padding: 0.75rem 1rem;">
+            <button type="button" class="quiz-pager-btn" id="quizPagerPrev" disabled>
+              <i class="bi bi-chevron-left" aria-hidden="true"></i> Prev
+            </button>
+            <span class="quiz-table-pager__info" id="quizTablePagerInfo" style="padding: 0 0.35rem;">Page 1 of 1</span>
+            <button type="button" class="quiz-pager-btn" id="quizPagerNext" disabled>
+              Next <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </button>
+          </div>
           <?php endif; ?>
         </div>
       </div>
-      <?php if (!empty($quizRows)): ?>
-      <div class="quiz-table-pager" id="quizTablePager" aria-label="Quiz list pagination">
-        <span class="quiz-table-pager__info" id="quizTablePagerInfo">Showing 0 of 0</span>
-        <div class="quiz-table-pager__nav">
-          <button type="button" class="quiz-pager-btn" id="quizPagerPrev" disabled>
-            <i class="bi bi-chevron-left" aria-hidden="true"></i> Prev
-          </button>
-          <button type="button" class="quiz-pager-btn" id="quizPagerNext" disabled>
-            Next <i class="bi bi-chevron-right" aria-hidden="true"></i>
-          </button>
-        </div>
-      </div>
-      <?php endif; ?>
     </div>
     <div x-show="quizzersView === 'cards'" x-cloak class="quiz-cards-view">
       <div class="quiz-cards-wrap">
@@ -3445,7 +4025,7 @@ document.addEventListener('alpine:init', function() {
                 <?php if (!empty($qr['locked'])): ?>
                   <span class="lms-lock-badge"><i class="bi bi-lock-fill"></i> Locked</span>
                 <?php elseif ((int)$qr['count'] <= 0): ?>
-                  <span class="text-gray-400 text-xs">No questions yet</span>
+                  <span class="text-gray-400 text-xs">Unavailable</span>
                 <?php elseif (!empty($qr['in_progress_attempt_id'])): ?>
                   <a href="<?php echo h($qr['take_url']); ?>&attempt_id=<?php echo (int)$qr['in_progress_attempt_id']; ?>" class="quiz-btn quiz-btn-amber quiz-resume-link"><i class="bi bi-play-fill"></i> Resume</a>
                 <?php else: ?>
@@ -3478,9 +4058,6 @@ document.addEventListener('alpine:init', function() {
         </div>
         <h3 class="quiz-quizzers-filter-empty__title">No quizzes match your search or filters</h3>
         <p class="quiz-quizzers-filter-empty__text">Adjust your keywords or reset the status filters to see more topical quizzes.</p>
-        <button type="button" class="quiz-quizzers-filter-empty__btn" id="quizQuizzersClearFiltersBtn">
-          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Clear search &amp; status</span>
-        </button>
       </div>
     </div>
     <?php endif; ?>
@@ -3495,17 +4072,8 @@ document.addEventListener('alpine:init', function() {
        x-transition:leave="tab-panel-leave-active"
        x-transition:leave-start="tab-panel-leave"
        x-transition:leave-end="tab-panel-leave-to"
-       class="quizzers-section dash-anim delay-3 rounded-2xl border border-[#1665A0]/15 shadow-[0_2px_8px_rgba(20,61,89,0.1),0_4px_16px_rgba(20,61,89,0.06)] overflow-hidden mb-5 bg-gradient-to-b from-[#f0f7fc] to-white border-l-4 border-l-[#1665A0]">
-    <div class="quizzers-header flex-col sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex items-center gap-3 min-w-0 flex-1">
-      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1665A0] text-white shadow-lg shadow-[#1665A0]/25">
-        <i class="bi bi-folder2-open text-lg" aria-hidden="true"></i>
-      </span>
-      <div class="min-w-0 flex-1">
-        <h2 class="quizzers-title">Test Bank</h2>
-        <p class="quizzers-subtitle">Practice questions and answer sets. Click an entry to view (full-page, view only).</p>
-      </div>
-      </div>
+       class="quizzers-section subject-folder-panel dash-anim delay-3 overflow-hidden mb-5">
+    <div class="quizzers-header flex items-center justify-end">
       <?php
         $testBankRows = [];
         $testBankList = @mysqli_query(
@@ -3553,11 +4121,9 @@ document.addEventListener('alpine:init', function() {
           <a href="student_test_bank_viewer?id=<?php echo $tbId; ?>&subject_id=<?php echo (int)$subjectId; ?>" class="testbank-card" role="listitem">
             <div class="testbank-card__top">
               <span class="testbank-card__badge" aria-hidden="true"><?php echo (int)$tbOrdinal; ?></span>
-              <span class="testbank-card__icon" aria-hidden="true"><i class="bi bi-folder2-open"></i></span>
             </div>
             <h3 class="testbank-card__title"><?php echo $tbTitle; ?></h3>
-            <div class="testbank-card__meta">
-              <span class="testbank-card__hint">Test Bank</span>
+            <div class="testbank-card__meta" style="justify-content: flex-end;">
               <span class="testbank-card__cta">Open <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span>
             </div>
           </a>
@@ -3574,15 +4140,11 @@ document.addEventListener('alpine:init', function() {
             $tbTitle = h($tb['title']);
         ?>
         <li class="lesson-list__item" role="listitem">
-          <a href="student_test_bank_viewer?id=<?php echo $tbId; ?>&subject_id=<?php echo (int)$subjectId; ?>" class="lesson-list__link">
+          <a href="student_test_bank_viewer?id=<?php echo $tbId; ?>&subject_id=<?php echo (int)$subjectId; ?>" class="lesson-list__link" title="Open">
             <span class="lesson-list__idx" aria-hidden="true"><?php echo (int)$tbOrdinal; ?></span>
             <div class="lesson-list__body">
               <h3 class="lesson-list__title"><?php echo $tbTitle; ?></h3>
-              <span class="lesson-list__sub">Test bank · practice set</span>
             </div>
-            <span class="lesson-list__action">
-              <span class="lesson-list__pill">Open <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span>
-            </span>
           </a>
         </li>
         <?php endforeach; ?>
@@ -3598,19 +4160,19 @@ document.addEventListener('alpine:init', function() {
     <?php endif; ?>
   </div>
 
-  <!-- App modal: Resume quiz (dark gradient format) -->
-  <div class="quiz-confirm-overlay" id="quizResumeConfirmOverlay" role="dialog" aria-modal="true" aria-labelledby="quizResumeConfirmTitle" aria-describedby="quizResumeConfirmMessage">
-    <div class="quiz-confirm-card">
-      <div class="quiz-confirm-icon-wrap info">
-        <i class="bi bi-play-circle-fill"></i>
+  <!-- App modal: Resume quiz (clean white modal matching login/logout) -->
+  <div class="quiz-confirm-overlay" id="quizResumeConfirmOverlay" role="dialog" aria-modal="true" aria-labelledby="quizResumeConfirmTitle" aria-describedby="quizResumeConfirmMessage" style="z-index: 100050 !important; background: rgba(15, 23, 42, 0.45) !important; backdrop-filter: blur(4px) !important;">
+    <div class="quiz-confirm-card" style="background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 16px !important; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2) !important; max-width: 400px !important; width: 100% !important; padding: 1.75rem !important; text-align: center !important;">
+      <div style="margin-bottom: 0.75rem; color: #1F58C3; font-size: 2.15rem; line-height: 1;" aria-hidden="true">
+        <i class="bi bi-play-circle"></i>
       </div>
-      <div class="quiz-confirm-header" id="quizResumeConfirmTitle">Resume quiz</div>
-      <div class="quiz-confirm-body" id="quizResumeConfirmMessage">
-        You're resuming your quiz. Your progress is saved.<br><br>Continue to quiz?
+      <div class="quiz-confirm-header" id="quizResumeConfirmTitle" style="color: #0f172a !important; font-size: 1.15rem !important; font-weight: 700 !important; margin-bottom: 0.45rem !important;">Resume quiz</div>
+      <div class="quiz-confirm-body" id="quizResumeConfirmMessage" style="color: #64748b !important; font-size: 0.875rem !important; line-height: 1.5 !important; margin: 0 0 1.25rem !important;">
+        You're resuming your quiz. Your progress is saved. Continue to quiz?
       </div>
-      <div class="quiz-confirm-actions">
-        <button type="button" class="quiz-confirm-btn quiz-confirm-btn-cancel" id="quizResumeConfirmCancel">Cancel</button>
-        <button type="button" class="quiz-confirm-btn quiz-confirm-btn-primary" id="quizResumeConfirmContinue">Continue</button>
+      <div class="quiz-confirm-actions" style="display: flex; gap: 0.65rem; justify-content: center;">
+        <button type="button" class="quiz-confirm-btn quiz-confirm-btn-cancel" id="quizResumeConfirmCancel" style="flex: 1; padding: 0.65rem 1rem; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.875rem; font-weight: 600; cursor: pointer;">Cancel</button>
+        <button type="button" class="quiz-confirm-btn quiz-confirm-btn-primary" id="quizResumeConfirmContinue" style="flex: 1; padding: 0.65rem 1rem; border-radius: 10px; border: 0; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; font-size: 0.875rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);">Continue</button>
       </div>
     </div>
   </div>
@@ -3855,11 +4417,9 @@ document.addEventListener('alpine:init', function() {
     function updatePagerUi(total, start, end, totalPages) {
       if (pagerInfo) {
         if (total === 0) {
-          pagerInfo.textContent = 'Showing 0 of 0';
+          pagerInfo.textContent = 'Page 0 of 0';
         } else {
-          var from = Math.min(start + 1, total);
-          var to = Math.min(end, total);
-          pagerInfo.textContent = 'Showing ' + from + '-' + to + ' of ' + total;
+          pagerInfo.textContent = 'Page ' + currentPage + ' of ' + totalPages;
         }
       }
       if (pagerPrev) pagerPrev.disabled = currentPage <= 1 || total === 0;
@@ -3879,10 +4439,12 @@ document.addEventListener('alpine:init', function() {
       }
       var total = typeof matchedTotal === 'number' ? matchedTotal : 0;
       if (total === 0) {
+        pageBody.classList.add('is-empty-filter');
         el.hidden = false;
         el.classList.add('is-visible');
         el.setAttribute('aria-hidden', 'false');
       } else {
+        pageBody.classList.remove('is-empty-filter');
         el.classList.remove('is-visible');
         el.hidden = true;
         el.setAttribute('aria-hidden', 'true');
@@ -4030,7 +4592,118 @@ document.addEventListener('alpine:init', function() {
     });
   })();
   </script>
+  </div>
 </main>
 </div>
+
+<!-- Start Quiz Modal (replaces intermediate Start Exam page) -->
+<?php $startQuizCsrf = function_exists('generateCSRFToken') ? generateCSRFToken() : ''; ?>
+<div id="startQuizModal" style="display: none; position: fixed; inset: 0; z-index: 100050; align-items: center; justify-content: center; padding: 1rem;" role="dialog" aria-modal="true" aria-labelledby="startQuizModalTitle">
+  <div id="startQuizBackdrop" style="position: absolute; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px);"></div>
+  <div style="position: relative; z-index: 1; width: min(520px, 100%); background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2); overflow: hidden;">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid #e2e8f0;">
+      <div style="min-width: 0;">
+        <div style="font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b;"><?php echo h($subjectAcronym); ?></div>
+        <h2 id="startQuizModalTitle" style="margin: 0.1rem 0 0; font-size: 1.1rem; font-weight: 700; color: #0f172a; line-height: 1.3;">Start Quiz</h2>
+      </div>
+      <button type="button" id="startQuizCloseBtn" style="border: 0; background: transparent; font-size: 1.5rem; line-height: 1; color: #64748b; cursor: pointer; padding: 0.25rem;" aria-label="Close">&times;</button>
+    </div>
+    <div style="padding: 1.15rem 1.25rem 1.25rem;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; font-size: 0.85rem; color: #475569; margin-bottom: 1rem;">
+        <span style="display: inline-flex; align-items: center; gap: 0.4rem;"><i class="bi bi-list-ol text-[#1F58C3]" aria-hidden="true"></i> <span id="startQuizModalCount">0 questions</span></span>
+        <span style="display: inline-flex; align-items: center; gap: 0.4rem;"><i class="bi bi-clock text-[#1F58C3]" aria-hidden="true"></i> <span id="startQuizModalDuration">30 mins</span></span>
+      </div>
+      <div style="padding: 0.9rem 1rem; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; margin-bottom: 1.25rem;">
+        <div style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #1F58C3; margin-bottom: 0.6rem;">
+          <i class="bi bi-lightbulb-fill" aria-hidden="true"></i>
+          <span>Instructions</span>
+        </div>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.82rem; color: #475569;">
+          <li style="display: flex; align-items: flex-start; gap: 0.5rem;"><i class="bi bi-check-circle-fill text-emerald-500" style="margin-top: 2px; flex-shrink: 0;" aria-hidden="true"></i><span>All questions are shown on one page. <strong>Scroll down</strong> to answer each one before submitting.</span></li>
+          <li style="display: flex; align-items: flex-start; gap: 0.5rem;"><i class="bi bi-check-circle-fill text-emerald-500" style="margin-top: 2px; flex-shrink: 0;" aria-hidden="true"></i><span>Answers are saved automatically. You can leave and resume later.</span></li>
+          <li style="display: flex; align-items: flex-start; gap: 0.5rem;"><i class="bi bi-check-circle-fill text-emerald-500" style="margin-top: 2px; flex-shrink: 0;" aria-hidden="true"></i><span>When time runs out, the quiz will be submitted automatically.</span></li>
+        </ul>
+      </div>
+      <form id="startQuizModalForm" method="POST" action="" style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; margin: 0;">
+        <input type="hidden" name="csrf_token" value="<?php echo h($startQuizCsrf); ?>">
+        <input type="hidden" name="start_attempt" value="1">
+        <button type="button" id="startQuizCancelBtn" class="px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 transition" style="cursor: pointer;">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold text-white inline-flex items-center gap-1.5 transition" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25); border: 0; cursor: pointer;">
+          <i class="bi bi-play-circle-fill" aria-hidden="true"></i> Start Exam
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+(function() {
+  var modal = document.getElementById('startQuizModal');
+  var resumeOverlay = document.getElementById('quizResumeConfirmOverlay');
+  if (resumeOverlay && resumeOverlay.parentElement !== document.body) {
+    document.body.appendChild(resumeOverlay);
+  }
+  var backdrop = document.getElementById('startQuizBackdrop');
+  var closeBtn = document.getElementById('startQuizCloseBtn');
+  var cancelBtn = document.getElementById('startQuizCancelBtn');
+  var titleEl = document.getElementById('startQuizModalTitle');
+  var countEl = document.getElementById('startQuizModalCount');
+  var durEl = document.getElementById('startQuizModalDuration');
+  var formEl = document.getElementById('startQuizModalForm');
+  if (!modal || !formEl) return;
+
+  function openModal(data) {
+    if (titleEl) titleEl.textContent = data.title || 'Start Quiz';
+    if (countEl) countEl.textContent = data.count || '0 questions';
+    if (durEl) durEl.textContent = data.duration || '30 mins';
+    formEl.action = data.action || 'student_take_quiz';
+    modal.style.display = 'flex';
+  }
+  function closeModal() {
+    modal.style.display = 'none';
+  }
+
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest('.quiz-take-again-btn');
+    if (!btn) return;
+    e.preventDefault();
+    var href = btn.getAttribute('href') || '';
+    var row = btn.closest('.quiz-table-row');
+    var card = btn.closest('.quiz-card-item');
+    var title = 'Start Quiz';
+    var qCount = '0 questions';
+    var dur = '30 mins';
+    if (row) {
+      var t = row.querySelector('.qq-title-line');
+      var q = row.querySelector('.qq-qcount');
+      var d = row.querySelector('.qq-cell--duration');
+      if (t) title = t.textContent.trim();
+      if (q) { var n = parseInt(q.textContent.trim(), 10) || 0; qCount = n + (n === 1 ? ' question' : ' questions'); }
+      if (d) dur = d.textContent.trim();
+    } else if (card) {
+      var ct = card.querySelector('.quiz-card__title');
+      if (ct) title = ct.textContent.trim();
+      var chips = card.querySelectorAll('.quiz-card__chip');
+      chips.forEach(function(ch) {
+        var k = (ch.querySelector('.quiz-card__k') || {}).textContent || '';
+        var v = (ch.querySelector('.quiz-card__v') || {}).textContent || '';
+        if (k.toLowerCase().indexOf('question') !== -1) {
+          var n = parseInt(v.trim(), 10) || 0;
+          qCount = n + (n === 1 ? ' question' : ' questions');
+        } else if (k.toLowerCase().indexOf('duration') !== -1) {
+          dur = v.trim();
+        }
+      });
+    }
+    openModal({ title: title, count: qCount, duration: dur, action: href });
+  });
+
+  if (backdrop) backdrop.addEventListener('click', closeModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modal.style.display === 'flex') closeModal();
+  });
+})();
+</script>
 </body>
 </html>

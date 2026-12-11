@@ -548,8 +548,8 @@ $aboutBookletChaptersJson = json_encode(
           </p>
           <div class="hero-cta-row">
             <a href="#packages" class="hero-cta-packages group relative inline-flex items-center justify-center gap-2.5 px-10 py-2.5 sm:px-12 sm:py-2.5 rounded-full text-sm sm:text-[0.9375rem] font-semibold text-white overflow-hidden bg-gradient-to-r from-accent-orange to-accent-orange-light hover:from-accent-orange-dark hover:to-accent-orange shadow-lg shadow-accent-orange/25 hover:shadow-xl hover:shadow-accent-orange/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 ease-out touch-manipulation">
-              <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></span>
-              <span class="relative z-10">View Packages</span>
+            <span class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></span>
+            <span class="relative z-10">View Packages</span>
               <i class="bi bi-arrow-right text-base relative z-10 group-hover:translate-x-1 transition-transform duration-300"></i>
             </a>
             <div class="hero-socials" aria-label="LCRC social media">
@@ -1052,22 +1052,22 @@ $aboutBookletChaptersJson = json_encode(
                  height="56"
                  loading="lazy"
                  decoding="async">
-          </div>
+            </div>
           <div class="footer-company-col">
             <h3 class="footer-heading">Company</h3>
             <div class="footer-company-links">
-              <ul class="space-y-2">
-                <li><a href="#home" class="footer-link">Home</a></li>
-                <li><a href="#free-samples" class="footer-link">Free Samples</a></li>
-                <li><a href="#packages" class="footer-link">Packages</a></li>
-                <li><a href="#about" class="footer-link">About</a></li>
+            <ul class="space-y-2">
+              <li><a href="#home" class="footer-link">Home</a></li>
+              <li><a href="#free-samples" class="footer-link">Free Samples</a></li>
+              <li><a href="#packages" class="footer-link">Packages</a></li>
+              <li><a href="#about" class="footer-link">About</a></li>
               </ul>
               <ul class="space-y-2">
-                <li><a href="#faqs" class="footer-link">FAQs</a></li>
+              <li><a href="#faqs" class="footer-link">FAQs</a></li>
                 <li><a href="terms_of_service" class="footer-link">Terms of Service</a></li>
                 <li><a href="privacy_policy" class="footer-link">Privacy Policy</a></li>
-              </ul>
-            </div>
+            </ul>
+          </div>
           </div>
           <div>
             <h3 class="footer-heading">Contact</h3>

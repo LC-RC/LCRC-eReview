@@ -187,10 +187,10 @@ $dashboardPrefetchJson = isset($_GET['dashboard_prefetch']) && $_GET['dashboard_
       </div>
     </section>
 
-    <?php if ($flashOk !== '' || $flashErr !== ''): ?>
-    <div class="dash-flash dash-anim delay-2 mb-4 px-4 py-3 rounded-xl border <?php echo $flashErr !== '' ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'; ?>" role="status">
-      <?php echo h($flashErr !== '' ? $flashErr : $flashOk); ?>
-      </div>
+    <?php if ($flashOk !== ''): ?>
+    <div class="dash-flash dash-anim delay-2 mb-4 px-4 py-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900" role="status">
+      <?php echo h($flashOk); ?>
+    </div>
     <?php endif; ?>
 
     <section id="dash-insights" class="dash-insights-section">

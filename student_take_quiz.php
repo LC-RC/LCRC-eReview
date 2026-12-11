@@ -227,6 +227,25 @@ $showResult = isset($_GET['result']) && isset($_SESSION['quiz_result']) && (int)
 $result = $showResult ? $_SESSION['quiz_result'] : null;
 if ($showResult) unset($_SESSION['quiz_result']);
 
+// If user refreshes the ?result=1 page after session flash was consumed, reload latest submitted attempt
+if (isset($_GET['result']) && !$showResult && $userId) {
+    $stmt = mysqli_prepare($conn, "SELECT attempt_id, score, correct_count, total_count FROM quiz_attempts WHERE user_id=? AND quiz_id=? AND status='submitted' ORDER BY attempt_id DESC LIMIT 1");
+    mysqli_stmt_bind_param($stmt, 'ii', $userId, $quizId);
+    mysqli_stmt_execute($stmt);
+    $lastAttempt = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt);
+    if ($lastAttempt) {
+        $showResult = true;
+        $result = [
+            'quiz_id' => $quizId,
+            'score' => (float)$lastAttempt['score'],
+            'correct' => (int)$lastAttempt['correct_count'],
+            'total' => (int)$lastAttempt['total_count'],
+            'attempt_id' => (int)$lastAttempt['attempt_id']
+        ];
+    }
+}
+
 // ----- View last result (from subject quiz dashboard) -----
 if (isset($_GET['view_result']) && (int)$_GET['view_result'] === 1 && !$showResult && $userId) {
     $stmt = mysqli_prepare($conn, "SELECT attempt_id, score, correct_count, total_count FROM quiz_attempts WHERE user_id=? AND quiz_id=? AND status='submitted' ORDER BY attempt_id DESC LIMIT 1");
@@ -1529,6 +1548,80 @@ if ($userId) {
     .exam-protected * {
       -webkit-user-drag: none;
     }
+    /* Clean white editorial styling matching student_subject & student_lesson_viewer */
+    body.exam-protected .student-main-content {
+      background: #ffffff !important;
+      padding: 0.5rem clamp(1.25rem, 3.5vw, 3rem) 3.5rem !important;
+    }
+    .exam-question-card:not(.result-card),
+    .exam-sidebar-card,
+    .quiz-start-card {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 16px !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+    }
+    .exam-timer-limit,
+    .exam-sidebar-card .exam-timer-wrap {
+      padding-bottom: 0.85rem !important;
+    }
+    .exam-btn-submit {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+      border-color: transparent !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25) !important;
+    }
+    .exam-btn-submit:hover {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+      color: #ffffff !important;
+    }
+    .quiz-submit-overlay,
+    .quiz-confirm-overlay {
+      z-index: 100050 !important;
+    }
+    .quiz-history-wrap {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 16px !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+      overflow: hidden !important;
+    }
+    .quiz-history-toggle {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 0 !important;
+    }
+    .quiz-history-toggle:hover {
+      background: #f8fafc !important;
+      color: #1F58C3 !important;
+    }
+    .exam-page-container-result {
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+    }
+  </style>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.quiz-submit-overlay, .quiz-confirm-overlay').forEach(function(el) {
+        if (el.parentElement !== document.body) {
+          document.body.appendChild(el);
+        }
+      });
+    });
+  </script>
+  <style>
+    .dash-anim { animation: none !important; opacity: 1 !important; transform: none !important; }
+    @media (max-width: 640px) {
+      .student-dashboard-page { padding-left: 0.75rem; padding-right: 0.75rem; }
+      .student-dashboard-page header h1 { font-size: 1.45rem !important; line-height: 1.18 !important; word-break: break-word; }
+      .quiz-question-card { padding: 1rem !important; border-radius: 14px !important; }
+      .quiz-option-row { min-height: 44px; padding: 0.65rem 0.85rem !important; }
+      .quiz-submit-bar { flex-direction: column; align-items: stretch !important; gap: 0.65rem; }
+      .quiz-submit-bar button, .quiz-submit-bar a { width: 100%; justify-content: center; }
+      #quizHistoryWrap .qh-row { flex-wrap: wrap; gap: 0.5rem !important; padding: 0.8rem 0.9rem !important; }
+      .exam-security-overlay, .quiz-confirm-overlay { padding: 1rem !important; }
+      .exam-security-card, .quiz-confirm-card { max-width: calc(100vw - 2rem) !important; padding: 1.35rem 1.15rem !important; }
+    }
   </style>
 </head>
 <body class="font-sans antialiased exam-protected student-shell-page">
@@ -1542,30 +1635,35 @@ if ($userId) {
       </div>
     <?php endif; ?>
 
-    <!-- Quiz header card (same width as other pages) -->
-    <section class="mb-4 sm:mb-5 dash-anim delay-1">
-      <div class="rounded-2xl px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-[#1665A0] to-[#143D59] text-white shadow-[0_10px_30px_rgba(20,61,89,0.35)] flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0 flex-1">
-          <a href="<?php echo htmlspecialchars($headerBackUrl); ?>" class="exam-leave-link student-hero-icon-btn flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/20 shadow-md hover:bg-white/25 transition" aria-label="Leave quiz">
-            <i class="bi bi-arrow-left text-lg sm:text-xl" aria-hidden="true"></i>
-          </a>
-          <span class="student-hero-icon-btn flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/20 shadow-md">
-            <i class="bi bi-question-circle text-lg sm:text-xl" aria-hidden="true"></i>
-          </span>
-          <div class="min-w-0">
-            <h1 class="text-lg sm:text-xl md:text-2xl font-bold m-0 tracking-tight truncate"><?php echo h($quiz['title'] ?? 'Quiz'); ?></h1>
-            <p class="text-xs sm:text-sm text-white/90 mt-1 mb-0 flex items-center gap-3">
-              <?php if (!empty($quiz['subject_name'])): ?>
-                <span class="inline-flex items-center gap-1"><i class="bi bi-book" aria-hidden="true"></i><?php echo h($quiz['subject_name']); ?></span>
-              <?php endif; ?>
-              <span class="inline-flex items-center gap-2 text-white/80 text-[0.75rem] sm:text-xs">
-                <span class="inline-flex items-center gap-1"><i class="bi bi-list-ol"></i> <?php echo $totalQuestions; ?> questions</span>
-                <span class="inline-flex items-center gap-1"><i class="bi bi-clock"></i> <?php echo h($timeLimitLabel); ?></span>
-              </span>
-            </p>
-          </div>
+    <!-- Flat header matching student_subject.php & student_lesson_viewer.php -->
+    <section class="mb-5 dash-anim delay-1">
+      <header style="display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.15rem; row-gap: 0.25rem; align-items: center;">
+        <?php if (!empty($quiz['subject_name'])): ?>
+          <span class="block text-xs font-extrabold uppercase tracking-widest text-slate-500" style="grid-column: 2; grid-row: 1;"><?php echo h($quiz['subject_name']); ?></span>
+        <?php endif; ?>
+        <a href="<?php echo htmlspecialchars($headerBackUrl); ?>" class="exam-leave-link inline-flex items-center justify-center rounded-full border border-slate-200 bg-white text-[#143D59] hover:border-[#1F58C3] hover:text-[#1F58C3] transition shrink-0 no-underline" style="grid-column: 1; grid-row: 2; width: 2.5rem; height: 2.5rem;" aria-label="Leave quiz" title="Leave quiz">
+          <i class="bi bi-arrow-left text-lg leading-none" aria-hidden="true"></i>
+        </a>
+        <div style="grid-column: 2; grid-row: 2; min-width: 0;">
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight m-0 inline-block" style="background: linear-gradient(90deg, #1F58C3 0%, #D97706 100%); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.12;"><?php echo h($quiz['title'] ?? 'Quiz'); ?></h1>
         </div>
-      </div>
+        <p class="text-sm text-slate-500 mt-1 mb-0 flex flex-wrap items-center" style="grid-column: 2; grid-row: 3; gap: 0.65rem;">
+          <?php if ($showResult && $result):
+            $hdrScore = (float)$result['score'];
+            $hdrPassed = $hdrScore >= 50;
+          ?>
+            <span class="inline-flex items-center gap-1.5 font-bold" style="color: <?php echo $hdrPassed ? '#059669' : '#dc2626'; ?>;"><i class="bi <?php echo $hdrPassed ? 'bi-check-circle-fill' : 'bi-x-circle-fill'; ?>" aria-hidden="true"></i> <?php echo number_format($hdrScore, 0); ?>%</span>
+            <span class="text-slate-300">·</span>
+            <span class="inline-flex items-center gap-1.5"><i class="bi bi-list-check text-[#1F58C3]" aria-hidden="true"></i> <?php echo (int)$result['correct']; ?> / <?php echo (int)$result['total']; ?> correct</span>
+            <span class="text-slate-300">·</span>
+            <span class="inline-flex items-center gap-1.5"><i class="bi bi-clock-history text-[#1F58C3]" aria-hidden="true"></i> Attempt #<?php echo (int)($result['attempt_id'] ?? 0); ?></span>
+          <?php else: ?>
+            <span class="inline-flex items-center gap-1.5"><i class="bi bi-list-ol text-[#1F58C3]" aria-hidden="true"></i> <?php echo $totalQuestions; ?> <?php echo $totalQuestions === 1 ? 'question' : 'questions'; ?></span>
+            <span class="text-slate-300">·</span>
+            <span class="inline-flex items-center gap-1.5"><i class="bi bi-clock text-[#1F58C3]" aria-hidden="true"></i> <?php echo h($timeLimitLabel); ?></span>
+          <?php endif; ?>
+        </p>
+      </header>
     </section>
 
     <?php if ($showResult && $result):
@@ -1607,109 +1705,50 @@ if ($userId) {
     ?>
       <div class="exam-page-container exam-page-container-result dash-anim delay-2">
         <div class="exam-result-inner">
-        <header class="exam-page-header">
-          <h1><i class="bi bi-trophy-fill text-[#4154f1]"></i> <?php echo h($quiz['title']); ?></h1>
-        </header>
-        <div class="exam-question-card result-card w-full text-center mb-4 <?php echo $resultClass; ?>">
-          <div class="result-card-inner">
-            <div class="flex flex-col items-center gap-2 mb-3">
-              <div class="w-12 h-12 rounded-full flex items-center justify-center bg-white/80 shadow-sm">
-                <i class="bi bi-trophy-fill text-[#f97373] text-xl"></i>
+      <?php if (!empty($quizHistoryAttempts)): ?>
+      <div class="quiz-history-wrap w-full mb-5" id="quizHistoryWrap">
+        <button type="button" class="quiz-history-toggle" id="quizHistoryToggle" aria-expanded="false">
+          <span><i class="bi bi-clock-history mr-2 text-[#1F58C3]"></i>Quiz History</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="quiz-history-body" style="padding: 0 !important; border-top: 1px solid #e2e8f0;">
+          <div style="display: flex; flex-direction: column;">
+            <?php foreach ($quizHistoryAttempts as $idx => $h):
+              $hScore = (float)$h['score'];
+              $hScoreClass = $hScore >= 50 ? 'quiz-history-score-pass' : 'quiz-history-score-fail';
+              $hSpent = (int)($h['time_spent_seconds'] ?? 0);
+              $hMins = floor($hSpent / 60);
+              $hSecs = $hSpent % 60;
+              $hTimeStr = $hMins > 0 ? $hMins . 'm ' . $hSecs . 's' : ($hSecs . 's');
+              $hDateStr = !empty($h['submitted_at']) ? date('M j, Y g:i A', strtotime($h['submitted_at'])) : '-';
+            ?>
+            <div style="padding: 1rem 1.25rem; <?php echo $idx > 0 ? 'border-top: 1px solid #e2e8f0;' : ''; ?>">
+              <div class="attempt-head-title" style="margin-bottom: 0.45rem;">Attempt <?php echo (int)$h['attempt_number']; ?></div>
+              <div class="attempt-meta-grid">
+                <div class="attempt-meta-item">
+                  <span class="attempt-meta-label">Date &amp; time</span>
+                  <span class="attempt-meta-value"><?php echo h($hDateStr); ?></span>
+                </div>
+                <div class="attempt-meta-item">
+                  <span class="attempt-meta-label">Score</span>
+                  <span class="attempt-meta-value <?php echo $hScoreClass; ?>"><?php echo number_format($hScore, 0); ?>%</span>
+                </div>
+                <div class="attempt-meta-item">
+                  <span class="attempt-meta-label">Correct answers</span>
+                  <span class="attempt-meta-value"><?php echo (int)$h['correct_count']; ?> / <?php echo (int)$h['total_count']; ?></span>
+                </div>
+                <div class="attempt-meta-item">
+                  <span class="attempt-meta-label">Time spent</span>
+                  <span class="attempt-meta-value"><?php echo h($hTimeStr); ?></span>
+                </div>
               </div>
-              <div class="exam-question-label"><?php echo h($quiz['subject_name']); ?> - Quiz Complete</div>
             </div>
-            <span class="result-badge"><?php echo h($resultLabel); ?></span>
-            <div class="result-headline">
-              <h2 class="result-title"><i class="bi bi-bar-chart-fill mr-2"></i>Results</h2>
-              <div class="text-4xl sm:text-5xl font-extrabold result-score tracking-tight"><?php echo number_format($score, 0); ?>%</div>
-            </div>
-            <?php $scoreWidth = max(4, min(100, (int)round($score))); ?>
-            <div class="w-full max-w-xs mx-auto h-2 rounded-full bg-white/70 overflow-hidden mb-4">
-              <div class="h-full rounded-full" style="width: <?php echo $scoreWidth; ?>%; background: linear-gradient(90deg, #3393ff, #60a5fa);"></div>
-            </div>
-            <div class="result-metrics">
-              <div class="result-metric">
-                <span class="k">Correct</span>
-                <span class="v"><?php echo (int)$result['correct']; ?></span>
-              </div>
-              <div class="result-metric">
-                <span class="k">Total</span>
-                <span class="v"><?php echo (int)$result['total']; ?></span>
-              </div>
-              <div class="result-metric">
-                <span class="k">Attempt</span>
-                <span class="v">#<?php echo (int)($result['attempt_id'] ?? 0); ?></span>
-              </div>
-            </div>
-            <p class="text-[#64748b] mb-3 text-sm sm:text-base">
-              You got
-              <strong class="text-[#1e293b]"><?php echo (int)$result['correct']; ?></strong>
-              out of
-              <strong class="text-[#1e293b]"><?php echo (int)$result['total']; ?></strong>
-              questions correct.
-            </p>
-            <?php if ((int)$result['total'] === 0): ?>
-              <p class="text-[0.75rem] sm:text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3 inline-flex items-center gap-1.5">
-                <i class="bi bi-exclamation-triangle-fill"></i>
-                No saved answers were detected for this attempt.
-              </p>
-            <?php endif; ?>
-            <?php if ($isPersonalBest): ?>
-              <p class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold mb-3 shadow-sm">
-                <i class="bi bi-stars"></i>
-                New personal best score!
-              </p>
-            <?php endif; ?>
-            <?php if ($currentTimeSpent !== null && $currentTimeSpent > 0 && $prevAvgTime !== null && $prevAvgTime > 0): ?>
-              <?php
-                $faster = $currentTimeSpent < $prevAvgTime;
-                $diffSec = abs($currentTimeSpent - $prevAvgTime);
-              ?>
-              <p class="text-[0.7rem] sm:text-xs text-[#64748b] mb-3">
-                You finished in <strong><?php echo formatSecondsShort($currentTimeSpent); ?></strong>.
-                Your previous average was <strong><?php echo formatSecondsShort($prevAvgTime); ?></strong>,
-                so this attempt was <strong><?php echo formatSecondsShort($diffSec); ?></strong>
-                <?php echo $faster ? 'faster' : 'slower'; ?> than before.
-              </p>
-            <?php endif; ?>
-            <div class="result-stats-row text-xs sm:text-sm text-[#64748b]">
-              <?php
-                $correctCount = (int)$result['correct'];
-                $totalCount = (int)$result['total'];  
-                $incorrectCount = max(0, $totalCount - $correctCount);
-              ?>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/70 text-[#0f172a] font-semibold">
-                <i class="bi bi-check-circle-fill result-stat-correct"></i>
-                <?php echo $correctCount; ?> correct
-              </span>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/60">
-                <i class="bi bi-x-circle-fill result-stat-wrong"></i>
-                <?php echo $incorrectCount; ?> incorrect
-              </span>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/60">
-                <i class="bi bi-question-circle result-stat-total"></i>
-                <?php echo $totalCount; ?> questions
-              </span>
-            </div>
-            <!-- Section 2: primary actions neatly attached under summary -->
-            <div class="result-actions-bar mt-4 pt-3 border-t border-[#dbeafe]">
-              <a href="student_take_quiz?quiz_id=<?php echo $quizId; ?>&subject_id=<?php echo $subjectId; ?>&retake=1" class="result-actions-primary">
-                <i class="bi bi-arrow-repeat"></i>
-                Take Again
-              </a>
-              <a href="#reviewAnswers" class="result-actions-ghost">
-                <i class="bi bi-journal-text"></i>
-                Review Answers
-              </a>
-              <button type="button"
-                      class="result-actions-ghost js-open-quiz-history"
-                      data-target="quizHistoryWrap">
-                <i class="bi bi-clock-history"></i>
-                View History
-              </button>
-            </div>
+            <?php endforeach; ?>
           </div>
         </div>
+      </div>
+      <?php endif; ?>
+
       <div class="exam-question-card w-full mb-5" id="reviewAnswers">
         <h3 class="text-lg font-bold text-[#1e293b] mb-4"><i class="bi bi-journal-text text-[#4154f1] mr-2"></i>Review answers</h3>
         <?php if (!empty($reviewQuestions)): ?>
@@ -1783,88 +1822,7 @@ if ($userId) {
           </div>
         <?php endif; ?>
       </div>
-
-      <?php if (!empty($quizHistoryAttempts)): ?>
-      <div class="quiz-history-wrap w-full mt-6" id="quizHistoryWrap">
-        <button type="button" class="quiz-history-toggle" id="quizHistoryToggle" aria-expanded="false">
-          <span><i class="bi bi-clock-history mr-2"></i>Quiz History - Past attempts for this quiz</span>
-          <i class="bi bi-chevron-down"></i>
-        </button>
-        <div class="quiz-history-body">
-          <div class="quiz-history-accordion">
-            <?php foreach ($quizHistoryAttempts as $h): 
-              $hScore = (float)$h['score'];
-              $hScoreClass = $hScore >= 50 ? 'quiz-history-score-pass' : 'quiz-history-score-fail';
-              $hSpent = (int)($h['time_spent_seconds'] ?? 0);
-              $hMins = floor($hSpent / 60);
-              $hSecs = $hSpent % 60;
-              $hTimeStr = $hMins > 0 ? $hMins . 'm ' . $hSecs . 's' : ($hSecs . 's');
-              $hDateStr = !empty($h['submitted_at']) ? date('M j, Y g:i A', strtotime($h['submitted_at'])) : '-';
-            ?>
-            <div class="quiz-history-attempt" id="history-attempt-<?php echo (int)$h['attempt_id']; ?>">
-              <button type="button" class="quiz-history-attempt-head" data-attempt-id="<?php echo (int)$h['attempt_id']; ?>">
-                <div class="attempt-head-left">
-                  <div class="attempt-head-title">Attempt <?php echo (int)$h['attempt_number']; ?></div>
-                  <div class="attempt-meta-grid">
-                    <div class="attempt-meta-item">
-                      <span class="attempt-meta-label">Date &amp; time</span>
-                      <span class="attempt-meta-value"><?php echo h($hDateStr); ?></span>
-                    </div>
-                    <div class="attempt-meta-item">
-                      <span class="attempt-meta-label">Score</span>
-                      <span class="attempt-meta-value <?php echo $hScoreClass; ?>"><?php echo number_format($hScore, 0); ?>%</span>
-                    </div>
-                    <div class="attempt-meta-item">
-                      <span class="attempt-meta-label">Correct answers</span>
-                      <span class="attempt-meta-value"><?php echo (int)$h['correct_count']; ?> / <?php echo (int)$h['total_count']; ?></span>
-                    </div>
-                    <div class="attempt-meta-item">
-                      <span class="attempt-meta-label">Time spent</span>
-                      <span class="attempt-meta-value"><?php echo h($hTimeStr); ?></span>
-                    </div>
-                  </div>
-                </div>
-                <i class="bi bi-chevron-down"></i>
-              </button>
-              <div class="quiz-history-attempt-body">
-                <p class="text-[#64748b] text-sm mb-3">Review each question and your answers below.</p>
-                <div class="space-y-4">
-                  <?php foreach ($h['questions'] as $qi => $hq):
-                    $hChoices = get_question_choices($hq);
-                    $hSel = $hq['selected_answer'] ?? '';
-                    $hCorrectAns = $hq['correct_answer'] ?? '';
-                    $hIsCorrect = !empty($hq['is_correct']);
-                  ?>
-                  <div class="border rounded-xl p-4 <?php echo $hIsCorrect ? 'review-item-correct' : 'review-item-wrong'; ?>">
-                    <div class="text-xs font-bold uppercase tracking-wide text-[#64748b] mb-1">Question <?php echo $qi + 1; ?> of <?php echo count($h['questions']); ?></div>
-                    <div class="text-base font-semibold text-[#1e293b] mb-3 leading-relaxed"><?php echo renderQuizRichText($hq['question_text']); ?></div>
-                    <div class="space-y-2 mb-3">
-                      <?php foreach ($hChoices as $letter => $hChoiceText): ?>
-                        <?php $isYour = ($hSel === $letter); $isCorrectChoice = ($hCorrectAns === $letter); ?>
-                        <div class="flex items-start gap-2 p-2 rounded-lg border <?php echo $isCorrectChoice ? 'review-correct-choice' : ($isYour && !$hIsCorrect ? 'bg-[#fef2f2] border-[#dc2626]' : 'bg-white border-[#e2e8f0]'); ?>">
-                          <span class="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold review-choice-letter <?php echo $isCorrectChoice ? 'bg-[#059669] text-white' : ($isYour && !$hIsCorrect ? 'bg-[#dc2626] text-white' : 'bg-[#e2e8f0] text-[#64748b]'); ?>"><?php echo $letter; ?></span>
-                          <div class="text-sm text-[#1e293b] flex-1 quiz-rich-text"><?php echo renderQuizRichText($hChoiceText); ?></div>
-                          <?php if ($isYour && $isCorrectChoice): ?><span class="ml-auto review-correct-label text-xs"><i class="bi bi-check-circle-fill"></i> Your answer · Correct</span>
-                          <?php elseif ($isCorrectChoice): ?><span class="ml-auto review-correct-label text-xs"><i class="bi bi-check-circle-fill"></i> Correct answer</span>
-                          <?php elseif ($isYour): ?><span class="ml-auto text-[#dc2626] font-semibold text-xs"><i class="bi bi-x-circle-fill"></i> Your answer · Wrong</span><?php endif; ?>
-                        </div>
-                      <?php endforeach; ?>
-                    </div>
-                    <?php if (!empty(trim((string)($hq['explanation'] ?? '')))): ?>
-                      <div class="text-xs text-[#64748b] mt-2 pt-2 border-t border-[#e2e8f0] quiz-rich-text"><strong>Explanation:</strong> <?php echo renderQuizRichText($hq['explanation']); ?></div>
-                    <?php endif; ?>
-                  </div>
-                  <?php endforeach; ?>
-                </div>
-              </div>
-            </div>
-            <?php endforeach; ?>
-          </div>
-          <p class="text-[#64748b] text-xs mt-3 text-center"><a href="student_quiz_history?quiz_id=<?php echo (int)$quizId; ?>" class="text-[#4154f1] font-medium hover:underline">View full quiz history</a></p>
-        </div>
-      </div>
       </div><!-- end exam-result-inner -->
-      <?php endif; ?>
       </div><!-- end exam-page-container (result) -->
     <?php elseif ($totalQuestions === 0): ?>
       <div class="exam-page-container dash-anim delay-2">
@@ -1997,7 +1955,6 @@ if ($userId) {
             </div>
             <?php endforeach; ?>
           </div>
-          <p class="text-[#64748b] text-xs mt-4 text-center"><a href="student_quiz_history?quiz_id=<?php echo (int)$quizId; ?>" class="text-[#4154f1] font-medium hover:underline">View full quiz history</a></p>
         </div>
       </div>
       <?php endif; ?>
@@ -2022,23 +1979,11 @@ if ($userId) {
       </div>
       <?php endif; ?>
       <div class="exam-page-container dash-anim delay-2">
-      <!-- Sticky header: quiz title, subject, progress, leave link -->
-      <div class="exam-bar mb-4 dash-anim delay-3">
-        <div class="exam-header">
-          <div class="exam-header-left">
-            <span class="exam-title"><?php echo h($quiz['title']); ?></span>
-            <span class="exam-subject"><i class="bi bi-book mr-1"></i><?php echo h($quiz['subject_name']); ?></span>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="exam-q-badge"><strong id="answeredCountNum"><?php echo $answeredCount; ?></strong> of <strong><?php echo $totalQuestions; ?></strong> answered</div>
-          </div>
-        </div>
-        <div class="exam-progress-wrap">
-          <div class="exam-progress-bar">
-            <div class="exam-progress-fill" id="progressBar" style="width: <?php echo $totalQuestions > 0 ? round(($answeredCount / $totalQuestions) * 100) : 0; ?>%"></div>
-          </div>
-          <div class="exam-progress-label" id="progressText"><?php echo $answeredCount; ?> of <?php echo $totalQuestions; ?> answered</div>
-        </div>
+      <!-- Hidden progress hooks (UI removed per compact layout) -->
+      <div class="exam-bar" style="display: none;" aria-hidden="true">
+        <strong id="answeredCountNum"><?php echo $answeredCount; ?></strong>
+        <div id="progressBar" style="width: 0%"></div>
+        <div id="progressText"><?php echo $answeredCount; ?> of <?php echo $totalQuestions; ?> answered</div>
       </div>
 
       <div class="exam-layout exam-protected">
@@ -2139,43 +2084,35 @@ if ($userId) {
       </div>
       </div><!-- end exam-page-container (in-progress) -->
 
-      <div class="exam-saved-toast" id="examSavedToast" aria-live="polite"><i class="bi bi-check-circle-fill mr-1"></i> Answer saved</div>
       <div class="exam-time-warning-toast" id="examTimeWarningToast" aria-live="assertive" role="alert"></div>
 
-      <!-- Security modal: shown on tab switch / window blur -->
-      <div class="quiz-submit-overlay" id="examSecurityOverlay" aria-live="assertive" aria-modal="true" role="dialog">
-        <div class="quiz-submit-card">
-          <div class="quiz-submit-spinner"></div>
-          <div class="quiz-submit-title">Screen activity detected</div>
-          <p class="quiz-submit-text">Screen activity was detected (such as switching tabs or windows). This action is not allowed during the quiz.</p>
-          <button type="button" id="examSecurityContinue" class="exam-btn-submit w-full justify-center mt-4">
-            <i class="bi bi-shield-check"></i> Continue quiz
+      <!-- Security modal: shown on tab switch / window blur (clean white modal matching login/logout) -->
+      <div class="quiz-submit-overlay" id="examSecurityOverlay" aria-live="assertive" aria-modal="true" role="dialog" style="z-index: 100050 !important; background: rgba(15, 23, 42, 0.45) !important; backdrop-filter: blur(4px) !important;">
+        <div class="quiz-submit-card" style="background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 16px !important; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2) !important; max-width: 400px !important; width: 100% !important; padding: 1.75rem !important; text-align: center !important;">
+          <div style="margin-bottom: 0.75rem; color: #dc2626; font-size: 2.35rem; line-height: 1;" aria-hidden="true">
+            <i class="bi bi-shield-exclamation"></i>
+          </div>
+          <div class="quiz-submit-title" style="color: #0f172a !important; font-size: 1.15rem !important; font-weight: 700 !important; margin-bottom: 0.45rem !important;">Screen activity detected</div>
+          <p class="quiz-submit-text" style="color: #64748b !important; font-size: 0.875rem !important; line-height: 1.5 !important; margin: 0 0 1.25rem !important;">Switching tabs or windows is not allowed during the quiz. Please stay on this page to continue.</p>
+          <button type="button" id="examSecurityContinue" class="w-full justify-center" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; width: 100%; padding: 0.7rem 1.25rem; border-radius: 10px; border: 0; background: #dc2626; color: #ffffff; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.15s ease;">
+            Continue quiz
           </button>
         </div>
       </div>
 
-      <!-- Global quiz submit loader -->
-      <div class="quiz-submit-overlay" id="quizSubmitOverlay" aria-live="assertive" aria-busy="true">
-        <div class="quiz-submit-card">
-          <div class="quiz-submit-spinner"></div>
-          <div class="quiz-submit-title">Submitting your quiz...</div>
-          <p class="quiz-submit-text">Please wait a moment while we save your answers and calculate your score.</p>
-        </div>
-      </div>
-
-      <!-- App modal: Leave quiz (dark gradient format) -->
-      <div class="quiz-confirm-overlay" id="examLeaveConfirmOverlay" role="dialog" aria-modal="true" aria-labelledby="examLeaveConfirmTitle" aria-describedby="examLeaveConfirmMessage">
-        <div class="quiz-confirm-card">
-          <div class="quiz-confirm-icon-wrap warning">
+      <!-- App modal: Leave quiz (clean white modal matching login/logout) -->
+      <div class="quiz-confirm-overlay" id="examLeaveConfirmOverlay" role="dialog" aria-modal="true" aria-labelledby="examLeaveConfirmTitle" aria-describedby="examLeaveConfirmMessage" style="z-index: 100050 !important; background: rgba(15, 23, 42, 0.45) !important; backdrop-filter: blur(4px) !important;">
+        <div class="quiz-confirm-card" style="background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 16px !important; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2) !important; max-width: 400px !important; width: 100% !important; padding: 1.75rem !important; text-align: center !important;">
+          <div style="margin-bottom: 0.75rem; color: #dc2626; font-size: 2.35rem; line-height: 1;" aria-hidden="true">
             <i class="bi bi-exclamation-triangle-fill"></i>
           </div>
-          <div class="quiz-confirm-header" id="examLeaveConfirmTitle">Leave quiz?</div>
-          <div class="quiz-confirm-body" id="examLeaveConfirmMessage">
+          <div class="quiz-confirm-header" id="examLeaveConfirmTitle" style="color: #0f172a !important; font-size: 1.15rem !important; font-weight: 700 !important; margin-bottom: 0.45rem !important;">Leave quiz?</div>
+          <div class="quiz-confirm-body" id="examLeaveConfirmMessage" style="color: #64748b !important; font-size: 0.875rem !important; line-height: 1.5 !important; margin: 0 0 1.25rem !important;">
             Are you sure you want to leave the quiz? Your progress will be saved and you can resume later.
           </div>
-          <div class="quiz-confirm-actions">
-            <button type="button" class="quiz-confirm-btn quiz-confirm-btn-cancel" id="examLeaveConfirmCancel">Stay</button>
-            <button type="button" class="quiz-confirm-btn quiz-confirm-btn-primary" id="examLeaveConfirmLeave">Leave</button>
+          <div class="quiz-confirm-actions" style="display: flex; gap: 0.65rem; justify-content: center;">
+            <button type="button" class="quiz-confirm-btn quiz-confirm-btn-cancel" id="examLeaveConfirmCancel" style="flex: 1; padding: 0.65rem 1rem; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.875rem; font-weight: 600; cursor: pointer;">Stay</button>
+            <button type="button" class="quiz-confirm-btn quiz-confirm-btn-primary" id="examLeaveConfirmLeave" style="flex: 1; padding: 0.65rem 1rem; border-radius: 10px; border: 0; background: #dc2626; color: #ffffff; font-size: 0.875rem; font-weight: 600; cursor: pointer;">Leave</button>
           </div>
         </div>
       </div>
@@ -2449,7 +2386,6 @@ if ($userId) {
 
         if (!circleTimer || !form) return;
         form.addEventListener('submit', function(e) {
-          // First time: show loading modal for a short moment before real submit
           if (!submitIntercepted) {
             e.preventDefault();
             submitIntercepted = true;
@@ -2459,16 +2395,11 @@ if ($userId) {
               submitBtn.classList.add('opacity-90', 'cursor-not-allowed');
               submitBtn.innerHTML = '<span class="inline-flex items-center gap-2"><span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin-fast"></span>Submitting...</span>';
             }
-            if (submitOverlay) {
-              submitOverlay.classList.add('show');
-            }
-            // Give the user time to see the modal, then perform the real submit
             setTimeout(function() {
               form.submit();
-            }, 900);
+            }, 200);
             return;
           }
-          // Second time (programmatic submit) - let it pass through immediately
           setLeavingAllowed(true);
         });
         var serverRemaining = parseInt(circleTimer.getAttribute('data-remaining'), 10);

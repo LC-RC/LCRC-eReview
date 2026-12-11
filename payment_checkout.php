@@ -56,7 +56,7 @@ $amountDisplay = $payment
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><?php echo h($pageTitle); ?> - LCRC eReview</title>
+  <title>LCRC eReview</title>
   <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
   <style>
     * { box-sizing: border-box; }

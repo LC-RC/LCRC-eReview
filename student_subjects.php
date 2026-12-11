@@ -268,25 +268,322 @@ $pageTitle = 'Subjects';
         transform: none;
       }
     }
+
+    /* ---- Stacked Notebook Covers Shelf ---- */
+    .subject-notebook-shelf {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      padding: 1.25rem 0.5rem 2.5rem;
+      overflow-x: auto;
+      overflow-y: visible;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+    }
+
+    .subject-notebook {
+      --nb-from: #1F58C3;
+      --nb-to: #0f2f6b;
+      --nb-spine: #133b8a;
+      --nb-accent: #FCD34D;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      flex: 1 1 290px;
+      min-width: 270px;
+      height: 390px;
+      display: flex;
+      border-radius: 6px 20px 20px 6px;
+      background: linear-gradient(145deg, var(--nb-from) 0%, var(--nb-to) 100%);
+      color: #ffffff;
+      box-shadow:
+        -8px 12px 26px -10px rgba(15, 23, 42, 0.42),
+        inset -3px 0 0 rgba(255, 255, 255, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+      outline: none;
+      transition:
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        margin-left 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.38s ease,
+        filter 0.25s ease;
+    }
+
+    .subject-notebook:not(:first-child) {
+      margin-left: -140px;
+    }
+
+    .subject-notebook:hover,
+    .subject-notebook:focus-within {
+      transform: translateY(-20px) scale(1.02);
+      z-index: 30;
+      box-shadow:
+        0 28px 46px -16px rgba(15, 23, 42, 0.52),
+        inset -3px 0 0 rgba(255, 255, 255, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .subject-notebook:hover + .subject-notebook,
+    .subject-notebook:focus-within + .subject-notebook {
+      margin-left: 16px;
+    }
+
+    /* Subject theme palettes */
+    .subject-notebook[data-subject-theme="far"] {
+      --nb-from: #1d4ed8;
+      --nb-to: #0f2f6b;
+      --nb-spine: #172554;
+    }
+    .subject-notebook[data-subject-theme="afar"] {
+      --nb-from: #d97706;
+      --nb-to: #92400e;
+      --nb-spine: #78350f;
+    }
+    .subject-notebook[data-subject-theme="aud-prob"] {
+      --nb-from: #0284c7;
+      --nb-to: #0c4a6e;
+      --nb-spine: #082f49;
+    }
+    .subject-notebook[data-subject-theme="aud-theories"] {
+      --nb-from: #4f46e5;
+      --nb-to: #312e81;
+      --nb-spine: #1e1b4b;
+    }
+    .subject-notebook[data-subject-theme="tax"] {
+      --nb-from: #b45309;
+      --nb-to: #713f12;
+      --nb-spine: #451a03;
+    }
+    .subject-notebook[data-subject-theme="rfbt"] {
+      --nb-from: #be123c;
+      --nb-to: #881337;
+      --nb-spine: #4c0519;
+    }
+    .subject-notebook[data-subject-theme="mas"] {
+      --nb-from: #059669;
+      --nb-to: #065f46;
+      --nb-spine: #022c22;
+    }
+
+    .subject-notebook--locked {
+      filter: saturate(0.55);
+      opacity: 0.88;
+    }
+
+    .subject-notebook__lock {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.85rem;
+      z-index: 5;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.45);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+    }
+
+    /* Left visible spine strip showing acronym */
+    .subject-notebook__spine {
+      flex: 0 0 54px;
+      width: 54px;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.22);
+      border-right: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px 0 0 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 0.35rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .subject-notebook__acronym {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
+    }
+
+    .subject-notebook__lessons-dot {
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+
+    /* Main cover face (revealed on hover) */
+    .subject-notebook__cover {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      border-radius: 0 18px 18px 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .subject-notebook__bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    .subject-notebook__cover-inner {
+      position: relative;
+      z-index: 2;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 1.35rem 1.4rem;
+    }
+
+    .subject-notebook__kicker {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .subject-notebook__title {
+      margin: 0.4rem 0 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    .subject-notebook__desc {
+      margin: 0.75rem 0 0;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.9);
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .subject-notebook__btn {
+      margin-top: auto;
+      margin-bottom: 0.65rem;
+      margin-inline: auto;
+      display: block;
+      width: 78%;
+      padding: 0 0 0.4rem;
+      border: 0;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-align: center;
+      text-decoration: none;
+      box-shadow: none;
+      transition: border-color 0.18s ease, color 0.18s ease, letter-spacing 0.18s ease;
+    }
+
+    .subject-notebook__btn:hover {
+      background: transparent;
+      color: #ffffff;
+      border-bottom-color: rgba(255, 255, 255, 0.85);
+      letter-spacing: 0.06em;
+    }
+
+    .subject-notebook__btn--locked {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.65);
+      border-bottom-color: rgba(255, 255, 255, 0.22);
+      cursor: not-allowed;
+    }
+
+    .subject-notebook:hover .subject-notebook__desc,
+    .subject-notebook:focus-within .subject-notebook__desc,
+    .subject-notebook:hover .subject-notebook__btn,
+    .subject-notebook:focus-within .subject-notebook__btn,
+    .subject-notebook:last-child .subject-notebook__desc,
+    .subject-notebook:last-child .subject-notebook__btn {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 767px) {
+      .subjects-page-wrap {
+        padding: 0.35rem 1rem 2.25rem !important;
+      }
+      .subject-notebook-shelf {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 280px));
+        justify-content: center;
+        gap: 1.15rem;
+        padding: 0.75rem 0 1.75rem;
+        overflow-x: visible;
+      }
+      .subject-notebook {
+        min-width: 0;
+        width: 100%;
+        height: 360px;
+        border-radius: 6px 20px 20px 6px;
+      }
+      .subject-notebook:not(:first-child) {
+        margin-left: 0;
+      }
+      .subject-notebook:hover,
+      .subject-notebook:focus-within {
+        transform: none;
+      }
+      .subject-notebook:hover + .subject-notebook,
+      .subject-notebook:focus-within + .subject-notebook {
+        margin-left: 0;
+      }
+      .subject-notebook__cover-inner,
+      .subject-notebook__desc,
+      .subject-notebook__btn {
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
+      }
+    }
   </style>
 </head>
 <body class="font-sans antialiased">
   <?php include 'student_sidebar.php'; ?>
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
 
-  <div class="student-dashboard-page min-h-full pb-8">
-    <section class="student-hero student-hero--glass dash-anim delay-1 relative overflow-hidden mb-7">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 class="student-hero__title text-2xl sm:text-3xl font-bold m-0 flex items-center gap-3">
-            <span class="student-hero__icon" aria-hidden="true"><i class="bi bi-book"></i></span>
-            Subjects
-          </h1>
-          <p class="student-hero__lede mt-2 mb-0">Choose a subject to open lessons, videos, handouts, and quizzes.</p>
-        </div>
-      </div>
-      <?php $totalSubjects = $subjectsResult ? mysqli_num_rows($subjectsResult) : 0; ?>
-    </section>
+  <div class="student-dashboard-page min-h-full subjects-page-wrap" style="padding: 0.5rem clamp(1.25rem, 3.5vw, 3rem) 3.5rem;">
+    <header class="dash-anim delay-1" style="margin-bottom: 0.75rem;">
+      <h1 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight m-0 inline-block" style="background: linear-gradient(90deg, #1F58C3 0%, #D97706 100%); -webkit-background-clip: text; background-clip: text; color: transparent;">SUBJECTS</h1>
+      <p class="text-sm sm:text-base text-slate-600 mt-1.5 mb-0">Choose a subject to open lessons, videos, handouts, and quizzes.</p>
+    </header>
 
     <?php if ($subjectsFlashError !== ''): ?>
       <div class="dash-anim delay-1 mb-5 p-4 rounded-xl bg-red-50 border border-red-200 flex items-center gap-2 text-red-800">
@@ -295,69 +592,98 @@ $pageTitle = 'Subjects';
       </div>
     <?php endif; ?>
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 dash-anim delay-2 mb-5">
-      <h2 class="section-title m-0"><i class="bi bi-grid-3x3-gap"></i> Subject Catalog</h2>
-      <?php if ($totalSubjects > 0): ?>
-        <p class="text-sm font-semibold text-slate-500 m-0"><?php echo (int)$totalSubjects; ?> subject<?php echo $totalSubjects === 1 ? '' : 's'; ?> · <?php echo (int)$totalLessons; ?> lessons</p>
-      <?php endif; ?>
-    </div>
     <section aria-label="Subjects list">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
-        <?php if ($subjectsResult && mysqli_num_rows($subjectsResult) > 0): ?>
+      <?php if ($subjectsResult && mysqli_num_rows($subjectsResult) > 0): ?>
+        <div class="subject-notebook-shelf dash-anim delay-2">
           <?php mysqli_data_seek($subjectsResult, 0); ?>
           <?php while ($s = mysqli_fetch_assoc($subjectsResult)): ?>
-            <?php $cnt = (int)($lessonCounts[(int)$s['subject_id']] ?? 0); ?>
             <?php
+              $cnt = (int)($lessonCounts[(int)$s['subject_id']] ?? 0);
               $coverImgSrc = '';
               $rawCover = isset($s['subject_cover']) ? trim((string)$s['subject_cover']) : '';
               if ($rawCover !== '') {
                   $coverImgSrc = ereview_avatar_img_src($rawCover);
               }
-              $cardTheme = ereview_subject_card_theme((string)($s['subject_name'] ?? ''));
+              $subjectName = (string)($s['subject_name'] ?? '');
+              $cardTheme = ereview_subject_card_theme($subjectName);
               $subjectIdRow = (int)($s['subject_id'] ?? 0);
               $subjectOpen = sca_subject_has_any_access($conn, $uid, $subjectIdRow);
+
+              // Short acronym for the visible notebook spine/edge + full title for the cover
+              $snLower = strtolower(trim($subjectName));
+              $fullTitleMap = [
+                  'far' => 'Financial Accounting and Reporting',
+                  'afar' => 'Advanced Financial Accounting and Reporting',
+                  'aud prob' => 'Auditing Problems',
+                  'aud theories' => 'Auditing Theory',
+                  'tax' => 'Taxation',
+                  'rfbt' => 'Regulatory Framework for Business Transactions',
+                  'mas' => 'Management Advisory Services',
+              ];
+              $nbFullTitle = $fullTitleMap[$snLower] ?? $subjectName;
+
+              if ($snLower === 'aud prob') {
+                  $nbAcronym = 'AUD P';
+              } elseif ($snLower === 'aud theories') {
+                  $nbAcronym = 'AUD T';
+              } elseif (str_contains($snLower, 'advanced financial')) {
+                  $nbAcronym = 'AFAR';
+              } elseif (str_contains($snLower, 'financial accounting')) {
+                  $nbAcronym = 'FAR';
+              } elseif (str_contains($snLower, 'regulatory framework')) {
+                  $nbAcronym = 'RFBT';
+              } elseif (str_contains($snLower, 'management advisory')) {
+                  $nbAcronym = 'MAS';
+              } elseif (strlen(trim($subjectName)) <= 6) {
+                  $nbAcronym = strtoupper(trim($subjectName));
+              } else {
+                  $nbAcronym = strtoupper(substr(trim($subjectName), 0, 4));
+              }
+
+              $rawDesc = trim((string)($s['description'] ?? ''));
+              if ($rawDesc !== '' && preg_match('/^(?:.*?)(?:\s*[—–]\s*|\s*---+\s*)(.+)$/u', $rawDesc, $dm)) {
+                  $nbDesc = trim($dm[1]);
+              } else {
+                  $nbDesc = $rawDesc !== '' ? $rawDesc : 'Focused coverage of key exam topics for this subject.';
+              }
+              $nbDesc = ucfirst($nbDesc);
             ?>
-            <article class="subject-catalog-card dash-anim delay-2<?php echo $subjectOpen ? '' : ' lms-locked-card'; ?>" data-subject-theme="<?php echo h($cardTheme); ?>">
-              <?php if (!$subjectOpen): ?><span class="lms-lock-overlay lms-lock-badge"><i class="bi bi-lock-fill"></i> Locked</span><?php endif; ?>
-              <?php if ($subjectOpen): ?>
-              <a href="student_subject?subject_id=<?php echo $subjectIdRow; ?>" class="subject-catalog-card__link">
-              <?php else: ?>
-              <div class="subject-catalog-card__link subject-catalog-card__link--locked" aria-disabled="true">
+            <article class="subject-notebook<?php echo $subjectOpen ? '' : ' subject-notebook--locked'; ?>" data-subject-theme="<?php echo h($cardTheme); ?>" tabindex="0">
+              <?php if (!$subjectOpen): ?>
+                <span class="subject-notebook__lock" aria-label="Locked"><i class="bi bi-lock-fill"></i></span>
               <?php endif; ?>
-                <div class="subject-catalog-card__media">
-                  <?php if ($coverImgSrc !== ''): ?>
-                    <img src="<?php echo h($coverImgSrc); ?>" alt="" class="subject-catalog-card__bg" width="640" height="280" loading="lazy" decoding="async">
+              <div class="subject-notebook__spine" aria-hidden="true">
+                <span class="subject-notebook__acronym"><?php echo h($nbAcronym); ?></span>
+              </div>
+              <div class="subject-notebook__cover">
+                <?php if ($coverImgSrc !== ''): ?>
+                  <img src="<?php echo h($coverImgSrc); ?>" alt="" class="subject-notebook__bg-img" loading="lazy" decoding="async">
+                <?php endif; ?>
+                <div class="subject-notebook__cover-inner">
+                  <h2 class="subject-notebook__title"><?php echo h($nbFullTitle); ?></h2>
+                  <p class="subject-notebook__desc"><?php echo h($nbDesc); ?></p>
+                  <?php if ($subjectOpen): ?>
+                    <a href="student_subject?subject_id=<?php echo $subjectIdRow; ?>" class="subject-notebook__btn">
+                      <span>Open Subject</span>
+                    </a>
                   <?php else: ?>
-                    <div class="subject-catalog-card__bg-fallback" aria-hidden="true"></div>
+                    <span class="subject-notebook__btn subject-notebook__btn--locked" aria-disabled="true">
+                      <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                      <span>Locked</span>
+                    </span>
                   <?php endif; ?>
                 </div>
-                <div class="subject-catalog-card__body">
-                  <span class="subject-catalog-card__badge" aria-hidden="true">
-                    <i class="bi bi-journal-bookmark"></i>
-                  </span>
-                  <h2 class="subject-catalog-card__title"><?php echo h($s['subject_name']); ?></h2>
-                  <p class="subject-catalog-card__desc"><?php echo h($s['description'] ?: 'Focused coverage of key exam topics for this subject.'); ?></p>
-                  <div class="subject-catalog-card__footer">
-                    <div class="subject-catalog-card__lessons">
-                      <i class="bi bi-file-text" aria-hidden="true"></i>
-                      <span><?php echo $cnt; ?> lesson<?php echo $cnt === 1 ? '' : 's'; ?></span>
-                    </div>
-                    <i class="bi bi-arrow-right subject-catalog-card__arrow" aria-hidden="true"></i>
-                  </div>
-                </div>
-              <?php echo $subjectOpen ? '</a>' : '</div>'; ?>
+              </div>
             </article>
           <?php endwhile; ?>
-        <?php else: ?>
-          <div class="col-span-full">
-            <div class="dash-card dash-anim delay-3 p-12 text-center text-[#143D59]/80">
-              <i class="bi bi-inbox text-5xl mb-3 text-[#1665A0]" aria-hidden="true"></i>
-              <p class="text-lg font-semibold m-0">No subjects available yet.</p>
-              <p class="text-sm mt-1 mb-0">Check back later or contact your administrator for enrollment assistance.</p>
-            </div>
-          </div>
-        <?php endif; ?>
-      </div>
+        </div>
+      <?php else: ?>
+        <div class="dash-card dash-anim delay-3 p-12 text-center text-[#143D59]/80">
+          <i class="bi bi-inbox text-5xl mb-3 text-[#1665A0]" aria-hidden="true"></i>
+          <p class="text-lg font-semibold m-0">No subjects available yet.</p>
+          <p class="text-sm mt-1 mb-0">Check back later or contact your administrator for enrollment assistance.</p>
+        </div>
+      <?php endif; ?>
     </section>
   </div>
 </main>
