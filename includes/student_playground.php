@@ -613,28 +613,7 @@ function student_playground_start(mysqli $conn, int $userId, array $opts): array
     $dailyKey = null;
     if ($mode === 'daily_challenge') {
         $dailyKey = student_playground_daily_key();
-        $chk = mysqli_prepare(
-            $conn,
-            "SELECT session_id FROM student_playground_sessions
-             WHERE user_id = ? AND mode = 'daily_challenge' AND daily_key = ? AND status = 'completed'
-             LIMIT 1"
-        );
-        if ($chk) {
-            mysqli_stmt_bind_param($chk, 'is', $userId, $dailyKey);
-            mysqli_stmt_execute($chk);
-            $done = mysqli_fetch_assoc(mysqli_stmt_get_result($chk));
-            mysqli_stmt_close($chk);
-            if ($done) {
-                return [
-                    'ok' => false,
-                    'error' => 'You already completed today\'s CPA Challenge.',
-                    'session_id' => (int) $done['session_id'],
-                    'already_done' => true,
-                ];
-            }
-        }
-        // Deterministic seed per calendar day (shared question set identity).
-        $seed = hash('sha256', 'daily:' . $dailyKey);
+        $seed = hash('sha256', 'daily:' . $dailyKey . ':' . bin2hex(random_bytes(8)));
     } else {
         $seed = bin2hex(random_bytes(16));
     }
@@ -849,6 +828,7 @@ function student_playground_public_question(mysqli $conn, array $item, array $qR
         'subject_id' => $sid,
         'subject_name' => $subjectName,
         'already_answered' => $item['selected_answer'] !== null && $item['selected_answer'] !== '',
+        'correct_letter' => strtoupper(trim((string) ($qRow['correct_answer'] ?? ''))),
     ];
 }
 
@@ -858,7 +838,7 @@ function student_playground_navigator(mysqli $conn, int $sessionId, int $current
     $out = [];
     $stmt = mysqli_prepare(
         $conn,
-        'SELECT ordinal, question_id, selected_answer, choice_order
+        'SELECT ordinal, question_id, selected_answer, is_correct, choice_order
          FROM student_playground_items WHERE session_id = ? ORDER BY ordinal ASC'
     );
     if (!$stmt) {
@@ -883,6 +863,7 @@ function student_playground_navigator(mysqli $conn, int $sessionId, int $current
             'question_id' => (int) $r['question_id'],
             'status' => $status,
             'answered' => $answered,
+            'is_correct' => $answered && (int) ($r['is_correct'] ?? 0) === 1,
         ];
         if ($answered && $sel !== '-') {
             $row['selected_display'] = student_playground_display_letter_for($r, $sel);
@@ -949,17 +930,6 @@ function student_playground_get_question(mysqli $conn, int $userId, int $session
     }
     if ($session['status'] !== 'in_progress') {
         return ['ok' => false, 'error' => 'Session is not in progress.', 'finished' => true, 'session' => $session];
-    }
-
-    // Total exam time expired → finish safely.
-    if (student_playground_session_expired($session)) {
-        $fin = student_playground_finish($conn, $userId, $sessionId);
-        return [
-            'ok' => true,
-            'finished' => true,
-            'time_expired' => true,
-            'session' => $fin['session'] ?? $session,
-        ];
     }
 
     $qCount = (int) $session['question_count'];
@@ -1112,17 +1082,6 @@ function student_playground_submit_answer(
     $session = student_playground_session_get($conn, $userId, $sessionId);
     if (!$session || $session['status'] !== 'in_progress') {
         return ['ok' => false, 'error' => 'Session not active.'];
-    }
-
-    if (student_playground_session_expired($session)) {
-        $fin = student_playground_finish($conn, $userId, $sessionId);
-        return [
-            'ok' => false,
-            'error' => 'Time expired.',
-            'time_expired' => true,
-            'finished' => true,
-            'session' => $fin['session'] ?? $session,
-        ];
     }
 
     $playStyle = (string) ($session['play_style'] ?? 'playground');
@@ -1601,6 +1560,8 @@ function student_playground_user_stats(mysqli $conn, int $userId): array
         'best_streak' => 0,
         'total_points' => 0,
     ];
+    $sumCorrect = 0;
+    $sumTotal = 0;
     $stmt = mysqli_prepare(
         $conn,
         "SELECT
@@ -1619,16 +1580,47 @@ function student_playground_user_stats(mysqli $conn, int $userId): array
         $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt)) ?: null;
         mysqli_stmt_close($stmt);
         if ($row) {
-            $sumTotal = (int) ($row['sum_total'] ?? 0);
             $stats['best_score'] = (int) ($row['best_score'] ?? 0);
             $stats['games_played'] = (int) ($row['games_played'] ?? 0);
             $stats['total_points'] = (int) ($row['total_points'] ?? 0);
             $stats['best_streak'] = (int) ($row['best_streak'] ?? 0);
-            $stats['avg_accuracy'] = $sumTotal > 0
-                ? round(((int) $row['sum_correct'] / $sumTotal) * 100, 0)
-                : 0.0;
+            $sumCorrect = (int) ($row['sum_correct'] ?? 0);
+            $sumTotal = (int) ($row['sum_total'] ?? 0);
         }
     }
+    if (
+        ereview_schema_table_exists($conn, 'student_playground_games')
+        && ereview_schema_table_exists($conn, 'student_playground_game_players')
+    ) {
+        $bstmt = mysqli_prepare(
+            $conn,
+            "SELECT
+                COALESCE(MAX(p.score), 0) AS best_score,
+                COUNT(*) AS games_played,
+                COALESCE(SUM(p.score), 0) AS total_points,
+                COALESCE(MAX(p.best_streak), 0) AS best_streak,
+                COALESCE(SUM(p.correct_count), 0) AS sum_correct,
+                COALESCE(SUM(g.question_count), 0) AS sum_total
+             FROM student_playground_game_players p
+             INNER JOIN student_playground_games g ON g.game_id = p.game_id
+             WHERE p.user_id = ? AND p.status = 'finished' AND g.status = 'finished'"
+        );
+        if ($bstmt) {
+            mysqli_stmt_bind_param($bstmt, 'i', $userId);
+            mysqli_stmt_execute($bstmt);
+            $brow = mysqli_fetch_assoc(mysqli_stmt_get_result($bstmt)) ?: null;
+            mysqli_stmt_close($bstmt);
+            if ($brow) {
+                $stats['best_score'] = max($stats['best_score'], (int) ($brow['best_score'] ?? 0));
+                $stats['games_played'] += (int) ($brow['games_played'] ?? 0);
+                $stats['total_points'] += (int) ($brow['total_points'] ?? 0);
+                $stats['best_streak'] = max($stats['best_streak'], (int) ($brow['best_streak'] ?? 0));
+                $sumCorrect += (int) ($brow['sum_correct'] ?? 0);
+                $sumTotal += (int) ($brow['sum_total'] ?? 0);
+            }
+        }
+    }
+    $stats['avg_accuracy'] = $sumTotal > 0 ? round(($sumCorrect / $sumTotal) * 100, 0) : 0.0;
     return $stats;
 }
 

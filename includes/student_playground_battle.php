@@ -1242,12 +1242,9 @@ function student_playground_battle_state(mysqli $conn, int $userId, string $code
     }
     student_playground_battle_heartbeat($conn, (int) $player['player_id']);
 
-    $players = student_playground_battle_players($conn, (int) $game['game_id'], true);
+    $players = student_playground_battle_players($conn, (int) $game['game_id'], false);
     $publicPlayers = [];
     foreach ($players as $p) {
-        if (($p['status'] ?? '') === 'left') {
-            continue;
-        }
         $publicPlayers[] = student_playground_battle_public_player($p, true);
     }
     // Live ranking sort
@@ -1276,7 +1273,10 @@ function student_playground_battle_state(mysqli $conn, int $userId, string $code
         'question_ends_at' => student_playground_battle_iso($game['question_ends_at'] ?? null),
         'question_started_at' => student_playground_battle_iso($game['question_started_at'] ?? null),
         'players' => $publicPlayers,
-        'player_count' => count($publicPlayers),
+        'player_count' => count(array_filter(
+            $publicPlayers,
+            static fn ($p) => ($p['status'] ?? '') !== 'left'
+        )),
         'max_players' => STUDENT_PLAYGROUND_BATTLE_MAX_PLAYERS,
         'min_players' => STUDENT_PLAYGROUND_BATTLE_MIN_PLAYERS,
         'me' => [

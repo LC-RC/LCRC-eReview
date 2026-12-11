@@ -614,10 +614,10 @@
     var modeChip = document.getElementById('pg-mode-chip');
 
     var MODE_LABELS = {
-      quick_play: '⚡ Quick Play',
-      subject_challenge: '📚 Subject Challenge',
-      mixed_challenge: '🔀 Mixed CPA',
-      daily_challenge: '📅 Daily Challenge',
+      quick_play: 'Quick Play',
+      subject_challenge: 'Subject Challenge',
+      mixed_challenge: 'Mixed CPA',
+      daily_challenge: 'Daily Challenge',
     };
 
     var PRESETS = {
@@ -747,14 +747,111 @@
         btn.setAttribute('aria-selected', on ? 'true' : 'false');
       });
       if (modeChip) modeChip.textContent = MODE_LABELS[mode] || mode;
-      if (subjectWrap) subjectWrap.hidden = mode !== 'subject_challenge';
-      if (countWrap) countWrap.hidden = mode === 'quick_play' || mode === 'daily_challenge';
+      if (subjectWrap) subjectWrap.hidden = true;
+      if (countWrap) countWrap.hidden = true;
+      var timeWrap = document.getElementById('pg-time-wrap');
+      var nameWrap = document.getElementById('pg-name-wrap');
+      var setup = document.getElementById('pg-setup');
+      var isBattle = mode === 'battle';
+      if (setup) setup.classList.toggle('is-battle', isBattle);
+      if (timeWrap) {
+        timeWrap.hidden = false;
+        timeWrap.style.setProperty('display', 'inline-flex', 'important');
+      }
+      if (nameWrap) {
+        nameWrap.hidden = !isBattle;
+        nameWrap.style.setProperty('display', isBattle ? 'flex' : 'none', 'important');
+      }
+      if (mode === 'subject_challenge') {
+        var subj = document.getElementById('pg-subject');
+        if (subj && parseInt(subj.value, 10) <= 0) {
+          for (var si = 0; si < subj.options.length; si++) {
+            if (parseInt(subj.options[si].value, 10) > 0) {
+              subj.value = subj.options[si].value;
+              break;
+            }
+          }
+        }
+      }
       applyRecommendedDuration();
+    }
+
+    function openGameFrame(url) {
+      var frame = document.getElementById('pg-game-frame');
+      var stage = document.getElementById('pg-setup');
+      var exitBtn = document.getElementById('pg-exit');
+      var player = document.getElementById('pg-player');
+      if (!frame) {
+        window.location.href = url;
+        return;
+      }
+      frame.src = url;
+      frame.hidden = false;
+      if (stage) stage.hidden = true;
+      if (exitBtn) exitBtn.hidden = false;
+      if (player) player.classList.add('is-playing');
+      document.querySelectorAll('[data-pg-mode]').forEach(function (btn) {
+        btn.disabled = true;
+      });
+    }
+
+    function startBattle() {
+      var nameEl = document.getElementById('pg-game-name');
+      var name = nameEl ? (nameEl.value || '').trim() : '';
+      if (name.length < 3 || name.length > 16 || !/^[A-Za-z0-9 _]+$/.test(name)) {
+        if (errEl) {
+          errEl.textContent = 'Username must be 3–16 characters.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      var duration = selectedDuration();
+      if (duration.total_seconds < MIN_TOTAL_SEC) {
+        if (errEl) {
+          errEl.textContent = 'Please set a total exam time of at least 30 seconds.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (errEl) errEl.classList.add('hidden');
+      if (startBtn) {
+        startBtn.disabled = true;
+        startBtn.textContent = 'Starting…';
+      }
+      post('student_playground_battle_api', window.PG.csrf, 'create', {
+        nickname: name,
+        title: name,
+        selection_mode: 'mixed',
+        subject_ids: [],
+        question_count: 10,
+        time_value: duration.time_value,
+        time_unit: duration.time_unit,
+        balanced: 0,
+        speed_bonus: 1,
+        streak_bonus: 1
+      }).then(function (res) {
+        if (res && res.ok && res.room_code) {
+          openGameFrame('student_playground_battle_lobby?embed=1&room=' + encodeURIComponent(res.room_code));
+          return;
+        }
+        if (startBtn) {
+          startBtn.disabled = false;
+          startBtn.textContent = 'Start';
+        }
+        if (errEl) {
+          errEl.textContent = (res && res.error) || 'Could not start battle.';
+          errEl.classList.remove('hidden');
+        }
+      });
     }
 
     function startGame(opts) {
       opts = opts || {};
       var mode = opts.mode || (modeInput && modeInput.value) || 'quick_play';
+      if (mode === 'battle') {
+        startBattle();
+        return;
+      }
       var subjectId = opts.subject_id != null
         ? opts.subject_id
         : parseInt((document.getElementById('pg-subject') || {}).value || '0', 10);
@@ -805,16 +902,12 @@
         difficulty: 'mixed',
       }).then(function (res) {
         if (res && res.ok && res.session_id) {
-          window.location.href = 'student_playground_play?session_id=' + res.session_id;
+          openGameFrame('student_playground_play?embed=1&session_id=' + res.session_id);
           return;
         }
         if (startBtn) {
           startBtn.disabled = false;
-          startBtn.innerHTML = '<i class="bi bi-play-fill"></i> Start Game';
-        }
-        if (res && res.already_done && res.session_id) {
-          window.location.href = 'student_playground_result?session_id=' + res.session_id;
-          return;
+          startBtn.textContent = 'Start';
         }
         if (errEl) {
           errEl.textContent = (res && res.error) || 'Could not start game.';
@@ -825,11 +918,9 @@
 
     document.querySelectorAll('[data-pg-mode]').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        var player = document.getElementById('pg-player');
+        if (player && player.classList.contains('is-playing')) return;
         var mode = btn.getAttribute('data-pg-mode');
-        if (mode === 'daily_challenge' && window.PG.dailyDone && window.PG.dailySessionId) {
-          window.location.href = 'student_playground_result?session_id=' + window.PG.dailySessionId;
-          return;
-        }
         setMode(mode);
         if (errEl) errEl.classList.add('hidden');
         if (startBtn && typeof startBtn.focus === 'function') {
@@ -975,6 +1066,62 @@
     try { sessionStorage.setItem(WANT_MUSIC_KEY, '1'); } catch (eLobbyWant) {}
     PgSound.unlock();
     PgSound.armGestureUnlock();
+
+    function closeCanvas() {
+      var player = document.getElementById('pg-player');
+      var frame = document.getElementById('pg-game-frame');
+      var stage = document.getElementById('pg-setup');
+      var exitBtn = document.getElementById('pg-exit');
+      var startBtn = document.getElementById('pg-start');
+      if (frame) {
+        frame.hidden = true;
+        frame.removeAttribute('src');
+      }
+      if (stage) stage.hidden = false;
+      if (exitBtn) exitBtn.hidden = true;
+      if (player) player.classList.remove('is-playing');
+      document.querySelectorAll('[data-pg-mode]').forEach(function (btn) {
+        btn.disabled = false;
+      });
+      if (startBtn) {
+        startBtn.disabled = false;
+        startBtn.textContent = 'Start';
+      }
+    }
+
+    function formatLobbyStat(key, n) {
+      n = Math.round(Number(n) || 0);
+      if (key === 'avg_accuracy') return n + '%';
+      if (key === 'best_score' || key === 'total_points') return n.toLocaleString();
+      return String(n);
+    }
+
+    function tallyLobbyStats(data) {
+      Object.keys(data || {}).forEach(function (key) {
+        var el = document.querySelector('[data-pg-stat="' + key + '"]');
+        if (!el) return;
+        var from = parseFloat(String(el.textContent).replace(/[^0-9.]/g, ''));
+        if (isNaN(from)) from = 0;
+        var to = Math.round(Number(data[key]) || 0);
+        var t0 = performance.now();
+        function frame(now) {
+          var p = Math.min(1, (now - t0) / 650);
+          el.textContent = formatLobbyStat(key, Math.round(from + (to - from) * p));
+          if (p < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+
+    window.addEventListener('message', function (ev) {
+      if (ev.origin !== window.location.origin) return;
+      var msg = ev.data || {};
+      if (msg.type !== 'pg-round-done') return;
+      closeCanvas();
+      post(window.PG.apiUrl, window.PG.csrf, 'stats', {}).then(function (res) {
+        if (res && res.ok && res.data) tallyLobbyStats(res.data);
+      });
+    });
   }
 
   if (window.PG_RESULT && window.PG_RESULT.playVictory) {
@@ -991,6 +1138,68 @@
   /* ---------- Play ---------- */
   if (window.PG_PLAY) {
     var cfg = window.PG_PLAY;
+    if (cfg.embed) {
+      var syncEmbedFs = function () {
+        var on = false;
+        try {
+          on = !!(window.parent && window.parent.document.fullscreenElement);
+        } catch (eFs) {}
+        document.body.classList.toggle('pg-fs', on);
+      };
+      syncEmbedFs();
+      try {
+        window.parent.document.addEventListener('fullscreenchange', syncEmbedFs);
+      } catch (eFsListen) {}
+    }
+    var resultOpen = false;
+    var modeLabels = {
+      quick_play: 'Quick Play',
+      subject_challenge: 'Subject Challenge',
+      mixed_challenge: 'Mixed CPA',
+      daily_challenge: 'Daily Challenge',
+    };
+    function leaveAfterResult() {
+      if (cfg.embed && window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'pg-round-done' }, window.location.origin);
+        return;
+      }
+      window.location.href = 'student_playground';
+    }
+    function goResult() {
+      if (resultOpen) return;
+      resultOpen = true;
+      clearAdvance();
+      if (examTimerId) {
+        clearInterval(examTimerId);
+        examTimerId = null;
+      }
+      try { PgSound.stopAll(); } catch (eStop) {}
+      try { PgSound.play('victory'); } catch (eWin) {}
+      var kicker = document.getElementById('pg-result-kicker');
+      var scoreEl = document.getElementById('pg-result-score');
+      var accEl = document.getElementById('pg-result-acc');
+      var ptsEl = document.getElementById('pg-result-points');
+      var extraEl = document.getElementById('pg-result-extra');
+      var modal = document.getElementById('pg-result-modal');
+      function openModal() {
+        if (modal) modal.hidden = false;
+      }
+      post(cfg.apiUrl, cfg.csrf, 'results', { session_id: cfg.sessionId }).then(function (res) {
+        var data = (res && res.ok && res.data) || {};
+        var stats = data.stats || {};
+        var mode = (data.session && data.session.mode) || '';
+        if (kicker) kicker.textContent = modeLabels[mode] || 'Playground';
+        if (scoreEl) {
+          scoreEl.textContent = (stats.correct != null ? stats.correct : 0) + ' / ' + (stats.total != null ? stats.total : 0);
+        }
+        if (accEl) accEl.textContent = Math.round(Number(stats.accuracy) || 0) + '%';
+        if (ptsEl) ptsEl.textContent = (Number(stats.score) || 0).toLocaleString();
+        if (extraEl) extraEl.textContent = String(stats.best_streak || 0);
+        openModal();
+      }).catch(function () {
+        openModal();
+      });
+    }
     var examTimerId = null;
     var advanceTimer = null;
     var endsAtMs = cfg.endsAt ? Date.parse(cfg.endsAt) : 0;
@@ -1163,9 +1372,6 @@
           clearInterval(examTimerId);
           examTimerId = null;
         }
-        PgSound.play('expire');
-        PgSound.speak('Time is up. Submitting your game.');
-        finishGame();
       }
     }
 
@@ -1192,13 +1398,14 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'pg-nav-btn';
-        var st = n.status;
-        if (n.ordinal === currentOrd) st = 'current';
-        else if (n.answered) st = 'answered';
-        else st = 'unanswered';
-        b.classList.add('is-' + st);
-        b.textContent =
-          (n.answered ? '✓ ' : st === 'current' ? '● ' : '— ') + n.ordinal;
+        var answered = !!n.answered;
+        var correct = answered && (n.is_correct === true || n.is_correct === 1 || n.is_correct === '1');
+        var wrong = answered && !correct;
+        if (n.ordinal === currentOrd) b.classList.add('is-current');
+        if (correct) b.classList.add('is-correct');
+        else if (wrong) b.classList.add('is-wrong');
+        else b.classList.add('is-unanswered');
+        b.textContent = (correct ? '✓ ' : wrong ? '✕ ' : '') + n.ordinal;
         b.title = 'Question ' + n.ordinal;
         b.addEventListener('click', function () {
           gotoOrdinal(n.ordinal);
@@ -1284,13 +1491,58 @@
       }
     }
 
+    function shakeStage() {
+      if (!elCard) return;
+      elCard.classList.remove('pg-stage--shake');
+      void elCard.offsetWidth;
+      elCard.classList.add('pg-stage--shake');
+      setTimeout(function () {
+        elCard.classList.remove('pg-stage--shake');
+      }, 420);
+    }
+
+    function queueNextQuestion() {
+      var from = currentQ ? currentQ.ordinal : 0;
+      phase = 'reveal';
+      clearAdvance();
+      advanceTimer = setTimeout(function () {
+        advanceTimer = null;
+        PgSound.unduckAfterFeedback();
+        phase = 'select';
+        var nextUn = findNextUnanswered(from);
+        if (nextUn != null) gotoOrdinal(nextUn);
+      }, 1000);
+    }
+
     function selectAndSubmit(letter) {
       if (phase !== 'select' || !currentQ || submitting) return;
       phase = 'locked';
       submitting = true;
       PgSound.unlock();
       PgSound.play('click');
-      if (elChoices) {
+      var correct = String(currentQ.correct_letter || '').toUpperCase();
+      var known = correct !== '';
+      var isCorrect = known && String(letter).toUpperCase() === correct;
+      if (known) {
+        paintChoiceResults({
+          correct_answer: correct,
+          selected_answer: letter,
+          is_correct: isCorrect,
+        });
+        PgSound.playAnswerFeedback(isCorrect, {});
+        try {
+          if (navigator.vibrate) navigator.vibrate(isCorrect ? 18 : [24, 36, 24]);
+        } catch (eVibe) {}
+        if (!isCorrect) shakeStage();
+        navigatorData.forEach(function (n) {
+          if (currentQ && n.ordinal === currentQ.ordinal) {
+            n.answered = true;
+            n.is_correct = isCorrect;
+          }
+        });
+        renderNav(navigatorData, currentQ.ordinal);
+        queueNextQuestion();
+      } else if (elChoices) {
         elChoices.querySelectorAll('.pg-choice').forEach(function (btn) {
           btn.disabled = true;
           var sel = btn.getAttribute('data-letter') === letter;
@@ -1303,7 +1555,9 @@
         question_id: currentQ.question_id,
         selected_answer: letter,
         response_ms: 0,
-      }).then(handleAnswerResult);
+      }).then(function (res) {
+        handleAnswerResult(res, known);
+      });
     }
 
     function paintChoiceResults(d) {
@@ -1320,13 +1574,10 @@
       });
     }
 
-    function handleAnswerResult(res) {
+    function handleAnswerResult(res, instant) {
       submitting = false;
-      if (res && res.time_expired) {
-        window.location.href = 'student_playground_result?session_id=' + cfg.sessionId;
-        return;
-      }
       if (!res || !res.ok) {
+        clearAdvance();
         phase = 'select';
         if (elChoices) {
           elChoices.querySelectorAll('.pg-choice').forEach(function (btn) {
@@ -1339,6 +1590,7 @@
       }
       var d = res.data || {};
       if (d.unchanged) {
+        if (instant) return;
         phase = 'select';
         if (elChoices) {
           elChoices.querySelectorAll('.pg-choice').forEach(function (btn) {
@@ -1349,7 +1601,7 @@
         return;
       }
 
-      phase = 'reveal';
+      if (!instant) phase = 'reveal';
       lastResult = d;
       displayScore = d.score || 0;
       if (elScore) elScore.textContent = String(displayScore);
@@ -1363,80 +1615,27 @@
       if (elProgressFill) elProgressFill.style.width = Math.round((answered / total) * 100) + '%';
       if (elProgress) elProgress.textContent = 'Q ' + (d.ordinal || 1) + ' / ' + total;
 
-      paintChoiceResults(d);
-      if (d.navigator) renderNav(d.navigator, d.ordinal);
+      if (d.navigator && currentQ && currentQ.ordinal === d.ordinal) {
+        renderNav(d.navigator, d.ordinal);
+      }
+      if (instant) return;
 
+      paintChoiceResults(d);
       var mode = d.is_correct ? 'correct' : 'wrong';
       var streakN = d.current_streak | 0;
       PgSound.playAnswerFeedback(!!d.is_correct, {
         streak: d.streak_milestone ? streakN : 0,
       });
-      if (elReveal) {
-        elReveal.hidden = false;
-        elReveal.className = 'pg-reveal pg-reveal-flash is-' + mode;
-        // Keep feedback in the middle of the screen (choices can push it below the fold).
-        try {
-          elReveal.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
-        } catch (eRevealScroll) {}
+      try {
+        if (navigator.vibrate) navigator.vibrate(mode === 'correct' ? 18 : [24, 36, 24]);
+      } catch (eVibe) {}
+      if (elReveal) elReveal.hidden = true;
+      if (mode === 'wrong') shakeStage();
+      if (d.reanswer) {
+        phase = 'select';
+        return;
       }
-      if (elRevealIcon) elRevealIcon.textContent = mode === 'correct' ? '✓' : '✕';
-      if (elRevealTitle) elRevealTitle.textContent = mode === 'correct' ? 'CORRECT!' : 'NOT QUITE';
-      if (elRevealSub) {
-        elRevealSub.textContent =
-          mode === 'correct' ? '' : 'Correct Answer: ' + (d.correct_display || d.correct_answer || '—');
-      }
-      if (elRevealMetrics) {
-        var pts = d.points_delta != null ? d.points_delta : d.points || 0;
-        var chips =
-          '<span class="pg-chip ' +
-          (pts > 0 ? 'points' : 'zero') +
-          '">' +
-          (pts > 0 ? '+' + pts + ' POINTS' : pts + ' POINTS') +
-          '</span>';
-        if (d.is_correct && streakN > 0) {
-          chips += '<span class="pg-chip streak">🔥 ' + streakN + ' STREAK</span>';
-        } else if (!d.is_correct) {
-          chips += '<span class="pg-chip zero">Streak Reset</span>';
-        }
-        elRevealMetrics.innerHTML = chips;
-      }
-      if (mode === 'correct') burstConfetti();
-      // Quick stage shake on wrong — feels more “active” without blocking play.
-      if (mode === 'wrong' && elCard) {
-        elCard.classList.remove('pg-stage--shake');
-        void elCard.offsetWidth;
-        elCard.classList.add('pg-stage--shake');
-        setTimeout(function () {
-          elCard.classList.remove('pg-stage--shake');
-        }, 420);
-      }
-      if (elMilestone) {
-        if (d.streak_milestone) {
-          elMilestone.hidden = false;
-          elMilestone.textContent = '🔥 ' + streakN + ' ANSWER STREAK!';
-        } else elMilestone.hidden = true;
-      }
-
-      var wait = d.is_correct ? feedbackMs : Math.max(feedbackMs, 1450);
-      // Re-answer: stay on question. First answer: auto-advance.
-      clearAdvance();
-      advanceTimer = setTimeout(function () {
-        advanceTimer = null;
-        PgSound.unduckAfterFeedback();
-        if (d.reanswer) {
-          phase = 'select';
-          gotoOrdinal(d.ordinal);
-          return;
-        }
-        if (d.all_answered) {
-          openSubmitModal();
-          return;
-        }
-        // Prefer next unanswered; otherwise next ordinal from server.
-        var nextUn = findNextUnanswered(d.ordinal);
-        if (nextUn != null) gotoOrdinal(nextUn);
-        else gotoOrdinal(d.next_ordinal || d.ordinal + 1);
-      }, wait);
+      queueNextQuestion();
     }
 
     function findNextUnanswered(afterOrdinal) {
@@ -1462,8 +1661,8 @@
         session_id: cfg.sessionId,
         ordinal: ord,
       }).then(function (res) {
-        if (res && (res.finished || res.time_expired)) {
-          window.location.href = 'student_playground_result?session_id=' + cfg.sessionId;
+        if (res && res.finished && !res.time_expired) {
+          goResult();
           return;
         }
         if (!res || !res.ok) {
@@ -1509,7 +1708,7 @@
       }
       try { PgSound.stopAll(); } catch (eStop) {}
       post(cfg.apiUrl, cfg.csrf, 'finish', { session_id: cfg.sessionId }).then(function () {
-        window.location.href = 'student_playground_result?session_id=' + cfg.sessionId;
+        goResult();
       });
     }
 
@@ -1539,6 +1738,10 @@
         finishGame();
       });
     }
+    var elResultAgain = document.getElementById('pg-result-again');
+    var elResultExit = document.getElementById('pg-result-exit');
+    if (elResultAgain) elResultAgain.addEventListener('click', leaveAfterResult);
+    if (elResultExit) elResultExit.addEventListener('click', leaveAfterResult);
     if (elReviewUnanswered) {
       elReviewUnanswered.addEventListener('click', function () {
         closeModal();
@@ -1558,7 +1761,7 @@
     // Initial load
     post(cfg.apiUrl, cfg.csrf, 'current', { session_id: cfg.sessionId }).then(function (res) {
       if (res && (res.finished || res.time_expired)) {
-        window.location.href = 'student_playground_result?session_id=' + cfg.sessionId;
+        goResult();
         return;
       }
       if (!res || !res.ok) {

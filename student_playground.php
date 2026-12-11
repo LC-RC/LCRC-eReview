@@ -48,183 +48,133 @@ if ($pgMusicUrl === '/assets/audio/thinking-time.mp3' || strpos($pgMusicUrl, '//
 <head>
   <?php require_once __DIR__ . '/includes/head_app.php'; ?>
   <?php require __DIR__ . '/includes/components/playground_styles.php'; ?>
+  <link rel="stylesheet" href="assets/css/student-playground.css?v=17">
 </head>
-<body class="font-sans antialiased pg-theme pg-lobby-mode">
+<body class="font-sans antialiased">
   <?php include 'student_sidebar.php'; ?>
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
 
-  <div class="student-dashboard-page pg-page pg-lobby-page min-h-full">
-    <div class="pg-lobby-fold">
-      <header class="pg-lobby-hero">
-        <div>
-          <p class="pg-lobby-kicker">LCRC eReview · Modules</p>
-          <h1 class="pg-lobby-title">🎮 CPA Playground</h1>
-          <p class="pg-lobby-sub">Practice smarter. Challenge yourself with your real quiz bank.</p>
-        </div>
-        <div class="pg-lobby-meta">
-          <div class="pg-lobby-sound" role="group" aria-label="Background music">
-            <button type="button" class="pg-sound-btn" id="pg-music-toggle" title="Thinking-time music on/off" aria-pressed="true">🎵 Music</button>
-            <button type="button" class="pg-sound-btn" id="pg-mute-toggle" title="Master mute" aria-pressed="false">🔊</button>
-            <span class="pg-music-hint" id="pg-music-hint" hidden>Tap anywhere for sound</span>
-          </div>
-          <audio id="pg-bg-music" src="<?php echo h($pgMusicUrl); ?>" loop preload="auto" playsinline></audio>
-          <div class="pg-lobby-pts" title="Lifetime points from completed games">
-            <span aria-hidden="true">🏆</span>
-            <?php echo number_format((int) $stats['total_points']); ?> pts
-          </div>
-        </div>
-      </header>
+  <div class="student-dashboard-page pg-page pg-wrap min-h-full">
+    <header class="pg-head dash-anim delay-1">
+      <h1 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight m-0 inline-block" style="background: linear-gradient(90deg, #1F58C3 0%, #D97706 100%); -webkit-background-clip: text; background-clip: text; color: transparent;">CPA PLAYGROUND</h1>
+      <p class="text-sm sm:text-base text-slate-600 mt-1.5 mb-0">Pick a mode, set the exam time, then start a timed quiz challenge.</p>
+    </header>
 
-      <div class="pg-modes" role="listbox" aria-label="Game modes">
-        <button type="button" class="pg-mode pg-mode-quick is-selected" data-pg-mode="quick_play" aria-selected="true">
-          <span class="pg-mode-icon" aria-hidden="true">⚡</span>
-          <h3>Quick Play</h3>
-          <p>10 questions · fast solo round</p>
-        </button>
-        <button type="button" class="pg-mode pg-mode-subject" data-pg-mode="subject_challenge" aria-selected="false">
-          <span class="pg-mode-icon" aria-hidden="true">📚</span>
-          <h3>Subject Challenge</h3>
-          <p><?php echo h($subjectHint); ?></p>
-        </button>
-        <button type="button" class="pg-mode pg-mode-mixed" data-pg-mode="mixed_challenge" aria-selected="false">
-          <span class="pg-mode-icon" aria-hidden="true">🔀</span>
-          <h3>Mixed CPA</h3>
-          <p>Random subjects you can access</p>
-        </button>
-        <button type="button" class="pg-mode pg-mode-daily" data-pg-mode="daily_challenge" aria-selected="false" <?php echo $daily['completed'] ? 'data-daily-done="1"' : ''; ?>>
-          <span class="pg-mode-icon" aria-hidden="true">📅</span>
-          <h3>Daily Challenge</h3>
-          <?php if ($daily['completed']): ?>
-            <p>Done today · <?php echo (int) $daily['correct']; ?>/<?php echo (int) $daily['total']; ?> · <?php echo (int) $daily['accuracy']; ?>%</p>
-          <?php else: ?>
-            <p>Today’s challenge · 5 questions</p>
-          <?php endif; ?>
-        </button>
-        <a href="student_playground_battle" class="pg-mode pg-mode-battle" data-pg-battle="1">
-          <span class="pg-mode-icon" aria-hidden="true">🎮</span>
-          <h3>CPA Battle</h3>
-          <p>Multiplayer · challenge other reviewees</p>
-        </a>
-      </div>
-
-      <section id="pg-setup" class="pg-setup" aria-label="Start your game">
-        <div class="pg-setup-head">
-          <div>
-            <h2>Start Your Game</h2>
-            <p class="pg-setup-lead">Total exam time — pick your challenge, then start. Instant feedback &amp; points.</p>
-          </div>
-          <div class="pg-setup-mode-chip" id="pg-mode-chip">⚡ Quick Play</div>
+    <div class="pg-y8">
+      <section class="pg-stats" aria-label="Your stats">
+        <div class="pg-stat">
+          <span class="pg-stat__lbl">Best streak</span>
+          <span class="pg-stat__val" data-pg-stat="best_streak"><?php echo (int) $stats['best_streak']; ?></span>
         </div>
+        <div class="pg-stat">
+          <span class="pg-stat__lbl">Best score</span>
+          <span class="pg-stat__val" data-pg-stat="best_score"><?php echo number_format((int) $stats['best_score']); ?></span>
+        </div>
+        <div class="pg-stat">
+          <span class="pg-stat__lbl">Accuracy</span>
+          <span class="pg-stat__val" data-pg-stat="avg_accuracy"><?php echo h(number_format((float) $stats['avg_accuracy'], 0)); ?>%</span>
+        </div>
+        <div class="pg-stat">
+          <span class="pg-stat__lbl">Games</span>
+          <span class="pg-stat__val" data-pg-stat="games_played"><?php echo (int) $stats['games_played']; ?></span>
+        </div>
+        <div class="pg-stat">
+          <span class="pg-stat__lbl">Points</span>
+          <span class="pg-stat__val pg-stat__val--gold" data-pg-stat="total_points"><?php echo number_format((int) $stats['total_points']); ?></span>
+        </div>
+      </section>
+
+      <div class="pg-player" id="pg-player">
+        <div class="pg-player-tools">
+          <button type="button" class="pg-exit-chrome" id="pg-exit" hidden>Exit</button>
+          <button type="button" class="pg-fs-btn" id="pg-fullscreen" aria-label="Full screen" title="Full screen">
+            <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <section id="pg-setup" class="pg-canvas-center" aria-label="Game canvas">
+          <div class="pg-name-wrap" id="pg-name-wrap" hidden>
+            <input type="text" id="pg-game-name" class="pg-name-input" maxlength="16" placeholder="Username" aria-label="Username" autocomplete="off">
+          </div>
+          <div class="pg-duration" id="pg-time-wrap" role="group" aria-label="Total exam time">
+            <input
+              type="number"
+              id="pg-time-value"
+              class="pg-duration-value"
+              min="1"
+              max="180"
+              step="1"
+              value="10"
+              inputmode="numeric"
+              aria-label="Exam time"
+            >
+            <select id="pg-time-unit" class="pg-duration-unit" aria-label="Time unit">
+              <option value="seconds">Seconds</option>
+              <option value="minutes" selected>Minutes</option>
+              <option value="hours">Hours</option>
+            </select>
+          </div>
+          <p id="pg-setup-error" class="pg-setup-error hidden"></p>
+          <button type="button" id="pg-start" class="pg-start-btn">Start</button>
+        </section>
+
+        <iframe id="pg-game-frame" class="pg-game-frame" hidden title="CPA Playground game" allow="fullscreen"></iframe>
 
         <input type="hidden" id="pg-mode" value="quick_play">
         <input type="hidden" id="pg-play-style" value="playground">
-
-        <div class="pg-setup-grid">
-          <div class="pg-setup-field" id="pg-subject-wrap" hidden>
-            <label for="pg-subject">Subject</label>
-            <select id="pg-subject">
-              <option value="0">Select subject…</option>
-              <?php foreach ($subjects as $s): ?>
-                <option value="<?php echo (int) $s['subject_id']; ?>"><?php echo h($s['subject_name']); ?> (<?php echo (int) $s['question_count']; ?> Qs)</option>
-              <?php endforeach; ?>
-            </select>
-            <?php if (empty($subjects)): ?>
-              <p class="pg-setup-warn">No accessible quiz questions yet. Ask your admin for subject access.</p>
-            <?php endif; ?>
-          </div>
-
-          <div class="pg-setup-field" id="pg-count-wrap">
-            <label>Questions</label>
-            <div class="pg-opt-row">
-              <?php foreach ([10, 20, 30, 50] as $n): ?>
-                <label class="pg-opt"><input type="radio" name="qcount" value="<?php echo $n; ?>" <?php echo $n === 10 ? 'checked' : ''; ?> class="sr-only"> <span><?php echo $n; ?></span></label>
-              <?php endforeach; ?>
-            </div>
-          </div>
-
-          <div class="pg-setup-field pg-setup-field-time" id="pg-time-wrap">
-            <label for="pg-time-value">Total exam time</label>
-            <div class="pg-duration" role="group" aria-label="Total exam time">
-              <input
-                type="number"
-                id="pg-time-value"
-                class="pg-duration-value"
-                min="1"
-                max="10800"
-                step="1"
-                value="10"
-                inputmode="numeric"
-                aria-describedby="pg-time-hint"
-              >
-              <select id="pg-time-unit" class="pg-duration-unit" aria-label="Time unit">
-                <option value="seconds">Seconds</option>
-                <option value="minutes" selected>Minutes</option>
-                <option value="hours">Hours</option>
-              </select>
-            </div>
-            <p class="pg-rec-hint" id="pg-time-hint">Recommended: 10–15 minutes for 10 questions. Total game time applies to the entire session.</p>
-            <div class="pg-opt-row pg-time-presets" id="pg-time-presets" aria-label="Time presets"></div>
-          </div>
-
-          <div class="pg-setup-cta">
-            <p id="pg-setup-error" class="pg-setup-error hidden"></p>
-            <div class="pg-setup-cta-row">
-              <button type="button" id="pg-start" class="pg-start-btn"><i class="bi bi-play-fill" aria-hidden="true"></i> Start Game</button>
-              <button type="button" id="pg-voice-start" class="pg-voice-btn" aria-pressed="false" title="Say “start” or “start game” to begin" hidden>
-                <i class="bi bi-mic" aria-hidden="true"></i> Voice Start
-              </button>
-            </div>
-            <p class="pg-voice-hint" id="pg-voice-hint" hidden>Listening… say <strong>start</strong> or <strong>start game</strong></p>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <div class="pg-lobby-secondary">
-      <section class="pg-stats-panel" aria-label="Your stats">
-        <h2>Your Stats</h2>
-        <div class="pg-stats-grid">
-          <div class="pg-stat-tile">
-            <span class="ico" aria-hidden="true">🔥</span>
-            <span class="lbl">Best Streak</span>
-            <span class="val"><?php echo (int) $stats['best_streak']; ?></span>
-          </div>
-          <div class="pg-stat-tile">
-            <span class="ico" aria-hidden="true">⭐</span>
-            <span class="lbl">Best Score</span>
-            <span class="val"><?php echo number_format((int) $stats['best_score']); ?></span>
-          </div>
-          <div class="pg-stat-tile">
-            <span class="ico" aria-hidden="true">🎯</span>
-            <span class="lbl">Accuracy</span>
-            <span class="val"><?php echo h(number_format((float) $stats['avg_accuracy'], 0)); ?>%</span>
-          </div>
-          <div class="pg-stat-tile">
-            <span class="ico" aria-hidden="true">🎮</span>
-            <span class="lbl">Games</span>
-            <span class="val"><?php echo (int) $stats['games_played']; ?></span>
-          </div>
-        </div>
-      </section>
-
-      <?php if (!empty($recent)): ?>
-        <section class="pg-recent" aria-label="Recent games">
-          <h2>Recent Games</h2>
-          <ul class="pg-recent-list">
-            <?php foreach ($recent as $g): ?>
-              <li>
-                <a class="pg-recent-item" href="student_playground_result?session_id=<?php echo (int) $g['session_id']; ?>">
-                  <div>
-                    <div class="pg-recent-mode"><?php echo h($modeLabels[$g['mode']] ?? 'Playground'); ?></div>
-                    <div class="pg-recent-meta"><?php echo (int) $g['correct']; ?>/<?php echo (int) $g['total']; ?> · <?php echo (int) $g['accuracy']; ?>%</div>
-                  </div>
-                  <div class="pg-recent-score">⭐ <?php echo number_format((int) $g['score']); ?></div>
-                </a>
-              </li>
+        <div id="pg-subject-wrap" hidden>
+          <select id="pg-subject">
+            <option value="0">Select subject…</option>
+            <?php foreach ($subjects as $s): ?>
+              <option value="<?php echo (int) $s['subject_id']; ?>"><?php echo h($s['subject_name']); ?></option>
             <?php endforeach; ?>
-          </ul>
-        </section>
-      <?php endif; ?>
+          </select>
+        </div>
+        <div id="pg-count-wrap" hidden>
+          <?php foreach ([10, 20, 30, 50] as $n): ?>
+            <label class="pg-opt"><input type="radio" name="qcount" value="<?php echo $n; ?>" <?php echo $n === 10 ? 'checked' : ''; ?> class="sr-only"> <span><?php echo $n; ?></span></label>
+          <?php endforeach; ?>
+        </div>
+        <span id="pg-mode-chip" hidden>Quick Play</span>
+      </div>
+
+      <div class="pg-modes" role="listbox" aria-label="Game modes">
+        <button type="button" class="pg-mode pg-mode-quick is-selected" data-pg-mode="quick_play" aria-selected="true">
+          <i class="bi bi-lightning-charge pg-mode-icon" aria-hidden="true"></i>
+          <span class="pg-mode-copy">
+            <h3>Quick Play</h3>
+            <p>10 questions · fast solo round</p>
+          </span>
+        </button>
+        <button type="button" class="pg-mode pg-mode-daily" data-pg-mode="daily_challenge" aria-selected="false" <?php echo $daily['completed'] ? 'data-daily-done="1"' : ''; ?>>
+          <i class="bi bi-calendar-check pg-mode-icon" aria-hidden="true"></i>
+          <span class="pg-mode-copy">
+            <h3>Daily Challenge</h3>
+            <p>Today’s challenge · 5 questions</p>
+          </span>
+        </button>
+        <button type="button" class="pg-mode pg-mode-subject" data-pg-mode="subject_challenge" aria-selected="false">
+          <i class="bi bi-journal-bookmark pg-mode-icon" aria-hidden="true"></i>
+          <span class="pg-mode-copy">
+            <h3>Subject Challenge</h3>
+            <p><?php echo h($subjectHint); ?></p>
+          </span>
+        </button>
+        <button type="button" class="pg-mode pg-mode-mixed" data-pg-mode="mixed_challenge" aria-selected="false">
+          <i class="bi bi-shuffle pg-mode-icon" aria-hidden="true"></i>
+          <span class="pg-mode-copy">
+            <h3>Mixed CPA</h3>
+            <p>Random subjects you can access</p>
+          </span>
+        </button>
+        <button type="button" class="pg-mode pg-mode-battle" data-pg-mode="battle" aria-selected="false">
+          <i class="bi bi-controller pg-mode-icon" aria-hidden="true"></i>
+          <span class="pg-mode-copy">
+            <h3>CPA Battle</h3>
+            <p>Multiplayer · challenge other reviewees</p>
+          </span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -237,6 +187,54 @@ if ($pgMusicUrl === '/assets/audio/thinking-time.mp3' || strpos($pgMusicUrl, '//
       musicUrl: <?php echo json_encode($pgMusicUrl); ?>
     };
   </script>
-  <script src="assets/js/student-playground.js?v=engage-sfx-3"></script>
+  <script>
+    (function () {
+      var player = document.getElementById('pg-player');
+      var fsBtn = document.getElementById('pg-fullscreen');
+      if (!player || !fsBtn) return;
+      function syncFs() {
+        var on = document.fullscreenElement === player;
+        fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        fsBtn.title = on ? 'Exit full screen' : 'Full screen';
+        try {
+          if (frame && frame.contentDocument && frame.contentDocument.body) {
+            frame.contentDocument.body.classList.toggle('pg-fs', on);
+          }
+        } catch (eFs) {}
+      }
+      var exitBtn = document.getElementById('pg-exit');
+      var frame = document.getElementById('pg-game-frame');
+      var stage = document.getElementById('pg-setup');
+      var startBtn = document.getElementById('pg-start');
+      if (exitBtn) {
+        exitBtn.addEventListener('click', function () {
+          if (frame) {
+            frame.hidden = true;
+            frame.removeAttribute('src');
+          }
+          if (stage) stage.hidden = false;
+          exitBtn.hidden = true;
+          player.classList.remove('is-playing');
+          document.querySelectorAll('[data-pg-mode]').forEach(function (btn) {
+            btn.disabled = false;
+          });
+          if (startBtn) {
+            startBtn.disabled = false;
+            startBtn.textContent = 'Start';
+          }
+        });
+      }
+      fsBtn.addEventListener('click', function () {
+        if (document.fullscreenElement === player) {
+          document.exitFullscreen();
+        } else if (player.requestFullscreen) {
+          player.requestFullscreen();
+        }
+      });
+      document.addEventListener('fullscreenchange', syncFs);
+      if (frame) frame.addEventListener('load', syncFs);
+    })();
+  </script>
+  <script src="assets/js/student-playground.js?v=canvas-12"></script>
 </body>
 </html>

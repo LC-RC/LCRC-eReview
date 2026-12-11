@@ -24,11 +24,13 @@ if (!$player || ($player['status'] ?? '') === 'left') {
 }
 
 $status = (string) ($game['status'] ?? '');
+$pgEmbed = isset($_GET['embed']) && (string) $_GET['embed'] === '1';
+$embedQs = $pgEmbed ? '&embed=1' : '';
 if (in_array($status, ['countdown', 'question', 'reveal'], true)) {
-    header('Location: student_playground_battle_play?room=' . rawurlencode((string) $game['room_code']));
+    header('Location: student_playground_battle_play?room=' . rawurlencode((string) $game['room_code']) . $embedQs);
     exit;
 }
-if ($status === 'finished') {
+if ($status === 'finished' && !$pgEmbed) {
     header('Location: student_playground_battle_result?room=' . rawurlencode((string) $game['room_code']));
     exit;
 }
@@ -50,10 +52,13 @@ $pageTitle = 'CPA Battle Lobby';
 <head>
   <?php require_once __DIR__ . '/includes/head_app.php'; ?>
   <?php require __DIR__ . '/includes/components/playground_styles.php'; ?>
+  <link rel="stylesheet" href="assets/css/student-playground.css?v=26">
 </head>
-<body class="font-sans antialiased pg-theme pg-game-mode">
+<body class="font-sans antialiased pg-theme pg-game-mode<?php echo $pgEmbed ? ' pg-embed' : ''; ?>">
+  <?php if (!$pgEmbed): ?>
   <?php include 'student_sidebar.php'; ?>
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
+  <?php endif; ?>
 
   <div class="student-dashboard-page pg-page pg-battle-lobby-page min-h-full">
     <div class="pg-arena pg-battle-lobby">
@@ -87,6 +92,44 @@ $pageTitle = 'CPA Battle Lobby';
     </div>
   </div>
 
+  <div class="pg-modal" id="pg-result-modal" hidden>
+    <div class="pg-modal-card pg-result-card" role="dialog" aria-modal="true" aria-labelledby="pg-result-title">
+      <div class="pg-result-head">
+        <span class="pg-result-head__icon"><i class="bi bi-trophy" aria-hidden="true"></i></span>
+        <div>
+          <p class="pg-result-kicker" id="pg-result-kicker">CPA Battle</p>
+          <h2 id="pg-result-title">Game complete</h2>
+        </div>
+      </div>
+      <div class="pg-result-grid">
+        <div class="pg-result-tile">
+          <span class="pg-result-tile__icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+          <div class="pg-result-tile__count" id="pg-result-score">0 / 0</div>
+          <div class="pg-result-tile__label">Correct</div>
+        </div>
+        <div class="pg-result-tile">
+          <span class="pg-result-tile__icon"><i class="bi bi-bullseye" aria-hidden="true"></i></span>
+          <div class="pg-result-tile__count" id="pg-result-acc">0%</div>
+          <div class="pg-result-tile__label">Accuracy</div>
+        </div>
+        <div class="pg-result-tile">
+          <span class="pg-result-tile__icon"><i class="bi bi-star" aria-hidden="true"></i></span>
+          <div class="pg-result-tile__count" id="pg-result-points">0</div>
+          <div class="pg-result-tile__label">Points</div>
+        </div>
+        <div class="pg-result-tile">
+          <span class="pg-result-tile__icon" id="pg-result-extra-icon"><i class="bi bi-award" aria-hidden="true"></i></span>
+          <div class="pg-result-tile__count" id="pg-result-extra">—</div>
+          <div class="pg-result-tile__label" id="pg-result-extra-label">Rank</div>
+        </div>
+      </div>
+      <div class="pg-modal-actions">
+        <button type="button" class="pg-next-btn" id="pg-result-again">Play again</button>
+        <button type="button" class="pg-btn-secondary" id="pg-result-exit">Exit</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     window.PG_BATTLE = {
       apiUrl: 'student_playground_battle_api',
@@ -94,9 +137,10 @@ $pageTitle = 'CPA Battle Lobby';
       roomCode: <?php echo json_encode((string) $game['room_code']); ?>,
       inviteUrl: <?php echo json_encode($inviteUrl); ?>,
       isHost: <?php echo ((int) $game['host_user_id'] === $userId) ? 'true' : 'false'; ?>,
-      view: 'lobby'
+      view: 'lobby',
+      embed: <?php echo $pgEmbed ? 'true' : 'false'; ?>
     };
   </script>
-  <script src="assets/js/student-playground-battle.js"></script>
+  <script src="assets/js/student-playground-battle.js?v=canvas-8"></script>
 </body>
 </html>

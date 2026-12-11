@@ -18,7 +18,8 @@ if (!$session) {
     header('Location: student_playground');
     exit;
 }
-if ($session['status'] === 'completed') {
+$pgEmbed = isset($_GET['embed']) && (string) $_GET['embed'] === '1';
+if ($session['status'] === 'completed' && !$pgEmbed) {
     header('Location: student_playground_result?session_id=' . $sessionId);
     exit;
 }
@@ -43,14 +44,9 @@ if (empty($session['ends_at']) && ereview_schema_column_exists($conn, 'student_p
     }
 }
 
-if (student_playground_session_expired($session)) {
-    student_playground_finish($conn, $userId, $sessionId);
-    header('Location: student_playground_result?session_id=' . $sessionId);
-    exit;
-}
-
 $csrf = generateCSRFToken();
 $pageTitle = 'CPA Playground — Playing';
+$pgEmbed = isset($_GET['embed']) && (string) $_GET['embed'] === '1';
 $qTotal = (int) $session['question_count'];
 $answered = (int) $session['answered_count'];
 $remaining = student_playground_remaining_total_seconds($session);
@@ -61,10 +57,25 @@ $endsAtIso = !empty($session['ends_at']) ? date('c', strtotime((string) $session
 <head>
   <?php require_once __DIR__ . '/includes/head_app.php'; ?>
   <?php require __DIR__ . '/includes/components/playground_styles.php'; ?>
+  <link rel="stylesheet" href="assets/css/student-playground.css?v=26">
 </head>
-<body class="font-sans antialiased pg-theme pg-game-mode">
+<body class="font-sans antialiased pg-theme pg-game-mode<?php echo $pgEmbed ? ' pg-embed' : ''; ?>">
+  <?php if (!$pgEmbed): ?>
   <?php include 'student_sidebar.php'; ?>
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
+  <?php else: ?>
+  <style>
+    body.pg-embed.app-shell--student #main,
+    body.pg-embed .student-dashboard-page.pg-page {
+      margin: 0 !important;
+      padding: 0.45rem !important;
+      width: 100% !important;
+      max-width: none !important;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+  </style>
+  <?php endif; ?>
 
   <div class="student-dashboard-page pg-page pg-play-page min-h-full">
     <div class="pg-arena" id="pg-arena">
@@ -74,6 +85,11 @@ $endsAtIso = !empty($session['ends_at']) ? date('c', strtotime((string) $session
           <div class="pg-hud-brand">
             <span class="ico" aria-hidden="true">🎮</span>
             <span>CPA Playground</span>
+          </div>
+          <div class="pg-exam-timer" id="pg-exam-timer" data-state="normal">
+            <div class="pg-exam-timer-label">Time</div>
+            <div class="pg-exam-timer-value" id="pg-timer" aria-live="polite">--:--</div>
+            <div class="pg-exam-timer-warn" id="pg-timer-warn" hidden></div>
           </div>
           <span class="pg-subject-pill" id="pg-subject">—</span>
           <span class="pg-q-inline" id="pg-progress">Q <?php echo min($answered + 1, $qTotal); ?> / <?php echo $qTotal; ?></span>
@@ -98,15 +114,9 @@ $endsAtIso = !empty($session['ends_at']) ? date('c', strtotime((string) $session
             <button type="button" class="pg-sound-btn" id="pg-sfx-toggle" title="Sound effects on/off" aria-pressed="true">🔔 SFX</button>
             <button type="button" class="pg-sound-btn" id="pg-mute-toggle" title="Master mute" aria-pressed="false">🔊</button>
           </div>
-          <a href="student_playground" class="pg-exit-btn" title="Leave this game and return to the lobby">Exit</a>
+          <a href="student_playground" class="pg-exit-btn" <?php echo $pgEmbed ? 'target="_top"' : ''; ?> title="Leave this game and return to the lobby">Exit</a>
         </div>
       </header>
-
-      <div class="pg-exam-timer" id="pg-exam-timer" data-state="normal">
-        <div class="pg-exam-timer-label">TIME REMAINING</div>
-        <div class="pg-exam-timer-value" id="pg-timer" aria-live="polite">--:--</div>
-        <div class="pg-exam-timer-warn" id="pg-timer-warn" hidden></div>
-      </div>
 
       <div class="pg-progress-block">
         <div class="pg-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pg-progress-bar">
@@ -138,9 +148,47 @@ $endsAtIso = !empty($session['ends_at']) ? date('c', strtotime((string) $session
 
         <div class="pg-play-actions">
           <button type="button" class="pg-skip-btn" id="pg-skip">Skip Question →</button>
-          <a href="student_playground" class="pg-exit-btn pg-exit-btn--action">Exit playground</a>
+          <a href="student_playground" class="pg-exit-btn pg-exit-btn--action" <?php echo $pgEmbed ? 'target="_top"' : ''; ?>>Exit playground</a>
         </div>
       </section>
+    </div>
+  </div>
+
+  <div class="pg-modal" id="pg-result-modal" hidden>
+    <div class="pg-modal-card pg-result-card" role="dialog" aria-modal="true" aria-labelledby="pg-result-title">
+      <div class="pg-result-head">
+        <span class="pg-result-head__icon"><i class="bi bi-trophy" aria-hidden="true"></i></span>
+        <div>
+          <p class="pg-result-kicker" id="pg-result-kicker">Playground</p>
+          <h2 id="pg-result-title">Game complete</h2>
+        </div>
+      </div>
+      <div class="pg-result-grid">
+        <div class="pg-result-tile">
+          <span class="pg-result-tile__icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+          <div class="pg-result-tile__count" id="pg-result-score">0 / 0</div>
+          <div class="pg-result-tile__label">Correct</div>
+        </div>
+        <div class="pg-result-tile">
+          <span class="pg-result-tile__icon"><i class="bi bi-bullseye" aria-hidden="true"></i></span>
+          <div class="pg-result-tile__count" id="pg-result-acc">0%</div>
+          <div class="pg-result-tile__label">Accuracy</div>
+        </div>
+        <div class="pg-result-tile">
+          <span class="pg-result-tile__icon"><i class="bi bi-star" aria-hidden="true"></i></span>
+          <div class="pg-result-tile__count" id="pg-result-points">0</div>
+          <div class="pg-result-tile__label">Points</div>
+        </div>
+        <div class="pg-result-tile">
+          <span class="pg-result-tile__icon" id="pg-result-extra-icon"><i class="bi bi-fire" aria-hidden="true"></i></span>
+          <div class="pg-result-tile__count" id="pg-result-extra">0</div>
+          <div class="pg-result-tile__label" id="pg-result-extra-label">Best streak</div>
+        </div>
+      </div>
+      <div class="pg-modal-actions">
+        <button type="button" class="pg-next-btn" id="pg-result-again">Play again</button>
+        <button type="button" class="pg-btn-secondary" id="pg-result-exit">Exit</button>
+      </div>
     </div>
   </div>
 
@@ -149,7 +197,6 @@ $endsAtIso = !empty($session['ends_at']) ? date('c', strtotime((string) $session
       <h2 id="pg-modal-title">Finish Game?</h2>
       <p id="pg-modal-body">You still have unanswered questions.</p>
       <div class="pg-modal-actions">
-        <button type="button" class="pg-btn-secondary" id="pg-review-unanswered">Review Questions</button>
         <button type="button" class="pg-next-btn" id="pg-confirm-submit">Submit Game</button>
         <button type="button" class="pg-btn-secondary" id="pg-modal-cancel">Cancel</button>
       </div>
@@ -166,9 +213,10 @@ $endsAtIso = !empty($session['ends_at']) ? date('c', strtotime((string) $session
       questionCount: <?php echo (int) $qTotal; ?>,
       playStyle: <?php echo json_encode((string) ($session['play_style'] ?? 'playground')); ?>,
       feedbackMs: 1300,
+      embed: <?php echo $pgEmbed ? 'true' : 'false'; ?>,
       musicUrl: <?php echo json_encode('assets/audio/thinking-time.mp3'); ?>
     };
   </script>
-  <script src="assets/js/student-playground.js?v=engage-sfx-3"></script>
+  <script src="assets/js/student-playground.js?v=canvas-12"></script>
 </body>
 </html>

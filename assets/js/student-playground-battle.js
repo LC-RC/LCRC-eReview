@@ -7,6 +7,52 @@
   if (!window.PG_BATTLE) return;
 
   var cfg = window.PG_BATTLE;
+  function pgGo(url) {
+    var embed = cfg.embed || /(?:\?|&)embed=1(?:&|$)/.test(location.search);
+    if (embed) {
+      if (/^student_playground_battle(\?|$)/.test(url) && window.top && window.top !== window) {
+        window.top.location.href = 'student_playground';
+        return;
+      }
+      if (url.indexOf('embed=1') < 0) url += (url.indexOf('?') >= 0 ? '&' : '?') + 'embed=1';
+    }
+    window.location.href = url;
+  }
+
+  var resultLock = false;
+  function leaveBattleCanvas() {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'pg-round-done' }, window.location.origin);
+    }
+  }
+  function openFinishedResult() {
+    if (!cfg.embed) return false;
+    if (resultLock) return true;
+    resultLock = true;
+    try { BattleSound.stop(); } catch (eStop) {}
+    var modal = document.getElementById('pg-result-modal');
+    var kicker = document.getElementById('pg-result-kicker');
+    var scoreEl = document.getElementById('pg-result-score');
+    var accEl = document.getElementById('pg-result-acc');
+    var ptsEl = document.getElementById('pg-result-points');
+    var extraEl = document.getElementById('pg-result-extra');
+    if (kicker) kicker.textContent = 'CPA Battle';
+    post('results', { room_code: cfg.roomCode }).then(function (res) {
+      var me = (res && res.me) || {};
+      if (scoreEl) scoreEl.textContent = (me.correct_count || 0) + ' / ' + (me.total || 0);
+      if (accEl) accEl.textContent = Math.round(Number(me.accuracy) || 0) + '%';
+      if (ptsEl) ptsEl.textContent = (Number(me.score) || 0).toLocaleString();
+      if (extraEl) extraEl.textContent = me.final_rank ? String(me.final_rank) : '—';
+      if (modal) modal.hidden = false;
+    }).catch(function () {
+      if (modal) modal.hidden = false;
+    });
+    return true;
+  }
+  var resultAgain = document.getElementById('pg-result-again');
+  var resultExit = document.getElementById('pg-result-exit');
+  if (resultAgain) resultAgain.addEventListener('click', leaveBattleCanvas);
+  if (resultExit) resultExit.addEventListener('click', leaveBattleCanvas);
   var MUSIC_KEY = 'ereview_pg_music';
   var SFX_KEY = 'ereview_pg_sfx';
   var MUTE_KEY = 'ereview_pg_mute';
@@ -339,7 +385,7 @@
             showErr(err, (res && res.error) || 'Could not create');
             return;
           }
-          window.location.href = 'student_playground_battle_lobby?room=' + encodeURIComponent(res.room_code);
+          pgGo('student_playground_battle_lobby?room=' + encodeURIComponent(res.room_code));
         });
       });
 
@@ -353,13 +399,13 @@
         post('join', { room_code: code, nickname: nick }).then(function (res) {
           if (!res || !res.ok) {
             if (res && res.finished && res.room_code) {
-              window.location.href = 'student_playground_battle_result?room=' + encodeURIComponent(res.room_code);
+              pgGo('student_playground_battle_result?room=' + encodeURIComponent(res.room_code));
               return;
             }
             showErr(err, (res && res.error) || 'Could not join');
             return;
           }
-          window.location.href = 'student_playground_battle_lobby?room=' + encodeURIComponent(res.room_code);
+          pgGo('student_playground_battle_lobby?room=' + encodeURIComponent(res.room_code));
         });
       });
 
@@ -385,7 +431,7 @@
     if (cfg.isHost && cancelBtn) cancelBtn.hidden = false;
 
     function renderPlayers(state) {
-      var players = state.players || [];
+      var players = (state.players || []).filter(function (p) { return p.status !== 'left'; });
       if (countEl) countEl.textContent = players.length + ' / ' + (state.max_players || 10);
       if (!listEl) return;
       listEl.innerHTML = '';
@@ -435,15 +481,16 @@
         }
         showErr(errEl, '');
         if (res.status === 'cancelled') {
-          window.location.href = 'student_playground_battle';
+          pgGo('student_playground_battle');
           return;
         }
         if (res.status === 'finished') {
-          window.location.href = 'student_playground_battle_result?room=' + encodeURIComponent(cfg.roomCode);
+          if (openFinishedResult()) return;
+          pgGo('student_playground_battle_result?room=' + encodeURIComponent(cfg.roomCode));
           return;
         }
         if (res.status !== 'lobby') {
-          window.location.href = 'student_playground_battle_play?room=' + encodeURIComponent(cfg.roomCode);
+          pgGo('student_playground_battle_play?room=' + encodeURIComponent(cfg.roomCode));
           return;
         }
         renderPlayers(res);
@@ -465,14 +512,14 @@
             showErr(errEl, (res && res.error) || 'Could not start');
             return;
           }
-          window.location.href = 'student_playground_battle_play?room=' + encodeURIComponent(cfg.roomCode);
+          pgGo('student_playground_battle_play?room=' + encodeURIComponent(cfg.roomCode));
         });
       });
     }
     if (leaveBtn) {
       leaveBtn.addEventListener('click', function () {
         post('leave', { room_code: cfg.roomCode }).then(function () {
-          window.location.href = 'student_playground_battle';
+          pgGo('student_playground_battle');
         });
       });
     }
@@ -480,7 +527,7 @@
       cancelBtn.addEventListener('click', function () {
         if (!confirm('Cancel this battle for everyone?')) return;
         post('cancel', { room_code: cfg.roomCode }).then(function () {
-          window.location.href = 'student_playground_battle';
+          pgGo('student_playground_battle');
         });
       });
     }
@@ -566,12 +613,21 @@
       if (!elRank) return;
       elRank.innerHTML = '';
       (players || []).forEach(function (p, i) {
+        var left = p.status === 'left';
         var li = document.createElement('li');
+        if (left) li.className = 'is-left';
         li.innerHTML =
           '<span class="rank">' +
           (p.rank || i + 1) +
           '</span><span class="nick"></span><span class="pts"></span>';
-        li.querySelector('.nick').textContent = p.nickname || '';
+        var nick = li.querySelector('.nick');
+        nick.textContent = p.nickname || '';
+        if (left) {
+          var note = document.createElement('span');
+          note.className = 'left-note';
+          note.textContent = 'player left';
+          nick.appendChild(note);
+        }
         li.querySelector('.pts').textContent = String(p.score || 0);
         elRank.appendChild(li);
       });
@@ -603,6 +659,7 @@
     }
 
     function submitAnswer(letter, gqId) {
+      if (cfg.preview) return;
       if (submitting || !letter || !gqId) return;
       submitting = true;
       BattleSound.play('click');
@@ -639,12 +696,18 @@
     function applyState(res) {
       if (!res || !res.ok) return;
       if (res.status === 'lobby') {
-        window.location.href = 'student_playground_battle_lobby?room=' + encodeURIComponent(cfg.roomCode);
+        pgGo('student_playground_battle_lobby?room=' + encodeURIComponent(cfg.roomCode));
         return;
       }
-      if (res.status === 'finished' || res.status === 'cancelled') {
+      if (res.status === 'finished') {
+        if (openFinishedResult()) return;
         BattleSound.stop();
-        window.location.href = 'student_playground_battle_result?room=' + encodeURIComponent(cfg.roomCode);
+        pgGo('student_playground_battle_result?room=' + encodeURIComponent(cfg.roomCode));
+        return;
+      }
+      if (res.status === 'cancelled') {
+        BattleSound.stop();
+        pgGo('student_playground_battle_result?room=' + encodeURIComponent(cfg.roomCode));
         return;
       }
 
@@ -652,13 +715,8 @@
         if (elScore) elScore.textContent = String(res.me.score || 0);
         if (elStreak) elStreak.textContent = String(res.me.current_streak || 0);
       }
-      if (elProgress) {
-        elProgress.textContent =
-          'Q ' +
-          (res.current_ordinal || '—') +
-          ' / ' +
-          (res.question_count || '—');
-      }
+      if (elProgress) elProgress.textContent = '';
+      renderBattleNav(res.question_count || 10, res.current_ordinal || 1);
       renderBoard(res.players);
       var totalLeft = secondsUntil(res.ends_at);
       if (elTotalLeft) elTotalLeft.textContent = 'Total time remaining: ' + fmt(totalLeft);
@@ -749,6 +807,58 @@
         if (elTimer) elTimer.textContent = String(qLeft);
         lastStatus = 'reveal';
       }
+    }
+
+    function renderBattleNav(total, current) {
+      var nav = document.getElementById('pg-battle-nav');
+      if (!nav) return;
+      total = total || 10;
+      current = current || 1;
+      nav.innerHTML = '';
+      var i;
+      for (i = 1; i <= total; i++) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pg-nav-btn';
+        if (i === current) b.classList.add('is-current');
+        else if (cfg.preview && i < current) b.classList.add('is-correct');
+        else b.classList.add('is-unanswered');
+        b.textContent = (cfg.preview && i < current ? '✓ ' : '') + i;
+        nav.appendChild(b);
+      }
+    }
+
+    function showPreview() {
+      if (elProgress) elProgress.textContent = '';
+      if (elScore) elScore.textContent = '120';
+      if (elStreak) elStreak.textContent = '2';
+      if (elTimerLabel) elTimerLabel.textContent = '';
+      if (elTimer) elTimer.textContent = '08:42';
+      if (elCountdown) elCountdown.hidden = true;
+      if (elReveal) elReveal.hidden = true;
+      if (elLocked) elLocked.hidden = true;
+      renderBattleNav(10, 3);
+      renderQuestion({
+        subject_name: 'MAS',
+        question_text: 'At the break-even point, total contribution margin equals:',
+        choices: [
+          { letter: 'A', display: 'A', text: 'Total variable costs' },
+          { letter: 'B', display: 'B', text: 'Net operating income' },
+          { letter: 'C', display: 'C', text: 'Total fixed costs' },
+          { letter: 'D', display: 'D', text: 'Total sales revenue' }
+        ]
+      });
+      renderBoard([
+        { rank: 1, nickname: 'You', score: 120, status: 'playing' },
+        { rank: 2, nickname: 'CPA_Rival', score: 80, status: 'playing' },
+        { rank: 3, nickname: 'Early_Exit', score: 40, status: 'left' }
+      ]);
+      if (elTotalLeft) elTotalLeft.textContent = 'Total time remaining: 08:15';
+    }
+
+    if (cfg.preview) {
+      showPreview();
+      return;
     }
 
     function poll() {

@@ -73,6 +73,10 @@ switch ($action) {
         echo json_encode(student_playground_finish($conn, $userId, $sessionId));
         exit;
 
+    case 'stats':
+        echo json_encode(['ok' => true, 'data' => student_playground_user_stats($conn, $userId)]);
+        exit;
+
     case 'results':
         $sessionId = (int) ($payload['session_id'] ?? $_GET['session_id'] ?? 0);
         $session = student_playground_session_get($conn, $userId, $sessionId);
