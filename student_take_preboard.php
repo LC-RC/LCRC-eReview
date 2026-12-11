@@ -491,28 +491,223 @@ $preboardExamActive = (
     body.preboard-exam-locked #app-sidebar {
       pointer-events: none !important;
       user-select: none;
-      filter: saturate(0.88);
-    }
-    body.preboard-exam-locked #app-sidebar::after {
-      content: '';
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: var(--app-shell-sidebar-collapsed);
-      height: 100vh;
-      z-index: 1001;
-      background: rgba(15, 23, 42, 0.14);
-      cursor: not-allowed;
-      border-right: 2px solid rgba(248, 113, 113, 0.35);
-      pointer-events: auto;
-    }
-    body.preboard-exam-locked.sidebar-expanded #app-sidebar::after {
-      width: var(--app-shell-sidebar-expanded);
+      opacity: 0.65;
     }
     body.preboard-exam-locked #app-sidebar .app-shell-nav-link,
     body.preboard-exam-locked #app-sidebar a,
     body.preboard-exam-locked #app-sidebar button {
       cursor: not-allowed !important;
+    }
+    html {
+      scroll-behavior: auto !important;
+    }
+    .exam-layout {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) 280px !important;
+      gap: 1.5rem !important;
+      align-items: start !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    @media (max-width: 900px) {
+      .exam-layout {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .exam-sidebar {
+        order: -1 !important;
+      }
+    }
+    .exam-main,
+    .exam-sidebar {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      width: 100% !important;
+      position: static !important;
+      top: auto !important;
+      box-sizing: border-box !important;
+    }
+    .exam-question-card,
+    .exam-sidebar-card,
+    .exam-nav-card {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 16px !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
+      max-width: 100% !important;
+      transition: border-color 0.15s ease !important;
+      transform: none !important;
+    }
+    .exam-nav-card {
+      flex-direction: column !important;
+      gap: 0.45rem !important;
+      padding: 1.25rem 1.5rem !important;
+    }
+    .exam-timer-circle-wrap {
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      padding: 1rem 1rem 0.45rem !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      transition: none !important;
+      transform: none !important;
+    }
+    .exam-timer-circle-value {
+      font-size: 1.85rem !important;
+      letter-spacing: -0.02em !important;
+      transition: none !important;
+    }
+    .exam-timer-circle-wrap.danger .exam-timer-circle-inner {
+      animation: none !important;
+    }
+    .preboard-exam-watermark {
+      z-index: 90 !important;
+    }
+    .exam-page-container-result {
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+    }
+    .quiz-history-wrap {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 16px !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+      overflow: hidden !important;
+    }
+    .quiz-history-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.125rem 1.5rem;
+      background: #ffffff;
+      color: #0f172a;
+      border: 0;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .quiz-history-toggle:hover {
+      background: #f8fafc;
+      color: #1F58C3;
+    }
+    .quiz-history-toggle i.bi-chevron-down {
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .quiz-history-wrap.open .quiz-history-toggle i.bi-chevron-down {
+      transform: rotate(180deg);
+    }
+    .quiz-history-body {
+      display: none;
+    }
+    .quiz-history-wrap.open .quiz-history-body {
+      display: block;
+    }
+    .attempt-head-title {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 0.875rem;
+    }
+    .attempt-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem 1rem;
+      font-size: 0.8125rem;
+    }
+    @media (max-width: 640px) {
+      .attempt-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .attempt-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+    .attempt-meta-label {
+      color: #64748b;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .attempt-meta-value {
+      color: #0f172a;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .quiz-history-score-pass { color: #059669 !important; }
+    .quiz-history-score-fail { color: #dc2626 !important; }
+    .review-correct-choice {
+      background: #f0fdf4 !important;
+      border-color: #059669 !important;
+    }
+    .review-correct-label {
+      color: #059669 !important;
+      font-weight: 600 !important;
+    }
+    .exam-choice:hover,
+    .exam-choice:active,
+    .exam-q-list a:hover {
+      transform: none !important;
+    }
+    .exam-choices {
+      gap: 0.55rem !important;
+    }
+    .exam-choice {
+      position: relative !important;
+      padding: 0.65rem 0.95rem !important;
+      min-height: 2.65rem !important;
+      gap: 0.7rem !important;
+      border-radius: 10px !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      overflow-wrap: anywhere !important;
+    }
+    .exam-choice-letter {
+      width: 1.75rem !important;
+      height: 1.75rem !important;
+      font-size: 0.8125rem !important;
+    }
+    .exam-choice-text {
+      font-size: 0.875rem !important;
+      line-height: 1.45 !important;
+    }
+    .exam-choice input[type="radio"] {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      opacity: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      pointer-events: none !important;
+      clip: auto !important;
+    }
+    .exam-choice.selected .exam-choice-letter {
+      background: #059669 !important;
+      color: #ffffff !important;
+      border-color: #059669 !important;
+    }
+    .exam-choice .exam-choice-check {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      line-height: 1 !important;
+    }
+    .exam-choice .exam-choice-check i {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      line-height: 1 !important;
+      font-size: 1rem !important;
     }
     body.preboard-exam-locked #studentTopbarRoot {
       pointer-events: none !important;
@@ -618,31 +813,34 @@ $preboardExamActive = (
       display: flex;
     }
     .preboard-privacy-shield__card {
-      max-width: 26rem;
+      max-width: 400px;
       width: 100%;
       text-align: center;
-      padding: 1.5rem 1.25rem;
-      border-radius: 1rem;
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
-      color: #f8fafc;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      padding: 1.75rem;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
     }
     .preboard-privacy-shield__card i {
-      font-size: 2rem;
-      color: #f87171;
-      margin-bottom: 0.65rem;
+      display: block;
+      font-size: 2.15rem;
+      line-height: 1;
+      color: #dc2626;
+      margin-bottom: 0.75rem;
     }
     .preboard-privacy-shield__card h2 {
-      margin: 0 0 0.5rem;
+      margin: 0 0 0.45rem;
       font-size: 1.15rem;
-      font-weight: 800;
+      font-weight: 700;
+      color: #0f172a;
     }
     .preboard-privacy-shield__card p {
       margin: 0;
       font-size: 0.875rem;
-      line-height: 1.55;
-      color: rgba(226, 232, 240, 0.9);
+      line-height: 1.5;
+      color: #64748b;
     }
     .preboard-exam-watermark {
       position: fixed;
@@ -712,187 +910,305 @@ $preboardExamActive = (
       line-height: 1.55;
     }
   </style>
+  <style>
+    .exam-btn-submit {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+      color: #ffffff !important;
+      border: 0 !important;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25) !important;
+    }
+    .exam-btn-submit:hover:not(:disabled) {
+      filter: brightness(1.04);
+    }
+  </style>
 </head>
 <body class="font-sans antialiased exam-protected student-shell-page<?php echo $preboardExamActive ? ' preboard-exam-locked' : ''; ?>">
   <?php include 'student_sidebar.php'; ?>
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
 
-  <div class="w-full ereview-shell-no-fade<?php echo $preboardExamActive ? ' preboard-exam-page-wrap' : ''; ?>">
+  <div class="w-full ereview-shell-no-fade<?php echo $preboardExamActive ? ' preboard-exam-page-wrap' : ''; ?>" style="padding: 0.5rem clamp(1.25rem, 3.5vw, 3rem) 3.5rem;">
     <?php if (isset($_SESSION['error'])): ?>
-      <div class="mb-5 mx-4 sm:mx-6 mt-5 p-4 rounded-xl bg-red-50 border border-red-200 flex items-center gap-2 text-red-800">
+      <div class="mb-5 p-4 rounded-xl bg-red-50 border border-red-200 flex items-center gap-2 text-red-800">
         <i class="bi bi-exclamation-triangle-fill"></i>
         <span><?php echo h($_SESSION['error']); ?></span>
         <?php unset($_SESSION['error']); ?>
       </div>
     <?php endif; ?>
 
-    <!-- Preboard header card (match quiz header layout) -->
-    <section class="mb-4 sm:mb-5 mx-4 sm:mx-6 mt-5">
-      <div class="rounded-2xl px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-[#1665A0] to-[#143D59] text-white shadow-[0_10px_30px_rgba(20,61,89,0.35)] flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0 flex-1">
-          <?php if ($preboardExamActive): ?>
-          <span class="student-hero-icon-btn flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/20 shadow-md" aria-hidden="true">
-            <i class="bi bi-shield-lock text-lg sm:text-xl"></i>
-          </span>
-          <?php else: ?>
-          <a href="<?php echo htmlspecialchars($backUrl); ?>" class="exam-leave-link student-hero-icon-btn flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/20 shadow-md hover:bg-white/25 transition" aria-label="Back">
-            <i class="bi bi-arrow-left text-lg sm:text-xl" aria-hidden="true"></i>
-          </a>
-          <?php endif; ?>
-          <span class="student-hero-icon-btn flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/20 shadow-md">
-            <i class="bi bi-clipboard-check text-lg sm:text-xl" aria-hidden="true"></i>
-          </span>
-          <div class="min-w-0">
-            <h1 class="text-lg sm:text-xl md:text-2xl font-bold m-0 tracking-tight truncate"><?php echo h($setRow['title'] ?: ('Set ' . ($setRow['set_label'] ?? ''))); ?></h1>
-            <p class="text-xs sm:text-sm text-white/90 mt-1 mb-0 flex items-center gap-3">
-              <span class="inline-flex items-center gap-1"><i class="bi bi-book" aria-hidden="true"></i><?php echo h($setRow['subject_name']); ?></span>
-              <span class="inline-flex items-center gap-2 text-white/80 text-[0.75rem] sm:text-xs">
-                <span class="inline-flex items-center gap-1"><i class="bi bi-list-ol"></i> <?php echo (int)$totalQuestions; ?> questions</span>
-                <span class="inline-flex items-center gap-1"><i class="bi bi-clock"></i> <?php echo h($timeLimitLabel); ?><?php if ($preboardScheduleWindowLabel !== ''): ?> <span class="text-white/70">(<?php echo h($preboardScheduleWindowLabel); ?>)</span><?php endif; ?></span>
-              </span>
-            </p>
-          </div>
-        </div>
-        <?php if ($preboardExamActive): ?>
-        <span class="preboard-exam-lock-badge"><i class="bi bi-lock-fill" aria-hidden="true"></i> Exam locked</span>
+    <!-- Flat header matching student_take_quiz.php -->
+    <section class="mb-6">
+      <header style="display: grid; grid-template-columns: <?php echo $preboardExamActive ? 'minmax(0, 1fr)' : 'auto minmax(0, 1fr)'; ?>; column-gap: 1.15rem; row-gap: 0.25rem; align-items: center;">
+        <span class="block text-xs font-extrabold uppercase tracking-widest text-slate-500" style="grid-column: <?php echo $preboardExamActive ? '1' : '2'; ?>; grid-row: 1;">
+          <?php echo h($setRow['subject_name']); ?><?php if ($preboardExamActive): ?> &middot; <span class="text-amber-600"><i class="bi bi-lock-fill" aria-hidden="true"></i> Exam locked</span><?php endif; ?>
+        </span>
+        <?php if (!$preboardExamActive): ?>
+        <a href="<?php echo htmlspecialchars($backUrl); ?>" class="exam-leave-link" style="grid-column: 1; grid-row: 2; width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; text-decoration: none;" aria-label="Back">
+          <i class="bi bi-arrow-left text-lg leading-none" aria-hidden="true"></i>
+        </a>
         <?php endif; ?>
-      </div>
+        <div style="grid-column: <?php echo $preboardExamActive ? '1' : '2'; ?>; grid-row: 2; min-width: 0; display: inline-flex; align-items: flex-start; gap: 0.4rem; flex-wrap: wrap;">
+          <h1 class="text-2xl sm:text-4xl font-extrabold m-0 tracking-tight inline-block" style="line-height: 1.12; background: linear-gradient(90deg, #1F58C3 0%, #D97706 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+            <?php echo h($setRow['title'] ?: ('Set ' . ($setRow['set_label'] ?? ''))); ?>
+          </h1>
+          <?php if ($preboardExamActive): ?>
+          <span class="pb-rules-tip-wrap" style="position: relative; display: inline-flex; align-items: center; margin-top: 0.1rem;">
+            <button type="button" class="pb-rules-tip-btn" id="pbRulesTipBtn" aria-label="Exam instructions" aria-expanded="false" aria-controls="pbRulesTipBox">?</button>
+            <div class="pb-rules-tip-box" id="pbRulesTipBox" role="tooltip">
+              <div style="font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #1F58C3; margin-bottom: 0.45rem; display: flex; align-items: center; gap: 0.35rem;">
+                <i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Exam Instructions
+              </div>
+              <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.78rem; color: #475569; line-height: 1.45;">
+                <li style="display: flex; align-items: flex-start; gap: 0.4rem;"><i class="bi bi-check-circle-fill text-emerald-500" style="margin-top: 2px; flex-shrink: 0;" aria-hidden="true"></i><span>Screenshots and screen recording are <strong>not allowed</strong>.</span></li>
+                <li style="display: flex; align-items: flex-start; gap: 0.4rem;"><i class="bi bi-check-circle-fill text-emerald-500" style="margin-top: 2px; flex-shrink: 0;" aria-hidden="true"></i><span>You cannot go back or leave this page until you submit.</span></li>
+                <li style="display: flex; align-items: flex-start; gap: 0.4rem;"><i class="bi bi-check-circle-fill text-emerald-500" style="margin-top: 2px; flex-shrink: 0;" aria-hidden="true"></i><span>Switching tabs, windows, or apps is monitored.</span></li>
+                <li style="display: flex; align-items: flex-start; gap: 0.4rem;"><i class="bi bi-check-circle-fill text-emerald-500" style="margin-top: 2px; flex-shrink: 0;" aria-hidden="true"></i><span>Your timer keeps running &mdash; submit before time expires.</span></li>
+              </ul>
+            </div>
+          </span>
+          <?php endif; ?>
+        </div>
+        <p class="text-sm text-slate-500 mt-1 mb-0" style="grid-column: <?php echo $preboardExamActive ? '1' : '2'; ?>; grid-row: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.55rem;">
+          <?php if ($showResult && $result):
+            $hdrScore = (float)($result['score'] ?? 0);
+            $hdrPassed = $hdrScore >= 50;
+            $hdrAttemptNo = 1;
+            foreach ($attemptHistory as $ah) {
+              if ((int)($ah['preboards_attempt_id'] ?? 0) === (int)($result['attempt_id'] ?? 0)) {
+                $hdrAttemptNo = (int)($ah['attempt_no'] ?? 1);
+                break;
+              }
+            }
+          ?>
+            <span style="display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; color: <?php echo $hdrPassed ? '#059669' : '#dc2626'; ?>;"><i class="bi <?php echo $hdrPassed ? 'bi-check-circle-fill' : 'bi-x-circle-fill'; ?>" aria-hidden="true"></i> <?php echo number_format($hdrScore, 0); ?>%</span>
+            <span aria-hidden="true" style="color: #cbd5e1;">&middot;</span>
+            <span style="display: inline-flex; align-items: center; gap: 0.35rem;"><i class="bi bi-list-check text-[#1F58C3]" aria-hidden="true"></i> <?php echo (int)($result['correct'] ?? 0); ?> / <?php echo (int)($result['total'] ?? 0); ?> correct</span>
+            <span aria-hidden="true" style="color: #cbd5e1;">&middot;</span>
+            <span style="display: inline-flex; align-items: center; gap: 0.35rem;"><i class="bi bi-clock-history text-[#1F58C3]" aria-hidden="true"></i> Attempt #<?php echo $hdrAttemptNo; ?></span>
+          <?php else: ?>
+            <span style="display: inline-flex; align-items: center; gap: 0.3rem;"><i class="bi bi-list-ol text-[#1F58C3]" aria-hidden="true"></i> <?php echo (int)$totalQuestions; ?> <?php echo $totalQuestions === 1 ? 'question' : 'questions'; ?></span>
+            <span aria-hidden="true" style="color: #cbd5e1;">&middot;</span>
+            <span style="display: inline-flex; align-items: center; gap: 0.3rem;"><i class="bi bi-clock text-[#1F58C3]" aria-hidden="true"></i> <?php echo h($timeLimitLabel); ?><?php if ($preboardScheduleWindowLabel !== ''): ?> (<?php echo h($preboardScheduleWindowLabel); ?>)<?php endif; ?></span>
+          <?php endif; ?>
+        </p>
+      </header>
     </section>
 
-    <?php if ($preboardExamActive): ?>
-    <div class="preboard-shell-locked-note" role="note"><i class="bi bi-lock-fill" aria-hidden="true"></i> Menu and navigation are locked while your preboard is in progress.</div>
-    <div class="preboard-exam-notice" role="note">
-      <i class="bi bi-camera-video-off" aria-hidden="true"></i>
-      <span>Exam mode is on. Screenshots and screen recording are not allowed. If you switch apps (e.g. Snipping Tool), the exam will blur until you return.</span>
-    </div>
-    <div class="preboard-motivation-banner" id="preboardMotivationBanner" role="status" aria-live="polite">
-      <span class="preboard-motivation-banner__icon" id="preboardMotivationIcon"><i class="bi bi-stars" aria-hidden="true"></i></span>
-      <span id="preboardMotivationText">You've got this - treat this like the real CPA board exam.</span>
-    </div>
-    <?php endif; ?>
+    <style>
+      .pb-rules-tip-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.05rem;
+        height: 1.05rem;
+        margin: 0;
+        padding: 0;
+        border: 1px solid rgba(31, 88, 195, 0.42);
+        border-radius: 999px;
+        background: transparent;
+        color: #1F58C3;
+        font-size: 0.625rem;
+        font-weight: 700;
+        font-family: inherit;
+        line-height: 1;
+        cursor: help;
+        flex-shrink: 0;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .pb-rules-tip-btn:hover,
+      .pb-rules-tip-btn:focus-visible,
+      .pb-rules-tip-wrap.is-open .pb-rules-tip-btn {
+        border-color: rgba(31, 88, 195, 0.75);
+        background: rgba(31, 88, 195, 0.06);
+        outline: none;
+      }
+      .pb-rules-tip-box {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: min(320px, 88vw);
+        padding: 0.85rem 0.95rem;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+        z-index: 100040;
+        text-align: left;
+      }
+      .pb-rules-tip-box.is-visible {
+        display: block;
+      }
+    </style>
+    <script>
+      (function() {
+        var btn = document.getElementById('pbRulesTipBtn');
+        var box = document.getElementById('pbRulesTipBox');
+        var wrap = btn ? btn.closest('.pb-rules-tip-wrap') : null;
+        if (!btn || !box || !wrap) return;
+        if (box.parentNode !== document.body) document.body.appendChild(box);
+        var pinned = false;
+        var hideTimer = null;
+        function positionBox() {
+          var r = btn.getBoundingClientRect();
+          var w = Math.min(320, window.innerWidth * 0.88);
+          var left = Math.min(Math.max(12, r.left), Math.max(12, window.innerWidth - w - 12));
+          box.style.top = (r.bottom + 8) + 'px';
+          box.style.left = left + 'px';
+        }
+        function showBox() {
+          clearTimeout(hideTimer);
+          positionBox();
+          box.classList.add('is-visible');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+        function hideBox(force) {
+          if (pinned && !force) return;
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(function() {
+            if (pinned && !force) return;
+            box.classList.remove('is-visible');
+            btn.setAttribute('aria-expanded', 'false');
+          }, force ? 0 : 120);
+        }
+        btn.addEventListener('mouseenter', showBox);
+        btn.addEventListener('focus', showBox);
+        btn.addEventListener('mouseleave', function() { hideBox(false); });
+        btn.addEventListener('blur', function() { hideBox(false); });
+        box.addEventListener('mouseenter', showBox);
+        box.addEventListener('mouseleave', function() { hideBox(false); });
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          pinned = !pinned;
+          wrap.classList.toggle('is-open', pinned);
+          if (pinned) showBox();
+          else hideBox(true);
+        });
+        document.addEventListener('click', function(e) {
+          if (!wrap.contains(e.target) && !box.contains(e.target)) {
+            pinned = false;
+            wrap.classList.remove('is-open');
+            hideBox(true);
+          }
+        });
+        window.addEventListener('scroll', function() { if (box.classList.contains('is-visible')) positionBox(); }, true);
+        window.addEventListener('resize', function() { if (box.classList.contains('is-visible')) positionBox(); });
+      })();
+    </script>
 
     <?php if ($showResult && $result): ?>
-      <?php
-        $score = (float)($result['score'] ?? 0);
-        $resultClass = $score >= 50 ? 'result-pass' : 'result-fail';
-        $resultLabel = $score >= 50 ? 'Passed' : 'Failed';
-        $correctCount = (int)($result['correct'] ?? 0);
-        $totalCount = (int)($result['total'] ?? 0);
-        $incorrectCount = max(0, $totalCount - $correctCount);
-        $scoreWidth = max(4, min(100, (int)round($score)));
-      ?>
-      <div class="exam-page-container exam-page-container-result px-4 sm:px-6">
+      <div class="exam-page-container exam-page-container-result">
         <div class="exam-result-inner">
-          <div class="exam-question-card result-card w-full text-center mb-4 <?php echo $resultClass; ?>">
-            <div class="result-card-inner">
-              <div class="flex flex-col items-center gap-2 mb-4">
-                <div class="w-12 h-12 rounded-full flex items-center justify-center bg-white/80 shadow-sm">
-                  <i class="bi bi-trophy-fill text-[#f97373] text-xl"></i>
-                </div>
-                <div class="exam-question-label"><?php echo h($setRow['subject_name']); ?> - Preboard Complete</div>
-              </div>
-              <span class="result-badge"><?php echo h($resultLabel); ?></span>
-              <h2 class="text-2xl font-bold text-[#1e293b] mb-2"><i class="bi bi-bar-chart-fill mr-2"></i>Results</h2>
-              <div class="text-5xl font-extrabold mb-3 result-score tracking-tight"><?php echo number_format($score, 0); ?>%</div>
-              <div class="w-full max-w-xs mx-auto h-2 rounded-full bg-white/70 overflow-hidden mb-4">
-                <div class="h-full rounded-full" style="width: <?php echo $scoreWidth; ?>%; background: linear-gradient(90deg, #3393ff, #60a5fa);"></div>
-              </div>
-              <p class="text-[#64748b] mb-3 text-sm sm:text-base">
-                You got <strong class="text-[#1e293b]"><?php echo $correctCount; ?></strong> out of
-                <strong class="text-[#1e293b]"><?php echo $totalCount; ?></strong> questions correct.
-              </p>
-              <div class="result-stats-row text-xs sm:text-sm text-[#64748b]">
-                <span class="result-stat-card result-stat-correct"><i class="bi bi-check-circle-fill"></i><?php echo $correctCount; ?> correct</span>
-                <span class="result-stat-card result-stat-wrong"><i class="bi bi-x-circle-fill"></i><?php echo $incorrectCount; ?> incorrect</span>
-                <span class="result-stat-card result-stat-total"><i class="bi bi-question-circle"></i><?php echo $totalCount; ?> questions</span>
-              </div>
-
-              <?php if (!empty($attemptHistory)): ?>
-                <div class="mt-4 pt-4 border-t border-[#dbeafe]">
-                  <div class="text-sm font-semibold text-[#1e293b] mb-2"><i class="bi bi-clock-history mr-1 text-[#4154f1]"></i>Attempt history</div>
-                  <div class="flex flex-wrap gap-2 justify-center">
-                    <?php foreach ($attemptHistory as $h): ?>
-                      <?php
-                        $hid = (int)($h['preboards_attempt_id'] ?? 0);
-                        $hno = (int)($h['attempt_no'] ?? 1);
-                        $hscore = number_format((float)($h['score'] ?? 0), 0) . '%';
-                        $isCurrent = $hid === (int)($result['attempt_id'] ?? 0);
-                      ?>
-                      <a href="student_take_preboard?preboards_set_id=<?php echo $setId; ?>&preboards_subject_id=<?php echo $subjectId; ?>&attempt_id=<?php echo $hid; ?>&review=1"
-                         class="px-3 py-2 rounded-xl border text-sm font-semibold transition <?php echo $isCurrent ? 'bg-[#1665A0] border-[#1665A0] text-white' : 'bg-white border-gray-200 text-[#143D59] hover:bg-gray-50'; ?>">
-                        Attempt <?php echo $hno; ?> · <?php echo $hscore; ?>
-                      </a>
-                    <?php endforeach; ?>
+          <?php if (!empty($attemptHistory)): ?>
+          <div class="quiz-history-wrap w-full mb-5" id="quizHistoryWrap">
+            <button type="button" class="quiz-history-toggle" id="quizHistoryToggle" aria-expanded="false">
+              <span><i class="bi bi-clock-history mr-2 text-[#1F58C3]" aria-hidden="true"></i>Preboard History</span>
+              <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="quiz-history-body" style="padding: 0 !important; border-top: 1px solid #e2e8f0;">
+              <div style="display: flex; flex-direction: column;">
+                <?php foreach ($attemptHistory as $idx => $h):
+                  $hid = (int)($h['preboards_attempt_id'] ?? 0);
+                  $hno = (int)($h['attempt_no'] ?? 1);
+                  $hScore = (float)($h['score'] ?? 0);
+                  $hScoreClass = $hScore >= 50 ? 'quiz-history-score-pass' : 'quiz-history-score-fail';
+                  $hDateStr = !empty($h['submitted_at']) ? date('M j, Y g:i A', strtotime($h['submitted_at'])) : '-';
+                  $isCurrent = ($hid === (int)($result['attempt_id'] ?? 0));
+                ?>
+                <div style="padding: 1rem 1.25rem; <?php echo $idx > 0 ? 'border-top: 1px solid #e2e8f0;' : ''; ?>">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.45rem;">
+                    <div class="attempt-head-title">Attempt <?php echo $hno; ?></div>
+                    <?php if (count($attemptHistory) > 1 && !$isCurrent): ?>
+                      <a href="student_take_preboard?preboards_set_id=<?php echo $setId; ?>&preboards_subject_id=<?php echo $subjectId; ?>&attempt_id=<?php echo $hid; ?>&review=1" class="text-xs font-semibold text-[#1F58C3] hover:underline no-underline">View attempt</a>
+                    <?php elseif ($isCurrent && count($attemptHistory) > 1): ?>
+                      <span class="text-xs font-semibold text-slate-500">Current</span>
+                    <?php endif; ?>
+                  </div>
+                  <div class="attempt-meta-grid">
+                    <div class="attempt-meta-item">
+                      <span class="attempt-meta-label">Date &amp; time</span>
+                      <span class="attempt-meta-value"><?php echo h($hDateStr); ?></span>
+                    </div>
+                    <div class="attempt-meta-item">
+                      <span class="attempt-meta-label">Score</span>
+                      <span class="attempt-meta-value <?php echo $hScoreClass; ?>"><?php echo number_format($hScore, 0); ?>%</span>
+                    </div>
+                    <div class="attempt-meta-item">
+                      <span class="attempt-meta-label">Correct answers</span>
+                      <span class="attempt-meta-value"><?php echo (int)($h['correct_count'] ?? 0); ?> / <?php echo (int)($h['total_count'] ?? 0); ?></span>
+                    </div>
                   </div>
                 </div>
-              <?php endif; ?>
-
-              <div class="result-actions-bar mt-4 pt-3 border-t border-[#dbeafe]">
-                <a href="<?php echo h($backUrl); ?>" class="result-actions-primary"><i class="bi bi-arrow-left-circle"></i> Back to sets</a>
-                <?php if (!empty($reviewQuestions)): ?>
-                  <a href="#reviewAnswers" class="result-actions-ghost">
-                    <i class="bi bi-journal-text"></i> Review Answers
-                  </a>
-                <?php endif; ?>
+                <?php endforeach; ?>
               </div>
-              <p class="text-xs text-[#64748b] mt-3">You cannot retake this set.</p>
             </div>
           </div>
-        </div>
-      </div>
-      <?php if (!empty($reviewQuestions)): ?>
-      <div class="exam-page-container px-4 sm:px-6" id="reviewAnswers">
-        <div class="exam-question-card w-full mb-5">
-          <h3 class="text-lg font-bold text-[#1e293b] mb-4"><i class="bi bi-journal-text text-[#4154f1] mr-2"></i>Review answers</h3>
-          <p class="text-[#64748b] text-sm mb-4">Review each question, your answer, and the correct answer below.</p>
-          <div class="space-y-5">
-            <?php foreach ($reviewQuestions as $i => $q): ?>
-              <?php
-                $choices = get_preboard_choices($q);
-                $sel = $q['selected_answer'] ?? '';
-                $correctAns = $q['correct_answer'] ?? '';
-                $isCorrect = !empty($q['is_correct']);
-              ?>
-              <div class="border rounded-xl p-5 <?php echo $isCorrect ? 'review-item-correct' : 'review-item-wrong'; ?>">
-                <div class="text-xs font-bold uppercase tracking-wide text-[#64748b] mb-1">Question <?php echo $i + 1; ?> of <?php echo count($reviewQuestions); ?></div>
-                <div class="text-base font-semibold text-[#1e293b] mb-4 leading-relaxed"><?php echo renderQuizRichText($q['question_text']); ?></div>
-                <div class="space-y-2 mb-4">
-                  <?php foreach ($choices as $letter => $choiceText): ?>
-                    <?php
-                      $isYourAnswer = ($sel === $letter);
-                      $isCorrectChoice = ($correctAns === $letter);
-                      $cls = '';
-                      if ($isCorrectChoice) $cls = 'review-correct-choice';
-                    ?>
-                    <div class="review-choice flex items-start gap-3 p-3 rounded-xl border border-gray-200 <?php echo $cls; ?>">
-                      <span class="review-choice-letter w-9 h-9 rounded-full flex items-center justify-center font-bold bg-gray-100 text-gray-700 shrink-0"><?php echo h($letter); ?></span>
-                      <div class="flex-1">
-                        <div class="text-gray-800 quiz-rich-text"><?php echo renderQuizRichText($choiceText); ?></div>
-                        <div class="text-xs mt-1">
-                          <?php if ($isYourAnswer): ?>
-                            <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-semibold">Your answer</span>
-                          <?php endif; ?>
-                          <?php if ($isCorrectChoice): ?>
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold review-correct-label">Correct answer</span>
+          <script>
+            (function() {
+              var wrap = document.getElementById('quizHistoryWrap');
+              var btn = document.getElementById('quizHistoryToggle');
+              if (!wrap || !btn) return;
+              btn.addEventListener('click', function() {
+                var open = wrap.classList.toggle('open');
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+              });
+            })();
+          </script>
+          <?php endif; ?>
+
+          <div class="exam-question-card w-full mb-5" id="reviewAnswers">
+            <h3 class="text-lg font-bold text-[#1e293b] mb-4"><i class="bi bi-journal-text text-[#1F58C3] mr-2" aria-hidden="true"></i>Review answers</h3>
+            <?php if (!empty($reviewQuestions)): ?>
+              <p class="text-[#64748b] text-sm mb-4">Review each question, your answer, and the correct answer below.</p>
+              <div class="space-y-5">
+                <?php foreach ($reviewQuestions as $i => $q): ?>
+                  <?php
+                    $choices = get_preboard_choices($q);
+                    $sel = $q['selected_answer'] ?? '';
+                    $correctAns = $q['correct_answer'] ?? '';
+                    $isCorrect = !empty($q['is_correct']);
+                  ?>
+                  <div class="border rounded-xl p-5 <?php echo $isCorrect ? 'review-item-correct' : 'review-item-wrong'; ?>">
+                    <div class="text-xs font-bold uppercase tracking-wide text-[#64748b] mb-1">Question <?php echo $i + 1; ?> of <?php echo count($reviewQuestions); ?></div>
+                    <div class="text-base font-semibold text-[#1e293b] mb-4 leading-relaxed"><?php echo renderQuizRichText($q['question_text']); ?></div>
+                    <div class="space-y-2 mb-4">
+                      <?php foreach ($choices as $letter => $choiceText): ?>
+                        <?php
+                          $isYourAnswer = ($sel === $letter);
+                          $isCorrectChoice = ($correctAns === $letter);
+                        ?>
+                        <div class="p-3 rounded-lg border <?php
+                          if ($isCorrectChoice) echo 'review-correct-choice';
+                          elseif ($isYourAnswer && !$isCorrect) echo 'bg-[#fef2f2] border-[#dc2626]';
+                          else echo 'bg-white border-[#e2e8f0]';
+                        ?>" style="display: flex; align-items: center; gap: 0.75rem;">
+                          <span class="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold review-choice-letter <?php echo $isCorrectChoice ? 'bg-[#059669] text-white' : ($isYourAnswer && !$isCorrect ? 'bg-[#dc2626] text-white' : 'bg-[#e2e8f0] text-[#64748b]'); ?>"><?php echo h($letter); ?></span>
+                          <div class="text-[#1e293b] flex-1 quiz-rich-text"><?php echo renderQuizRichText($choiceText); ?></div>
+                          <?php if ($isYourAnswer && $isCorrectChoice): ?>
+                            <span class="ml-auto review-correct-label text-sm shrink-0"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Your answer &middot; Correct</span>
+                          <?php elseif ($isCorrectChoice): ?>
+                            <span class="ml-auto review-correct-label text-sm shrink-0"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Correct answer</span>
+                          <?php elseif ($isYourAnswer): ?>
+                            <span class="ml-auto text-[#dc2626] font-semibold text-sm shrink-0"><i class="bi bi-x-circle-fill" aria-hidden="true"></i> Your answer &middot; Wrong</span>
                           <?php endif; ?>
                         </div>
-                      </div>
+                      <?php endforeach; ?>
                     </div>
-                  <?php endforeach; ?>
-                </div>
-                <div class="text-sm font-semibold <?php echo $isCorrect ? 'text-emerald-700' : 'text-red-700'; ?>">
-                  <?php if ($isCorrect): ?>
-                    <i class="bi bi-check-circle-fill mr-1"></i> Correct
-                  <?php else: ?>
-                    <i class="bi bi-x-circle-fill mr-1"></i> Incorrect
-                  <?php endif; ?>
-                </div>
+                    <?php if (!empty(trim((string)($q['explanation'] ?? '')))): ?>
+                      <div class="pt-3 mt-3 border-t border-[#e2e8f0]">
+                        <p class="text-xs font-bold uppercase tracking-wide text-[#64748b] mb-1">Explanation</p>
+                        <div class="text-sm text-[#475569] leading-relaxed quiz-rich-text"><?php echo renderQuizRichText($q['explanation']); ?></div>
+                      </div>
+                    <?php endif; ?>
+                  </div>
+                <?php endforeach; ?>
               </div>
-            <?php endforeach; ?>
+            <?php else: ?>
+              <p class="text-sm text-slate-500 m-0">No review items available for this attempt.</p>
+            <?php endif; ?>
           </div>
         </div>
       </div>
-      <?php endif; ?>
     <?php elseif ($totalQuestions > 0 && $attemptId > 0): ?>
       <?php
         $answeredCount = 0;
@@ -910,25 +1226,7 @@ $preboardExamActive = (
           ? sprintf('%d:%02d:%02d', floor($remainingSeconds / 3600), (int)($remainingSeconds / 60) % 60, $sec)
           : sprintf('%02d:%02d', $min, $sec);
       ?>
-      <div class="exam-page-container px-4 sm:px-6">
-      <div class="exam-bar mb-4">
-        <div class="exam-header">
-          <div class="exam-header-left">
-            <span class="exam-title"><?php echo h($setRow['subject_name']); ?> - Set <?php echo h($setRow['set_label']); ?></span>
-            <span class="exam-subject"><i class="bi bi-book mr-1"></i><?php echo h($setRow['subject_name']); ?> · Preboards</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="exam-q-badge"><strong id="answeredCountNum"><?php echo $answeredCount; ?></strong> of <strong><?php echo $totalQuestions; ?></strong> answered</div>
-          </div>
-        </div>
-        <div class="exam-progress-wrap">
-          <div class="exam-progress-bar">
-            <div class="exam-progress-fill" id="progressBar" style="width: <?php echo $totalQuestions > 0 ? round(($answeredCount / $totalQuestions) * 100) : 0; ?>%"></div>
-          </div>
-          <div class="exam-progress-label" id="progressText"><?php echo $answeredCount; ?> of <?php echo $totalQuestions; ?> answered</div>
-        </div>
-      </div>
-
+      <div class="exam-page-container">
       <div class="exam-layout exam-protected">
         <div class="exam-main">
       <?php foreach ($questions as $idx => $q): $num = $idx + 1; ?>
@@ -956,28 +1254,24 @@ $preboardExamActive = (
           <input type="hidden" name="submit_preboard" value="1">
           <input type="hidden" name="attempt_id" value="<?php echo $attemptId; ?>">
           <button type="submit" id="submitQuizBtn" class="exam-btn-submit w-full justify-center" <?php echo $allAnswered ? '' : 'disabled'; ?>>
-            <i class="bi bi-check-circle-fill"></i>
-            <?php echo $allAnswered ? 'Submit preboard' : 'Answer all questions to submit'; ?>
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            Submit Answers
           </button>
         </form>
-        <p class="text-xs text-[#64748b] mt-2">No retake after submission.</p>
+        <p class="text-xs text-[#64748b] m-0">No retake after submission.</p>
       </div>
         </div>
 
         <aside class="exam-sidebar">
           <div class="exam-sidebar-card mb-4">
-            <div class="exam-sidebar-title text-center">Timer remaining</div>
+            <div class="exam-sidebar-title text-center">Time remaining</div>
             <div class="exam-timer-circle-wrap" id="examTimerCircle" data-remaining="<?php echo $remainingSeconds; ?>" data-total="<?php echo (int)$timeLimitSeconds; ?>">
-              <svg viewBox="0 0 120 120" aria-hidden="true">
-                <circle class="exam-timer-circle-track" cx="60" cy="60" r="52"/>
-                <circle class="exam-timer-circle-progress" id="examTimerCircleProgress" cx="60" cy="60" r="52" stroke-dasharray="327" stroke-dashoffset="0"/>
-              </svg>
               <div class="exam-timer-circle-inner">
                 <span class="exam-timer-circle-value" id="examTimerCircleValue"><?php echo $timerDisplay; ?></span>
-                <span class="exam-timer-circle-label">MM : SS</span>
+                <span class="exam-timer-circle-label"><?php echo $remainingSeconds >= 3600 ? 'HH : MM : SS' : 'MM : SS'; ?></span>
               </div>
             </div>
-            <p class="text-center text-xs text-[#64748b] px-3 pb-3">
+            <p class="text-center text-xs text-[#64748b]" style="margin: 0; padding: 0 0.75rem 1rem;">
               <?php if ($preboardScheduleWindowLabel !== ''): ?>
                 Window: <?php echo h($preboardScheduleWindowLabel); ?>
               <?php else: ?>
@@ -1011,79 +1305,88 @@ $preboardExamActive = (
       </div>
       </div><!-- end exam-page-container -->
 
-      <div class="exam-saved-toast" id="examSavedToast" aria-live="polite"><i class="bi bi-check-circle-fill mr-1"></i> Answer saved</div>
       <div class="exam-time-warning-toast" id="examTimeWarningToast" aria-live="assertive" role="alert"></div>
 
       <?php if ($preboardExamActive): ?>
-      <div class="preboard-exam-watermark" aria-hidden="true">
+      <div class="preboard-exam-watermark" id="preboardExamWatermark" aria-hidden="true">
         <span>LCRC eReview - Confidential</span>
         <span>LCRC eReview - Confidential</span>
         <span>LCRC eReview - Confidential</span>
         <span>LCRC eReview - Confidential</span>
       </div>
-      <div class="preboard-privacy-shield" id="preboardPrivacyShield" aria-hidden="true">
-        <div class="preboard-privacy-shield__card">
-          <i class="bi bi-eye-slash" aria-hidden="true"></i>
-          <h2>Exam content hidden</h2>
-          <p>Content is blurred while this window is not active. Return here to continue your preboard. Screenshots are not allowed.</p>
+      <div class="quiz-submit-overlay preboard-rules-overlay show" id="preboardExamRulesOverlay" aria-live="assertive" aria-modal="true" role="dialog" style="z-index: 100050 !important; background: rgba(15, 23, 42, 0.45) !important; backdrop-filter: blur(4px) !important; padding: 1rem !important;">
+        <div style="position: relative; width: min(520px, 100%); background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2); overflow: hidden; text-align: left;">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid #e2e8f0;">
+            <div style="min-width: 0;">
+              <div style="font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b;"><?php echo h($setRow['subject_name'] ?? 'PREBOARDS'); ?> &middot; SET <?php echo h($setRow['set_label'] ?? ''); ?></div>
+              <h2 style="margin: 0.1rem 0 0; font-size: 1.1rem; font-weight: 700; color: #0f172a; line-height: 1.3;">Preboard Exam Rules</h2>
+            </div>
+          </div>
+          <div style="padding: 1.15rem 1.25rem 1.25rem;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; font-size: 0.85rem; color: #475569; margin-bottom: 1rem;">
+              <span style="display: inline-flex; align-items: center; gap: 0.4rem;"><i class="bi bi-list-ol text-[#1F58C3]" aria-hidden="true"></i> <?php echo (int)$totalQuestions; ?> <?php echo $totalQuestions === 1 ? 'question' : 'questions'; ?></span>
+              <span style="display: inline-flex; align-items: center; gap: 0.4rem;"><i class="bi bi-clock text-[#1F58C3]" aria-hidden="true"></i> <?php echo h($timeLimitLabel); ?></span>
+            </div>
+            <div style="padding: 0.9rem 1rem; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; margin-bottom: 1.25rem;">
+              <div style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #1F58C3; margin-bottom: 0.6rem;">
+                <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+                <span>Instructions</span>
+              </div>
+              <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.82rem; color: #475569;">
+                <li style="display: flex; align-items: flex-start; gap: 0.5rem;"><i class="bi bi-check-circle-fill text-emerald-500" style="margin-top: 2px; flex-shrink: 0;" aria-hidden="true"></i><span>Screenshots and screen recording are <strong>not allowed</strong>.</span></li>
+                <li style="display: flex; align-items: flex-start; gap: 0.5rem;"><i class="bi bi-check-circle-fill text-emerald-500" style="margin-top: 2px; flex-shrink: 0;" aria-hidden="true"></i><span>You cannot go back or leave this page until you submit.</span></li>
+                <li style="display: flex; align-items: flex-start; gap: 0.5rem;"><i class="bi bi-check-circle-fill text-emerald-500" style="margin-top: 2px; flex-shrink: 0;" aria-hidden="true"></i><span>Switching tabs, windows, or apps is monitored.</span></li>
+                <li style="display: flex; align-items: flex-start; gap: 0.5rem;"><i class="bi bi-check-circle-fill text-emerald-500" style="margin-top: 2px; flex-shrink: 0;" aria-hidden="true"></i><span>Your timer keeps running &mdash; submit before time expires.</span></li>
+              </ul>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem;">
+              <button type="button" id="preboardExamRulesContinue" class="px-6 py-2.5 rounded-lg text-sm font-semibold text-white inline-flex items-center justify-center gap-1.5 transition" style="min-width: 160px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25); border: 0; cursor: pointer;">
+                I understand
+              </button>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="quiz-submit-overlay preboard-rules-overlay show" id="preboardExamRulesOverlay" aria-live="assertive" aria-modal="true" role="dialog">
-        <div class="quiz-submit-card">
-          <div class="quiz-submit-spinner" style="animation:none;border-color:#f87171 transparent #fca5a5 transparent;box-shadow:none;"></div>
-          <div class="quiz-submit-title"><i class="bi bi-shield-lock mr-1"></i> Preboard exam rules</div>
-          <p class="quiz-submit-text">This simulates a board exam. Please read carefully before you begin.</p>
-          <ul class="preboard-security-list">
-            <li>Screenshots and screen recording are <strong>not allowed</strong>.</li>
-            <li>You cannot go back or leave this page until you submit.</li>
-            <li>Switching tabs, windows, or apps is monitored.</li>
-            <li>Your timer keeps running - submit before time expires.</li>
-          </ul>
-          <button type="button" id="preboardExamRulesContinue" class="exam-btn-submit w-full justify-center mt-4">
-            <i class="bi bi-check-circle-fill"></i> I understand - begin exam
-          </button>
-        </div>
-      </div>
-      <div class="quiz-submit-overlay preboard-security-overlay" id="examSecurityOverlay" aria-live="assertive" aria-modal="true" role="alertdialog">
-        <div class="quiz-submit-card">
-          <div class="quiz-submit-spinner" style="animation:none;border-color:#f87171 transparent #fca5a5 transparent;box-shadow:none;"></div>
-          <div class="quiz-submit-title" id="examSecurityTitle">Security notice</div>
-          <p class="quiz-submit-text" id="examSecurityMessage">Screenshots and leaving the exam are not allowed during preboards.</p>
-          <button type="button" id="examSecurityContinue" class="exam-btn-submit w-full justify-center mt-4">
-            <i class="bi bi-shield-check"></i> Return to exam
+      <div class="quiz-submit-overlay preboard-security-overlay" id="examSecurityOverlay" aria-live="assertive" aria-modal="true" role="alertdialog" style="z-index: 100060 !important; background: rgba(15, 23, 42, 0.45) !important; backdrop-filter: blur(4px) !important; padding: 1rem !important;">
+        <div class="quiz-submit-card" style="background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 16px !important; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2) !important; max-width: 400px !important; width: 100% !important; padding: 1.75rem !important; text-align: center !important;">
+          <div style="margin-bottom: 0.75rem; color: #dc2626; font-size: 2.15rem; line-height: 1;" aria-hidden="true">
+            <i class="bi bi-shield-exclamation"></i>
+          </div>
+          <div class="quiz-submit-title" id="examSecurityTitle" style="color: #0f172a !important; font-size: 1.15rem !important; font-weight: 700 !important; margin-bottom: 0.45rem !important;">Security notice</div>
+          <p class="quiz-submit-text" id="examSecurityMessage" style="color: #64748b !important; font-size: 0.875rem !important; line-height: 1.5 !important; margin: 0 0 1.25rem !important;">Screenshots and leaving the exam are not allowed during preboards.</p>
+          <button type="button" id="examSecurityContinue" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-width: 150px; padding: 0.65rem 1.5rem; border-radius: 10px; border: 0; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; font-size: 0.875rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);">
+            Continue
           </button>
         </div>
       </div>
       <?php endif; ?>
 
-      <div class="quiz-submit-overlay" id="quizSubmitOverlay" aria-live="assertive" aria-busy="true">
-        <div class="quiz-submit-card">
-          <div class="quiz-submit-spinner"></div>
-          <div class="quiz-submit-title">Submitting your preboard...</div>
-          <p class="quiz-submit-text">Please wait a moment while we save your answers and calculate your score.</p>
-        </div>
-      </div>
-
       <?php if (!$preboardExamActive): ?>
       <!-- Leave confirm modal (only when exam is not active) -->
-      <div class="quiz-confirm-overlay" id="examLeaveConfirmOverlay" role="dialog" aria-modal="true" aria-labelledby="examLeaveConfirmTitle" aria-describedby="examLeaveConfirmMessage">
-        <div class="quiz-confirm-card">
-          <div class="quiz-confirm-icon-wrap warning">
-            <i class="bi bi-exclamation-triangle-fill"></i>
+      <div class="quiz-confirm-overlay" id="examLeaveConfirmOverlay" role="dialog" aria-modal="true" aria-labelledby="examLeaveConfirmTitle" aria-describedby="examLeaveConfirmMessage" style="z-index: 100050 !important; background: rgba(15, 23, 42, 0.45) !important; backdrop-filter: blur(4px) !important; padding: 1rem !important;">
+        <div class="quiz-confirm-card" style="background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 16px !important; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2) !important; max-width: 400px !important; width: 100% !important; padding: 1.75rem !important; text-align: center !important;">
+          <div style="margin-bottom: 0.75rem; color: #d97706; font-size: 2.15rem; line-height: 1;" aria-hidden="true">
+            <i class="bi bi-exclamation-circle"></i>
           </div>
-          <div class="quiz-confirm-header" id="examLeaveConfirmTitle">Leave preboard?</div>
-          <div class="quiz-confirm-body" id="examLeaveConfirmMessage">
+          <div class="quiz-confirm-header" id="examLeaveConfirmTitle" style="color: #0f172a !important; font-size: 1.15rem !important; font-weight: 700 !important; margin-bottom: 0.45rem !important;">Leave preboard?</div>
+          <div class="quiz-confirm-body" id="examLeaveConfirmMessage" style="color: #64748b !important; font-size: 0.875rem !important; line-height: 1.5 !important; margin: 0 0 1.25rem !important;">
             Are you sure you want to leave the preboard? Your progress will be saved and you can resume later.
           </div>
-          <div class="quiz-confirm-actions">
-            <button type="button" class="quiz-confirm-btn quiz-confirm-btn-cancel" id="examLeaveConfirmCancel">Stay</button>
-            <button type="button" class="quiz-confirm-btn quiz-confirm-btn-primary" id="examLeaveConfirmLeave">Leave</button>
+          <div class="quiz-confirm-actions" style="display: flex; gap: 0.65rem; justify-content: center;">
+            <button type="button" class="quiz-confirm-btn quiz-confirm-btn-cancel" id="examLeaveConfirmCancel" style="flex: 1; padding: 0.65rem 1rem; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.875rem; font-weight: 600; cursor: pointer;">Stay</button>
+            <button type="button" class="quiz-confirm-btn quiz-confirm-btn-primary" id="examLeaveConfirmLeave" style="flex: 1; padding: 0.65rem 1rem; border-radius: 10px; border: 0; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; font-size: 0.875rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);">Leave</button>
           </div>
         </div>
       </div>
       <?php endif; ?>
 
       <script>
+      (function() {
+        ['preboardExamWatermark', 'preboardExamRulesOverlay', 'preboardPrivacyShield', 'examSecurityOverlay', 'examLeaveConfirmOverlay'].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el && el.parentNode !== document.body) document.body.appendChild(el);
+        });
+      })();
       (function() {
         var PREBOARD_EXAM_LOCKED = <?php echo $preboardExamActive ? 'true' : 'false'; ?>;
         var LEAVE_MSG = PREBOARD_EXAM_LOCKED
@@ -1195,7 +1498,14 @@ $preboardExamActive = (
               var el = id ? document.getElementById(id) : null;
               if (!el) return;
               var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-              el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+              var scroller = document.querySelector('#main.app-shell-main--student > .app-shell-main-scroll');
+              if (scroller) {
+                var sRect = scroller.getBoundingClientRect();
+                var eRect = el.getBoundingClientRect();
+                scroller.scrollTo({ top: Math.max(0, scroller.scrollTop + (eRect.top - sRect.top) - 16), behavior: reduce ? 'auto' : 'smooth' });
+              } else {
+                el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+              }
             });
           });
           window.addEventListener('popstate', function() {
@@ -1311,17 +1621,20 @@ $preboardExamActive = (
 
         var form = document.getElementById('submitForm');
         var submitBtn = document.getElementById('submitQuizBtn');
-        var submitOverlay = document.getElementById('quizSubmitOverlay');
         if (form) {
           form.addEventListener('submit', function(e) {
             if (!form.dataset.submitting) {
               e.preventDefault();
               form.dataset.submitting = '1';
-              if (submitOverlay) submitOverlay.classList.add('show');
+              setLeavingAllowed(true);
+              if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-90', 'cursor-not-allowed');
+                submitBtn.innerHTML = '<span class="inline-flex items-center gap-2"><span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>Submitting...</span>';
+              }
               setTimeout(function() {
-                setLeavingAllowed(true);
                 form.submit();
-              }, 900);
+              }, 200);
               return;
             }
             setLeavingAllowed(true);
@@ -1331,7 +1644,7 @@ $preboardExamActive = (
         var circleTimer = document.getElementById('examTimerCircle');
         var circleTimerValue = document.getElementById('examTimerCircleValue');
         var circleProgress = document.getElementById('examTimerCircleProgress');
-        if (!circleTimer || !circleTimerValue || !circleProgress) return;
+        if (!circleTimer || !circleTimerValue) return;
 
         var serverRemaining = parseInt(circleTimer.getAttribute('data-remaining'), 10);
         var totalSec = parseInt(circleTimer.getAttribute('data-total'), 10) || Math.max(1, serverRemaining);
@@ -1374,7 +1687,7 @@ $preboardExamActive = (
           var rem = Math.max(0, Math.floor((expires - new Date()) / 1000));
           circleTimerValue.textContent = formatTime(rem);
           var pct = totalSec > 0 ? rem / totalSec : 0;
-          circleProgress.setAttribute('stroke-dashoffset', circumference * (1 - pct));
+          if (circleProgress) circleProgress.setAttribute('stroke-dashoffset', circumference * (1 - pct));
           circleTimer.classList.remove('warning', 'danger');
           if (rem <= 60) circleTimer.classList.add('danger');
           else if (rem <= 300) circleTimer.classList.add('warning');
@@ -1411,11 +1724,19 @@ $preboardExamActive = (
           });
         }
 
-        var toast = document.getElementById('examSavedToast');
-        function showSavedToast() {
-          if (!toast) return;
-          toast.classList.add('show');
-          setTimeout(function() { toast.classList.remove('show'); }, 2200);
+        function showSavedToast() {}
+        function scrollExamTargetIntoView(target, reduce) {
+          if (!target) return;
+          var scroller = document.querySelector('#main.app-shell-main--student > .app-shell-main-scroll');
+          if (scroller) {
+            var sRect = scroller.getBoundingClientRect();
+            var tRect = target.getBoundingClientRect();
+            var nextTop = Math.max(0, scroller.scrollTop + (tRect.top - sRect.top) - 16);
+            scroller.scrollTo({ top: nextTop, behavior: reduce ? 'auto' : 'smooth' });
+            if (window.scrollY) window.scrollTo(0, 0);
+            return;
+          }
+          target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
         }
 
         var csrf = '<?php echo addslashes($csrf); ?>';
@@ -1435,9 +1756,8 @@ $preboardExamActive = (
             if (pct >= 0.75 && pct < 1) showMotivation('p75', 'Almost done with all questions. Review if you have time.', 'preboard-motivation-banner--final', 'bi-emoji-smile-fill');
             if (pct >= 1) showMotivation('p100', 'All questions answered! Review once more, then submit confidently.', 'preboard-motivation-banner--final', 'bi-check-circle-fill');
           }
-          if (submitBtn && answered >= total) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class=\"bi bi-check-circle-fill\"></i> Submit preboard';
+          if (submitBtn) {
+            submitBtn.disabled = answered < total;
           }
         }
         function scrollToNextExamQuestion(fromEl) {
@@ -1452,17 +1772,56 @@ $preboardExamActive = (
           if (!target) return;
           var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           window.setTimeout(function() {
-            target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+            scrollExamTargetIntoView(target, reduce);
           }, 140);
         }
-        document.querySelectorAll('input[name^=\"answer_\"]').forEach(function(radio) {
-          radio.addEventListener('change', function() {
-            var qId = this.getAttribute('data-question-id');
-            var val = this.value;
-            var card = radio.closest('.exam-question-card');
-            if (card) card.querySelectorAll('.exam-choice').forEach(function(c) { c.classList.remove('selected'); });
-            radio.closest('.exam-choice').classList.add('selected');
-            scrollToNextExamQuestion(radio);
+        function resetOuterScroll() {
+          var mainEl = document.getElementById('main');
+          if (mainEl && mainEl.scrollTop) mainEl.scrollTop = 0;
+          if (window.scrollY) window.scrollTo(0, 0);
+        }
+        function countAnsweredPreboardDom() {
+          var seen = {};
+          document.querySelectorAll('input[name^="answer_"]:checked').forEach(function(inp) {
+            var qid = inp.getAttribute('data-question-id');
+            if (qid) seen[qid] = true;
+          });
+          return Object.keys(seen).length;
+        }
+        document.querySelectorAll('.exam-choice').forEach(function(label) {
+          label.addEventListener('click', function(e) {
+            var radio = label.querySelector('input[type="radio"][name^="answer_"]');
+            if (!radio) return;
+            e.preventDefault();
+            resetOuterScroll();
+            var qId = radio.getAttribute('data-question-id');
+            var card = label.closest('.exam-question-card');
+            var wasChecked = radio.checked;
+            var val = wasChecked ? '' : radio.value;
+            if (card) {
+              card.querySelectorAll('input[type="radio"][name^="answer_"]').forEach(function(r) { r.checked = false; });
+              card.querySelectorAll('.exam-choice').forEach(function(c) { c.classList.remove('selected'); });
+            }
+            if (!wasChecked) {
+              radio.checked = true;
+              label.classList.add('selected');
+            }
+            updateProgressUi(countAnsweredPreboardDom());
+            var link = document.querySelector('.exam-q-list a[data-question-id="' + qId + '"]');
+            if (link) {
+              if (wasChecked) {
+                link.classList.remove('answered');
+                var oldIc = link.querySelector('.q-check');
+                if (oldIc) oldIc.remove();
+              } else {
+                link.classList.add('answered');
+                if (!link.querySelector('.q-check')) {
+                  var ic = document.createElement('i');
+                  ic.className = 'bi bi-check-circle-fill q-check';
+                  link.appendChild(ic);
+                }
+              }
+            }
             var fd = new FormData();
             fd.append('action', 'save_answer');
             fd.append('csrf_token', csrf);
@@ -1474,16 +1833,6 @@ $preboardExamActive = (
               .then(function(data) {
                 if (data.ok && typeof data.answered_count !== 'undefined') {
                   updateProgressUi(data.answered_count);
-                  var link = document.querySelector('.exam-q-list a[data-question-id=\"' + qId + '\"]');
-                  if (link && !link.classList.contains('answered')) {
-                    link.classList.add('answered');
-                    if (!link.querySelector('.q-check')) {
-                      var ic = document.createElement('i');
-                      ic.className = 'bi bi-check-circle-fill q-check';
-                      link.appendChild(ic);
-                    }
-                  }
-                  showSavedToast();
                 }
               });
           });

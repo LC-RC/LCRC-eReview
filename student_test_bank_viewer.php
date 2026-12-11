@@ -276,7 +276,7 @@ $pageTitle = $title . ' - Test Bank';
   <?php include 'student_sidebar.php'; ?>
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
 
-  <div class="student-dashboard-page min-h-full pb-8">
+  <div class="student-dashboard-page min-h-full pb-8" style="padding: 0.5rem clamp(1.25rem, 3.5vw, 3rem) 3.5rem;">
     <!-- Flat header matching student_subject.php & student_lesson_viewer.php -->
     <section class="mb-6">
       <header style="display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.15rem; row-gap: 0.25rem; align-items: center;">

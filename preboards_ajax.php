@@ -34,8 +34,8 @@ if ($action === 'save_answer') {
     }
     $attemptId = sanitizeInt($_POST['attempt_id'] ?? 0);
     $questionId = sanitizeInt($_POST['question_id'] ?? 0);
-    $selected = $_POST['selected_answer'] ?? '';
-    if (!in_array($selected, $validLetters, true)) {
+    $selected = strtoupper(trim((string)($_POST['selected_answer'] ?? '')));
+    if ($selected !== '' && !in_array($selected, $validLetters, true)) {
         echo json_encode(['ok' => false, 'error' => 'Invalid answer']);
         exit;
     }
@@ -77,13 +77,20 @@ if ($action === 'save_answer') {
         echo json_encode(['ok' => false, 'error' => 'Invalid question']);
         exit;
     }
-    $isCorrect = (strtoupper($selected) === strtoupper($qRow['correct_answer'])) ? 1 : 0;
+    if ($selected === '') {
+        $stmt = mysqli_prepare($conn, "DELETE FROM preboards_answers WHERE preboards_attempt_id=? AND preboards_question_id=?");
+        mysqli_stmt_bind_param($stmt, 'ii', $attemptId, $questionId);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+    } else {
+        $isCorrect = (strtoupper($selected) === strtoupper($qRow['correct_answer'])) ? 1 : 0;
 
-    $stmt = mysqli_prepare($conn, "INSERT INTO preboards_answers (preboards_attempt_id, preboards_question_id, selected_answer, is_correct) VALUES (?, ?, ?, ?)
-        ON DUPLICATE KEY UPDATE selected_answer=VALUES(selected_answer), is_correct=VALUES(is_correct), answered_at=CURRENT_TIMESTAMP");
-    mysqli_stmt_bind_param($stmt, 'iisi', $attemptId, $questionId, $selected, $isCorrect);
-    mysqli_stmt_execute($stmt);
-    mysqli_stmt_close($stmt);
+        $stmt = mysqli_prepare($conn, "INSERT INTO preboards_answers (preboards_attempt_id, preboards_question_id, selected_answer, is_correct) VALUES (?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE selected_answer=VALUES(selected_answer), is_correct=VALUES(is_correct), answered_at=CURRENT_TIMESTAMP");
+        mysqli_stmt_bind_param($stmt, 'iisi', $attemptId, $questionId, $selected, $isCorrect);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+    }
 
     $countRes = mysqli_query($conn, "SELECT COUNT(DISTINCT preboards_question_id) AS cnt FROM preboards_answers WHERE preboards_attempt_id=".(int)$attemptId);
     $answeredCount = $countRes ? (int)mysqli_fetch_assoc($countRes)['cnt'] : 0;

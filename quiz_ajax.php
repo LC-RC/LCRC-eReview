@@ -28,6 +28,58 @@ if (!$userId) {
 $action = $_POST['action'] ?? '';
 $conn = $GLOBALS['conn'];
 
+// Ensure paused_remaining_seconds column exists for pause-on-exit & resume support
+$__chkPausedCol = @mysqli_query($conn, "SHOW COLUMNS FROM quiz_attempts LIKE 'paused_remaining_seconds'");
+if ($__chkPausedCol && mysqli_num_rows($__chkPausedCol) === 0) {
+    @mysqli_query($conn, "ALTER TABLE quiz_attempts ADD COLUMN paused_remaining_seconds INT NULL DEFAULT NULL");
+}
+
+// ----- Pause attempt timer when leaving quiz halfway -----
+if ($action === 'pause_attempt') {
+    $token = $_POST['csrf_token'] ?? '';
+    if (!verifyCSRFToken($token)) {
+        echo json_encode(['ok' => false, 'error' => 'Invalid request']);
+        exit;
+    }
+    $attemptId = sanitizeInt($_POST['attempt_id'] ?? 0);
+    $stmt = mysqli_prepare($conn, "SELECT attempt_id, quiz_id, status, expires_at, paused_remaining_seconds FROM quiz_attempts WHERE attempt_id=? AND user_id=? LIMIT 1");
+    if (!$stmt) {
+        echo json_encode(['ok' => false, 'error' => 'Server error']);
+        exit;
+    }
+    mysqli_stmt_bind_param($stmt, 'ii', $attemptId, $userId);
+    mysqli_stmt_execute($stmt);
+    $attempt = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt);
+    if (!$attempt || $attempt['status'] !== 'in_progress') {
+        echo json_encode(['ok' => false, 'error' => 'Attempt not active']);
+        exit;
+    }
+    $quizId = (int)($attempt['quiz_id'] ?? 0);
+    if ($quizId <= 0 || !sca_has_access($conn, (int)$userId, 'quiz', $quizId)) {
+        echo json_encode(['ok' => false, 'error' => 'Access denied']);
+        exit;
+    }
+    $expTs = !empty($attempt['expires_at']) ? strtotime((string)$attempt['expires_at']) : false;
+    $serverRem = ($expTs !== false) ? max(0, $expTs - time()) : 0;
+    if ($attempt['paused_remaining_seconds'] !== null && (int)$attempt['paused_remaining_seconds'] > 0) {
+        $saveRem = (int)$attempt['paused_remaining_seconds'];
+    } else {
+        $clientRem = isset($_POST['remaining_seconds']) ? max(0, (int)$_POST['remaining_seconds']) : $serverRem;
+        $saveRem = ($serverRem > 0) ? min($serverRem, max(1, $clientRem)) : 0;
+    }
+    if ($saveRem > 0) {
+        $upd = mysqli_prepare($conn, "UPDATE quiz_attempts SET paused_remaining_seconds=? WHERE attempt_id=? AND user_id=? AND status='in_progress'");
+        if ($upd) {
+            mysqli_stmt_bind_param($upd, 'iii', $saveRem, $attemptId, $userId);
+            mysqli_stmt_execute($upd);
+            mysqli_stmt_close($upd);
+        }
+    }
+    echo json_encode(['ok' => true, 'paused_remaining_seconds' => $saveRem]);
+    exit;
+}
+
 // ----- Save single answer -----
 if ($action === 'save_answer') {
     $token = $_POST['csrf_token'] ?? '';
@@ -39,7 +91,7 @@ if ($action === 'save_answer') {
     $questionId = sanitizeInt($_POST['question_id'] ?? 0);
     $selected = strtoupper(trim((string)($_POST['selected_answer'] ?? '')));
     $validLetters = ['A','B','C','D','E','F','G','H','I','J'];
-    if (!in_array($selected, $validLetters, true)) {
+    if ($selected !== '' && !in_array($selected, $validLetters, true)) {
         echo json_encode(['ok' => false, 'error' => 'Invalid answer']);
         exit;
     }
@@ -79,37 +131,53 @@ if ($action === 'save_answer') {
         echo json_encode(['ok' => false, 'error' => 'Invalid question']);
         exit;
     }
-    $correctLetter = strtoupper(trim((string)($qRow['correct_answer'] ?? '')));
-    $isCorrect = ($selected === $correctLetter) ? 1 : 0;
-
-    $stmt = mysqli_prepare($conn, "SELECT answer_id FROM quiz_answers WHERE attempt_id=? AND question_id=? LIMIT 1");
-    mysqli_stmt_bind_param($stmt, 'ii', $attemptId, $questionId);
-    mysqli_stmt_execute($stmt);
-    $existing = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
-    mysqli_stmt_close($stmt);
-
-    if ($existing) {
-        $stmt = mysqli_prepare($conn, "UPDATE quiz_answers SET selected_answer=?, is_correct=? WHERE answer_id=?");
+    if ($selected === '') {
+        $stmt = mysqli_prepare($conn, "DELETE FROM quiz_answers WHERE attempt_id=? AND question_id=?");
         if (!$stmt) {
-            echo json_encode(['ok' => false, 'error' => 'Server error (prepare update)']);
+            echo json_encode(['ok' => false, 'error' => 'Server error (prepare delete)']);
             exit;
         }
-        mysqli_stmt_bind_param($stmt, 'sii', $selected, $isCorrect, $existing['answer_id']);
-    } else {
-        $stmt = mysqli_prepare($conn, "INSERT INTO quiz_answers (user_id, question_id, attempt_id, selected_answer, is_correct) VALUES (?, ?, ?, ?, ?)");
-        if (!$stmt) {
-            echo json_encode(['ok' => false, 'error' => 'Server error (prepare insert)']);
+        mysqli_stmt_bind_param($stmt, 'ii', $attemptId, $questionId);
+        if (!mysqli_stmt_execute($stmt)) {
+            $err = mysqli_stmt_error($stmt);
+            mysqli_stmt_close($stmt);
+            echo json_encode(['ok' => false, 'error' => 'Could not clear answer', 'detail' => $err]);
             exit;
         }
-        mysqli_stmt_bind_param($stmt, 'iiisi', $userId, $questionId, $attemptId, $selected, $isCorrect);
-    }
-    if (!mysqli_stmt_execute($stmt)) {
-        $err = mysqli_stmt_error($stmt);
         mysqli_stmt_close($stmt);
-        echo json_encode(['ok' => false, 'error' => 'Could not save answer', 'detail' => $err]);
-        exit;
+    } else {
+        $correctLetter = strtoupper(trim((string)($qRow['correct_answer'] ?? '')));
+        $isCorrect = ($selected === $correctLetter) ? 1 : 0;
+
+        $stmt = mysqli_prepare($conn, "SELECT answer_id FROM quiz_answers WHERE attempt_id=? AND question_id=? LIMIT 1");
+        mysqli_stmt_bind_param($stmt, 'ii', $attemptId, $questionId);
+        mysqli_stmt_execute($stmt);
+        $existing = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+        mysqli_stmt_close($stmt);
+
+        if ($existing) {
+            $stmt = mysqli_prepare($conn, "UPDATE quiz_answers SET selected_answer=?, is_correct=? WHERE answer_id=?");
+            if (!$stmt) {
+                echo json_encode(['ok' => false, 'error' => 'Server error (prepare update)']);
+                exit;
+            }
+            mysqli_stmt_bind_param($stmt, 'sii', $selected, $isCorrect, $existing['answer_id']);
+        } else {
+            $stmt = mysqli_prepare($conn, "INSERT INTO quiz_answers (user_id, question_id, attempt_id, selected_answer, is_correct) VALUES (?, ?, ?, ?, ?)");
+            if (!$stmt) {
+                echo json_encode(['ok' => false, 'error' => 'Server error (prepare insert)']);
+                exit;
+            }
+            mysqli_stmt_bind_param($stmt, 'iiisi', $userId, $questionId, $attemptId, $selected, $isCorrect);
+        }
+        if (!mysqli_stmt_execute($stmt)) {
+            $err = mysqli_stmt_error($stmt);
+            mysqli_stmt_close($stmt);
+            echo json_encode(['ok' => false, 'error' => 'Could not save answer', 'detail' => $err]);
+            exit;
+        }
+        mysqli_stmt_close($stmt);
     }
-    mysqli_stmt_close($stmt);
 
     $countRes = mysqli_query($conn, "SELECT COUNT(DISTINCT question_id) AS cnt FROM quiz_answers WHERE attempt_id=".(int)$attemptId);
     $answeredCount = $countRes ? (int)mysqli_fetch_assoc($countRes)['cnt'] : 0;

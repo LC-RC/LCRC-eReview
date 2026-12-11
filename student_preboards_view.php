@@ -214,41 +214,25 @@ $pageTitle = 'Preboards - ' . ($subject['subject_name'] ?? 'Subject');
       .pb-sets-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
     }
     .pb-set-card {
-      --pb-accent: #1665A0;
-      --pb-soft: rgba(22, 101, 160, 0.12);
-      --pb-glow: rgba(22, 101, 160, 0.28);
       position: relative;
       display: flex;
       flex-direction: column;
       min-height: 100%;
-      border-radius: 1rem;
-      border: 1px solid rgba(22, 101, 160, 0.14);
-      background:
-        radial-gradient(ellipse 90% 70% at 100% 0%, var(--pb-soft), transparent 55%),
-        linear-gradient(165deg, #ffffff 0%, #f7fbff 55%, #f2f8fd 100%);
-      box-shadow:
-        0 12px 28px -22px rgba(20, 61, 89, 0.42),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       overflow: hidden;
-      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.2s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
-    .pb-set-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--pb-accent), #7dd3fc);
-    }
+    .pb-set-card::before { display: none; }
     .pb-set-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(22, 101, 160, 0.28);
-      box-shadow:
-        0 20px 40px -24px var(--pb-glow),
-        0 10px 22px -18px rgba(20, 61, 89, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transform: translateY(-2px);
+      border-color: #cbd5e1;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
     }
     .pb-set-card__body {
-      padding: 1.2rem 1.25rem 1rem;
+      padding: 1.25rem 1.35rem 1.05rem;
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
@@ -263,38 +247,36 @@ $pageTitle = 'Preboards - ' . ($subject['subject_name'] ?? 'Subject');
     .pb-set-card__identity {
       display: flex;
       align-items: flex-start;
-      gap: 0.8rem;
+      gap: 0.75rem;
       min-width: 0;
     }
     .pb-set-card__icon {
-      width: 2.75rem;
-      height: 2.75rem;
+      width: 2.5rem;
+      height: 2.5rem;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 0.85rem;
-      background: linear-gradient(145deg, #1665A0, #143D59);
-      color: #fff;
-      font-size: 1.15rem;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 12px 22px -12px rgba(22, 101, 160, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #1F58C3;
+      font-size: 1.05rem;
+      border: 1px solid #e2e8f0;
+      box-shadow: none;
     }
     .pb-set-card__title {
       margin: 0;
-      font-size: 1.1rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--student-text, #143D59);
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: #0f172a;
       line-height: 1.25;
     }
     .pb-set-card__eyebrow {
-      margin: 0.25rem 0 0;
-      font-size: 0.68rem;
-      font-weight: 750;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--student-text-muted, #64748b);
+      margin: 0.2rem 0 0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #64748b;
     }
     .pb-set-card__status {
       display: inline-flex;
@@ -415,12 +397,13 @@ $pageTitle = 'Preboards - ' . ($subject['subject_name'] ?? 'Subject');
       box-shadow: 0 10px 18px -12px rgba(217, 119, 6, 0.5);
     }
     .pb-set-btn--ghost {
-      color: #b45309;
-      background: rgba(245, 158, 11, 0.1);
-      border-color: rgba(180, 83, 9, 0.22);
+      color: #1F58C3;
+      background: #eff6ff;
+      border-color: #bfdbfe;
     }
     .pb-set-btn--ghost:hover {
-      background: rgba(245, 158, 11, 0.16);
+      background: #dbeafe;
+      border-color: #93c5fd;
     }
     .pb-set-btn--muted {
       color: #64748b;
@@ -438,13 +421,40 @@ $pageTitle = 'Preboards - ' . ($subject['subject_name'] ?? 'Subject');
       text-align: center;
       color: #475569;
     }
-    .dash-anim { opacity: 0; transform: translateY(10px); animation: dashFadeUp .55s ease-out forwards; }
-    .delay-1 { animation-delay: .05s; } .delay-2 { animation-delay: .12s; }
-    @keyframes dashFadeUp { to { opacity: 1; transform: translateY(0); } }
-    @media (prefers-reduced-motion: reduce) {
-      .dash-anim { opacity: 1; transform: none; animation: none; }
-      .pb-set-card, .pb-set-btn { transition: none !important; }
-      .pb-set-card:hover, .pb-set-btn:hover { transform: none; }
+    .dash-anim { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .pb-sub-back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .pb-sub-back-btn:hover { border-color: #1F58C3; color: #1F58C3; background: #f8fafc; }
+    .pb-sub-title {
+      background: linear-gradient(90deg, #1F58C3 0%, #D97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .pb-set-btn--primary,
+    .pb-set-btn--amber {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+      color: #ffffff !important;
+      border: 0 !important;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25) !important;
+    }
+    @media (max-width: 640px) {
+      .student-dashboard-page { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+      .student-dashboard-page header h1 { font-size: 1.45rem !important; line-height: 1.18 !important; word-break: break-word; }
+      .pb-set-card__body { padding: 1rem !important; }
+      .pb-set-card__foot { padding: 0.85rem 1rem !important; }
     }
   </style>
 </head>
@@ -452,22 +462,18 @@ $pageTitle = 'Preboards - ' . ($subject['subject_name'] ?? 'Subject');
   <?php include 'student_sidebar.php'; ?>
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
 
-  <div class="student-dashboard-page min-h-full pb-8">
-    <section class="student-hero student-hero--glass dash-anim delay-1 relative overflow-hidden mb-6">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex items-start gap-3 min-w-0">
-          <a href="student_preboards" class="student-hero-icon-btn flex shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/20 shadow-md hover:bg-white/25 transition" aria-label="Back to Preboards" style="width:2.75rem;height:2.75rem;color:inherit;">
-            <i class="bi bi-arrow-left text-lg" aria-hidden="true"></i>
-          </a>
-          <span class="student-hero-icon-btn flex shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/20 shadow-md" style="width:2.75rem;height:2.75rem;" aria-hidden="true">
-            <i class="bi bi-clipboard-check text-lg"></i>
-          </span>
-          <div class="min-w-0">
-            <h1 class="student-hero__title text-2xl sm:text-3xl font-bold m-0 tracking-tight"><?php echo h($subject['subject_name']); ?></h1>
-            <p class="student-hero__lede mt-2 mb-0"><?php echo h($subject['description'] ?: 'Preboards preparation for this subject.'); ?></p>
-          </div>
+  <div class="student-dashboard-page min-h-full pb-8" style="padding: 0.5rem clamp(1.25rem, 3.5vw, 3rem) 3.5rem;">
+    <section class="mb-6">
+      <header style="display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.15rem; row-gap: 0.25rem; align-items: center;">
+        <span class="block text-xs font-extrabold uppercase tracking-widest text-slate-500" style="grid-column: 2; grid-row: 1;">PREBOARDS</span>
+        <a href="student_preboards" class="pb-sub-back-btn" style="grid-column: 1; grid-row: 2;" aria-label="Back to Preboards" title="Back to Preboards">
+          <i class="bi bi-arrow-left text-lg leading-none" aria-hidden="true"></i>
+        </a>
+        <div style="grid-column: 2; grid-row: 2; min-width: 0;">
+          <h1 class="pb-sub-title text-3xl sm:text-4xl font-extrabold m-0 tracking-tight inline-block" style="line-height: 1.12;"><?php echo h($subject['subject_name']); ?></h1>
         </div>
-      </div>
+        <p class="text-sm sm:text-base text-slate-500 mt-1 mb-0" style="grid-column: 2; grid-row: 3;"><?php echo h($subject['description'] ?: 'Preboards preparation for this subject.'); ?></p>
+      </header>
     </section>
 
     <?php if (isset($_SESSION['error'])): ?>
@@ -478,11 +484,33 @@ $pageTitle = 'Preboards - ' . ($subject['subject_name'] ?? 'Subject');
       </div>
     <?php endif; ?>
     <?php if (isset($_SESSION['message'])): ?>
-      <div class="mb-5 p-4 rounded-xl bg-green-50 border border-green-200 flex items-center gap-2 text-green-800 dash-anim delay-1">
-        <i class="bi bi-check-circle-fill"></i>
-        <span><?php echo h($_SESSION['message']); ?></span>
-        <?php unset($_SESSION['message']); ?>
+      <?php $pbSuccessMsg = (string)$_SESSION['message']; unset($_SESSION['message']); ?>
+      <div id="pbSuccessModal" class="fixed inset-0 flex items-center justify-center p-4" style="z-index: 100050; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px);">
+        <div class="absolute inset-0" onclick="closePbSuccessModal()"></div>
+        <div class="relative bg-white rounded-2xl w-full text-center" style="max-width: 380px; padding: 1.75rem; border: 1px solid #e2e8f0; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);" role="dialog" aria-modal="true" aria-labelledby="pbSuccessModalTitle">
+          <div style="margin-bottom: 0.75rem; color: #16a34a; font-size: 2.25rem; line-height: 1;" aria-hidden="true">
+            <i class="bi bi-check-circle"></i>
+          </div>
+          <h2 id="pbSuccessModalTitle" style="margin: 0 0 0.45rem; font-size: 1.15rem; font-weight: 700; color: #0f172a;">Success</h2>
+          <p style="margin: 0 0 1.25rem; font-size: 0.875rem; line-height: 1.5; color: #64748b;"><?php echo h($pbSuccessMsg); ?></p>
+          <div style="display: flex; justify-content: center;">
+            <button type="button" onclick="closePbSuccessModal()" style="min-width: 140px; padding: 0.65rem 1.5rem; border-radius: 10px; border: 0; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; font-size: 0.875rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);">OK</button>
+          </div>
+        </div>
       </div>
+      <script>
+        (function() {
+          var sm = document.getElementById('pbSuccessModal');
+          if (sm && sm.parentNode !== document.body) document.body.appendChild(sm);
+        })();
+        function closePbSuccessModal() {
+          var sm = document.getElementById('pbSuccessModal');
+          if (sm) sm.remove();
+        }
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape') closePbSuccessModal();
+        });
+      </script>
     <?php endif; ?>
 
     <section aria-label="Preboard sets" class="dash-anim delay-2">
@@ -527,39 +555,30 @@ $pageTitle = 'Preboards - ' . ($subject['subject_name'] ?? 'Subject');
         ?>
         <article class="pb-set-card<?php echo !$scaGranted ? ' lms-locked-card' : ''; ?>">
           <?php if (!$scaGranted): ?><span class="lms-lock-overlay lms-lock-badge"><i class="bi bi-lock-fill"></i> No access</span><?php endif; ?>
-          <div class="pb-set-card__body">
-            <div class="pb-set-card__head">
-              <div class="pb-set-card__identity">
-                <span class="pb-set-card__icon" aria-hidden="true"><i class="bi bi-clipboard-check"></i></span>
-                <div class="min-w-0">
-                  <h2 class="pb-set-card__title">Set <?php echo h($set['set_label']); ?></h2>
-                  <p class="pb-set-card__eyebrow"><?php echo h($set['title'] ?: 'Preboard'); ?></p>
-                </div>
+          <div class="pb-set-card__body" style="padding: 1.1rem 1.25rem 0.9rem; gap: 0.45rem;">
+            <div class="pb-set-card__head" style="align-items: center;">
+              <div class="min-w-0">
+                <h2 class="pb-set-card__title">Set <?php echo h($set['set_label']); ?></h2>
+                <p class="pb-set-card__eyebrow"><?php echo h($set['title'] ?: 'Preboard'); ?></p>
               </div>
               <?php if ($scaGranted): ?>
-              <span class="pb-set-card__status pb-set-card__status--<?php echo h($statusMod); ?>">
-                <i class="bi <?php echo h($statusIcon); ?>" aria-hidden="true"></i>
-                <?php echo h($accessMeta['label']); ?>
-              </span>
+                <span class="pb-set-card__status pb-set-card__status--<?php echo h($statusMod); ?>">
+                  <i class="bi <?php echo h($statusIcon); ?>" aria-hidden="true"></i>
+                  <?php echo h($accessMeta['label']); ?>
+                </span>
               <?php endif; ?>
             </div>
 
-            <div class="pb-set-card__chips">
-              <span class="pb-set-card__chip"><i class="bi bi-list-ol" aria-hidden="true"></i><?php echo $qCount; ?> question<?php echo $qCount === 1 ? '' : 's'; ?></span>
-              <span class="pb-set-card__chip"><i class="bi bi-clock" aria-hidden="true"></i><?php echo h($durationLabel); ?></span>
-            </div>
-            <p class="pb-set-card__meta">One attempt per set - request a retake after you submit if needed.</p>
+            <p class="text-xs font-medium text-slate-500 m-0">
+              <?php echo $qCount; ?> question<?php echo $qCount === 1 ? '' : 's'; ?> &middot; <?php echo h($durationLabel); ?><?php if ($submitted): ?> &middot; <span style="color: <?php echo ((float)$scorePct >= 50) ? '#059669' : '#dc2626'; ?>; font-weight: 700;"><?php echo h($scorePct); ?>% (<?php echo $correctCnt; ?>/<?php echo $totalCnt; ?>)</span><?php endif; ?>
+            </p>
             <?php if ($scaGranted && $hasGrant && !$effectiveOpen): ?>
-              <p class="pb-set-card__note"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Admin approved your access - you may take this set once.</span></p>
+              <p class="text-xs font-semibold text-emerald-700 m-0"><i class="bi bi-check-circle-fill mr-1" aria-hidden="true"></i>Admin approved your access for one attempt.</p>
             <?php endif; ?>
           </div>
 
-          <div class="pb-set-card__foot">
+          <div class="pb-set-card__foot" style="padding: 0.75rem 1.25rem; background: #ffffff; border-top: 1px solid #f1f5f9; justify-content: flex-end;">
             <?php if ($submitted): ?>
-              <div class="pb-set-card__progress pb-set-card__progress--done">
-                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                <span>Completed <?php echo h($scorePct); ?>% (<?php echo $correctCnt; ?>/<?php echo $totalCnt; ?>)</span>
-              </div>
               <div class="pb-set-card__actions">
                 <a href="student_take_preboard?preboards_set_id=<?php echo $setId; ?>&preboards_subject_id=<?php echo (int)$id; ?>&attempt_id=<?php echo $attemptId; ?>&review=1" class="pb-set-btn pb-set-btn--primary">
                   <i class="bi bi-journal-text" aria-hidden="true"></i> Review
@@ -580,60 +599,41 @@ $pageTitle = 'Preboards - ' . ($subject['subject_name'] ?? 'Subject');
                 <?php endif; ?>
               </div>
             <?php elseif (!$scaGranted): ?>
-              <div class="pb-set-card__progress pb-set-card__progress--warn">
-                <i class="bi bi-lock-fill" aria-hidden="true"></i>
-                <span>Not included in your access</span>
-              </div>
-              <div class="pb-set-card__actions">
-                <span class="pb-set-btn pb-set-btn--muted">Contact admin</span>
-              </div>
+              <span class="pb-set-btn pb-set-btn--muted">Contact admin</span>
             <?php elseif (!$hasAccess): ?>
-              <div class="pb-set-card__progress pb-set-card__progress--warn">
-                <i class="bi <?php echo h($statusIcon); ?>" aria-hidden="true"></i>
-                <span><?php echo h($accessMeta['label']); ?></span>
-              </div>
-              <div class="pb-set-card__actions">
-                <?php if ($openPending): ?>
-                  <span class="pb-set-btn pb-set-btn--muted">Request pending</span>
-                <?php else: ?>
-                  <form method="POST" action="student_preboards_view?preboards_subject_id=<?php echo (int)$id; ?>" class="m-0">
-                    <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
-                    <input type="hidden" name="action" value="request_open">
-                    <input type="hidden" name="preboards_set_id" value="<?php echo $setId; ?>">
-                    <button type="submit" class="pb-set-btn pb-set-btn--primary">
-                      <i class="bi bi-send" aria-hidden="true"></i> Request access
-                    </button>
-                  </form>
-                <?php endif; ?>
-              </div>
+              <?php if ($openPending): ?>
+                <span class="pb-set-btn pb-set-btn--muted">Request pending</span>
+              <?php else: ?>
+                <form method="POST" action="student_preboards_view?preboards_subject_id=<?php echo (int)$id; ?>" class="m-0">
+                  <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
+                  <input type="hidden" name="action" value="request_open">
+                  <input type="hidden" name="preboards_set_id" value="<?php echo $setId; ?>">
+                  <button type="submit" class="pb-set-btn pb-set-btn--primary">
+                    <i class="bi bi-send" aria-hidden="true"></i> Request access
+                  </button>
+                </form>
+              <?php endif; ?>
             <?php elseif ($inProgress && $attemptId > 0): ?>
-              <div class="pb-set-card__progress pb-set-card__progress--warn">
-                <i class="bi bi-hourglass-split" aria-hidden="true"></i>
-                <span>In progress</span>
-              </div>
-              <div class="pb-set-card__actions">
-                <a href="student_take_preboard?preboards_set_id=<?php echo $setId; ?>&preboards_subject_id=<?php echo (int)$id; ?>&attempt_id=<?php echo $attemptId; ?>" class="pb-set-btn pb-set-btn--amber">
-                  <i class="bi bi-play-fill" aria-hidden="true"></i> Continue
+              <?php if ($retakeReady): ?>
+                <a href="student_take_preboard?preboards_set_id=<?php echo $setId; ?>&preboards_subject_id=<?php echo (int)$id; ?>" class="pb-set-btn pb-set-btn--amber">
+                  <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Retake
                 </a>
-              </div>
+              <?php elseif ($retakePending): ?>
+                <span class="pb-set-btn pb-set-btn--muted">Retake pending</span>
+              <?php else: ?>
+                <button type="button" class="pb-set-btn pb-set-btn--ghost"
+                  data-set-id="<?php echo $setId; ?>"
+                  data-set-label="<?php echo h($set['set_label']); ?>"
+                  onclick="openRetakeModal(this)">
+                  <i class="bi bi-send" aria-hidden="true"></i> Request retake
+                </button>
+              <?php endif; ?>
             <?php elseif ($qCount > 0): ?>
-              <div class="pb-set-card__progress">
-                <i class="bi bi-list-check" aria-hidden="true"></i>
-                <span>Ready when you are</span>
-              </div>
-              <div class="pb-set-card__actions">
-                <a href="student_take_preboard?preboards_set_id=<?php echo $setId; ?>&preboards_subject_id=<?php echo (int)$id; ?>" class="pb-set-btn pb-set-btn--primary">
-                  Take set <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                </a>
-              </div>
+              <a href="student_take_preboard?preboards_set_id=<?php echo $setId; ?>&preboards_subject_id=<?php echo (int)$id; ?>" class="pb-set-btn pb-set-btn--amber">
+                Take set <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              </a>
             <?php else: ?>
-              <div class="pb-set-card__progress">
-                <i class="bi bi-inbox" aria-hidden="true"></i>
-                <span>No questions yet</span>
-              </div>
-              <div class="pb-set-card__actions">
-                <span class="pb-set-btn pb-set-btn--muted">-</span>
-              </div>
+              <span class="pb-set-btn pb-set-btn--muted">Unavailable</span>
             <?php endif; ?>
           </div>
         </article>
@@ -653,38 +653,35 @@ $pageTitle = 'Preboards - ' . ($subject['subject_name'] ?? 'Subject');
   </div>
 
   <!-- Retake request modal -->
-  <div id="retakeModal" class="fixed inset-0 z-[1200] hidden items-center justify-center p-4">
-    <div class="absolute inset-0 bg-black/50" onclick="closeRetakeModal()"></div>
-    <div class="relative bg-white rounded-2xl shadow-modal max-w-md w-full p-5" role="dialog" aria-modal="true" aria-labelledby="retakeModalTitle">
-      <div class="flex items-start justify-between gap-3 mb-3">
-        <div>
-          <h2 id="retakeModalTitle" class="text-xl font-bold text-gray-800 m-0">Request retake</h2>
-          <p class="text-sm text-gray-500 mt-1 mb-0">Your admin needs to approve before you can retake this set.</p>
-        </div>
-        <button type="button" class="p-2 rounded-lg text-gray-500 hover:bg-gray-100" onclick="closeRetakeModal()" aria-label="Close">
-          <i class="bi bi-x-lg"></i>
-        </button>
+  <div id="retakeModal" class="fixed inset-0 hidden items-center justify-center p-4" style="z-index: 100050; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px);">
+    <div class="absolute inset-0" onclick="closeRetakeModal()"></div>
+    <div class="relative bg-white rounded-2xl w-full text-center" style="max-width: 400px; padding: 1.75rem; border: 1px solid #e2e8f0; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);" role="dialog" aria-modal="true" aria-labelledby="retakeModalTitle">
+      <div style="margin-bottom: 0.75rem; color: #d97706; font-size: 2.15rem; line-height: 1;" aria-hidden="true">
+        <i class="bi bi-arrow-repeat"></i>
       </div>
-      <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 mb-4">
-        <div class="font-semibold">Set <span id="retakeModalSetLabel"></span></div>
-        <div class="text-sm mt-1">Submit a retake request for this set?</div>
-      </div>
+      <h2 id="retakeModalTitle" style="margin: 0 0 0.45rem; font-size: 1.15rem; font-weight: 700; color: #0f172a;">Request retake?</h2>
+      <p style="margin: 0 0 1.25rem; font-size: 0.875rem; line-height: 1.5; color: #64748b;">
+        Your admin needs to approve before you can retake <strong style="color: #0f172a;">Set <span id="retakeModalSetLabel"></span></strong>.
+      </p>
       <form method="POST" action="student_preboards_view?preboards_subject_id=<?php echo (int)$id; ?>" class="m-0">
         <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
         <input type="hidden" name="action" value="request_retake">
         <input type="hidden" name="preboards_set_id" id="retakeModalSetId" value="0">
-        <div class="flex justify-end gap-2">
-          <button type="button" class="px-4 py-2.5 rounded-xl font-semibold border border-gray-300 text-gray-700 hover:bg-gray-100 transition" onclick="closeRetakeModal()">Cancel</button>
-          <button type="submit" class="px-4 py-2.5 rounded-xl font-semibold bg-amber-600 text-white hover:bg-amber-700 transition inline-flex items-center gap-2">
-            <i class="bi bi-send"></i>
-            <span>Request</span>
-          </button>
+        <div style="display: flex; gap: 0.65rem; justify-content: center;">
+          <button type="button" onclick="closeRetakeModal()" style="flex: 1; padding: 0.65rem 1rem; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.875rem; font-weight: 600; cursor: pointer;">Cancel</button>
+          <button type="submit" style="flex: 1; padding: 0.65rem 1rem; border-radius: 10px; border: 0; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; font-size: 0.875rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);">Request</button>
         </div>
       </form>
     </div>
   </div>
 
   <script>
+    (function() {
+      var m = document.getElementById('retakeModal');
+      if (m && m.parentNode !== document.body) {
+        document.body.appendChild(m);
+      }
+    })();
     function openRetakeModal(btn) {
       var modal = document.getElementById('retakeModal');
       var idEl = document.getElementById('retakeModalSetId');

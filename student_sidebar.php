@@ -92,26 +92,6 @@ $appShellNavConfig = [
         'label' => 'Modules',
         'items' => $modulesItems,
     ],
-    [
-        'label' => 'My CPA Review',
-        'items' => [
-            [
-                'label' => 'My CPA Review',
-                'href' => 'student_cpa_review',
-                'icon' => 'bi-book',
-                'active' => [
-                    'student_cpa_review',
-                    'student_cpa_notes',
-                    'student_cpa_bookmarks',
-                    'student_cpa_important',
-                    'student_cpa_mistakes',
-                    'student_cpa_quick_review',
-                    'student_cpa_progress',
-                    'student_cpa_last_minute',
-                ],
-            ],
-        ],
-    ],
 ];
 
 require __DIR__ . '/includes/components/app_shell_sidebar.php';

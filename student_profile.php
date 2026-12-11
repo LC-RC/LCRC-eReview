@@ -175,6 +175,7 @@ $profileJsV = file_exists($profileJs) ? filemtime($profileJs) : 0;
 <head>
   <?php require_once __DIR__ . '/includes/head_app.php'; ?>
   <link rel="stylesheet" href="<?php echo h($base); ?>/assets/css/profile-page.css?v=<?php echo (int)$profileCssV; ?>">
+  <?php require __DIR__ . '/includes/components/cpa_review_styles.php'; ?>
 </head>
 <body class="font-sans antialiased">
   <?php include __DIR__ . '/student_sidebar.php'; ?>

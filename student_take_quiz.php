@@ -12,6 +12,12 @@ requireRole('student');
 sca_ensure_schema($conn);
 sca_enforce_student_session($conn);
 
+// Ensure paused_remaining_seconds column exists for pause-on-exit & resume support
+$__chkPausedCol = @mysqli_query($conn, "SHOW COLUMNS FROM quiz_attempts LIKE 'paused_remaining_seconds'");
+if ($__chkPausedCol && mysqli_num_rows($__chkPausedCol) === 0) {
+    @mysqli_query($conn, "ALTER TABLE quiz_attempts ADD COLUMN paused_remaining_seconds INT NULL DEFAULT NULL");
+}
+
 // PHP 8.1+ mysqli can throw mysqli_sql_exception on failed execute; this project checks return codes manually.
 if (function_exists('mysqli_report')) {
     mysqli_report(MYSQLI_REPORT_OFF);
@@ -303,28 +309,41 @@ if ($attemptId > 0 && $totalQuestionsBase > 0) {
         exit;
     }
 
-    $expiresAtRaw = $attempt['expires_at'] ?? null;
-    $expiresTs = null;
-    if ($expiresAtRaw !== null && $expiresAtRaw !== '') {
-        $expiresTs = strtotime((string)$expiresAtRaw);
-        if ($expiresTs === false) {
-            $expiresTs = null;
-        }
-    }
-    // Missing or invalid expires_at (older rows / bad data): repair so the exam view can load
-    if ($expiresTs === null) {
-        $newExpires = date('Y-m-d H:i:s', time() + $timeLimitSeconds);
-        $upd = mysqli_prepare($conn, "UPDATE quiz_attempts SET expires_at=? WHERE attempt_id=? AND user_id=?");
+    $pausedRemRaw = $attempt['paused_remaining_seconds'] ?? null;
+    if ($pausedRemRaw !== null && (int)$pausedRemRaw > 0) {
+        $remainingSeconds = min($timeLimitSeconds, (int)$pausedRemRaw);
+        $newExpires = date('Y-m-d H:i:s', time() + $remainingSeconds);
+        $upd = mysqli_prepare($conn, "UPDATE quiz_attempts SET expires_at=?, paused_remaining_seconds=NULL WHERE attempt_id=? AND user_id=?");
         if ($upd) {
             mysqli_stmt_bind_param($upd, 'sii', $newExpires, $attemptId, $userId);
             mysqli_stmt_execute($upd);
             mysqli_stmt_close($upd);
         }
         $expiresAt = $newExpires;
-        $remainingSeconds = $timeLimitSeconds;
     } else {
-        $expiresAt = date('Y-m-d H:i:s', $expiresTs);
-        $remainingSeconds = max(0, $expiresTs - time());
+        $expiresAtRaw = $attempt['expires_at'] ?? null;
+        $expiresTs = null;
+        if ($expiresAtRaw !== null && $expiresAtRaw !== '') {
+            $expiresTs = strtotime((string)$expiresAtRaw);
+            if ($expiresTs === false) {
+                $expiresTs = null;
+            }
+        }
+        // Missing or invalid expires_at (older rows / bad data): repair so the exam view can load
+        if ($expiresTs === null) {
+            $newExpires = date('Y-m-d H:i:s', time() + $timeLimitSeconds);
+            $upd = mysqli_prepare($conn, "UPDATE quiz_attempts SET expires_at=? WHERE attempt_id=? AND user_id=?");
+            if ($upd) {
+                mysqli_stmt_bind_param($upd, 'sii', $newExpires, $attemptId, $userId);
+                mysqli_stmt_execute($upd);
+                mysqli_stmt_close($upd);
+            }
+            $expiresAt = $newExpires;
+            $remainingSeconds = $timeLimitSeconds;
+        } else {
+            $expiresAt = date('Y-m-d H:i:s', $expiresTs);
+            $remainingSeconds = max(0, $expiresTs - time());
+        }
     }
     $maxAllowedSeconds = $timeLimitSeconds;
     if ($remainingSeconds > $maxAllowedSeconds) {
@@ -1013,8 +1032,24 @@ if ($userId) {
         0 0 0 1px rgba(51, 147, 255, 0.5),
         0 0 0 3px rgba(5, 150, 105, 0.28);
     }
-    .exam-choice.selected .exam-choice-letter { background: var(--exam-success); color: white; }
-    .exam-choice .exam-choice-check { margin-left: auto; flex-shrink: 0; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--exam-success); color: white; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; opacity: 0; transition: opacity 0.2s; }
+    html { scroll-behavior: auto !important; }
+    .exam-layout { display: grid !important; grid-template-columns: minmax(0, 1fr) 280px !important; gap: 1.5rem !important; align-items: start !important; width: 100% !important; box-sizing: border-box !important; }
+    @media (max-width: 900px) { .exam-layout { grid-template-columns: minmax(0, 1fr) !important; } .exam-sidebar { order: -1 !important; } }
+    .exam-main, .exam-sidebar { min-width: 0 !important; max-width: 100% !important; width: 100% !important; position: static !important; top: auto !important; box-sizing: border-box !important; }
+    .exam-question-card, .exam-sidebar-card, .exam-nav-card { overflow: hidden !important; box-sizing: border-box !important; max-width: 100% !important; transition: border-color 0.15s ease !important; transform: none !important; }
+    .exam-nav-card { flex-direction: column !important; gap: 0.45rem !important; padding: 1.25rem 1.5rem !important; }
+    .exam-timer-circle-wrap { width: auto !important; height: auto !important; margin: 0 !important; padding: 1rem 1rem 0.45rem !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; transition: none !important; transform: none !important; }
+    .exam-timer-circle-value { font-size: 1.85rem !important; letter-spacing: -0.02em !important; transition: none !important; }
+    .exam-timer-circle-wrap.danger .exam-timer-circle-inner { animation: none !important; }
+    .exam-choice:hover, .exam-choice:active, .exam-q-list a:hover { transform: none !important; }
+    .exam-choices { gap: 0.55rem !important; }
+    .exam-choice { position: relative !important; padding: 0.65rem 0.95rem !important; min-height: 2.65rem !important; gap: 0.7rem !important; border-radius: 10px !important; max-width: 100% !important; box-sizing: border-box !important; overflow-wrap: anywhere !important; }
+    .exam-choice-letter { width: 1.75rem !important; height: 1.75rem !important; font-size: 0.8125rem !important; }
+    .exam-choice-text { font-size: 0.875rem !important; line-height: 1.45 !important; }
+    .exam-choice input[type="radio"] { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; opacity: 0 !important; margin: 0 !important; padding: 0 !important; pointer-events: none !important; clip: auto !important; }
+    .exam-choice.selected .exam-choice-letter { background: #059669 !important; color: #ffffff !important; border-color: #059669 !important; }
+    .exam-choice .exam-choice-check { margin-left: auto; flex-shrink: 0; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #059669; color: white; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; opacity: 0; transition: opacity 0.2s; }
+    .exam-choice .exam-choice-check i { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
     .exam-choice.selected .exam-choice-check { opacity: 1; }
     .exam-choice { transition: transform 0.15s ease, box-shadow 0.2s ease; }
     .exam-choice:hover {
@@ -1628,7 +1663,7 @@ if ($userId) {
   <?php include 'student_sidebar.php'; ?>
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
 
-  <div class="w-full">
+  <div class="w-full" style="padding: 0.5rem clamp(1.25rem, 3.5vw, 3rem) 3.5rem;">
     <?php if (isset($_SESSION['error'])): ?>
       <div class="mb-5 p-4 rounded-xl bg-red-50 border border-red-200 flex items-center gap-2 text-red-800">
         <i class="bi bi-exclamation-triangle-fill"></i><span><?php echo h($_SESSION['error']); unset($_SESSION['error']); ?></span>
@@ -1771,11 +1806,11 @@ if ($userId) {
                       $isYourAnswer = ($sel === $letter);
                       $isCorrectChoice = ($correctAns === $letter);
                     ?>
-                    <div class="flex items-start gap-2 p-3 rounded-lg border <?php
+                    <div class="p-3 rounded-lg border <?php
                       if ($isCorrectChoice) echo 'review-correct-choice';
                       elseif ($isYourAnswer && !$isCorrect) echo 'bg-[#fef2f2] border-[#dc2626]';
                       else echo 'bg-white border-[#e2e8f0]';
-                    ?>">
+                    ?>" style="display: flex; align-items: center; gap: 0.75rem;">
                       <span class="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold review-choice-letter <?php echo $isCorrectChoice ? 'bg-[#059669] text-white' : ($isYourAnswer && !$isCorrect ? 'bg-[#dc2626] text-white' : 'bg-[#e2e8f0] text-[#64748b]'); ?>"><?php echo $letter; ?></span>
                       <div class="text-[#1e293b] flex-1 quiz-rich-text"><?php echo renderQuizRichText($choiceText); ?></div>
                       <?php if ($isYourAnswer && $isCorrectChoice): ?>
@@ -2035,28 +2070,24 @@ if ($userId) {
           <input type="hidden" name="submit_quiz" value="1">
           <input type="hidden" name="attempt_id" value="<?php echo $attemptId; ?>">
           <button type="submit" id="submitQuizBtn" class="exam-btn-submit w-full justify-center" <?php echo $allAnswered ? '' : 'disabled'; ?>>
-            <i class="bi bi-check-circle-fill"></i>
-            <?php echo $allAnswered ? 'Submit quiz' : 'Answer all questions to submit'; ?>
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            Submit Answers
           </button>
         </form>
       </div>
         </div>
 
-        <!-- Right sidebar: circular timer + Questions list -->
+        <!-- Right sidebar: simple countdown timer + Questions list -->
         <aside class="exam-sidebar">
           <div class="exam-sidebar-card mb-4">
-            <div class="exam-sidebar-title text-center">Timer remaining</div>
+            <div class="exam-sidebar-title text-center">Time remaining</div>
             <div class="exam-timer-circle-wrap" id="examTimerCircle" data-remaining="<?php echo $remainingSeconds; ?>" data-total="<?php echo (int)$timeLimitSeconds; ?>">
-              <svg viewBox="0 0 120 120" aria-hidden="true">
-                <circle class="exam-timer-circle-track" cx="60" cy="60" r="52"/>
-                <circle class="exam-timer-circle-progress" id="examTimerCircleProgress" cx="60" cy="60" r="52" stroke-dasharray="327" stroke-dashoffset="0"/>
-              </svg>
               <div class="exam-timer-circle-inner">
                 <span class="exam-timer-circle-value" id="examTimerCircleValue"><?php echo $timerDisplay; ?></span>
-                <span class="exam-timer-circle-label">MM : SS</span>
+                <span class="exam-timer-circle-label"><?php echo $remainingSeconds >= 3600 ? 'HH : MM : SS' : 'MM : SS'; ?></span>
               </div>
             </div>
-            <p class="text-center text-xs text-[#64748b] px-3 pb-3">Limit: <?php echo h($timeLimitLabel); ?></p>
+            <p class="text-center text-xs text-[#64748b]" style="margin: 0; padding: 0 0.75rem 1rem;">Limit: <?php echo h($timeLimitLabel); ?></p>
           </div>
           <div class="exam-sidebar-card">
             <div class="exam-sidebar-title flex items-center justify-between flex-wrap gap-1">
@@ -2094,8 +2125,8 @@ if ($userId) {
           </div>
           <div class="quiz-submit-title" style="color: #0f172a !important; font-size: 1.15rem !important; font-weight: 700 !important; margin-bottom: 0.45rem !important;">Screen activity detected</div>
           <p class="quiz-submit-text" style="color: #64748b !important; font-size: 0.875rem !important; line-height: 1.5 !important; margin: 0 0 1.25rem !important;">Switching tabs or windows is not allowed during the quiz. Please stay on this page to continue.</p>
-          <button type="button" id="examSecurityContinue" class="w-full justify-center" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; width: 100%; padding: 0.7rem 1.25rem; border-radius: 10px; border: 0; background: #dc2626; color: #ffffff; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.15s ease;">
-            Continue quiz
+          <button type="button" id="examSecurityContinue" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-width: 150px; padding: 0.65rem 1.5rem; border-radius: 10px; border: 0; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; font-size: 0.875rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);">
+            Continue
           </button>
         </div>
       </div>
@@ -2103,8 +2134,8 @@ if ($userId) {
       <!-- App modal: Leave quiz (clean white modal matching login/logout) -->
       <div class="quiz-confirm-overlay" id="examLeaveConfirmOverlay" role="dialog" aria-modal="true" aria-labelledby="examLeaveConfirmTitle" aria-describedby="examLeaveConfirmMessage" style="z-index: 100050 !important; background: rgba(15, 23, 42, 0.45) !important; backdrop-filter: blur(4px) !important;">
         <div class="quiz-confirm-card" style="background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 16px !important; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2) !important; max-width: 400px !important; width: 100% !important; padding: 1.75rem !important; text-align: center !important;">
-          <div style="margin-bottom: 0.75rem; color: #dc2626; font-size: 2.35rem; line-height: 1;" aria-hidden="true">
-            <i class="bi bi-exclamation-triangle-fill"></i>
+          <div style="margin-bottom: 0.75rem; color: #d97706; font-size: 2.15rem; line-height: 1;" aria-hidden="true">
+            <i class="bi bi-exclamation-circle"></i>
           </div>
           <div class="quiz-confirm-header" id="examLeaveConfirmTitle" style="color: #0f172a !important; font-size: 1.15rem !important; font-weight: 700 !important; margin-bottom: 0.45rem !important;">Leave quiz?</div>
           <div class="quiz-confirm-body" id="examLeaveConfirmMessage" style="color: #64748b !important; font-size: 0.875rem !important; line-height: 1.5 !important; margin: 0 0 1.25rem !important;">
@@ -2112,7 +2143,7 @@ if ($userId) {
           </div>
           <div class="quiz-confirm-actions" style="display: flex; gap: 0.65rem; justify-content: center;">
             <button type="button" class="quiz-confirm-btn quiz-confirm-btn-cancel" id="examLeaveConfirmCancel" style="flex: 1; padding: 0.65rem 1rem; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.875rem; font-weight: 600; cursor: pointer;">Stay</button>
-            <button type="button" class="quiz-confirm-btn quiz-confirm-btn-primary" id="examLeaveConfirmLeave" style="flex: 1; padding: 0.65rem 1rem; border-radius: 10px; border: 0; background: #dc2626; color: #ffffff; font-size: 0.875rem; font-weight: 600; cursor: pointer;">Leave</button>
+            <button type="button" class="quiz-confirm-btn quiz-confirm-btn-primary" id="examLeaveConfirmLeave" style="flex: 1; padding: 0.65rem 1rem; border-radius: 10px; border: 0; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; font-size: 0.875rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);">Leave</button>
           </div>
         </div>
       </div>
@@ -2152,7 +2183,14 @@ if ($userId) {
         if (leaveLeaveBtn) leaveLeaveBtn.addEventListener('click', function() {
           setLeavingAllowed(true);
           hideLeaveModal();
-          if (leaveUrl) window.location.href = leaveUrl;
+          var dest = leaveUrl;
+          if (typeof window.__pauseQuizAttempt === 'function') {
+            window.__pauseQuizAttempt(function() {
+              if (dest) window.location.href = dest;
+            });
+          } else if (dest) {
+            window.location.href = dest;
+          }
         });
         if (leaveOverlay) leaveOverlay.addEventListener('click', function(e) {
           if (e.target === leaveOverlay) hideLeaveModal();
@@ -2243,11 +2281,19 @@ if ($userId) {
         var submitBtn = document.getElementById('submitQuizBtn');
         var submitIntercepted = false;
 
-        var toast = document.getElementById('examSavedToast');
-        function showSavedToast() {
-          if (!toast) return;
-          toast.classList.add('show');
-          setTimeout(function() { toast.classList.remove('show'); }, 2200);
+        function showSavedToast() {}
+        function scrollExamTargetIntoView(target, reduce) {
+          if (!target) return;
+          var scroller = document.querySelector('#main.app-shell-main--student > .app-shell-main-scroll');
+          if (scroller) {
+            var sRect = scroller.getBoundingClientRect();
+            var tRect = target.getBoundingClientRect();
+            var nextTop = Math.max(0, scroller.scrollTop + (tRect.top - sRect.top) - 16);
+            scroller.scrollTo({ top: nextTop, behavior: reduce ? 'auto' : 'smooth' });
+            if (window.scrollY) window.scrollTo(0, 0);
+            return;
+          }
+          target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
         }
         function showExamErrorToast(msg) {
           var el = document.getElementById('examTimeWarningToast');
@@ -2280,13 +2326,7 @@ if ($userId) {
           if (progressEl) progressEl.textContent = n + ' of ' + totalQs + ' answered';
           if (answeredCountEl) answeredCountEl.textContent = String(n);
           if (submitBtn) {
-            if (n >= totalQs) {
-              submitBtn.disabled = false;
-              submitBtn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Submit quiz';
-            } else {
-              submitBtn.disabled = true;
-              submitBtn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Answer all questions to submit';
-            }
+            submitBtn.disabled = n < totalQs;
           }
         }
         function syncChoiceVisualForQuestion(qId) {
@@ -2310,7 +2350,7 @@ if ($userId) {
           if (!target) return;
           var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           window.setTimeout(function() {
-            target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+            scrollExamTargetIntoView(target, reduce);
           }, 140);
         }
         function saveAnswerToServer(qId, val, onDone) {
@@ -2355,27 +2395,49 @@ if ($userId) {
           attempt();
         }
 
-        document.querySelectorAll('input[type="radio"][name^="answer_"]').forEach(function(radio) {
-          radio.addEventListener('change', function() {
-            var qId = this.getAttribute('data-question-id');
-            var val = this.value;
-            if (!qId || !val) return;
-            syncChoiceVisualForQuestion(qId);
+        function resetOuterScroll() {
+          var mainEl = document.getElementById('main');
+          if (mainEl && mainEl.scrollTop) mainEl.scrollTop = 0;
+          if (window.scrollY) window.scrollTo(0, 0);
+        }
+        document.querySelectorAll('.exam-choice').forEach(function(label) {
+          label.addEventListener('click', function(e) {
+            var radio = label.querySelector('input[type="radio"][name^="answer_"]');
+            if (!radio) return;
+            e.preventDefault();
+            resetOuterScroll();
+            var qId = radio.getAttribute('data-question-id');
+            if (!qId) return;
+            var card = label.closest('.exam-question-card');
+            var wasChecked = radio.checked;
+            var val = wasChecked ? '' : radio.value;
+            if (card) {
+              card.querySelectorAll('input[type="radio"][name^="answer_"]').forEach(function(r) { r.checked = false; });
+              card.querySelectorAll('.exam-choice').forEach(function(c) { c.classList.remove('selected'); });
+            }
+            if (!wasChecked) {
+              radio.checked = true;
+              label.classList.add('selected');
+            }
             updateProgressUi(countAnsweredInDom());
-            scrollToNextExamQuestion(this);
+            var link = document.querySelector('.exam-q-list a[data-question-id="' + qId + '"]');
+            if (link) {
+              if (wasChecked) {
+                link.classList.remove('answered');
+                var oldIc = link.querySelector('.q-check');
+                if (oldIc) oldIc.remove();
+              } else {
+                link.classList.add('answered');
+                if (!link.querySelector('.q-check')) {
+                  var ic = document.createElement('i');
+                  ic.className = 'bi bi-check-circle-fill q-check';
+                  link.appendChild(ic);
+                }
+              }
+            }
             saveAnswerToServer(qId, val, function(data) {
               if (data && data.ok && typeof data.answered_count !== 'undefined') {
                 updateProgressUi(data.answered_count);
-                var link = document.querySelector('.exam-q-list a[data-question-id="' + qId + '"]');
-                if (link && !link.classList.contains('answered')) {
-                  link.classList.add('answered');
-                  if (!link.querySelector('.q-check')) {
-                    var ic = document.createElement('i');
-                    ic.className = 'bi bi-check-circle-fill q-check';
-                    link.appendChild(ic);
-                  }
-                }
-                showSavedToast();
               } else {
                 var err = (data && data.error) ? data.error : 'Could not save answer';
                 showExamErrorToast(err + '. Check your connection and try again.');
@@ -2393,7 +2455,7 @@ if ($userId) {
             if (submitBtn) {
               submitBtn.disabled = true;
               submitBtn.classList.add('opacity-90', 'cursor-not-allowed');
-              submitBtn.innerHTML = '<span class="inline-flex items-center gap-2"><span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin-fast"></span>Submitting...</span>';
+              submitBtn.innerHTML = '<span class="inline-flex items-center gap-2"><span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>Submitting...</span>';
             }
             setTimeout(function() {
               form.submit();
@@ -2406,6 +2468,39 @@ if ($userId) {
         var totalSec = parseInt(circleTimer.getAttribute('data-total'), 10) || Math.max(1, serverRemaining);
         var circumference = 327;
         var expires = new Date(Date.now() + (isNaN(serverRemaining) ? 0 : serverRemaining) * 1000);
+        var pausedSent = false;
+        function buildPauseFormData() {
+          var rem = Math.max(1, Math.floor((expires - new Date()) / 1000));
+          var fd = new FormData();
+          fd.append('action', 'pause_attempt');
+          fd.append('csrf_token', csrf);
+          fd.append('attempt_id', attemptId);
+          fd.append('remaining_seconds', String(rem));
+          return fd;
+        }
+        window.__pauseQuizAttempt = function(done) {
+          if (submitIntercepted || pausedSent) { if (typeof done === 'function') done(); return; }
+          pausedSent = true;
+          window.__examTimerPaused = true;
+          var finished = false;
+          function go() {
+            if (finished) return;
+            finished = true;
+            if (typeof done === 'function') done();
+          }
+          setTimeout(go, 400);
+          try {
+            fetch(quizAjaxUrl, { method: 'POST', body: buildPauseFormData(), credentials: 'same-origin', keepalive: true })
+              .then(go, go);
+          } catch (e) { go(); }
+        };
+        window.addEventListener('pagehide', function() {
+          if (submitIntercepted || pausedSent) return;
+          pausedSent = true;
+          try {
+            if (navigator.sendBeacon) navigator.sendBeacon(quizAjaxUrl, buildPauseFormData());
+          } catch (e) {}
+        });
         var lastSyncAt = Date.now();
         var SYNC_INTERVAL_MS = 30000;
         var timeWarned = { 300: false, 60: false, 30: false };
@@ -2537,7 +2632,14 @@ if ($userId) {
       wrap.classList.add('open');
       var toggle = wrap.querySelector('.quiz-history-toggle');
       if (toggle) toggle.setAttribute('aria-expanded', 'true');
-      wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var scroller = document.querySelector('#main.app-shell-main--student > .app-shell-main-scroll');
+      if (scroller) {
+        var sRect = scroller.getBoundingClientRect();
+        var wRect = wrap.getBoundingClientRect();
+        scroller.scrollTo({ top: Math.max(0, scroller.scrollTop + (wRect.top - sRect.top) - 16), behavior: 'smooth' });
+      } else {
+        wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
   });
 })();

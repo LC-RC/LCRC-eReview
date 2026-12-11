@@ -98,6 +98,8 @@ body.app-shell--student #app-sidebar.app-shell-sidebar--student {
   z-index: 80 !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
   color: var(--student-ink) !important;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.38) 100%) !important;
@@ -113,6 +115,18 @@ body.app-shell--student #app-sidebar.app-shell-sidebar--student {
   transition:
     width var(--student-shell-duration) var(--student-shell-ease),
     flex-basis var(--student-shell-duration) var(--student-shell-ease) !important;
+}
+
+body.app-shell--student #app-sidebar.app-shell-sidebar--student::-webkit-scrollbar,
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 
 /* Expand via JS class — #main stays glued to right edge in flex row. */

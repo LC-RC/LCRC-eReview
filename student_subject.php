@@ -4172,7 +4172,7 @@ document.addEventListener('alpine:init', function() {
       </div>
       <div class="quiz-confirm-actions" style="display: flex; gap: 0.65rem; justify-content: center;">
         <button type="button" class="quiz-confirm-btn quiz-confirm-btn-cancel" id="quizResumeConfirmCancel" style="flex: 1; padding: 0.65rem 1rem; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.875rem; font-weight: 600; cursor: pointer;">Cancel</button>
-        <button type="button" class="quiz-confirm-btn quiz-confirm-btn-primary" id="quizResumeConfirmContinue" style="flex: 1; padding: 0.65rem 1rem; border-radius: 10px; border: 0; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; font-size: 0.875rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);">Continue</button>
+        <button type="button" class="quiz-confirm-btn quiz-confirm-btn-primary" id="quizResumeConfirmContinue" style="flex: 1; padding: 0.65rem 1rem; border-radius: 10px; border: 0; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; font-size: 0.875rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);">Resume</button>
       </div>
     </div>
   </div>

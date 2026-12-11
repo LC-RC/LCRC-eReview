@@ -45,7 +45,7 @@ $list = mysqli_query($conn, "SELECT id, title, description, question_file_path, 
   <?php include 'student_sidebar.php'; ?>
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
 
-  <div class="student-dashboard-page min-h-full pb-8">
+  <div class="student-dashboard-page min-h-full pb-8" style="padding: 0.5rem clamp(1.25rem, 3.5vw, 3rem) 3.5rem;">
     <!-- Page header: consistent with dashboard -->
     <section class="dashboard-welcome-hero relative overflow-hidden rounded-2xl mb-6 px-6 py-6 sm:py-8 border-0 shadow-[0_8px_30px_rgba(20,61,89,0.25),0_0_0_1px_rgba(255,255,255,0.08)_inset]" aria-label="Test Bank">
       <div class="absolute inset-0 bg-gradient-to-br from-[#1665A0] via-[#145a8f] to-[#143D59] opacity-100"></div>

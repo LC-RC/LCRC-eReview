@@ -564,18 +564,18 @@ $pageTitle = $lessonTitle . ' - Materials';
         </div>
       </div>
       <div class="lesson-split-pane bg-white border border-slate-200 rounded-2xl" style="overflow: visible;">
-        <div class="px-4 py-2.5 border-b border-slate-200 bg-white rounded-t-2xl flex flex-wrap items-center gap-2.5">
-          <span class="text-sm font-semibold text-slate-800 flex items-center gap-2"><i class="bi bi-file-earmark-pdf text-[#1F58C3]"></i> Handout</span>
-          <div class="lesson-dropdown" x-data="{ hoOpen: false, hoLabel: '<?php echo h(count($handouts) > 0 ? ($handouts[0]['handout_title'] ?: 'Untitled Handout') : 'Select handout...'); ?>' }" @click.outside="hoOpen = false">
+        <div class="px-4 py-2.5 border-b border-slate-200 bg-white rounded-t-2xl flex items-center gap-3">
+          <span class="text-sm font-semibold text-slate-800 flex items-center gap-2 shrink-0"><i class="bi bi-file-earmark-pdf text-[#1F58C3]"></i> Handout</span>
+          <div class="lesson-dropdown" style="flex: 1 1 0%; min-width: 0;" x-data="{ hoOpen: false, hoLabel: '<?php echo h(count($handouts) > 0 ? ($handouts[0]['handout_title'] ?: 'Untitled Handout') : 'Select handout...'); ?>' }" @click.outside="hoOpen = false">
             <button type="button"
-                    class="lesson-dropdown-trigger"
+                    class="lesson-dropdown-trigger lesson-dropdown-trigger--wide"
                     @click="hoOpen = !hoOpen"
                     :aria-expanded="hoOpen"
                     aria-haspopup="true">
-              <span class="truncate max-w-[200px]" x-text="selectedHandoutId ? hoLabel : 'Select handout...'"></span>
+              <span class="truncate" x-text="selectedHandoutId ? hoLabel : 'Select handout...'"></span>
               <i class="bi bi-chevron-down lesson-dropdown-caret" :class="hoOpen ? 'is-open' : ''" aria-hidden="true"></i>
             </button>
-            <div class="lesson-dropdown-menu" x-show="hoOpen" x-cloak x-transition.opacity.duration.150ms role="menu">
+            <div class="lesson-dropdown-menu" style="width: 100%; max-width: none;" x-show="hoOpen" x-cloak x-transition.opacity.duration.150ms role="menu">
               <?php if (count($handouts) === 0): ?>
                 <div class="px-3 py-2 text-xs text-slate-400">No handouts available</div>
               <?php else: ?>

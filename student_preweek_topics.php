@@ -78,20 +78,185 @@ $pageTitle = $unitTitle . ' - Materials';
   <?php require_once __DIR__ . '/includes/student_lock_styles.php'; ?>
   <?php require_once __DIR__ . '/includes/student_materials_list_styles.php'; ?>
   <style>
+    .dash-anim { animation: none !important; opacity: 1 !important; transform: none !important; }
     .preweek-inner-page { background: transparent; }
-    html[data-student-theme="light"] .preweek-inner-page {
-      background: linear-gradient(180deg, #eef5fc 0%, #e4f0fa 45%, #ebf4fc 100%);
+    .pw-sub-back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
     }
-    .student-hero-pw {
-      border-radius: 0.75rem;
-      border: 1px solid rgba(255,255,255,0.28);
-      background: linear-gradient(130deg, #1665A0 0%, #145a8f 38%, #143D59 100%);
-      box-shadow: 0 14px 34px -20px rgba(20, 61, 89, 0.85), inset 0 1px 0 rgba(255,255,255,0.22);
+    .pw-sub-back-btn:hover { border-color: #1F58C3; color: #1F58C3; background: #f8fafc; }
+    .pw-sub-title {
+      background: linear-gradient(90deg, #1F58C3 0%, #D97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
-    .hero-strip-pw { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24); border-radius: .62rem; }
-    .dash-anim { opacity: 0; transform: translateY(10px); animation: dashFadeUp .55s ease-out forwards; }
-    .delay-1 { animation-delay: .05s; } .delay-2 { animation-delay: .12s; }
-    @keyframes dashFadeUp { to { opacity: 1; transform: translateY(0); } }
+    .pw-main-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      padding: 1.25rem 1.5rem 1.5rem;
+    }
+    .pw-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .pw-toolbar__right { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+    .pw-toolbar .materials-search-wrap { flex: 1 1 240px; max-width: 24rem; }
+    .pw-toolbar .materials-search-input {
+      height: 36px !important;
+      min-height: 36px !important;
+      border-radius: 9999px !important;
+      border: 1px solid #d1d5db !important;
+      background: #ffffff !important;
+      box-shadow: none !important;
+      font-size: 0.8125rem !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      padding-right: 0.9rem !important;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pw-toolbar .materials-search-input:focus {
+      border-color: #F59E0B !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15) !important;
+      outline: none !important;
+    }
+    .pw-toolbar .materials-view-seg {
+      height: 36px;
+      border-radius: 9999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      padding: 2px;
+      gap: 0.2rem;
+    }
+    .pw-toolbar .materials-view-seg button {
+      height: 30px;
+      padding: 0 0.7rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .pw-toolbar .materials-view-seg button.is-active {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      border-radius: 9999px;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.25);
+    }
+    .pw-dd-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      height: 36px;
+      padding: 0 0.85rem;
+      border-radius: 9999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .pw-dd-trigger:hover { border-color: #94a3b8; color: #1F58C3; background: #f8fafc; }
+    .pw-dd-caret { font-size: 0.7rem; color: #64748b; transition: transform 0.15s ease; }
+    .pw-dd-caret.is-open { transform: rotate(180deg); }
+    .pw-dd-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 60;
+      min-width: 175px;
+      padding: 0.35rem;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .pw-dd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0.48rem 0.75rem;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .pw-dd-item:hover { background: #f8fafc; color: #1F58C3; }
+    .pw-dd-item.is-active { background: #1F58C3; color: #ffffff; }
+    .pw-main-card .lesson-cards-wrap,
+    .pw-main-card .lesson-list-wrap { padding: 0 !important; }
+    .pw-main-card .lesson-card {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 14px !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    }
+    .pw-main-card .lesson-card:hover {
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07) !important;
+    }
+    .pw-main-card .lesson-card::before { display: none !important; }
+    .pw-main-card .lesson-card__badge {
+      background: #f1f5f9 !important;
+      color: #475569 !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: none !important;
+    }
+    .pw-main-card .lesson-card__title { color: #0f172a !important; font-weight: 700 !important; }
+    .pw-main-card .lesson-card__cta { color: #1F58C3 !important; }
+    .pw-main-card .lesson-card__meta {
+      margin-top: 1.15rem !important;
+      padding-top: 0.85rem !important;
+      border-top: 1px solid #f1f5f9 !important;
+    }
+    .pw-main-card .lesson-no-match,
+    .pw-main-card .lesson-empty-state {
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      padding: 3rem 1.25rem !important;
+      color: #64748b !important;
+    }
+    .pw-main-card .lesson-no-match i,
+    .pw-main-card .lesson-empty-state i {
+      color: #94a3b8 !important;
+      font-size: 2rem !important;
+      margin-bottom: 0.5rem !important;
+    }
+    @media (max-width: 640px) {
+      .student-dashboard-page { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+      .student-dashboard-page header h1 { font-size: 1.45rem !important; line-height: 1.18 !important; word-break: break-word; }
+      .pw-main-card { padding: 1rem 0.9rem 1.15rem; }
+      .pw-toolbar .materials-search-wrap { flex: 1 1 100%; max-width: 100%; }
+    }
+    [x-cloak] { display: none !important; }
   </style>
   <script>
   window.__EREVIEW_PREWEEK_ITEMS__ = <?php echo json_encode($itemsForAlpine, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
@@ -152,66 +317,30 @@ $pageTitle = $unitTitle . ' - Materials';
   <?php include 'student_sidebar.php'; ?>
   <?php include 'student_topbar.php'; ?>
 
-  <div class="student-dashboard-page min-h-full pb-8">
-    <section class="student-hero-pw dash-anim delay-1 relative overflow-hidden mb-5 px-6 py-7 text-white">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div class="min-w-0">
-          <a href="student_preweek" class="inline-flex items-center gap-2 text-white/90 hover:text-white text-sm font-semibold mb-3 no-underline"><i class="bi bi-arrow-left"></i> All pre-weeks</a>
-          <h1 class="text-2xl sm:text-3xl font-bold m-0 flex items-center gap-3">
-            <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/20 border border-white/30"><i class="bi bi-collection-play"></i></span>
-            <?php echo h($unitTitle); ?>
-          </h1>
-          <p class="text-white/90 mt-2 mb-0 max-w-2xl">Pick a pre-week lecture below to open its videos and handouts. Use cards or list - same as your subject materials.</p>
+  <div class="student-dashboard-page min-h-full pb-8" style="padding: 0.5rem clamp(1.25rem, 3.5vw, 3rem) 3.5rem;">
+    <section class="mb-6">
+      <header style="display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.15rem; row-gap: 0.25rem; align-items: center;">
+        <span class="block text-xs font-extrabold uppercase tracking-widest text-slate-500" style="grid-column: 2; grid-row: 1;">PRE-WEEK</span>
+        <a href="student_preweek" class="pw-sub-back-btn" style="grid-column: 1; grid-row: 2;" aria-label="Back to Pre-week" title="Back to Pre-week">
+          <i class="bi bi-arrow-left text-lg leading-none" aria-hidden="true"></i>
+        </a>
+        <div style="grid-column: 2; grid-row: 2; min-width: 0;">
+          <h1 class="pw-sub-title text-3xl sm:text-4xl font-extrabold m-0 tracking-tight inline-block" style="line-height: 1.12;"><?php echo h($unitTitle); ?></h1>
         </div>
-      </div>
-      <div class="hero-strip-pw mt-4 px-4 py-2.5 text-sm flex flex-wrap gap-x-3 gap-y-1">
-        <span class="font-semibold"><?php echo (int)$rowTotal; ?> lecture<?php echo $rowTotal === 1 ? '' : 's'; ?></span>
-      </div>
+        <p class="text-sm sm:text-base text-slate-500 mt-1 mb-0" style="grid-column: 2; grid-row: 3;">
+          <?php echo (int)$rowTotal; ?> lecture<?php echo $rowTotal === 1 ? '' : 's'; ?> &middot; Videos and handouts
+        </p>
+      </header>
     </section>
 
-    <div class="materials-section dash-anim delay-2 rounded-2xl border border-[#1665A0]/15 shadow-[0_2px_8px_rgba(20,61,89,0.1),0_4px_16px_rgba(20,61,89,0.06)] overflow-hidden mb-5 bg-gradient-to-b from-[#f0f7fc] to-white border-l-4 border-l-[#1665A0]">
-      <div class="px-4 sm:px-6 py-4 border-b border-[#1665A0]/10 bg-[#e8f2fa]/50 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1665A0] text-white shadow-lg shadow-[#1665A0]/25">
-            <i class="bi bi-play-circle-fill text-lg" aria-hidden="true"></i>
-          </span>
-          <div class="min-w-0">
-            <h2 class="text-lg font-bold text-[#143D59] m-0">Materials</h2>
-            <p class="text-sm text-[#143D59]/70 mt-0.5 mb-0">Videos and handouts for this pre-week. Click to open.</p>
-          </div>
-        </div>
-        <?php if ($rowTotal > 0): ?>
-        <div class="materials-view-toggle" role="group" aria-label="Layout">
-          <span class="materials-view-toggle__label">View</span>
-          <div class="materials-view-seg">
-            <button type="button"
-              @click="materialsView = 'cards'; try { localStorage.setItem('ereview_preweek_materials_view', 'cards'); } catch (e) {}"
-              :class="materialsView === 'cards' ? 'is-active' : ''"
-              :aria-pressed="materialsView === 'cards'"
-              aria-label="Card view">
-              <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i><span class="hidden sm:inline">Cards</span>
-            </button>
-            <button type="button"
-              @click="materialsView = 'list'; try { localStorage.setItem('ereview_preweek_materials_view', 'list'); } catch (e) {}"
-              :class="materialsView === 'list' ? 'is-active' : ''"
-              :aria-pressed="materialsView === 'list'"
-              aria-label="List view">
-              <i class="bi bi-list-ul" aria-hidden="true"></i><span class="hidden sm:inline">List</span>
-            </button>
-          </div>
-        </div>
-        <?php endif; ?>
-      </div>
-
+    <div class="pw-main-card">
       <?php if ($rowTotal === 0): ?>
-      <div class="lesson-cards-wrap">
-        <div class="lesson-empty-state" role="status">
-          <i class="bi bi-inbox" aria-hidden="true"></i>
-          No materials yet. Your school may add lectures here later.
-        </div>
+      <div class="lesson-empty-state" role="status">
+        <i class="bi bi-inbox" aria-hidden="true"></i>
+        No materials yet. Your school may add lectures here later.
       </div>
       <?php else: ?>
-      <div class="materials-toolbar" role="search">
+      <div class="pw-toolbar" role="search">
         <div class="materials-search-wrap">
           <i class="bi bi-search materials-search-icon" aria-hidden="true"></i>
           <label for="preweek-mat-search" class="sr-only">Search materials</label>
@@ -223,42 +352,47 @@ $pageTitle = $unitTitle . ' - Materials';
             autocomplete="off"
             x-model.debounce.300ms="materialsSearch"
           >
-          <button
-            type="button"
-            class="materials-search-clear"
-            x-show="(materialsSearch || '').trim().length > 0"
-            x-cloak
-            @click="materialsSearch = ''"
-            aria-label="Clear search"
-          >
-            <i class="bi bi-x-lg" aria-hidden="true"></i>
-          </button>
         </div>
-        <div class="materials-sort-group">
-          <span class="materials-sort-group__label" id="preweek-sort-lbl">Sort</span>
-          <select
-            id="preweek-sort-select"
-            class="materials-sort-select"
-            aria-labelledby="preweek-sort-lbl"
-            x-model="materialsSort"
-            @change="try { localStorage.setItem('ereview_preweek_materials_sort', materialsSort); } catch (e) {}"
-          >
-            <option value="id_desc">Newest first</option>
-            <option value="id_asc">Oldest first</option>
-            <option value="title_asc">Title A-Z</option>
-            <option value="title_desc">Title Z-A</option>
-          </select>
+        <div class="pw-toolbar__right">
+          <div class="materials-view-toggle" role="group" aria-label="Layout">
+            <span class="materials-view-toggle__label">View</span>
+            <div class="materials-view-seg">
+              <button type="button"
+                @click="materialsView = 'cards'; try { localStorage.setItem('ereview_preweek_materials_view', 'cards'); } catch (e) {}"
+                :class="materialsView === 'cards' ? 'is-active' : ''"
+                :aria-pressed="materialsView === 'cards'"
+                aria-label="Card view">
+                <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i><span class="hidden sm:inline">Cards</span>
+              </button>
+              <button type="button"
+                @click="materialsView = 'list'; try { localStorage.setItem('ereview_preweek_materials_view', 'list'); } catch (e) {}"
+                :class="materialsView === 'list' ? 'is-active' : ''"
+                :aria-pressed="materialsView === 'list'"
+                aria-label="List view">
+                <i class="bi bi-list-ul" aria-hidden="true"></i><span class="hidden sm:inline">List</span>
+              </button>
+            </div>
+          </div>
+          <div class="materials-sort-group" x-data="{ sortOpen: false }" @click.outside="sortOpen = false" style="position: relative;">
+            <span class="materials-sort-group__label" id="preweek-sort-lbl">Sort</span>
+            <button type="button"
+                    class="pw-dd-trigger"
+                    @click="sortOpen = !sortOpen"
+                    :aria-expanded="sortOpen"
+                    aria-haspopup="true"
+                    aria-labelledby="preweek-sort-lbl">
+              <span x-text="materialsSort === 'id_asc' ? 'Oldest first' : (materialsSort === 'id_desc' ? 'Newest first' : (materialsSort === 'title_asc' ? 'Title A-Z' : 'Title Z-A'))"></span>
+              <i class="bi bi-chevron-down pw-dd-caret" :class="sortOpen ? 'is-open' : ''" aria-hidden="true"></i>
+            </button>
+            <div class="pw-dd-menu" x-show="sortOpen" x-cloak x-transition.opacity.duration.150ms role="menu">
+              <button type="button" class="pw-dd-item" :class="materialsSort === 'id_desc' ? 'is-active' : ''" @click="materialsSort = 'id_desc'; try { localStorage.setItem('ereview_preweek_materials_sort', 'id_desc'); } catch (e) {} sortOpen = false"><span>Newest first</span></button>
+              <button type="button" class="pw-dd-item" :class="materialsSort === 'id_asc' ? 'is-active' : ''" @click="materialsSort = 'id_asc'; try { localStorage.setItem('ereview_preweek_materials_sort', 'id_asc'); } catch (e) {} sortOpen = false"><span>Oldest first</span></button>
+              <button type="button" class="pw-dd-item" :class="materialsSort === 'title_asc' ? 'is-active' : ''" @click="materialsSort = 'title_asc'; try { localStorage.setItem('ereview_preweek_materials_sort', 'title_asc'); } catch (e) {} sortOpen = false"><span>Title A-Z</span></button>
+              <button type="button" class="pw-dd-item" :class="materialsSort === 'title_desc' ? 'is-active' : ''" @click="materialsSort = 'title_desc'; try { localStorage.setItem('ereview_preweek_materials_sort', 'title_desc'); } catch (e) {} sortOpen = false"><span>Title Z-A</span></button>
+            </div>
+          </div>
         </div>
       </div>
-      <p class="materials-results-hint" x-show="materialsItems.length > 0" x-cloak>
-        <span x-show="(materialsSearch || '').trim().length > 0">
-          Showing <strong x-text="materialsFiltered.length"></strong> of <strong x-text="materialsItems.length"></strong>
-        </span>
-        <span x-show="(materialsSearch || '').trim().length === 0" class="text-[#143D59]/60">
-          <strong x-text="materialsItems.length"></strong> lecture<span x-show="materialsItems.length !== 1">s</span>
-          <span class="text-[#143D59]/45"> · Search or sort to find what you need.</span>
-        </span>
-      </p>
 
       <div x-show="materialsView === 'cards'" x-cloak class="lesson-cards-wrap">
         <div class="lesson-cards-grid" role="list">
@@ -267,18 +401,16 @@ $pageTitle = $unitTitle . ' - Materials';
               <span class="lms-lock-badge" x-show="it.locked"><i class="bi bi-lock-fill"></i> Locked</span>
               <div class="lesson-card__top">
                 <span class="lesson-card__badge" aria-hidden="true" x-text="idx + 1"></span>
-                <span class="lesson-card__icon" aria-hidden="true"><i class="bi bi-play-fill"></i></span>
               </div>
               <h3 class="lesson-card__title" x-text="it.title"></h3>
-              <p class="text-xs text-[#143D59]/65 mt-1 mb-0 line-clamp-2" x-show="it.desc" x-text="it.desc"></p>
-              <p class="text-sm text-[#143D59]/75 mt-2 mb-0">
+              <p class="text-xs text-slate-500 mt-1 mb-0 line-clamp-2" x-show="it.desc" x-text="it.desc"></p>
+              <p class="text-xs text-slate-500 mt-2 mb-0">
                 <span class="inline-flex items-center gap-3 flex-wrap">
                   <span><i class="bi bi-play-circle"></i> <span x-text="it.videos"></span> video<span x-show="it.videos !== 1">s</span></span>
                   <span><i class="bi bi-file-earmark-pdf"></i> <span x-text="it.handouts"></span> handout<span x-show="it.handouts !== 1">s</span></span>
                 </span>
               </p>
-              <div class="lesson-card__meta">
-                <span class="lesson-card__hint">Lecture</span>
+              <div class="lesson-card__meta" style="justify-content: flex-end;">
                 <span class="lesson-card__cta">Open <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span>
               </div>
             </a>
@@ -294,11 +426,8 @@ $pageTitle = $unitTitle . ' - Materials';
                 <span class="lesson-list__idx" aria-hidden="true" x-text="idx + 1"></span>
                 <div class="lesson-list__body">
                   <h3 class="lesson-list__title" x-text="it.title"></h3>
-                  <span class="lesson-list__sub">Lecture · <span x-text="it.videos"></span> video<span x-show="it.videos !== 1">s</span> · <span x-text="it.handouts"></span> handout<span x-show="it.handouts !== 1">s</span></span>
+                  <span class="lesson-list__sub"><span x-text="it.videos"></span> video<span x-show="it.videos !== 1">s</span> &middot; <span x-text="it.handouts"></span> handout<span x-show="it.handouts !== 1">s</span></span>
                 </div>
-                <span class="lesson-list__action">
-                  <span class="lesson-list__pill">Open <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span>
-                </span>
               </a>
             </li>
           </template>

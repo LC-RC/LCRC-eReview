@@ -289,6 +289,9 @@ $debugAttr = $ereviewProfileDebugUrl !== '' ? ' data-ere-debug-url="' . h($erevi
 
   <nav class="ere-prof__chip-wrap" id="ereProfChipWrap" aria-label="Profile sections">
     <button type="button" class="ere-prof__chip is-active" id="ereProfChipOverview" data-ere-prof-chip data-ere-prof-target="ereProfSectionOverview" aria-current="true">Overview</button>
+    <?php if ($ereviewProfileTheme === 'student'): ?>
+      <button type="button" class="ere-prof__chip" id="ereProfChipCpaReview" data-ere-prof-chip data-ere-prof-target="ereProfSectionCpaReview" aria-current="false">My CPA Review</button>
+    <?php endif; ?>
     <button type="button" class="ere-prof__chip" id="ereProfChipAccount" data-ere-prof-chip data-ere-prof-target="ereProfSectionAccount" aria-current="false">Account</button>
     <button type="button" class="ere-prof__chip" id="ereProfChipSecurity" data-ere-prof-chip data-ere-prof-target="ereProfSectionSecurity" aria-current="false">Security</button>
     <?php if ($ereviewProfileShowEnrollment): ?>
@@ -422,6 +425,8 @@ $debugAttr = $ereviewProfileDebugUrl !== '' ? ' data-ere-debug-url="' . h($erevi
         </div>
       </div>
     </section>
+
+    <?php if ($ereviewProfileTheme === 'student') { require __DIR__ . '/profile_cpa_review_section.php'; } ?>
 
     <section class="ere-prof__section ere-prof__section--delay-1" id="ereProfSectionAccount" aria-labelledby="ereProfAccountTitle">
       <h2 class="ere-prof__section-head" id="ereProfAccountTitle"><i class="bi bi-person-vcard" aria-hidden="true"></i> Account</h2>

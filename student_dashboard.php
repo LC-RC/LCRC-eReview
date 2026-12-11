@@ -150,7 +150,7 @@ $dashboardPrefetchJson = isset($_GET['dashboard_prefetch']) && $_GET['dashboard_
 <body class="font-sans antialiased dash-page dash-page--loading<?php echo $dashboardPrefetchJson ? ' dash-async-fetch' : ''; ?>" data-dashboard-data-url="<?php echo h($dashBase); ?>/api/student/dashboard_data">
   <?php $appShellHideStudentAccessTopbar = true; ?>
   <?php include 'student_sidebar.php'; ?>
-  <div class="student-dashboard-page min-h-full pb-8">
+  <div class="student-dashboard-page min-h-full pb-8" style="padding: 0.5rem clamp(1.25rem, 3.5vw, 3rem) 3.5rem;">
     <section class="student-hero student-hero--brand dash-anim delay-1 relative overflow-hidden mb-6">
       <div class="dash-hero-spot" aria-hidden="true"></div>
       <div class="dash-hero-watermark" aria-hidden="true">
@@ -455,16 +455,31 @@ $dashboardPrefetchJson = isset($_GET['dashboard_prefetch']) && $_GET['dashboard_
 
     <div id="dashMetricsExplainModal" class="dash-week-modal" hidden>
       <div class="dash-week-modal__backdrop" data-dash-metrics-close tabindex="-1"></div>
-      <div class="dash-week-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="dashMetricsExplainTitle" tabindex="-1">
-        <div class="dash-week-modal__head">
-          <h3 id="dashMetricsExplainTitle" class="dash-week-modal__title m-0">How we calculate these</h3>
-          <button type="button" class="dash-week-modal__x" data-dash-metrics-close aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      <div class="dash-week-modal__dialog" style="width: min(520px, 100%); padding: 0;" role="dialog" aria-modal="true" aria-labelledby="dashMetricsExplainTitle" tabindex="-1">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid #e2e8f0;">
+          <div style="min-width: 0;">
+            <div style="font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b;">Progress Metrics</div>
+            <h3 id="dashMetricsExplainTitle" style="margin: 0.1rem 0 0; font-size: 1.1rem; font-weight: 700; color: #0f172a; line-height: 1.3;">How we calculate these</h3>
+          </div>
+          <button type="button" data-dash-metrics-close style="border: 0; background: transparent; font-size: 1.5rem; line-height: 1; color: #64748b; cursor: pointer; padding: 0.25rem;" aria-label="Close">&times;</button>
         </div>
-        <div class="dash-week-modal__body mt-2 text-sm text-slate-600 space-y-3">
-          <p class="m-0"><strong class="text-[#143D59]">Quiz coverage</strong> is the share of <em>active</em> quizzes in the catalog you have submitted at least once: distinct quizzes you finished divided by total active quizzes, capped at 100%.</p>
-          <p class="m-0"><strong class="text-[#143D59]">Preboard set coverage</strong> is the same idea for active preboard sets: how many different sets you have submitted at least once, out of all active sets.</p>
-          <p class="m-0"><strong class="text-[#143D59]">Overall learning progress</strong> is the average of quiz coverage and preboard set coverage when both exist; if only one side exists, that single coverage is shown.</p>
-          <p class="m-0 text-xs text-slate-500">Numbers refresh when you load the dashboard. They reflect your account only.</p>
+        <div style="padding: 1.15rem 1.25rem 1.25rem; overflow-y: auto;">
+          <div style="padding: 0.9rem 1rem; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; margin-bottom: 1.25rem;">
+            <div style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #1F58C3; margin-bottom: 0.6rem;">
+              <i class="bi bi-lightbulb-fill" aria-hidden="true"></i>
+              <span>Breakdown</span>
+            </div>
+            <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.82rem; color: #475569; line-height: 1.5;">
+              <li style="display: flex; align-items: flex-start; gap: 0.5rem;"><i class="bi bi-check-circle-fill text-emerald-500" style="margin-top: 2px; flex-shrink: 0;" aria-hidden="true"></i><span><strong style="color: #0f172a;">Quiz coverage</strong> is the share of active quizzes you have submitted at least once, capped at 100%.</span></li>
+              <li style="display: flex; align-items: flex-start; gap: 0.5rem;"><i class="bi bi-check-circle-fill text-emerald-500" style="margin-top: 2px; flex-shrink: 0;" aria-hidden="true"></i><span><strong style="color: #0f172a;">Preboard set coverage</strong> is the share of active preboard sets you have submitted at least once.</span></li>
+              <li style="display: flex; align-items: flex-start; gap: 0.5rem;"><i class="bi bi-check-circle-fill text-emerald-500" style="margin-top: 2px; flex-shrink: 0;" aria-hidden="true"></i><span><strong style="color: #0f172a;">Overall learning progress</strong> averages both when available, and refreshes each time you load your dashboard.</span></li>
+            </ul>
+          </div>
+          <div style="display: flex; justify-content: center;">
+            <button type="button" data-dash-metrics-close class="px-6 py-2 rounded-lg text-sm font-semibold text-white inline-flex items-center justify-center transition" style="min-width: 140px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25); border: 0; cursor: pointer;">
+              Got it
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1574,7 +1589,7 @@ html[data-student-theme="light"] .student-dashboard-page {
 .dash-week-modal {
   position: fixed;
   inset: 0;
-  z-index: 1300;
+  z-index: 100050;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1585,19 +1600,20 @@ html[data-student-theme="light"] .student-dashboard-page {
   position: absolute;
   inset: 0;
   background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
 }
 .dash-week-modal__dialog {
   position: relative;
-  width: min(100%, 420px);
+  width: min(100%, 480px);
   max-height: min(80vh, 520px);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  border-radius: .85rem;
-  border: 1px solid #d6e8f7;
-  background: linear-gradient(180deg, #f8fbff 0%, #fff 40%);
-  box-shadow: 0 24px 48px -24px rgba(20, 61, 89, 0.55);
-  padding: 1rem 1.1rem;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
+  padding: 1.15rem 1.25rem;
 }
 .dash-week-modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
 .dash-week-modal__title { font-size: 1.05rem; font-weight: 800; color: #143D59; }
@@ -1865,6 +1881,7 @@ html[data-student-theme="light"] .student-dashboard-page {
 
   var weekDrill = <?php echo json_encode($weekDrillForJs, JSON_UNESCAPED_UNICODE); ?>;
   var modal = document.getElementById('dashWeekModal');
+  if (modal && modal.parentNode !== document.body) document.body.appendChild(modal);
   var modalSub = document.getElementById('dashWeekModalSub');
   var modalBody = document.getElementById('dashWeekModalBody');
   function closeWeekModal() {
@@ -1905,6 +1922,7 @@ html[data-student-theme="light"] .student-dashboard-page {
   setTimeout(clearDashPageLoading, 12000);
 
   var metricsModal = document.getElementById('dashMetricsExplainModal');
+  if (metricsModal && metricsModal.parentNode !== document.body) document.body.appendChild(metricsModal);
   var metricsOpenBtn = document.querySelector('[data-dash-metrics-open]');
   function closeMetricsModal() {
     if (!metricsModal) return;

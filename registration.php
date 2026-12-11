@@ -2675,7 +2675,7 @@ $regUiForceStep = 1;
         var school = document.getElementById('reg-school');
         var reviewType = document.getElementById('reg-review_type');
         var pw = (passwordInput ? passwordInput.value : '').trim();
-        var confirm = (conimage.pngfirmInput ? confirmInput.value : '').trim();
+        var confirm = (confirmInput ? confirmInput.value : '').trim();
         var avatarInputEl = document.getElementById('register-profile-picture');
         if (!validateFullNameValue(fullName ? fullName.value : '').valid) return false;
         if (!validateEmailValue(email ? email.value : '').valid) return false;

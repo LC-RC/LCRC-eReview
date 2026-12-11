@@ -27,363 +27,395 @@ if ($ts && mysqli_num_rows($ts) > 0) {
 $subjectsResult = $preboardsTableExists
     ? mysqli_query($conn, "SELECT * FROM preboards_subjects WHERE status='active' ORDER BY subject_name ASC")
     : false;
-$totalSubjects = ($subjectsResult && mysqli_num_rows($subjectsResult) > 0) ? (int)mysqli_num_rows($subjectsResult) : 0;
-$pageTitle = 'Preboards';
 
-function ereview_preboard_card_theme(string $subjectName): string
-{
-    $n = strtolower(trim($subjectName));
-    if ($n === '') {
-        return 'default';
+$itemsForAlpine = [];
+if ($subjectsResult && mysqli_num_rows($subjectsResult) > 0) {
+    while ($s = mysqli_fetch_assoc($subjectsResult)) {
+        $sid = (int)($s['preboards_subject_id'] ?? 0);
+        $setsCount = 0;
+        if ($sid > 0 && $preboardsSetsTableExists && $preboardsSetsHasSubjectId) {
+            $subjectCountSql = $preboardsSetsHasPublished
+                ? "SELECT COUNT(*) AS c FROM preboards_sets WHERE preboards_subject_id={$sid} AND is_published=1"
+                : "SELECT COUNT(*) AS c FROM preboards_sets WHERE preboards_subject_id={$sid}";
+            $sr = @mysqli_query($conn, $subjectCountSql);
+            if ($sr && ($srow = mysqli_fetch_assoc($sr))) {
+                $setsCount = (int)($srow['c'] ?? 0);
+            }
+        }
+        $pbsOpen = sca_preboard_subject_has_any_access($conn, $uid, $sid);
+        $itemsForAlpine[] = [
+            'id' => $sid,
+            'title' => trim((string)($s['subject_name'] ?? '')) ?: 'Preboards Subject',
+            'description' => trim((string)($s['description'] ?? '')) ?: 'Preboards preparation and set-based assessments for this subject.',
+            'sets' => $setsCount,
+            'href' => $pbsOpen ? 'student_preboards_view?preboards_subject_id=' . $sid : '#',
+            'locked' => !$pbsOpen,
+        ];
     }
-    if (strpos($n, 'afar') !== false) {
-        return 'afar';
-    }
-    if (strpos($n, 'far') !== false) {
-        return 'far';
-    }
-    if (strpos($n, 'mas') !== false) {
-        return 'mas';
-    }
-    if (strpos($n, 'rfbt') !== false || strpos($n, 'law') !== false) {
-        return 'rfbt';
-    }
-    if (strpos($n, 'tax') !== false) {
-        return 'tax';
-    }
-    if (strpos($n, 'aud') !== false) {
-        return 'aud';
-    }
-    return 'default';
 }
+$totalSubjects = count($itemsForAlpine);
+$pageTitle = 'Preboards';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <?php require_once __DIR__ . '/includes/head_app.php'; ?>
   <?php require_once __DIR__ . '/includes/student_lock_styles.php'; ?>
+  <?php require_once __DIR__ . '/includes/student_materials_list_styles.php'; ?>
   <style>
+    .dash-anim { animation: none !important; opacity: 1 !important; transform: none !important; }
     .student-dashboard-page { background: transparent; }
-    html[data-student-theme="light"] .student-dashboard-page {
-      background: linear-gradient(180deg, #eef5fc 0%, #e4f0fa 45%, #ebf4fc 100%);
+    .pw-main-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      padding: 1.25rem 1.5rem 1.5rem;
     }
-    .section-title {
-      display: flex; align-items: center; gap: .625rem;
-      margin: 0; padding: .65rem .95rem;
-      border: 1px solid var(--student-border, #d8e8f6); border-radius: .75rem;
-      background: linear-gradient(180deg, var(--student-surface-2, #f4f9fe) 0%, var(--student-glass, #fff) 100%);
-      color: var(--student-text, #143D59); font-size: 1.03rem; font-weight: 800;
+    .pw-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid #e2e8f0;
     }
-    .section-title i {
-      width: 2rem; height: 2rem; border-radius: .55rem;
-      display: inline-flex; align-items: center; justify-content: center;
-      border: 1px solid var(--student-border, #b9daf2);
-      background: var(--student-primary-soft, #e8f2fa);
-      color: var(--student-primary, #1665A0); font-size: .9rem;
+    .pw-toolbar__right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
     }
-    .preboard-catalog-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.1rem;
+    .pw-toolbar .materials-search-wrap {
+      flex: 1 1 240px;
+      max-width: 24rem;
     }
-    @media (min-width: 640px) {
-      .preboard-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pw-toolbar .materials-search-input {
+      height: 36px !important;
+      min-height: 36px !important;
+      border-radius: 9999px !important;
+      border: 1px solid #d1d5db !important;
+      background: #ffffff !important;
+      box-shadow: none !important;
+      font-size: 0.8125rem !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      padding-right: 0.9rem !important;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    @media (min-width: 1100px) {
-      .preboard-catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+    .pw-toolbar .materials-search-input:focus {
+      border-color: #F59E0B !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15) !important;
+      outline: none !important;
     }
-    .preboard-catalog-card {
-      --pb-accent: #1665A0;
-      --pb-accent-soft: rgba(22, 101, 160, 0.12);
-      --pb-glow: rgba(22, 101, 160, 0.28);
-      position: relative;
-      height: 100%;
-      border-radius: 1rem;
-      border: 1px solid rgba(22, 101, 160, 0.14);
-      background:
-        radial-gradient(ellipse 90% 70% at 100% 0%, var(--pb-accent-soft), transparent 55%),
-        linear-gradient(165deg, #ffffff 0%, #f7fbff 52%, #f2f8fd 100%);
-      box-shadow:
-        0 12px 28px -22px rgba(20, 61, 89, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      overflow: hidden;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.2s ease;
+    .pw-toolbar .materials-search-input::-webkit-search-cancel-button {
+      cursor: pointer;
     }
-    .preboard-catalog-card::before {
-      content: '';
+    .pw-toolbar .materials-view-seg {
+      height: 36px;
+      border-radius: 9999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      padding: 2px;
+      gap: 0.2rem;
+    }
+    .pw-toolbar .materials-view-seg button {
+      height: 30px;
+      padding: 0 0.7rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .pw-toolbar .materials-view-seg button.is-active {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      border-radius: 9999px;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.25);
+    }
+    .pw-dd-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      height: 36px;
+      padding: 0 0.85rem;
+      border-radius: 9999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .pw-dd-trigger:hover {
+      border-color: #94a3b8;
+      color: #1F58C3;
+      background: #f8fafc;
+    }
+    .pw-dd-caret {
+      font-size: 0.7rem;
+      color: #64748b;
+      transition: transform 0.15s ease;
+    }
+    .pw-dd-caret.is-open { transform: rotate(180deg); }
+    .pw-dd-menu {
       position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--pb-accent), color-mix(in srgb, var(--pb-accent) 55%, #7dd3fc));
-      z-index: 2;
-    }
-    .preboard-catalog-card[data-subject-theme="afar"] { --pb-accent: #0e7490; --pb-accent-soft: rgba(14, 116, 144, 0.14); --pb-glow: rgba(14, 116, 144, 0.3); }
-    .preboard-catalog-card[data-subject-theme="far"] { --pb-accent: #1665A0; --pb-accent-soft: rgba(22, 101, 160, 0.14); --pb-glow: rgba(22, 101, 160, 0.3); }
-    .preboard-catalog-card[data-subject-theme="mas"] { --pb-accent: #047857; --pb-accent-soft: rgba(4, 120, 87, 0.12); --pb-glow: rgba(4, 120, 87, 0.28); }
-    .preboard-catalog-card[data-subject-theme="rfbt"] { --pb-accent: #b45309; --pb-accent-soft: rgba(242, 176, 30, 0.16); --pb-glow: rgba(180, 83, 9, 0.24); }
-    .preboard-catalog-card[data-subject-theme="tax"] { --pb-accent: #9a3412; --pb-accent-soft: rgba(194, 65, 12, 0.12); --pb-glow: rgba(154, 52, 18, 0.24); }
-    .preboard-catalog-card[data-subject-theme="aud"] { --pb-accent: #1d4ed8; --pb-accent-soft: rgba(29, 78, 216, 0.12); --pb-glow: rgba(29, 78, 216, 0.26); }
-    .preboard-catalog-card:hover {
-      transform: translateY(-4px);
-      border-color: color-mix(in srgb, var(--pb-accent) 42%, transparent);
-      box-shadow:
-        0 22px 40px -24px var(--pb-glow),
-        0 10px 24px -20px rgba(20, 61, 89, 0.3),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    }
-    .preboard-catalog-card__link {
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 60;
+      min-width: 175px;
+      padding: 0.35rem;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
       display: flex;
       flex-direction: column;
-      height: 100%;
-      min-height: 12.5rem;
-      padding: 1.25rem 1.25rem 1.1rem;
-      color: inherit;
-      text-decoration: none;
+      gap: 0.15rem;
     }
-    .preboard-catalog-card__link--locked { cursor: not-allowed; }
-    .preboard-catalog-card__top {
+    .pw-dd-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-    }
-    .preboard-catalog-card__icon {
-      width: 2.75rem;
-      height: 2.75rem;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 0.85rem;
-      background: linear-gradient(145deg, var(--pb-accent), color-mix(in srgb, var(--pb-accent) 72%, #0f2740));
-      color: #fff;
-      font-size: 1.15rem;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow:
-        0 12px 22px -12px var(--pb-glow),
-        inset 0 1px 0 rgba(255, 255, 255, 0.28);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .preboard-catalog-card:hover .preboard-catalog-card__icon {
-      transform: scale(1.06) rotate(-3deg);
-    }
-    .preboard-catalog-card__status {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3rem;
-      padding: 0.28rem 0.6rem;
-      border-radius: 9999px;
-      font-size: 0.65rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--pb-accent);
-      background: var(--pb-accent-soft);
-      border: 1px solid color-mix(in srgb, var(--pb-accent) 22%, transparent);
-    }
-    .preboard-catalog-card__status--locked {
-      color: #64748b;
-      background: rgba(148, 163, 184, 0.16);
-      border-color: rgba(148, 163, 184, 0.35);
-    }
-    .preboard-catalog-card__title {
-      margin: 0;
-      font-size: 1.2rem;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.25;
-      color: var(--student-text, #143D59);
-    }
-    .preboard-catalog-card__eyebrow {
-      margin: 0.3rem 0 0;
-      font-size: 0.68rem;
-      font-weight: 750;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--student-text-muted, #64748b);
-    }
-    .preboard-catalog-card__desc {
-      margin: 0.55rem 0 0;
-      font-size: 0.84rem;
-      line-height: 1.5;
-      font-weight: 500;
-      color: var(--student-text-secondary, #475569);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      flex: 1;
-    }
-    .preboard-catalog-card__footer {
-      margin-top: 1.1rem;
-      padding-top: 0.9rem;
-      border-top: 1px solid rgba(22, 101, 160, 0.1);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-    .preboard-catalog-card__meta {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
+      width: 100%;
+      padding: 0.48rem 0.75rem;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: #334155;
       font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--student-text-secondary, #475569);
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
     }
-    .preboard-catalog-card__meta i { color: var(--pb-accent); opacity: 0.9; }
-    .preboard-catalog-card__cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      font-size: 0.82rem;
-      font-weight: 750;
-      color: var(--pb-accent);
+    .pw-dd-item:hover { background: #f8fafc; color: #1F58C3; }
+    .pw-dd-item.is-active { background: #1F58C3; color: #ffffff; }
+    .pw-main-card .lesson-no-match {
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      padding: 3rem 1.25rem !important;
+      color: #64748b !important;
     }
-    .preboard-catalog-card__cta i {
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    .pw-main-card .lesson-no-match i {
+      color: #94a3b8 !important;
+      font-size: 2rem !important;
+      margin-bottom: 0.5rem !important;
     }
-    .preboard-catalog-card:hover .preboard-catalog-card__cta i {
-      transform: translateX(4px);
+    .pw-main-card .lesson-cards-wrap,
+    .pw-main-card .lesson-list-wrap { padding: 0 !important; }
+    .pw-main-card .materials-results-hint { padding: 0 0 0.75rem !important; margin: 0 !important; font-size: 0.8rem; color: #64748b; }
+    .pw-main-card .lesson-card {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 14px !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
     }
-    .preboard-catalog-card.lms-locked-card {
-      opacity: 0.88;
+    .pw-main-card .lesson-card:hover {
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07) !important;
     }
-    .preboard-catalog-empty {
-      grid-column: 1 / -1;
-      border-radius: 1rem;
-      border: 1px solid rgba(22, 101, 160, 0.14);
-      background: linear-gradient(165deg, #ffffff 0%, #f7fbff 100%);
-      padding: 2.75rem 1.5rem;
+    .pw-main-card .lesson-card::before { display: none !important; }
+    .pw-main-card .lesson-card__badge {
+      background: #f1f5f9 !important;
+      color: #475569 !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: none !important;
+    }
+    .pw-main-card .lesson-card__title {
+      color: #0f172a !important;
+      font-weight: 700 !important;
+    }
+    .pw-main-card .lesson-card__cta {
+      color: #1F58C3 !important;
+    }
+    .pw-main-card .lesson-card__meta {
+      margin-top: 1.15rem !important;
+      padding-top: 0.85rem !important;
+      border-top: 1px solid #f1f5f9 !important;
+    }
+    .pw-empty-state {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 3rem 1.5rem;
       text-align: center;
-      color: var(--student-text-secondary, #475569);
+      color: #64748b;
     }
-    .preboard-catalog-empty i {
-      font-size: 2.75rem;
-      color: #1665A0;
-      margin-bottom: 0.65rem;
-      display: block;
+    @media (max-width: 640px) {
+      .pw-main-card { padding: 1rem 0.9rem 1.15rem; }
+      .pw-toolbar .materials-search-wrap { flex: 1 1 100%; }
     }
-    .dash-anim { opacity: 0; transform: translateY(10px); animation: dashFadeUp .55s ease-out forwards; }
-    .delay-1 { animation-delay: .05s; } .delay-2 { animation-delay: .12s; } .delay-3 { animation-delay: .18s; }
-    @keyframes dashFadeUp { to { opacity: 1; transform: translateY(0); } }
-    @media (prefers-reduced-motion: reduce) {
-      .dash-anim { opacity: 1; transform: none; animation: none; }
-      .preboard-catalog-card,
-      .preboard-catalog-card__icon,
-      .preboard-catalog-card__cta i { transition: none !important; }
-      .preboard-catalog-card:hover { transform: none; }
-      .preboard-catalog-card:hover .preboard-catalog-card__icon,
-      .preboard-catalog-card:hover .preboard-catalog-card__cta i { transform: none; }
-    }
+    [x-cloak] { display: none !important; }
   </style>
+  <script>
+  window.__EREVIEW_PREBOARDS_ITEMS__ = <?php echo json_encode($itemsForAlpine, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
+  document.addEventListener('alpine:init', function() {
+    Alpine.data('preboardsHomePage', function() {
+      return {
+        pbView: 'cards',
+        pbItems: [],
+        pbSearch: '',
+        pbSort: 'title_asc',
+        get pbFiltered() {
+          var list = this.pbItems.slice();
+          var q = (this.pbSearch || '').trim().toLowerCase();
+          if (q) {
+            list = list.filter(function(it) {
+              return (it.title || '').toLowerCase().indexOf(q) !== -1 || (it.description || '').toLowerCase().indexOf(q) !== -1;
+            });
+          }
+          if (this.pbSort === 'title_desc') {
+            list.sort(function(a, b) { return (b.title || '').localeCompare(a.title || '', undefined, { sensitivity: 'base' }); });
+          } else {
+            list.sort(function(a, b) { return (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' }); });
+          }
+          return list;
+        },
+        init: function() {
+          try {
+            if (window.__EREVIEW_PREBOARDS_ITEMS__ && Array.isArray(window.__EREVIEW_PREBOARDS_ITEMS__)) {
+              this.pbItems = window.__EREVIEW_PREBOARDS_ITEMS__.slice();
+            }
+          } catch (e) {}
+          try {
+            var v = localStorage.getItem('ereview_preboards_home_view');
+            if (v === 'list' || v === 'cards') this.pbView = v;
+          } catch (e) {}
+        }
+      };
+    });
+  });
+  </script>
 </head>
-<body class="font-sans antialiased">
+<body class="font-sans antialiased student-protected student-shell-page" x-data="preboardsHomePage()">
   <?php include 'student_sidebar.php'; ?>
   <?php $topbarSubtitle = false; include 'student_topbar.php'; ?>
 
-  <div class="student-dashboard-page min-h-full pb-8">
-    <section class="student-hero student-hero--glass dash-anim delay-1 relative overflow-hidden mb-7">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 class="student-hero__title text-2xl sm:text-3xl font-bold m-0 flex items-center gap-3">
-            <span class="student-hero__icon" aria-hidden="true"><i class="bi bi-clipboard-check"></i></span>
-            Preboards
-          </h1>
-          <p class="student-hero__lede mt-2 mb-0">Open a preboard subject and practice with real set-based assessments.</p>
-        </div>
-      </div>
-    </section>
+  <div class="student-dashboard-page min-h-full pb-8" style="padding: 0.5rem clamp(1.25rem, 3.5vw, 3rem) 3.5rem;">
+    <header style="margin-bottom: 1.25rem;">
+      <h1 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight m-0 inline-block" style="background: linear-gradient(90deg, #1F58C3 0%, #D97706 100%); -webkit-background-clip: text; background-clip: text; color: transparent;">PREBOARDS</h1>
+      <p class="text-sm sm:text-base text-slate-600 mt-1.5 mb-0">Open a preboard subject and practice with real set-based assessments.</p>
+    </header>
 
     <?php if (isset($_SESSION['error'])): ?>
-      <div class="dash-anim delay-1 mb-5 p-4 rounded-xl bg-red-50 border border-red-200 flex items-center gap-2 text-red-800">
+      <div class="mb-5 p-4 rounded-xl bg-red-50 border border-red-200 flex items-center gap-2 text-red-800">
         <i class="bi bi-exclamation-triangle-fill"></i>
         <span><?php echo h($_SESSION['error']); ?></span>
         <?php unset($_SESSION['error']); ?>
       </div>
     <?php endif; ?>
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 dash-anim delay-2 mb-5">
-      <h2 class="section-title"><i class="bi bi-grid-3x3-gap"></i> Preboard Subjects</h2>
-      <?php if ($totalSubjects > 0): ?>
-        <p class="text-sm font-semibold text-slate-500 m-0"><?php echo (int)$totalSubjects; ?> subject<?php echo $totalSubjects === 1 ? '' : 's'; ?></p>
-      <?php endif; ?>
-    </div>
-
-    <section aria-label="Preboards subjects list">
-      <div class="preboard-catalog-grid">
-        <?php if ($subjectsResult && $totalSubjects > 0): ?>
-          <?php mysqli_data_seek($subjectsResult, 0); ?>
-          <?php while ($s = mysqli_fetch_assoc($subjectsResult)): ?>
-            <?php
-              $setsCount = 0;
-              $sid = (int)($s['preboards_subject_id'] ?? 0);
-              if ($sid > 0 && $preboardsSetsTableExists && $preboardsSetsHasSubjectId) {
-                  $subjectCountSql = $preboardsSetsHasPublished
-                      ? "SELECT COUNT(*) AS c FROM preboards_sets WHERE preboards_subject_id={$sid} AND is_published=1"
-                      : "SELECT COUNT(*) AS c FROM preboards_sets WHERE preboards_subject_id={$sid}";
-                  $sr = @mysqli_query($conn, $subjectCountSql);
-                  if ($sr && ($srow = mysqli_fetch_assoc($sr))) {
-                      $setsCount = (int)($srow['c'] ?? 0);
-                  }
-              }
-              $pbsOpen = sca_preboard_subject_has_any_access($conn, $uid, $sid);
-              $cardTheme = ereview_preboard_card_theme((string)($s['subject_name'] ?? ''));
-              $openHref = 'student_preboards_view?preboards_subject_id=' . $sid;
-            ?>
-            <article
-              class="preboard-catalog-card dash-anim delay-2<?php echo $pbsOpen ? '' : ' lms-locked-card'; ?>"
-              data-subject-theme="<?php echo h($cardTheme); ?>"
-            >
-              <?php if (!$pbsOpen): ?>
-                <span class="lms-lock-overlay lms-lock-badge"><i class="bi bi-lock-fill"></i> Locked</span>
-              <?php endif; ?>
-              <?php if ($pbsOpen): ?>
-              <a href="<?php echo h($openHref); ?>" class="preboard-catalog-card__link">
-              <?php else: ?>
-              <div class="preboard-catalog-card__link preboard-catalog-card__link--locked" aria-disabled="true">
-              <?php endif; ?>
-                <div class="preboard-catalog-card__top">
-                  <span class="preboard-catalog-card__icon" aria-hidden="true">
-                    <i class="bi bi-clipboard-check"></i>
-                  </span>
-                  <span class="preboard-catalog-card__status<?php echo $pbsOpen ? '' : ' preboard-catalog-card__status--locked'; ?>">
-                    <?php echo $pbsOpen ? 'Ready' : 'Locked'; ?>
-                  </span>
-                </div>
-                <h2 class="preboard-catalog-card__title"><?php echo h($s['subject_name']); ?></h2>
-                <p class="preboard-catalog-card__eyebrow">Preboards subject</p>
-                <p class="preboard-catalog-card__desc">
-                  <?php echo h($s['description'] ?: 'Preboards preparation and materials for this subject.'); ?>
-                </p>
-                <div class="preboard-catalog-card__footer">
-                  <span class="preboard-catalog-card__meta">
-                    <i class="bi bi-collection" aria-hidden="true"></i>
-                    <?php echo (int)$setsCount; ?> set<?php echo $setsCount === 1 ? '' : 's'; ?>
-                  </span>
-                  <?php if ($pbsOpen): ?>
-                  <span class="preboard-catalog-card__cta">
-                    Open <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                  </span>
-                  <?php else: ?>
-                  <span class="preboard-catalog-card__cta" style="color:#94a3b8;">
-                    Locked <i class="bi bi-lock-fill" aria-hidden="true"></i>
-                  </span>
-                  <?php endif; ?>
-                </div>
-              <?php echo $pbsOpen ? '</a>' : '</div>'; ?>
-            </article>
-          <?php endwhile; ?>
-        <?php else: ?>
-          <div class="preboard-catalog-empty dash-anim delay-3">
-            <i class="bi bi-inbox" aria-hidden="true"></i>
-            <p class="text-lg font-semibold m-0 text-[#143D59]">No preboards subjects available yet.</p>
-            <p class="text-sm mt-1 mb-0">Check back later or contact your administrator.</p>
-          </div>
-        <?php endif; ?>
+    <?php if ($totalSubjects === 0): ?>
+      <div class="pw-empty-state">
+        <i class="bi bi-inbox text-4xl text-slate-400 block mb-3" aria-hidden="true"></i>
+        <p class="text-base font-bold text-slate-800 m-0">No preboards subjects available yet</p>
+        <p class="text-sm text-slate-500 mt-1 mb-0">Check back later or contact your administrator.</p>
       </div>
-    </section>
+    <?php else: ?>
+      <div class="pw-main-card">
+        <div class="pw-toolbar" role="search">
+          <div class="materials-search-wrap">
+            <i class="bi bi-search materials-search-icon" aria-hidden="true"></i>
+            <label for="preboards-search" class="sr-only">Search preboard subjects</label>
+            <input
+              id="preboards-search"
+              type="search"
+              class="materials-search-input"
+              placeholder="Search by subject..."
+              autocomplete="off"
+              x-model.debounce.250ms="pbSearch"
+            >
+          </div>
+          <div class="pw-toolbar__right">
+            <div class="materials-view-toggle" role="group" aria-label="Layout">
+              <span class="materials-view-toggle__label">View</span>
+              <div class="materials-view-seg">
+                <button type="button"
+                  @click="pbView = 'cards'; try { localStorage.setItem('ereview_preboards_home_view', 'cards'); } catch (e) {}"
+                  :class="pbView === 'cards' ? 'is-active' : ''"
+                  :aria-pressed="pbView === 'cards'"
+                  aria-label="Card view">
+                  <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i><span class="hidden sm:inline">Cards</span>
+                </button>
+                <button type="button"
+                  @click="pbView = 'list'; try { localStorage.setItem('ereview_preboards_home_view', 'list'); } catch (e) {}"
+                  :class="pbView === 'list' ? 'is-active' : ''"
+                  :aria-pressed="pbView === 'list'"
+                  aria-label="List view">
+                  <i class="bi bi-list-ul" aria-hidden="true"></i><span class="hidden sm:inline">List</span>
+                </button>
+              </div>
+            </div>
+            <div class="materials-sort-group" x-data="{ sortOpen: false }" @click.outside="sortOpen = false" style="position: relative;">
+              <span class="materials-sort-group__label" id="preboards-sort-lbl">Sort</span>
+              <button type="button"
+                      class="pw-dd-trigger"
+                      @click="sortOpen = !sortOpen"
+                      :aria-expanded="sortOpen"
+                      aria-haspopup="true"
+                      aria-labelledby="preboards-sort-lbl">
+                <span x-text="pbSort === 'title_desc' ? 'Title Z-A' : 'Title A-Z'"></span>
+                <i class="bi bi-chevron-down pw-dd-caret" :class="sortOpen ? 'is-open' : ''" aria-hidden="true"></i>
+              </button>
+              <div class="pw-dd-menu" x-show="sortOpen" x-cloak x-transition.opacity.duration.150ms role="menu">
+                <button type="button" class="pw-dd-item" :class="pbSort === 'title_asc' ? 'is-active' : ''" @click="pbSort = 'title_asc'; sortOpen = false"><span>Title A-Z</span></button>
+                <button type="button" class="pw-dd-item" :class="pbSort === 'title_desc' ? 'is-active' : ''" @click="pbSort = 'title_desc'; sortOpen = false"><span>Title Z-A</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div x-show="pbView === 'cards'" x-cloak class="lesson-cards-wrap">
+          <div class="lesson-cards-grid" role="list">
+            <template x-for="(it, idx) in pbFiltered" :key="it.id">
+              <a :href="it.locked ? '#' : it.href" @click="it.locked && $event.preventDefault()" class="lesson-card" :class="it.locked ? 'lms-locked-card' : ''" role="listitem">
+                <span class="lms-lock-badge" x-show="it.locked"><i class="bi bi-lock-fill"></i> Locked</span>
+                <div class="lesson-card__top">
+                  <span class="lesson-card__badge" aria-hidden="true" x-text="idx + 1"></span>
+                </div>
+                <h3 class="lesson-card__title" x-text="it.title"></h3>
+                <p class="text-xs text-slate-500 mt-1.5 mb-0 line-clamp-2" x-text="it.description"></p>
+                <div class="lesson-card__meta">
+                  <span class="text-xs font-semibold text-slate-500">
+                    <i class="bi bi-collection mr-1" aria-hidden="true"></i><span x-text="it.sets"></span> set<span x-show="it.sets !== 1">s</span>
+                  </span>
+                  <span class="lesson-card__cta" x-show="!it.locked">Open <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span>
+                  <span class="text-xs font-semibold text-slate-400" x-show="it.locked"><i class="bi bi-lock-fill mr-1"></i>Locked</span>
+                </div>
+              </a>
+            </template>
+          </div>
+        </div>
+
+        <div x-show="pbView === 'list'" x-cloak class="lesson-list-wrap">
+          <ul class="lesson-list" role="list">
+            <template x-for="(it, idx) in pbFiltered" :key="it.id">
+              <li class="lesson-list__item" role="listitem">
+                <a :href="it.locked ? '#' : it.href" @click="it.locked && $event.preventDefault()" class="lesson-list__link" :class="it.locked ? 'lms-locked-card' : ''">
+                  <span class="lesson-list__idx" aria-hidden="true" x-text="idx + 1"></span>
+                  <div class="lesson-list__body">
+                    <h3 class="lesson-list__title" x-text="it.title"></h3>
+                    <span class="lesson-list__sub" x-text="it.description"></span>
+                  </div>
+                  <span class="text-xs font-semibold text-slate-500 self-center shrink-0">
+                    <span x-text="it.sets"></span> set<span x-show="it.sets !== 1">s</span>
+                  </span>
+                </a>
+              </li>
+            </template>
+          </ul>
+        </div>
+
+        <div class="lesson-no-match" role="status" x-show="pbFiltered.length === 0 && pbItems.length > 0" x-cloak>
+          <i class="bi bi-search" aria-hidden="true"></i>
+          No preboard subjects match your search.
+        </div>
+      </div>
+    <?php endif; ?>
   </div>
 </main>
 </div>
