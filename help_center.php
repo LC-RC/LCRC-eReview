@@ -16,36 +16,83 @@ if ($role === 'admin' || $role === 'professor_admin') {
 
 if ($role === 'student') {
     requireRole('student');
+    $loadStudentTheme = true;
     ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <?php require_once __DIR__ . '/includes/head_app.php'; ?>
   <style>
-    .ereview-static-hero {
-      border-radius: 1rem;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: linear-gradient(130deg, #1665a0 0%, #145a8f 38%, #143d59 100%);
-      box-shadow: 0 14px 34px -20px rgba(20, 61, 89, 0.85);
+    .hc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+    @media (min-width: 768px) {
+      .hc-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .hc-card {
+      background: #fff;
+      border: 1px solid #E2E8F0;
+      border-radius: 0.875rem;
+      padding: 1.15rem 1.25rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .hc-card__title {
+      margin: 0 0 0.35rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #0F172A;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .hc-card__title i {
+      color: #D97706;
+    }
+    .hc-card__text {
+      margin: 0;
+      font-size: 0.84rem;
+      color: #475569;
+      line-height: 1.55;
     }
   </style>
 </head>
 <body class="font-sans antialiased">
   <?php include __DIR__ . '/student_sidebar.php'; ?>
-  <div class="student-dashboard-page min-h-full pb-10 px-1 max-w-3xl ereview-static-page">
-    <section class="ereview-static-hero mb-6 px-5 py-6 rounded-2xl text-white">
-      <h1 class="text-2xl font-extrabold m-0 flex items-center gap-3"><i class="bi bi-life-preserver"></i> Help Center</h1>
-      <p class="text-white/90 mt-2 mb-0 text-sm leading-relaxed">Guides and tips for getting the most out of your review experience.</p>
-    </section>
-    <div class="ereview-static-card px-6 py-6 rounded-2xl border border-slate-200/80 bg-white shadow-[0_12px_40px_-24px_rgba(15,23,42,0.25)]">
-      <h2 class="text-base font-bold text-slate-900 m-0">Getting started</h2>
-      <p class="text-slate-600 mt-3 mb-0 text-sm leading-relaxed"><?php echo h($blurb); ?></p>
-      <ul class="mt-4 space-y-2 text-sm text-slate-700 list-disc pl-5">
-        <li>Open <strong>Subjects</strong> from the sidebar to browse your enrolled materials.</li>
-        <li>Use <strong>Preboards</strong> and <strong>Preweek</strong> for focused practice and updates.</li>
-        <li>Notifications appear in the bell - click to read messages from your instructors.</li>
-      </ul>
-      <p class="mt-6 mb-0"><a href="student_dashboard" class="inline-flex items-center gap-2 text-sm font-bold text-[#1665A0] hover:underline"><i class="bi bi-arrow-left"></i> Back to dashboard</a></p>
+  <div class="student-dashboard-page min-h-full" style="padding: 0.5rem clamp(1.25rem, 3.5vw, 3rem) 3.5rem;">
+    <header class="dash-anim delay-1" style="margin-bottom: 1.25rem;">
+      <h1 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight m-0 inline-block" style="background: linear-gradient(90deg, #1F58C3 0%, #D97706 100%); -webkit-background-clip: text; background-clip: text; color: transparent;">HELP CENTER</h1>
+      <p class="text-sm sm:text-base text-slate-600 mt-1.5 mb-0">Quick guides and tips for getting the most out of your CPA review.</p>
+    </header>
+
+    <div class="hc-grid dash-anim delay-2">
+      <div class="hc-card">
+        <h2 class="hc-card__title"><i class="bi bi-journal-bookmark" aria-hidden="true"></i> Subjects &amp; Lessons</h2>
+        <p class="hc-card__text">Open <strong>Subjects</strong> from the sidebar to watch video lectures, download handouts, and take topic quizzes. Your quiz timer pauses automatically if you leave halfway and resumes when you return.</p>
+      </div>
+      <div class="hc-card">
+        <h2 class="hc-card__title"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Preboards &amp; Preweek</h2>
+        <p class="hc-card__text">Use <strong>Preboards</strong> for timed mock exams and <strong>Preweek</strong> for final-week materials. If you need another attempt on a completed preboard set, use the request retake option on the set card.</p>
+      </div>
+      <div class="hc-card">
+        <h2 class="hc-card__title"><i class="bi bi-book" aria-hidden="true"></i> My CPA Review</h2>
+        <p class="hc-card__text">Visit your <strong>Profile</strong> to access Notes, Bookmarks, Important Concepts, Mistake Notebook, Quick Review cards, Progress tracking, and your Last-Minute Review pack.</p>
+      </div>
+      <div class="hc-card">
+        <h2 class="hc-card__title"><i class="bi bi-bell" aria-hidden="true"></i> Notifications &amp; Messages</h2>
+        <p class="hc-card__text">Use the top-right bell and message icons to view announcements, system alerts, and instructor messages. Use the search bar in the top bar to jump straight to lessons and materials.</p>
+      </div>
+    </div>
+
+    <div class="hc-card dash-anim delay-3" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+      <div style="min-width:0;flex:1 1 280px;">
+        <h2 class="hc-card__title"><i class="bi bi-headset" aria-hidden="true"></i> Need account or enrollment help?</h2>
+        <p class="hc-card__text">For enrollment access, payment proof verification, or account questions, contact lcrc.mmco.elearning@gmail.com or the System Administrator through the message app in the top navigation bar.</p>
+      </div>
     </div>
   </div>
 </main>

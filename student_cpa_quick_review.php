@@ -65,33 +65,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'quick_s
       <div class="mb-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 px-4 py-2 text-sm"><?php echo h($flash); ?></div>
     <?php endif; ?>
 
-    <form method="post" class="mb-4 rounded-2xl border border-[#1665A0]/12 bg-white p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
-      <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
-      <input type="hidden" name="form" value="quick_save">
-      <div class="md:col-span-2">
-        <label class="block text-xs font-bold uppercase text-[#64748b] mb-1">New card</label>
-        <input type="text" name="title" required maxlength="255" class="w-full rounded-lg border border-[#1665A0]/25 px-3 py-2 text-sm" placeholder="Title">
-      </div>
-      <div>
-        <select name="subject_id" class="w-full rounded-lg border border-[#1665A0]/25 px-3 py-2 text-sm">
-          <option value="0">No subject</option>
-          <?php foreach ($subjects as $s): ?>
-            <option value="<?php echo (int) $s['subject_id']; ?>"><?php echo h($s['subject_name']); ?></option>
-          <?php endforeach; ?>
-        </select>
-      </div>
-      <div>
-        <input type="text" name="tags" class="w-full rounded-lg border border-[#1665A0]/25 px-3 py-2 text-sm" placeholder="Tags (optional)">
-      </div>
-      <div class="md:col-span-2">
-        <textarea name="content" required rows="3" class="w-full rounded-lg border border-[#1665A0]/25 px-3 py-2 text-sm" placeholder="Condensed content"></textarea>
-      </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="is_important" value="1"> Include in Last-Minute Review</label>
-        <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[#1665A0] text-white">Save card</button>
-      </div>
-    </form>
-
     <?php
       $cpaFilterAction = 'student_cpa_quick_review';
       $cpaSubjects = $subjects;
@@ -99,6 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'quick_s
       $cpaShowSort = false;
       $cpaQ = $filters['q'];
       $cpaSubjectId = $filters['subject_id'];
+      $cpaFilterActions = '<button type="button" class="cpa-toolbar-btn is-active" style="padding:0.52rem 1.05rem;" id="cpaOpenQuickModalBtn"><i class="bi bi-plus-lg"></i> Add card</button>';
       require __DIR__ . '/includes/components/cpa_review_filters.php';
     ?>
 
@@ -147,7 +121,75 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'quick_s
       ?>
     <?php endif; ?>
   </div>
-  <script>window.CPA_REVIEW = { apiUrl: <?php echo json_encode($apiUrl); ?>, csrf: <?php echo json_encode($csrf); ?> };</script>
+
+  <div id="cpaQuickModal" class="cpa-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cpaQuickModalTitle">
+    <div class="cpa-modal__backdrop" data-cpa-modal-close="cpaQuickModal"></div>
+    <div class="cpa-modal__panel">
+      <div class="cpa-modal__head">
+        <h2 class="text-base font-bold text-slate-900 m-0" id="cpaQuickModalTitle">Add quick card</h2>
+        <button type="button" class="cpa-modal__close" data-cpa-modal-close="cpaQuickModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="cpa-modal__body">
+        <form method="post" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
+          <input type="hidden" name="form" value="quick_save">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Title</label>
+            <input type="text" name="title" required maxlength="255" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white" placeholder="Card title">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Subject</label>
+            <select name="subject_id" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white">
+              <option value="0">No subject</option>
+              <?php foreach ($subjects as $s): ?>
+                <option value="<?php echo (int) $s['subject_id']; ?>"><?php echo h($s['subject_name']); ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tags</label>
+            <input type="text" name="tags" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white" placeholder="Tags (optional)">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Content</label>
+            <textarea name="content" required rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white" placeholder="Condensed content"></textarea>
+          </div>
+          <div class="md:col-span-2">
+            <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+              <input type="checkbox" name="is_important" value="1">
+              Include in Last-Minute Review
+            </label>
+          </div>
+          <div class="md:col-span-2 flex items-center justify-end gap-2 pt-2">
+            <button type="button" class="cpa-toolbar-btn" data-cpa-modal-close="cpaQuickModal">Cancel</button>
+            <button type="submit" class="cpa-toolbar-btn is-active">Save card</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  window.CPA_REVIEW = { apiUrl: <?php echo json_encode($apiUrl); ?>, csrf: <?php echo json_encode($csrf); ?> };
+  (function () {
+    var modal = document.getElementById('cpaQuickModal');
+    var openBtn = document.getElementById('cpaOpenQuickModalBtn');
+    if (modal && modal.parentNode !== document.body) document.body.appendChild(modal);
+    if (openBtn && modal) {
+      openBtn.addEventListener('click', function () {
+        modal.hidden = false;
+        var inp = modal.querySelector('input[name="title"]');
+        if (inp) inp.focus();
+      });
+    }
+    document.querySelectorAll('[data-cpa-modal-close="cpaQuickModal"]').forEach(function (el) {
+      el.addEventListener('click', function () { modal.hidden = true; });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal && !modal.hidden) modal.hidden = true;
+    });
+  })();
+  </script>
   <script src="assets/js/student-cpa-review.js"></script>
 </body>
 </html>

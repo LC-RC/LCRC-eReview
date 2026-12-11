@@ -16,7 +16,7 @@ if ($t === 'admin' || $t === 'professor') {
 $displayNameTopbar = ereview_format_topbar_display_name($displayNameFull);
 
 $ereviewHelpHref = 'help_center';
-$ereviewPrefsHref = 'account_preferences';
+$ereviewPrefsHref = 'account_settings';
 $ereviewProfilePageHref = $ereviewProfilePageHref ?? ($t === 'student' ? 'student_profile' : 'staff_profile');
 $ereviewProfileMenuTone = ($t === 'admin') ? 'dark' : 'light';
 $ereviewStaffSubtitle = ($t === 'professor') ? 'Professor workspace' : 'System administrator';
@@ -205,8 +205,8 @@ if ($t === 'student' && !empty($_SESSION['user_id']) && isset($conn) && $conn) {
               <i class="bi bi-chevron-right ereview-profile-menu__chev" aria-hidden="true"></i>
             </a>
             <a href="<?php echo h($ereviewPrefsHref); ?>" class="ereview-profile-menu__link ereview-profile-menu__link--nav" role="menuitem" @click="userMenuOpen = false">
-              <span class="ereview-profile-menu__link-icon"><i class="bi bi-sliders" aria-hidden="true"></i></span>
-              <span class="ereview-profile-menu__link-text">Preferences</span>
+              <span class="ereview-profile-menu__link-icon"><i class="bi bi-gear" aria-hidden="true"></i></span>
+              <span class="ereview-profile-menu__link-text">Settings</span>
               <i class="bi bi-chevron-right ereview-profile-menu__chev" aria-hidden="true"></i>
             </a>
           </div>

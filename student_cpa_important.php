@@ -66,43 +66,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'save_co
       <div class="mb-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 px-4 py-2 text-sm"><?php echo h($flash); ?></div>
     <?php endif; ?>
 
-    <form method="post" class="mb-5 rounded-2xl border border-[#1665A0]/12 bg-white p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-3">
-      <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
-      <input type="hidden" name="form" value="save_concept">
-      <input type="hidden" name="important_id" value="<?php echo (int) ($editRow['important_id'] ?? 0); ?>">
-      <div class="md:col-span-2">
-        <label class="block text-xs font-bold uppercase text-[#64748b] mb-1"><?php echo $editRow ? 'Edit concept' : 'Add concept'; ?></label>
-        <input type="text" name="title" required maxlength="255" value="<?php echo h((string) ($editRow['title'] ?? '')); ?>" class="w-full rounded-lg border border-[#1665A0]/25 px-3 py-2 text-sm" placeholder="Concept title (e.g. Lower of Cost and NRV)">
-      </div>
-      <div>
-        <label class="block text-xs font-bold uppercase text-[#64748b] mb-1">Subject</label>
-        <select name="subject_id" class="w-full rounded-lg border border-[#1665A0]/25 px-3 py-2 text-sm">
-          <option value="0">Select subject</option>
-          <?php foreach ($subjects as $s): ?>
-            <option value="<?php echo (int) $s['subject_id']; ?>" <?php echo (int) ($editRow['subject_id'] ?? 0) === (int) $s['subject_id'] ? 'selected' : ''; ?>><?php echo h($s['subject_name']); ?></option>
-          <?php endforeach; ?>
-        </select>
-      </div>
-      <div>
-        <label class="block text-xs font-bold uppercase text-[#64748b] mb-1">Topic</label>
-        <input type="text" name="topic" maxlength="255" value="<?php echo h((string) ($editRow['topic'] ?? '')); ?>" class="w-full rounded-lg border border-[#1665A0]/25 px-3 py-2 text-sm" placeholder="e.g. Inventories">
-      </div>
-      <div class="md:col-span-2">
-        <label class="block text-xs font-bold uppercase text-[#64748b] mb-1">Why is this important?</label>
-        <textarea name="body" rows="3" class="w-full rounded-lg border border-[#1665A0]/25 px-3 py-2 text-sm" placeholder="Used when determining inventory valuation…"><?php echo h((string) ($editRow['body'] ?? '')); ?></textarea>
-      </div>
-      <div class="md:col-span-2 flex flex-wrap items-center gap-3">
-        <label class="inline-flex items-center gap-2 text-sm font-medium text-[#143D59]">
-          <input type="checkbox" name="is_last_minute" value="1" <?php echo !empty($editRow['is_last_minute']) ? 'checked' : ''; ?>>
-          Pin to Last-Minute Review
-        </label>
-        <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[#1665A0] text-white"><?php echo $editRow ? 'Update concept' : 'Save concept'; ?></button>
-        <?php if ($editRow): ?>
-          <a href="student_cpa_important" class="text-sm font-semibold text-[#64748b] hover:underline">Cancel edit</a>
-        <?php endif; ?>
-      </div>
-    </form>
-
     <?php
       $cpaFilterAction = 'student_cpa_important';
       $cpaSubjects = $subjects;
@@ -110,6 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'save_co
       $cpaShowSort = false;
       $cpaQ = $filters['q'];
       $cpaSubjectId = $filters['subject_id'];
+      $cpaFilterActions = '<button type="button" class="cpa-toolbar-btn is-active" style="padding:0.52rem 1.05rem;" id="cpaOpenConceptModalBtn"><i class="bi bi-plus-lg"></i> Add concept</button>';
       require __DIR__ . '/includes/components/cpa_review_filters.php';
     ?>
 
@@ -176,7 +140,80 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'save_co
       ?>
     <?php endif; ?>
   </div>
-  <script>window.CPA_REVIEW = { apiUrl: <?php echo json_encode($apiUrl); ?>, csrf: <?php echo json_encode($csrf); ?> };</script>
+
+  <div id="cpaConceptModal" class="cpa-modal"<?php echo $editRow ? '' : ' hidden'; ?> role="dialog" aria-modal="true" aria-labelledby="cpaConceptModalTitle">
+    <div class="cpa-modal__backdrop" data-cpa-modal-close="cpaConceptModal"></div>
+    <div class="cpa-modal__panel">
+      <div class="cpa-modal__head">
+        <h2 class="text-base font-bold text-slate-900 m-0" id="cpaConceptModalTitle"><?php echo $editRow ? 'Edit concept' : 'Add concept'; ?></h2>
+        <button type="button" class="cpa-modal__close" data-cpa-modal-close="cpaConceptModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="cpa-modal__body">
+        <form method="post" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
+          <input type="hidden" name="form" value="save_concept">
+          <input type="hidden" name="important_id" value="<?php echo (int) ($editRow['important_id'] ?? 0); ?>">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Title</label>
+            <input type="text" name="title" required maxlength="255" value="<?php echo h((string) ($editRow['title'] ?? '')); ?>" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white" placeholder="Concept title (e.g. Lower of Cost and NRV)">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Subject</label>
+            <select name="subject_id" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white">
+              <option value="0">Select subject</option>
+              <?php foreach ($subjects as $s): ?>
+                <option value="<?php echo (int) $s['subject_id']; ?>" <?php echo (int) ($editRow['subject_id'] ?? 0) === (int) $s['subject_id'] ? 'selected' : ''; ?>><?php echo h($s['subject_name']); ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Topic</label>
+            <input type="text" name="topic" maxlength="255" value="<?php echo h((string) ($editRow['topic'] ?? '')); ?>" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white" placeholder="e.g. Inventories">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Why is this important?</label>
+            <textarea name="body" rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white" placeholder="Used when determining inventory valuation…"><?php echo h((string) ($editRow['body'] ?? '')); ?></textarea>
+          </div>
+          <div class="md:col-span-2">
+            <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+              <input type="checkbox" name="is_last_minute" value="1" <?php echo !empty($editRow['is_last_minute']) ? 'checked' : ''; ?>>
+              Pin to Last-Minute Review
+            </label>
+          </div>
+          <div class="md:col-span-2 flex items-center justify-end gap-2 pt-2">
+            <?php if ($editRow): ?>
+              <a href="student_cpa_important" class="cpa-toolbar-btn">Cancel</a>
+            <?php else: ?>
+              <button type="button" class="cpa-toolbar-btn" data-cpa-modal-close="cpaConceptModal">Cancel</button>
+            <?php endif; ?>
+            <button type="submit" class="cpa-toolbar-btn is-active"><?php echo $editRow ? 'Update concept' : 'Save concept'; ?></button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  window.CPA_REVIEW = { apiUrl: <?php echo json_encode($apiUrl); ?>, csrf: <?php echo json_encode($csrf); ?> };
+  (function () {
+    var modal = document.getElementById('cpaConceptModal');
+    var openBtn = document.getElementById('cpaOpenConceptModalBtn');
+    if (modal && modal.parentNode !== document.body) document.body.appendChild(modal);
+    if (openBtn && modal) {
+      openBtn.addEventListener('click', function () {
+        modal.hidden = false;
+        var inp = modal.querySelector('input[name="title"]');
+        if (inp) inp.focus();
+      });
+    }
+    document.querySelectorAll('[data-cpa-modal-close="cpaConceptModal"]').forEach(function (el) {
+      el.addEventListener('click', function () { modal.hidden = true; });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal && !modal.hidden) modal.hidden = true;
+    });
+  })();
+  </script>
   <script src="assets/js/student-cpa-review.js"></script>
 </body>
 </html>
