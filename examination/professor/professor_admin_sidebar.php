@@ -36,4 +36,19 @@ if (isset($conn) && $conn instanceof mysqli) {
     $appShellNavConfig = professor_admin_filter_nav($conn, $appShellNavConfig);
 }
 
+$professorAdminShellCss = dirname(__DIR__, 2) . '/assets/css/professor-admin-shell.css';
+if (is_file($professorAdminShellCss)) {
+    echo '<link rel="stylesheet" href="' . h(ereview_url('assets/css/professor-admin-shell.css')) . '?v=' . filemtime($professorAdminShellCss) . '" data-professor-admin-shell="1">' . "\n";
+}
+
+$professorAdminPagesCss = dirname(__DIR__, 2) . '/assets/css/professor-admin-pages.css';
+if (is_file($professorAdminPagesCss)) {
+    echo '<link rel="stylesheet" href="' . h(ereview_url('assets/css/professor-admin-pages.css')) . '?v=' . filemtime($professorAdminPagesCss) . '" data-professor-admin-pages="1">' . "\n";
+}
+
 require dirname(__DIR__, 2) . '/includes/components/app_shell_sidebar.php';
+
+$professorAdminShellJs = dirname(__DIR__, 2) . '/assets/js/professor-admin-shell.js';
+if (is_file($professorAdminShellJs)) {
+    echo '<script src="' . h(ereview_url('assets/js/professor-admin-shell.js')) . '?v=' . filemtime($professorAdminShellJs) . '" defer></script>' . "\n";
+}

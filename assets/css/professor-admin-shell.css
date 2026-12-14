@@ -1,0 +1,1427 @@
+/**
+ * LCRC eReview — Professor Admin & Delegated Teacher Interface Shell
+ * Scoped strictly to body.admin-app.professor-admin so the College Student
+ * portal and System Administrator shell remain unaffected.
+ * Navigation visibility and permissions remain controlled by PHP.
+ */
+
+body.admin-app.professor-admin {
+  --pa-navy: #0f294a;
+  --pa-navy-deep: #0b1f3a;
+  --pa-blue: #206bc4;
+  --pa-blue-strong: #17549e;
+  --pa-blue-soft: #eaf3fc;
+  --pa-blue-border: #c5dcf5;
+  --pa-canvas: #f2f5fa;
+  --pa-surface: #ffffff;
+  --pa-surface-muted: #f8fafc;
+  --pa-border: #e2e8f0;
+  --pa-border-subtle: #edf2f7;
+  --pa-text: #0f172a;
+  --pa-text-secondary: #475569;
+  --pa-text-muted: #64748b;
+  --pa-sidebar-width: 226px;
+  --pa-sidebar-compact: 72px;
+  --pa-topbar-height: 64px;
+  --pa-radius-card: 11px;
+  --pa-radius-control: 8px;
+  --pa-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -6px rgba(15, 23, 42, 0.07);
+  --pa-shadow-md: 0 1px 3px rgba(15, 23, 42, 0.05), 0 10px 22px -12px rgba(15, 23, 42, 0.12);
+  --pa-shadow-hover: 0 4px 12px -4px rgba(15, 23, 42, 0.08), 0 14px 26px -14px rgba(32, 107, 196, 0.22);
+  --pa-transition: 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ==========================================================================
+   Page Canvas & Root Shell Structure
+   ========================================================================== */
+
+html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin,
+html[data-admin-ui="v2"] body.admin-app.professor-admin,
+html[data-admin-theme="dark"] body.admin-app.professor-admin,
+html[data-admin-theme="light"] body.admin-app.professor-admin,
+body.admin-app.professor-admin {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background-color: var(--pa-canvas) !important;
+  background-image:
+    radial-gradient(900px 420px at 14% -8%, rgba(32, 107, 196, 0.055), transparent 65%),
+    radial-gradient(720px 360px at 92% 4%, rgba(15, 41, 74, 0.04), transparent 60%) !important;
+  background-attachment: fixed !important;
+  color: var(--pa-text);
+  overflow-x: clip !important;
+}
+
+body.admin-app.professor-admin.pa-drawer-open {
+  overflow: hidden !important;
+}
+
+/* Main shell container — offset cleanly by fixed sidebar width on >=768px */
+html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin > #main,
+html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin > #main.admin-main-shell,
+body.admin-app.professor-admin > #main,
+body.admin-app.professor-admin > #main.admin-main-shell {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100dvh;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  padding: 0 !important;
+  background: transparent !important;
+  transition: margin-left 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin #main .admin-content.page-content,
+body.admin-app.professor-admin #main .admin-content.page-content {
+  width: 100% !important;
+  max-width: 1360px !important;
+  margin: 0 auto !important;
+  padding: 14px 20px 28px !important;
+  box-sizing: border-box !important;
+  overflow-x: visible;
+}
+
+@media (min-width: 1440px) {
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin #main .admin-content.page-content,
+  body.admin-app.professor-admin #main .admin-content.page-content {
+    max-width: 1380px !important;
+    padding: 16px 24px 32px !important;
+  }
+}
+
+@media (min-width: 1920px) {
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin #main .admin-content.page-content,
+  body.admin-app.professor-admin #main .admin-content.page-content {
+    max-width: 1440px !important;
+    padding: 18px 28px 36px !important;
+  }
+}
+
+/* ==========================================================================
+   Sidebar — Visual Styling & Integrated Clock Footer
+   ========================================================================== */
+
+html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+html[data-admin-theme="light"][data-admin-ui="v2"] body.admin-app.professor-admin > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+html[data-admin-theme="dark"][data-admin-ui="v2"] body.admin-app.professor-admin > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+html[data-admin-ui="v2"] body.admin-app.professor-admin > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+body.admin-app.professor-admin #app-sidebar.app-shell-sidebar--admin {
+  display: flex !important;
+  flex-direction: column !important;
+  top: 0 !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  border: 0 !important;
+  border-right: 1px solid var(--pa-border) !important;
+  border-radius: 0 !important;
+  background: var(--pa-surface) !important;
+  background-image: none !important;
+  box-shadow: 1px 0 14px rgba(15, 23, 42, 0.03) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: width 180ms cubic-bezier(0.2, 0, 0, 1), transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+body.admin-app.professor-admin #app-sidebar > .pointer-events-none,
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-time .pointer-events-none {
+  display: none !important;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-header--brand {
+  flex: 0 0 auto;
+  min-height: var(--pa-topbar-height) !important;
+  height: var(--pa-topbar-height);
+  padding: 0 14px !important;
+  background: var(--pa-surface) !important;
+  border-bottom: 1px solid var(--pa-border-subtle) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-decoration: none;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-brand-logo {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  object-fit: contain;
+  background: var(--pa-surface-muted);
+  border: 1px solid var(--pa-border);
+  padding: 2px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-brand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-brand-title {
+  color: var(--pa-navy) !important;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-brand-sub {
+  color: var(--pa-text-muted) !important;
+  font-size: 0.67rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-nav {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  padding: 10px 0 12px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-nav-section {
+  margin: 8px 10px 3px !important;
+  padding: 0 10px !important;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-nav-section:first-child {
+  margin-top: 2px !important;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-section-label,
+body.admin-app.professor-admin #app-sidebar .admin-sidebar-section-label {
+  color: #94a3b8 !important;
+  font-size: 0.65rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.075em !important;
+  text-transform: uppercase;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px !important;
+  min-height: 36px;
+  margin: 2px 10px !important;
+  padding: 7px 10px !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--pa-radius-control) !important;
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--pa-text-secondary) !important;
+  font-size: 0.835rem !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  transition: background-color var(--pa-transition), color var(--pa-transition), border-color var(--pa-transition);
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin > i.bi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  font-size: 0.98rem;
+  line-height: 1;
+  color: #64748b !important;
+  transition: color var(--pa-transition);
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin:hover:not(.is-active):not(.admin-nav-active) {
+  background: #f1f5f9 !important;
+  color: var(--pa-navy) !important;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin:hover:not(.is-active):not(.admin-nav-active) > i.bi {
+  color: var(--pa-blue) !important;
+}
+
+html[data-admin-theme][data-admin-ui="v2"] body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin.is-active,
+html[data-admin-theme][data-admin-ui="v2"] body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin.admin-nav-active,
+html[data-admin-theme][data-admin-ui="v2"] body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin.is-active:hover,
+html[data-admin-theme][data-admin-ui="v2"] body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin.admin-nav-active:hover,
+body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin.is-active,
+body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin.admin-nav-active {
+  background: linear-gradient(90deg, #e9f3fe 0%, #f2f7fd 100%) !important;
+  border-color: rgba(32, 107, 196, 0.18) !important;
+  color: var(--pa-blue-strong) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 2px rgba(32, 107, 196, 0.08) !important;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin.is-active::before,
+body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin.admin-nav-active::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  left: -10px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--pa-blue) !important;
+}
+
+html[data-admin-theme][data-admin-ui="v2"] body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin.is-active > i.bi,
+html[data-admin-theme][data-admin-ui="v2"] body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin.admin-nav-active > i.bi,
+body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin.is-active > i.bi,
+body.admin-app.professor-admin #app-sidebar .app-shell-nav-link--admin.admin-nav-active > i.bi {
+  color: var(--pa-blue) !important;
+}
+
+/* Integrated sidebar clock footer */
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-footer {
+  flex: 0 0 auto !important;
+  margin-top: auto !important;
+  padding: 0 !important;
+  background: #fafbfd !important;
+  border-top: 1px solid var(--pa-border) !important;
+}
+
+html[data-admin-theme] body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-time,
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-time {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 11px 14px !important;
+  min-height: 54px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-time-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  height: 32px !important;
+  transform: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-time-ring {
+  display: none !important;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-clock-svg {
+  width: 30px !important;
+  height: 30px !important;
+  display: block;
+  filter: none !important;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-clock-face {
+  fill: #ffffff;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-clock-rim {
+  stroke: #cbd5e1;
+  stroke-width: 1.2;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-clock-ticks {
+  stroke: #94a3b8;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-clock-hand line {
+  stroke: var(--pa-navy);
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-clock-hand--sec line {
+  stroke: var(--pa-blue);
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-clock-pivot {
+  fill: var(--pa-navy);
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-time-text {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  min-width: 0;
+  gap: 1px;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-time-label {
+  display: none !important;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-time-hero {
+  display: block;
+  line-height: 1.2;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-time-digital {
+  display: block !important;
+  color: var(--pa-navy) !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-time-date {
+  display: block !important;
+  color: var(--pa-text-muted) !important;
+  font-size: 0.7rem !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+}
+
+/* ==========================================================================
+   Sidebar — Fixed Position & Responsive Behavior
+   ========================================================================== */
+
+@media (min-width: 768px) {
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+  html[data-admin-ui="v2"] body.admin-app.professor-admin > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+  body.admin-app.professor-admin > #app-sidebar.app-shell-sidebar--admin {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    transform: none !important;
+    z-index: 60 !important;
+  }
+
+  /* Expanded state (226px) */
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin.sidebar-expanded > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+  html[data-admin-ui="v2"] body.admin-app.professor-admin.sidebar-expanded > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+  body.admin-app.professor-admin.sidebar-expanded > #app-sidebar.app-shell-sidebar--admin {
+    width: var(--pa-sidebar-width) !important;
+    min-width: var(--pa-sidebar-width) !important;
+    max-width: var(--pa-sidebar-width) !important;
+    overflow: hidden !important;
+  }
+
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin.sidebar-expanded > #main,
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin.sidebar-expanded > #main.admin-main-shell,
+  html[data-admin-theme="light"][data-admin-ui="v2"] body.admin-app.professor-admin.sidebar-expanded > #main.admin-main-shell,
+  body.admin-app.professor-admin.sidebar-expanded > #main,
+  body.admin-app.professor-admin.sidebar-expanded > #main.admin-main-shell {
+    margin-left: var(--pa-sidebar-width) !important;
+  }
+
+  body.admin-app.professor-admin.sidebar-expanded #app-sidebar .app-shell-sidebar-brand-text,
+  body.admin-app.professor-admin.sidebar-expanded #app-sidebar .app-shell-nav-text,
+  body.admin-app.professor-admin.sidebar-expanded #app-sidebar .app-shell-section-label {
+    display: flex !important;
+  }
+
+  /* Compact / Collapsed icon-only state (72px) */
+  html[data-admin-theme="light"][data-admin-ui="v2"] body.admin-app.professor-admin:not(.sidebar-expanded) > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin:not(.sidebar-expanded) > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+  html[data-admin-ui="v2"] body.admin-app.professor-admin:not(.sidebar-expanded) > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+  body.admin-app.professor-admin:not(.sidebar-expanded) > #app-sidebar.app-shell-sidebar--admin {
+    left: 0 !important;
+    transform: none !important;
+    width: var(--pa-sidebar-compact) !important;
+    min-width: var(--pa-sidebar-compact) !important;
+    max-width: var(--pa-sidebar-compact) !important;
+    overflow: visible !important;
+  }
+
+  html[data-admin-theme="light"][data-admin-ui="v2"] body.admin-app.professor-admin.sidebar-expanded > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin.sidebar-expanded > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+  html[data-admin-ui="v2"] body.admin-app.professor-admin.sidebar-expanded > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+  body.admin-app.professor-admin.sidebar-expanded > #app-sidebar.app-shell-sidebar--admin {
+    left: 0 !important;
+    transform: none !important;
+  }
+
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin:not(.sidebar-expanded) > #main,
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin:not(.sidebar-expanded) > #main.admin-main-shell,
+  html[data-admin-theme="light"][data-admin-ui="v2"] body.admin-app.professor-admin:not(.sidebar-expanded) > #main.admin-main-shell,
+  body.admin-app.professor-admin:not(.sidebar-expanded) > #main,
+  body.admin-app.professor-admin:not(.sidebar-expanded) > #main.admin-main-shell {
+    margin-left: var(--pa-sidebar-compact) !important;
+  }
+
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-sidebar-header--brand {
+    justify-content: center !important;
+    padding: 0 8px !important;
+  }
+
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-sidebar-brand-link {
+    justify-content: center;
+    gap: 0;
+  }
+
+  html[data-admin-theme="light"][data-admin-ui="v2"] body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-sidebar-brand-text,
+  html[data-admin-theme="light"][data-admin-ui="v2"] body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-nav-text,
+  html[data-admin-theme="light"][data-admin-ui="v2"] body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-section-label,
+  html[data-admin-theme="light"][data-admin-ui="v2"] body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-sidebar-time-text,
+  html[data-admin-theme="light"][data-admin-ui="v2"] body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-sidebar-time-meta,
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-sidebar-brand-text,
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-nav-text,
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-section-label,
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-sidebar-time-text,
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-sidebar-time-meta {
+    display: none !important;
+  }
+
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-nav {
+    overflow: visible !important;
+  }
+
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-nav-section {
+    margin: 8px 14px 4px !important;
+    padding: 0 !important;
+    height: 1px;
+    background: var(--pa-border-subtle);
+  }
+
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-nav-section:first-child {
+    display: none !important;
+  }
+
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-nav-link--admin {
+    justify-content: center !important;
+    margin: 3px 10px !important;
+    padding: 8px !important;
+    min-height: 38px;
+  }
+
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-nav-link--admin.is-active::before,
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-nav-link--admin.admin-nav-active::before {
+    left: -10px;
+  }
+
+  /* Accessible hover/focus tooltips in collapsed state */
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-nav-link--admin[data-pa-tooltip]:hover::after,
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-nav-link--admin[data-pa-tooltip]:focus-visible::after {
+    content: attr(data-pa-tooltip);
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: var(--pa-navy);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+    pointer-events: none;
+    z-index: 95;
+  }
+
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-sidebar-footer {
+    padding: 0 !important;
+  }
+
+  html[data-admin-theme] body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-sidebar-time,
+  body.admin-app.professor-admin:not(.sidebar-expanded) #app-sidebar .app-shell-sidebar-time {
+    justify-content: center !important;
+    gap: 0 !important;
+    padding: 11px 8px !important;
+  }
+
+  body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-close-btn {
+    display: none !important;
+  }
+
+  body.admin-app.professor-admin #sidebar-backdrop {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+/* Mobile off-canvas drawer (< 768px) */
+@media (max-width: 767.98px) {
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+  html[data-admin-ui="v2"] body.admin-app.professor-admin > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+  body.admin-app.professor-admin > #app-sidebar.app-shell-sidebar--admin {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: min(84vw, 268px) !important;
+    min-width: 0 !important;
+    max-width: min(84vw, 268px) !important;
+    height: 100dvh !important;
+    z-index: 95 !important;
+    transform: translateX(-105%) !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+  }
+
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin.sidebar-expanded > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+  html[data-admin-ui="v2"] body.admin-app.professor-admin.sidebar-expanded > #app-sidebar.app-shell-sidebar.app-shell-sidebar--admin,
+  body.admin-app.professor-admin.sidebar-expanded > #app-sidebar.app-shell-sidebar--admin {
+    transform: translateX(0) !important;
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.24) !important;
+  }
+
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin > #main,
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin > #main.admin-main-shell,
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin.sidebar-expanded > #main.admin-main-shell,
+  body.admin-app.professor-admin > #main,
+  body.admin-app.professor-admin > #main.admin-main-shell {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-brand-text,
+  body.admin-app.professor-admin #app-sidebar .app-shell-nav-text,
+  body.admin-app.professor-admin #app-sidebar .app-shell-section-label {
+    display: flex !important;
+  }
+
+  body.admin-app.professor-admin #app-sidebar .app-shell-sidebar-close-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    color: var(--pa-text-secondary) !important;
+    background: var(--pa-surface-muted) !important;
+    border: 1px solid var(--pa-border) !important;
+  }
+
+  body.admin-app.professor-admin #sidebar-backdrop {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 85 !important;
+    background: rgba(15, 23, 42, 0.45) !important;
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none !important;
+    transition: opacity 180ms ease;
+  }
+
+  body.admin-app.professor-admin.sidebar-expanded #sidebar-backdrop {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  body.admin-app.professor-admin.sidebar-expanded .admin-topbar {
+    z-index: 40 !important;
+  }
+}
+
+/* ==========================================================================
+   Topbar (Pinned at Top, Compact 64px, Zero Extra Margin)
+   ========================================================================== */
+
+html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin #main > .admin-topbar,
+html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin .admin-topbar,
+html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin .admin-topbar-modern,
+body.admin-app.professor-admin .admin-topbar,
+body.admin-app.professor-admin .admin-topbar-modern {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 50 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--pa-border) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+}
+
+body.admin-app.professor-admin .admin-topbar-wrap {
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin .admin-topbar.admin-topbar-modern .admin-topbar-inner,
+html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin .admin-topbar-inner,
+html[data-admin-theme] body.admin-app.professor-admin .admin-topbar.admin-topbar-modern .admin-topbar-inner,
+body.admin-app.professor-admin .admin-topbar.admin-topbar-modern .admin-topbar-inner {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  height: var(--pa-topbar-height) !important;
+  min-height: var(--pa-topbar-height) !important;
+  margin: 0 !important;
+  padding: 0 20px !important;
+  gap: 10px;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+body.admin-app.professor-admin .admin-topbar-search-wrap {
+  max-width: 360px;
+}
+
+html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin .admin-topbar-search,
+body.admin-app.professor-admin .admin-topbar-search {
+  height: 36px !important;
+  min-height: 36px !important;
+  border: 1px solid var(--pa-border) !important;
+  border-radius: var(--pa-radius-control) !important;
+  background: var(--pa-surface-muted) !important;
+  color: var(--pa-text) !important;
+  font-size: 0.82rem !important;
+  box-shadow: none !important;
+  transition: background-color var(--pa-transition), border-color var(--pa-transition), box-shadow var(--pa-transition);
+}
+
+body.admin-app.professor-admin .admin-topbar-search::placeholder {
+  color: #94a3b8;
+}
+
+html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin .admin-topbar-search:focus,
+body.admin-app.professor-admin .admin-topbar-search:focus {
+  background: var(--pa-surface) !important;
+  border-color: var(--pa-blue) !important;
+  box-shadow: 0 0 0 3px rgba(32, 107, 196, 0.13) !important;
+  outline: none;
+}
+
+body.admin-app.professor-admin .admin-theme-toggle {
+  display: none !important;
+}
+
+body.admin-app.professor-admin .admin-topbar-menu-btn,
+body.admin-app.professor-admin .admin-topbar-action {
+  width: 36px !important;
+  height: 36px !important;
+  border: 1px solid var(--pa-border) !important;
+  border-radius: var(--pa-radius-control) !important;
+  background: var(--pa-surface) !important;
+  color: var(--pa-text-secondary) !important;
+  font-size: 0.92rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+  transition: background-color var(--pa-transition), border-color var(--pa-transition), color var(--pa-transition);
+}
+
+body.admin-app.professor-admin .admin-topbar-menu-btn:hover,
+body.admin-app.professor-admin .admin-theme-toggle:hover,
+body.admin-app.professor-admin .admin-topbar-action:hover {
+  background: var(--pa-surface-muted) !important;
+  border-color: #cbd5e1 !important;
+  color: var(--pa-navy) !important;
+}
+
+body.admin-app.professor-admin .admin-topbar-profile-btn {
+  min-height: 36px;
+  padding: 3px 10px 3px 5px !important;
+  border: 1px solid var(--pa-border) !important;
+  border-radius: 9px !important;
+  background: var(--pa-surface) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+  transition: background-color var(--pa-transition), border-color var(--pa-transition);
+}
+
+body.admin-app.professor-admin .admin-topbar-profile-btn:hover {
+  background: var(--pa-surface-muted) !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.admin-app.professor-admin .admin-topbar-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--pa-navy) 0%, var(--pa-blue) 100%) !important;
+  color: #ffffff !important;
+  font-size: 0.74rem;
+  font-weight: 700;
+  box-shadow: 0 2px 5px rgba(32, 107, 196, 0.22);
+}
+
+body.admin-app.professor-admin .admin-topbar-name {
+  color: var(--pa-text) !important;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+body.admin-app.professor-admin .admin-topbar-role {
+  color: var(--pa-text-muted) !important;
+  font-size: 0.67rem;
+  line-height: 1.15;
+}
+
+/* Breadcrumb — explicit high-contrast colors (immune to dark-theme token leaks) */
+html[data-admin-ui] body.admin-app.professor-admin .admin-breadcrumb,
+body.admin-app.professor-admin .admin-breadcrumb {
+  margin: 0 0 10px 0 !important;
+  padding: 0 !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569;
+}
+
+html[data-admin-ui] body.admin-app.professor-admin .admin-breadcrumb a,
+html[data-admin-ui] body.admin-app.professor-admin .admin-breadcrumb .admin-breadcrumb__link,
+body.admin-app.professor-admin .admin-breadcrumb a,
+body.admin-app.professor-admin .admin-breadcrumb .admin-breadcrumb__link {
+  color: #1e4f8a !important;
+  -webkit-text-fill-color: #1e4f8a;
+  text-decoration: none !important;
+}
+
+html[data-admin-ui] body.admin-app.professor-admin .admin-breadcrumb-sep,
+body.admin-app.professor-admin .admin-breadcrumb-sep {
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8;
+}
+
+html[data-admin-ui] body.admin-app.professor-admin .admin-breadcrumb-current,
+body.admin-app.professor-admin .admin-breadcrumb-current {
+  color: #0d2342 !important;
+  -webkit-text-fill-color: #0d2342;
+  font-weight: 700 !important;
+}
+
+/* Eyebrow label outside the hero (light canvas) */
+html[data-admin-ui] body.admin-app.professor-admin .admin-page-header__eyebrow,
+body.admin-app.professor-admin .admin-page-header__eyebrow {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569;
+}
+
+/* Hero eyebrow stays light on the navy hero */
+html[data-admin-ui] body.admin-app.professor-admin:not(.professor-dashboard-page) .quiz-admin-hero .admin-page-header__eyebrow,
+body.admin-app.professor-admin:not(.professor-dashboard-page) .quiz-admin-hero .admin-page-header__eyebrow {
+  color: #bae6fd !important;
+  -webkit-text-fill-color: #bae6fd;
+}
+
+/* Topbar search: readable text + placeholder on the light topbar */
+body.admin-app.professor-admin .admin-topbar-search {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a;
+}
+
+body.admin-app.professor-admin .admin-topbar-search::placeholder {
+  color: #64748b !important;
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Approved Professor Admin Dashboard
+   ========================================================================== */
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-dash {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 16px !important;
+  margin-top: 0 !important;
+  align-items: stretch;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > * {
+  min-width: 0;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .prof-dash-hero-wrap {
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible;
+}
+
+html[data-admin-theme="light"][data-admin-ui="v2"] body.admin-app.professor-admin.professor-dashboard-page .edupro-hero,
+html[data-admin-theme="light"] body.admin-app.professor-admin.professor-dashboard-page .edupro-hero,
+html[data-admin-theme][data-admin-ui="v2"] body.admin-app.professor-admin.professor-dashboard-page .edupro-hero,
+body.admin-app.professor-admin.professor-dashboard-page .edupro-hero {
+  position: relative;
+  display: flex !important;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 13px 18px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(13, 35, 66, 0.16) !important;
+  border-radius: 10px !important;
+  background-color: #0d2342 !important;
+  background-image: linear-gradient(120deg, #0d2342 0%, #16407a 100%) !important;
+  box-shadow: 0 2px 8px -4px rgba(13, 35, 66, 0.25) !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-hero::before,
+body.admin-app.professor-admin.professor-dashboard-page .edupro-hero::after,
+html[data-admin-theme="light"][data-admin-ui="v2"] body.admin-app.professor-admin.professor-dashboard-page .edupro-hero__ribbon,
+html[data-admin-theme="light"] body.admin-app.professor-admin.professor-dashboard-page .edupro-hero__ribbon,
+body.admin-app.professor-admin.professor-dashboard-page .edupro-hero__ribbon {
+  content: none !important;
+  display: none !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-hero__left,
+body.admin-app.professor-admin.professor-dashboard-page .edupro-hero__right {
+  position: relative;
+  z-index: 1;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-hero__left {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-greeting__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px 0 !important;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #dbeafe !important;
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .prof-hero-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #38bdf8 !important;
+  box-shadow: none !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-greeting__title {
+  margin: 0 !important;
+  color: #ffffff !important;
+  font-size: 1.18rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+  line-height: 1.25 !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .prof-greet-line {
+  color: rgba(255, 255, 255, 0.86);
+  font-weight: 500;
+  margin-right: 0.25rem;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .prof-greet-name {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-greeting__sub {
+  margin: 3px 0 0 0 !important;
+  max-width: 38rem;
+  color: rgba(226, 239, 255, 0.84) !important;
+  font-size: 0.8rem !important;
+  line-height: 1.38;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-hero__right {
+  display: flex !important;
+  flex: 0 1 16rem;
+  max-width: 17rem;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-quote__icon {
+  display: inline-flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 7px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff !important;
+  font-size: 0.9rem;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-quote__text {
+  margin: 0;
+  color: #ffffff !important;
+  font-size: 0.77rem !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-quote__cite {
+  margin: 2px 0 0 0;
+  color: rgba(224, 242, 254, 0.8) !important;
+  font-size: 0.67rem !important;
+  font-weight: 500;
+}
+
+html[data-admin-ui="v2"] body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi,
+html[data-admin-theme="light"] body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi,
+body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi,
+body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi--blue,
+body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi--coral,
+body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi--green,
+body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi--violet {
+  position: relative;
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  min-height: 86px !important;
+  padding: 13px 15px !important;
+  overflow: hidden !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  box-shadow: 0 1px 2px rgba(13, 35, 66, 0.04) !important;
+  color: inherit !important;
+  transition: border-color var(--pa-transition), box-shadow var(--pa-transition);
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi::before,
+body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi::after {
+  content: none !important;
+  display: none !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page a.edupro-kpi:hover {
+  border-color: #bfdbfe !important;
+  box-shadow: 0 4px 12px -4px rgba(13, 35, 66, 0.09) !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi > * {
+  position: relative;
+  z-index: 1;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-icon-tile {
+  display: inline-flex !important;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 8px !important;
+  font-size: 0.94rem !important;
+  box-shadow: none !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-icon-tile--blue {
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  color: #206bc4 !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-icon-tile--coral {
+  background: #fffbeb !important;
+  border: 1px solid #fde68a !important;
+  color: #b45309 !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-icon-tile--green {
+  background: #ecfdf5 !important;
+  border: 1px solid #a7f3d0 !important;
+  color: #047857 !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-icon-tile--violet {
+  background: #eef2ff !important;
+  border: 1px solid #c7d2fe !important;
+  color: #4338ca !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__label {
+  color: var(--pa-text-muted) !important;
+  font-size: 0.67rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__value {
+  margin-top: 3px !important;
+  color: var(--pa-navy) !important;
+  font-size: 1.6rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em;
+  line-height: 1.08 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__hint {
+  margin-top: 4px !important;
+  color: var(--pa-text-secondary) !important;
+  font-size: 0.74rem !important;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__bar {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 5px !important;
+  margin-top: 9px !important;
+  border-radius: 999px;
+  background: #e9eff6 !important;
+  overflow: visible;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3b82f6 0%, var(--pa-blue) 100%) !important;
+  box-shadow: none !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__frac {
+  position: absolute;
+  right: 0;
+  top: -15px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--pa-blue-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+body.admin-app.professor-admin .edupro-chart-main,
+body.admin-app.professor-admin .edupro-activity,
+body.admin-app.professor-admin .edupro-action,
+body.admin-app.professor-admin .edupro-bottom-card,
+body.admin-app.professor-admin .page-card,
+body.admin-app.professor-admin .prof-dash-panel {
+  border: 1px solid var(--pa-border) !important;
+  border-radius: var(--pa-radius-card) !important;
+  background: var(--pa-surface) !important;
+  background-image: none !important;
+  box-shadow: var(--pa-shadow-sm) !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-chart-main,
+body.admin-app.professor-admin.professor-dashboard-page .edupro-activity,
+body.admin-app.professor-admin.professor-dashboard-page .edupro-action,
+body.admin-app.professor-admin.professor-dashboard-page .edupro-bottom-card {
+  padding: 16px !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .page-section-title {
+  color: var(--pa-navy) !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-section-sub {
+  margin: 1px 0 0 0;
+  color: var(--pa-text-muted) !important;
+  font-size: 0.74rem !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .examination-chart-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px !important;
+  background: #f1f5f9 !important;
+  border: 1px solid var(--pa-border) !important;
+  border-radius: 8px !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .examination-chart-range-btn {
+  min-height: 25px !important;
+  padding: 3px 9px !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--pa-text-secondary) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  transition: background-color var(--pa-transition), color var(--pa-transition), box-shadow var(--pa-transition);
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .examination-chart-range-btn:hover {
+  color: var(--pa-navy) !important;
+  background: rgba(255, 255, 255, 0.75) !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .examination-chart-range-btn.is-active {
+  background: var(--pa-blue) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 5px rgba(32, 107, 196, 0.25) !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page #chartTotalBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--pa-blue-border);
+  background: var(--pa-blue-soft);
+  color: var(--pa-blue-strong) !important;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .prof-dash-chart-wrap {
+  height: 196px !important;
+  padding: 10px 10px 8px;
+  border: 1px solid #eef2f6 !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .prof-dash-chart-empty {
+  gap: 4px;
+  padding: 14px;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .prof-dash-chart-empty__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 2px;
+  border-radius: 8px;
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  color: #206bc4 !important;
+  font-size: 0.98rem;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .prof-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .prof-timeline__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 9px !important;
+  background: var(--pa-surface-muted);
+  transition: background-color var(--pa-transition), border-color var(--pa-transition);
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .prof-timeline__item:hover {
+  background: #f1f7fe !important;
+  border-color: var(--pa-blue-border);
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .prof-activity-avatar {
+  display: inline-flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #e7f2fd 0%, #d4e8fb 100%) !important;
+  border: 1px solid #bfdbf8;
+  color: var(--pa-blue-strong) !important;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .prof-timeline__score {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--pa-blue-soft);
+  color: var(--pa-blue-strong) !important;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-activity > p {
+  padding: 18px 14px;
+  border: 1px dashed var(--pa-border);
+  border-radius: 9px;
+  background: var(--pa-surface-muted);
+  text-align: center;
+  color: var(--pa-text-muted) !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .prof-action-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 10px !important;
+  border: 1px solid var(--pa-border-subtle) !important;
+  border-radius: 9px !important;
+  background: var(--pa-surface-muted) !important;
+  text-decoration: none;
+  transition: background-color var(--pa-transition), border-color var(--pa-transition), transform var(--pa-transition);
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .prof-action-row:hover {
+  background: #f1f7fe !important;
+  border-color: var(--pa-blue-border) !important;
+  transform: translateX(2px);
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-bottom-card a:not(.text-blue-600) {
+  border: 1px solid var(--pa-border-subtle) !important;
+  border-radius: 9px !important;
+  background: var(--pa-surface-muted) !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-cal__day.is-today {
+  background: var(--pa-blue) !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  box-shadow: 0 2px 7px rgba(32, 107, 196, 0.32) !important;
+}
+
+body.admin-app.professor-admin.professor-dashboard-page .edupro-cal__day.is-mark {
+  background: var(--pa-blue-soft) !important;
+  color: var(--pa-blue-strong) !important;
+  font-weight: 600;
+}
+
+/* Dashboard Responsive Grid Breakpoints */
+@media (max-width: 767.98px) {
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin #main .admin-content.page-content,
+  body.admin-app.professor-admin #main .admin-content.page-content {
+    padding: 12px 12px 24px !important;
+  }
+
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin .admin-topbar.admin-topbar-modern .admin-topbar-inner,
+  body.admin-app.professor-admin .admin-topbar.admin-topbar-modern .admin-topbar-inner {
+    padding: 0 12px !important;
+  }
+
+  body.admin-app.professor-admin .admin-topbar-search-wrap {
+    max-width: none;
+  }
+
+  html[data-admin-theme="light"][data-admin-ui="v2"] body.admin-app.professor-admin.professor-dashboard-page .edupro-hero,
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-hero {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px 15px !important;
+  }
+
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-greeting__title {
+    font-size: 1.2rem !important;
+  }
+
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-hero__right {
+    flex: 1 1 auto;
+    max-width: none;
+    width: 100%;
+  }
+
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .prof-dash-hero-wrap,
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-kpi,
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-chart-main,
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-activity,
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-action,
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-bottom-card {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  html[data-admin-theme][data-admin-ui] body.admin-app.professor-admin #main .admin-content.page-content,
+  body.admin-app.professor-admin #main .admin-content.page-content {
+    padding: 14px 16px 28px !important;
+  }
+
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .prof-dash-hero-wrap,
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-chart-main,
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-activity {
+    grid-column: 1 / -1 !important;
+  }
+
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-kpi,
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-action,
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-bottom-card {
+    grid-column: auto !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash {
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  }
+
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .prof-dash-hero-wrap {
+    grid-column: 1 / -1 !important;
+  }
+
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-kpi {
+    grid-column: span 3 !important;
+  }
+
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-chart-main {
+    grid-column: span 8 !important;
+  }
+
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-activity {
+    grid-column: span 4 !important;
+  }
+
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-action,
+  body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-bottom-card {
+    grid-column: span 6 !important;
+  }
+}

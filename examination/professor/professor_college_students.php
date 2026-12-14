@@ -452,21 +452,20 @@ $apiUrl = ereview_url('professor_college_students_api');
       <?php else: ?>
         <div class="students-table-scroll">
           <table class="w-full text-left admin-students-table students-table--compact pcs-students-table pex-list-table lms-table">
-            <colgroup>
-              <?php if ($isStudentTab): ?>
-                <col class="pcs-col-check" style="width:3rem">
-                <col class="pcs-col-account" style="width:34%">
-                <col class="pcs-col-exam" style="width:12%">
-                <col class="pcs-col-section" style="width:12%">
-                <col class="pcs-col-status" style="width:10%">
-                <col class="pcs-col-created" style="width:11%">
-                <col class="pcs-col-actions" style="width:9.5rem">
-              <?php else: ?>
-                <col class="pcs-col-account" style="width:48%">
-                <col class="pcs-col-status" style="width:14%">
-                <col class="pcs-col-created" style="width:16%">
-                <col class="pcs-col-actions" style="width:9.5rem">
+                        <colgroup>
+              <?php if ($isStudentTab && !$teacherViewOnly): ?>
+                <col class="pcs-col-check" style="width:44px">
               <?php endif; ?>
+              <col class="pcs-col-account" style="width:24%">
+              <col class="pcs-col-exam-id" style="width:132px">
+              <col class="pcs-col-school" style="width:18%">
+              <?php if ($isStudentTab): ?>
+                <col class="pcs-col-section" style="width:108px">
+                <col class="pcs-col-exam" style="width:118px">
+              <?php endif; ?>
+              <col class="pcs-col-status" style="width:102px">
+              <col class="pcs-col-created" style="width:104px">
+              <col class="pcs-col-actions" style="width:124px">
             </colgroup>
             <thead>
               <tr>
@@ -475,10 +474,12 @@ $apiUrl = ereview_url('professor_college_students_api');
                   <input type="checkbox" id="pcsSelectAll" class="admin-bulk-check" title="Select all visible students on this page" aria-label="Select all visible students on this page">
                 </th>
                 <?php endif; ?>
-                <th scope="col" class="college-student-account-head">Account</th>
+                <th scope="col" class="college-student-account-head">Student</th>
+                <th scope="col" class="pcs-col-exam-id">College Exam ID</th>
+                <th scope="col" class="pcs-col-school">School</th>
                 <?php if ($isStudentTab): ?>
-                  <th scope="col" class="pcs-col-exam">Exam access</th>
                   <th scope="col" class="pcs-col-section">Section</th>
+                  <th scope="col" class="pcs-col-exam">Exam Access</th>
                 <?php endif; ?>
                 <th scope="col" class="pcs-col-status">Status</th>
                 <th scope="col" class="pcs-col-created">Created</th>
@@ -556,7 +557,7 @@ $apiUrl = ereview_url('professor_college_students_api');
                            <?php if ($canApprove): ?>data-approvable="1" data-has-section="<?php echo $sectionTxt !== '' ? '1' : '0'; ?>"<?php endif; ?>>
                   </td>
                   <?php endif; ?>
-                  <td class="college-student-account-cell" data-label="Account">
+                  <td class="college-student-account-cell" data-label="Student">
                     <div class="student-cell college-student-account">
                       <span class="student-avatar-cell" aria-hidden="true">
                         <span class="student-avatar-media">
@@ -574,20 +575,49 @@ $apiUrl = ereview_url('professor_college_students_api');
                         <?php if ($emailTxt !== ''): ?>
                           <a href="mailto:<?php echo h($emailTxt); ?>" class="pcs-account-email" title="<?php echo h($emailTxt); ?>"><?php echo h($emailTxt); ?></a>
                         <?php endif; ?>
-                        <?php echo college_exam_id_chip_html(trim((string) ($u['student_number'] ?? '')), ['copy' => true, 'compact' => true]); ?>
-                        <?php if ($schoolMapped): ?>
-                          <span class="admin-badge admin-badge--info" title="Staff-assigned school">Assigned: <?php echo h($schoolTxt); ?></span>
-                        <?php else: ?>
-                          <span class="admin-badge admin-badge--neutral" title="Not staff-assigned">Unassigned</span>
-                          <?php if ($schoolTxt !== ''): ?>
-                            <span class="student-meta">Legacy text: <?php echo h($schoolTxt); ?> (not verified)</span>
-                          <?php endif; ?>
-                        <?php endif; ?>
                       </div>
                     </div>
                   </td>
+                  <td class="pcs-col-exam-id" data-label="College Exam ID">
+                    <?php $snCell = trim((string) ($u['student_number'] ?? '')); ?>
+                    <?php if ($snCell !== ''): ?>
+                      <?php echo college_exam_id_chip_html($snCell, ['copy' => true, 'compact' => true]); ?>
+                    <?php else: ?>
+                      <span class="student-meta">—</span>
+                    <?php endif; ?>
+                  </td>
+                  <td class="pcs-col-school" data-label="School">
+                    <?php if ($schoolMapped): ?>
+                      <div class="pcs-school-cell" title="Staff-assigned school: <?php echo h($schoolTxt); ?>">
+                        <span class="pcs-school-name"><?php echo h($schoolTxt); ?></span>
+                        <span class="pcs-school-verified" title="Verified staff-assigned school"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Assigned</span>
+                      </div>
+                    <?php else: ?>
+                      <div class="pcs-school-cell">
+                        <span class="admin-badge admin-badge--neutral pcs-school-pill" title="Not staff-assigned">Unassigned</span>
+                        <?php if ($schoolTxt !== ''): ?>
+                          <span class="pcs-legacy-school" title="Unverified legacy school text (not staff-assigned): <?php echo h($schoolTxt); ?>">Legacy (unverified): <?php echo h($schoolTxt); ?></span>
+                        <?php endif; ?>
+                      </div>
+                    <?php endif; ?>
+                  </td>
                   <?php if ($isStudentTab): ?>
-                    <td class="pcs-col-exam" data-label="Exam access">
+                    <td class="pcs-col-section" data-label="Section">
+                      <?php if ($role === 'college_student'): ?>
+                        <?php if ($sectionTxt !== ''): ?>
+                          <span class="admin-badge admin-badge--info"><?php echo h($sectionTxt); ?></span>
+                        <?php else: ?>
+                          <span class="student-meta">Unassigned</span>
+                        <?php endif; ?>
+                      <?php elseif (!$hasCollEx && $collExAccessVal !== 'suspended'): ?>
+                        <span class="student-meta">Not enabled</span>
+                      <?php elseif ($sectionTxt !== ''): ?>
+                        <span class="admin-badge admin-badge--info"><?php echo h($sectionTxt); ?></span>
+                      <?php else: ?>
+                        <span class="student-meta">Unassigned</span>
+                      <?php endif; ?>
+                    </td>
+                    <td class="pcs-col-exam" data-label="Exam Access">
                       <?php if ($role === 'college_student' && $statusLower === 'pending'): ?>
                         <span class="commerce-pill commerce-pill--awaiting"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Pending approval</span>
                       <?php elseif ($role === 'college_student' && $statusLower === 'rejected'): ?>
@@ -598,21 +628,6 @@ $apiUrl = ereview_url('professor_college_students_api');
                         <span class="commerce-pill commerce-pill--awaiting"><i class="bi bi-slash-circle" aria-hidden="true"></i> Suspended</span>
                       <?php else: ?>
                         <span class="commerce-pill commerce-pill--awaiting"><i class="bi bi-dash-circle" aria-hidden="true"></i> Not enabled</span>
-                      <?php endif; ?>
-                    </td>
-                    <td class="pcs-col-section" data-label="Section">
-                      <?php if ($role === 'college_student'): ?>
-                        <?php if ($sectionTxt !== ''): ?>
-                          <span class="admin-badge admin-badge--info"><?php echo h($sectionTxt); ?></span>
-                        <?php else: ?>
-                          <span class="student-meta">Not set</span>
-                        <?php endif; ?>
-                      <?php elseif (!$hasCollEx && $collExAccessVal !== 'suspended'): ?>
-                        <span class="student-meta">Not enabled</span>
-                      <?php elseif ($sectionTxt !== ''): ?>
-                        <span class="admin-badge admin-badge--info"><?php echo h($sectionTxt); ?></span>
-                      <?php else: ?>
-                        <span class="student-meta">Not set</span>
                       <?php endif; ?>
                     </td>
                   <?php endif; ?>

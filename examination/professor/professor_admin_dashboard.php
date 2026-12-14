@@ -340,9 +340,32 @@ $pageTitle = 'Professor Dashboard';
 <html lang="en">
 <head>
   <?php require_once dirname(__DIR__) . '/includes/examination_head_admin.php'; ?>
+  <?php
+    $__lcrcDashCss = dirname(__DIR__, 2) . '/assets/css/lcrc-dashboard.css';
+    if (is_file($__lcrcDashCss)) {
+        $__sn = (string) ($_SERVER['SCRIPT_NAME'] ?? '');
+        $__asset = $__sn;
+        $__adj = preg_replace('#/examination/(?:professor|examinee)/[^/]+$#', '/index.php', $__sn);
+        if (is_string($__adj) && $__adj !== '') {
+            $__asset = $__adj;
+        }
+        $__base = rtrim(str_replace('\\', '/', dirname($__asset)), '/');
+        if ($__base === '.' || $__base === '') {
+            $__base = '';
+        }
+        echo '<link rel="stylesheet" href="' . h($__base) . '/assets/css/lcrc-dashboard.css?v=' . filemtime($__lcrcDashCss) . '" data-lcrc-dashboard="1">' . "\n";
+    }
+  ?>
 </head>
 <body class="font-sans antialiased admin-app admin-students-page examination-admin-page professor-admin professor-dashboard-page">
   <?php include __DIR__ . '/professor_admin_sidebar.php'; ?>
+  <?php
+    // Premium dashboard layer: loaded after the shell/pages sheets so it is authoritative on this page only.
+    $__paDashCss = dirname(__DIR__, 2) . '/assets/css/professor-admin-dashboard.css';
+    if (is_file($__paDashCss)) {
+        echo '<link rel="stylesheet" href="' . h(ereview_url('assets/css/professor-admin-dashboard.css')) . '?v=' . filemtime($__paDashCss) . '" data-professor-admin-dashboard="1">' . "\n";
+    }
+  ?>
   <?php
     $adminBreadcrumbs = [['Dashboard']];
     include dirname(__DIR__, 2) . '/includes/admin_breadcrumb.php';
@@ -395,12 +418,14 @@ $pageTitle = 'Professor Dashboard';
       <div class="edupro-kpi__body">
         <div class="edupro-kpi__label">College Students</div>
         <div class="edupro-kpi__value"><?php echo (int)$collegeStudents; ?></div>
-        <div class="edupro-kpi__hint"><?php echo h((string)$approvedSharePct); ?>% approved</div>
-        <?php if ($collegeStudents > 0): ?>
-          <span class="edupro-kpi__bar" style="--pct: <?php echo (int) $approvedSharePct; ?>" aria-hidden="true">
-            <i></i>
+        <div class="edupro-kpi__hint-row">
+          <span class="edupro-kpi__hint"><?php echo h((string)$approvedSharePct); ?>% approved</span>
+          <?php if ($collegeStudents > 0): ?>
             <span class="edupro-kpi__frac"><?php echo (int) $studentStatus['approved']; ?> / <?php echo (int) $collegeStudents; ?></span>
-          </span>
+          <?php endif; ?>
+        </div>
+        <?php if ($collegeStudents > 0): ?>
+          <span class="edupro-kpi__bar" style="--pct: <?php echo (int) $approvedSharePct; ?>" aria-hidden="true"><i></i></span>
         <?php endif; ?>
       </div>
     </a>
@@ -692,10 +717,16 @@ $pageTitle = 'Professor Dashboard';
     var windowLabels = document.querySelectorAll('[data-activity-window-label]');
     var rangeButtons = document.querySelectorAll('.examination-chart-range-btn');
     var isLight = document.documentElement.getAttribute('data-admin-theme') === 'light';
-    var tickColor = isLight ? '#64748b' : '#94a3b8';
-    var gridColor = isLight ? 'rgba(148, 163, 184, 0.22)' : 'rgba(148, 163, 184, 0.14)';
-    var lineColor = isLight ? '#246bfd' : '#60a5fa';
-    var fillColor = isLight ? 'rgba(37, 99, 235, 0.10)' : 'rgba(96, 165, 250, 0.14)';
+    var tickColor = '#64748b';
+    var gridColor = 'rgba(148, 163, 184, 0.18)';
+    var lineColor = '#206bc4';
+    var ctx = trendCanvas.getContext('2d');
+    var fillGradient = ctx ? ctx.createLinearGradient(0, 0, 0, 240) : null;
+    if (fillGradient) {
+      fillGradient.addColorStop(0, 'rgba(32, 107, 196, 0.22)');
+      fillGradient.addColorStop(1, 'rgba(32, 107, 196, 0.01)');
+    }
+    var fillColor = fillGradient || 'rgba(32, 107, 196, 0.12)';
 
     function formatLabel(dateStr) {
       var d = new Date(dateStr + 'T00:00:00');

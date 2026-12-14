@@ -1,0 +1,387 @@
+/* ==========================================================================
+   Professor Admin & Delegated Teacher — Dashboard (premium, single source)
+   Scope: body.professor-dashboard-page only. Loaded LAST on the dashboard so
+   it is the authoritative layer over the older stacked sheets
+   (lcrc-dashboard, professor-premium, admin-premium, admin-ui-v2, shell).
+   Does not touch College Student, System Admin, or other portals.
+   ========================================================================== */
+
+html body.admin-app.professor-admin.professor-dashboard-page {
+  --pd-navy: #0d2342;
+  --pd-blue: #206bc4;
+  --pd-ink: #0f172a;
+  --pd-muted: #64748b;
+  --pd-line: #e3eaf4;
+  --pd-hero: linear-gradient(120deg, #0d2342 0%, #16407a 62%, #206bc4 100%);
+}
+
+/* ---------- Layout grid (12 columns, desktop-first) ---------- */
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash {
+  display: grid !important;
+  grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  align-items: stretch;
+  width: 100% !important;
+  max-width: 1360px !important;
+  margin: 0 auto !important;
+  padding: 10px 20px 28px !important;
+  box-sizing: border-box !important;
+  color: var(--pd-ink);
+}
+
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .prof-dash-hero-wrap { grid-column: 1 / -1 !important; margin: 0 !important; padding: 0 !important; min-width: 0; }
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > a.edupro-kpi { grid-column: span 3 !important; }
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-chart-main { grid-column: span 8 !important; }
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-activity { grid-column: span 4 !important; }
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-action,
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-bottom-card--deadlines,
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-bottom-card--calendar { grid-column: span 4 !important; }
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-bottom-card--snapshot { grid-column: 1 / -1 !important; order: 10; }
+
+/* ---------- Hero (same navy executive header as every other Professor page) ---------- */
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-hero {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
+  margin: 0 !important;
+  padding: 22px 26px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(13, 35, 66, 0.18) !important;
+  background-color: #0d2342 !important;
+  background-image: var(--pd-hero) !important;
+  box-shadow: 0 10px 28px -14px rgba(13, 35, 66, 0.45) !important;
+  color: #ffffff !important;
+  overflow: hidden !important;
+}
+
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-hero__ribbon { opacity: 0.28 !important; }
+
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-hero__left { position: relative; z-index: 1; min-width: 0; }
+
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-greeting__date {
+  display: inline-flex !important;
+  width: fit-content !important;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px !important;
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  font-size: 0.6875rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e0f2fe !important;
+}
+
+html body.admin-app.professor-admin.professor-dashboard-page .prof-hero-dot {
+  width: 6px; height: 6px; border-radius: 999px; background: #7dd3fc; display: inline-block;
+}
+
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-hero {
+  min-height: 132px;
+}
+
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-greeting__title {
+  margin: 0 !important;
+  font-size: 1.9rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em;
+  line-height: 1.2 !important;
+  color: #ffffff !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html body.admin-app.professor-admin.professor-dashboard-page .prof-greet-line,
+html body.admin-app.professor-admin.professor-dashboard-page .prof-greet-name { color: #ffffff !important; }
+html body.admin-app.professor-admin.professor-dashboard-page .prof-greet-name { color: #bae6fd !important; }
+
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-greeting__sub {
+  margin: 6px 0 0 !important;
+  font-size: 0.875rem !important;
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-hero__right {
+  position: relative; z-index: 1;
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px !important;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08) !important;
+  max-width: 340px;
+  flex-shrink: 0;
+}
+
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-quote__icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.14); color: #ffffff; font-size: 1rem; flex-shrink: 0;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-quote__text { margin: 0 !important; font-size: 0.8125rem !important; font-weight: 600 !important; color: #ffffff !important; line-height: 1.35; }
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-quote__cite { margin: 2px 0 0 !important; font-size: 0.6875rem !important; color: #bae6fd !important; }
+
+/* ---------- KPI cards (modern executive SaaS layout: label left, icon top-right) ---------- */
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: row-reverse !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 18px 20px !important;
+  border-radius: 14px !important;
+  border: 1px solid var(--pd-line) !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  box-shadow: 0 1px 2px rgba(13, 35, 66, 0.04), 0 8px 20px -16px rgba(13, 35, 66, 0.22) !important;
+  color: var(--pd-ink) !important;
+  text-decoration: none !important;
+  min-width: 0;
+  overflow: hidden !important;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+html body.admin-app.professor-admin.professor-dashboard-page a.edupro-kpi:hover {
+  transform: translateY(-2px);
+  border-color: #c9d9ef !important;
+  box-shadow: 0 2px 4px rgba(13, 35, 66, 0.05), 0 14px 26px -14px rgba(32, 107, 196, 0.28) !important;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 3px;
+  border-radius: 14px 14px 0 0;
+  background: var(--kpi-accent, #206bc4);
+}
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi--blue   { --kpi-accent: #206bc4; }
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi--coral  { --kpi-accent: #e8590c; }
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi--green  { --kpi-accent: #2f9e44; }
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi--violet { --kpi-accent: #7048e8; }
+
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__label {
+  font-size: 0.7rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pd-muted) !important;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__value {
+  margin-top: 6px;
+  font-size: 2rem !important;
+  font-weight: 800 !important;
+  line-height: 1.05 !important;
+  letter-spacing: -0.02em;
+  color: var(--pd-navy) !important;
+  font-variant-numeric: tabular-nums;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__hint-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__hint {
+  margin-top: 8px;
+  font-size: 0.75rem !important;
+  font-weight: 500;
+  color: var(--pd-muted) !important;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__hint-row .edupro-kpi__hint {
+  margin-top: 0;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__frac {
+  display: inline-block !important;
+  position: static !important;
+  float: none !important;
+  margin: 0 !important;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #edf4fc;
+  color: #16407a !important;
+  font-size: 0.6875rem !important;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__bar {
+  display: block !important;
+  position: relative;
+  margin-top: 8px !important;
+  height: 5px !important;
+  width: 100%;
+  border-radius: 999px;
+  background: #e9eef6;
+  overflow: hidden !important;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__bar i {
+  display: block;
+  height: 100%;
+  width: calc(var(--pct, 0) * 1%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #206bc4, #3b82f6);
+}
+
+/* Breadcrumb aligned to the same 1360px content column as the dashboard grid */
+html body.admin-app.professor-admin.professor-dashboard-page .admin-breadcrumb {
+  max-width: 1360px;
+  margin: 0 auto !important;
+  padding: 14px 20px 0 !important;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Icon tiles */
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-icon-tile {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 1.05rem;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-icon-tile--blue   { background: #e7f1fc !important; color: #206bc4 !important; }
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-icon-tile--coral  { background: #fff1e6 !important; color: #e8590c !important; }
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-icon-tile--green  { background: #e6f6ea !important; color: #2f9e44 !important; }
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-icon-tile--violet { background: #efeafd !important; color: #7048e8 !important; }
+
+/* ---------- Panels (one card language for every block) ---------- */
+html body.admin-app.professor-admin.professor-dashboard-page .page-card,
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-bottom-card,
+html body.admin-app.professor-admin.professor-dashboard-page .prof-dash-panel {
+  min-width: 0;
+  padding: 18px 20px !important;
+  border-radius: 14px !important;
+  border: 1px solid var(--pd-line) !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  box-shadow: 0 1px 2px rgba(13, 35, 66, 0.04) !important;
+  color: var(--pd-ink);
+}
+
+html body.admin-app.professor-admin.professor-dashboard-page .page-section-title {
+  margin: 0 !important;
+  font-size: 0.9375rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+  color: var(--pd-navy) !important;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-section-sub {
+  margin: 2px 0 0 !important;
+  font-size: 0.75rem !important;
+  color: var(--pd-muted) !important;
+}
+
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-bottom-card a.text-blue-600,
+html body.admin-app.professor-admin.professor-dashboard-page .page-card a.text-blue-600 {
+  color: var(--pd-blue) !important;
+  font-weight: 700;
+}
+
+/* Chart */
+html body.admin-app.professor-admin.professor-dashboard-page .prof-dash-chart-wrap { min-height: 260px; }
+html body.admin-app.professor-admin.professor-dashboard-page .prof-dash-chart-toolbar {
+  background: #f1f5fb !important;
+  border: 1px solid var(--pd-line);
+}
+html body.admin-app.professor-admin.professor-dashboard-page .examination-chart-range-btn { border: 0 !important; background: transparent !important; color: var(--pd-muted) !important; }
+html body.admin-app.professor-admin.professor-dashboard-page .examination-chart-range-btn.is-active { background: #ffffff !important; color: var(--pd-blue) !important; box-shadow: 0 1px 2px rgba(13,35,66,.08) !important; }
+
+/* Activity timeline */
+html body.admin-app.professor-admin.professor-dashboard-page .prof-timeline__item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eef2f8;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .prof-timeline__item:last-child { border-bottom: 0; }
+html body.admin-app.professor-admin.professor-dashboard-page .prof-activity-avatar {
+  width: 34px; height: 34px; border-radius: 999px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #0d2342, #206bc4); color: #fff; font-size: 0.8125rem; font-weight: 700;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .prof-timeline__item > .min-w-0 { flex: 1; min-width: 0; }
+html body.admin-app.professor-admin.professor-dashboard-page .prof-timeline__score {
+  flex-shrink: 0; padding: 3px 9px; border-radius: 999px;
+  background: #e6f6ea; color: #2b8a3e; font-size: 0.75rem; font-weight: 700;
+}
+
+/* Action center rows */
+html body.admin-app.professor-admin.professor-dashboard-page .prof-action-row {
+  display: flex !important; align-items: center; gap: 12px;
+  padding: 10px 12px !important; border-radius: 12px;
+  border: 1px solid transparent;
+  text-decoration: none !important;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .prof-action-row:hover { background: #f5f8fd; border-color: var(--pd-line); }
+html body.admin-app.professor-admin.professor-dashboard-page .prof-action-ico {
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .prof-action-ico--amber   { background: #fef3c7; color: #b45309; }
+html body.admin-app.professor-admin.professor-dashboard-page .prof-action-ico--emerald { background: #d1fae5; color: #047857; }
+html body.admin-app.professor-admin.professor-dashboard-page .prof-action-ico--violet  { background: #ede9fe; color: #6d28d9; }
+html body.admin-app.professor-admin.professor-dashboard-page .prof-action-ico--cyan    { background: #cffafe; color: #0e7490; }
+html body.admin-app.professor-admin.professor-dashboard-page .prof-action-row__go { color: #94a3b8; font-size: 0.75rem; }
+
+/* Deadlines list */
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-bottom-card--deadlines a.flex {
+  border: 1px solid var(--pd-line) !important;
+  background: #f8fafd !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+  text-decoration: none !important;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-bottom-card--deadlines a.flex:hover { background: #f0f5fc !important; border-color: #c9d9ef !important; }
+
+/* Calendar */
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-cal__dow { text-align: center; font-size: 0.6875rem; font-weight: 700; color: var(--pd-muted); padding: 4px 0; text-transform: uppercase; }
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-cal__day {
+  min-height: 34px; display: flex; align-items: center; justify-content: center;
+  border-radius: 9px; font-size: 0.8125rem; font-weight: 600; color: var(--pd-ink);
+}
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-cal__day.is-mark { background: #e7f1fc; color: #206bc4; font-weight: 800; }
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-cal__day.is-today { background: linear-gradient(135deg, #0d2342, #206bc4) !important; color: #ffffff !important; font-weight: 800; box-shadow: 0 6px 14px -6px rgba(32,107,196,.6); }
+
+/* Snapshot bars */
+html body.admin-app.professor-admin.professor-dashboard-page .edupro-bottom-card--snapshot .h-1\.5 { height: 8px !important; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1199px) {
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > a.edupro-kpi { grid-column: span 6 !important; }
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-chart-main { grid-column: 1 / -1 !important; }
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-activity,
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-action,
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-bottom-card--deadlines,
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-bottom-card--calendar { grid-column: span 6 !important; }
+}
+
+@media (max-width: 900px) {
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-hero { flex-direction: column; align-items: flex-start !important; }
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-hero__right { max-width: none; width: 100%; }
+}
+
+@media (max-width: 767px) {
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash { padding: 12px 14px 24px !important; gap: 12px !important; }
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > a.edupro-kpi { grid-column: span 6 !important; padding: 14px !important; gap: 10px !important; }
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__value { font-size: 1.4rem !important; }
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-kpi__hint { display: none; }
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-activity,
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-action,
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-bottom-card--deadlines,
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-dash > .edupro-bottom-card--calendar { grid-column: 1 / -1 !important; }
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-greeting__title { font-size: 1.3rem !important; }
+  html body.admin-app.professor-admin.professor-dashboard-page .edupro-hero { padding: 18px !important; }
+}

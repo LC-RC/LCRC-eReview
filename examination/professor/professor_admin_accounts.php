@@ -372,16 +372,22 @@ $adminHeroEyebrow = 'Examination management';
 $adminHeroTitle = 'Professor admins';
 $adminHeroSubtitle = 'Full-access accounts keep every module. A new teacher receives the standard view and report permissions for one school and the sections you select.';
 $delegatedCount = 0;
+$enabledCount = 0;
 foreach ($accounts as $accountRow) {
     if (($accountRow['access_mode'] ?? '') === 'delegated') {
         $delegatedCount++;
     }
+    if (!empty($accountRow['is_enabled'])) {
+        $enabledCount++;
+    }
 }
-$adminHeroMeta = '<span class="lms-status lms-status--info">' . count($accounts) . ' account' . (count($accounts) === 1 ? '' : 's') . '</span>'
+$totalAccountsCount = count($accounts);
+$fullAccessCount = max(0, $totalAccountsCount - $delegatedCount);
+$adminHeroMeta = '<span class="lms-status lms-status--info">' . $totalAccountsCount . ' account' . ($totalAccountsCount === 1 ? '' : 's') . '</span>'
     . '<span class="lms-status lms-status--neutral">' . $delegatedCount . ' delegated</span>';
 $adminBreadcrumbs = [['Dashboard', 'professor_admin_dashboard'], ['Professor admins']];
 $adminHeroActions = ($canCreate && $tablesReady)
-    ? '<button type="button" class="admin-btn admin-btn--primary admin-btn--sm rounded-xl" data-paa-open-add><i class="bi bi-plus-lg"></i> Add Teacher</button>'
+    ? '<button type="button" class="admin-btn admin-btn--primary admin-btn--sm" data-paa-open-add><i class="bi bi-plus-lg" aria-hidden="true"></i> Add Teacher</button>'
     : '';
 ?>
 <!DOCTYPE html>
@@ -486,43 +492,112 @@ $adminHeroActions = ($canCreate && $tablesReady)
     <?php endif; ?>
 
     <?php if (is_array($deleteConfirm)): ?>
-      <dialog class="paa-modal" id="paaDeleteDialog" data-open="1">
+      <dialog class="paa-modal paa-modal--confirm" id="paaDeleteDialog" data-open="1">
         <div class="paa-modal__head">
-          <h2>Delete delegated Professor Admin</h2>
+          <div class="paa-modal__head-copy">
+            <h2>Delete delegated Professor Admin</h2>
+            <p class="paa-modal__sub">This action permanently removes sign-in access for this delegated account.</p>
+          </div>
         </div>
-        <p><?php echo h((string) $deleteConfirm['full_name']); ?> (<?php echo h((string) $deleteConfirm['email']); ?>) will disappear from this list and will not be able to sign in.</p>
-        <p>Examinations, students, submissions, attempts, and results will be kept.</p>
+        <div class="paa-modal__body">
+          <p class="paa-confirm-lead"><strong><?php echo h((string) $deleteConfirm['full_name']); ?></strong> (<?php echo h((string) $deleteConfirm['email']); ?>) will disappear from this list and will not be able to sign in.</p>
+          <p class="paa-confirm-note">Examinations, students, submissions, attempts, and results will be kept.</p>
+        </div>
         <div class="paa-actions">
           <form method="post" action="professor_admin_accounts">
             <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
             <input type="hidden" name="action" value="delete">
             <input type="hidden" name="user_id" value="<?php echo (int) $deleteConfirm['user_id']; ?>">
-            <button type="submit" class="admin-btn admin-btn--primary">Delete permanently</button>
+            <button type="submit" class="admin-btn admin-btn--danger"><i class="bi bi-trash" aria-hidden="true"></i> Delete permanently</button>
           </form>
           <form method="post" action="professor_admin_accounts">
             <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
             <input type="hidden" name="action" value="cancel_delete">
-            <button type="submit" class="admin-btn admin-btn--ghost">Cancel</button>
+            <button type="submit" class="admin-btn admin-btn--secondary">Cancel</button>
           </form>
         </div>
       </dialog>
     <?php endif; ?>
 
-    <section class="paa-card">
-      <h2>Accounts</h2>
+    <section class="lms-kpi-row" aria-label="Account summary">
+      <article class="lms-kpi lms-kpi--total">
+        <span class="lms-kpi__label"><i class="bi bi-people" aria-hidden="true"></i> Total Accounts</span>
+        <span class="lms-kpi__value"><?php echo $totalAccountsCount; ?></span>
+        <span class="lms-kpi__hint">Active Professor Admin directory</span>
+      </article>
+      <article class="lms-kpi lms-kpi--live">
+        <span class="lms-kpi__label"><i class="bi bi-shield-check" aria-hidden="true"></i> Full Access</span>
+        <span class="lms-kpi__value"><?php echo $fullAccessCount; ?></span>
+        <span class="lms-kpi__hint">All examination modules</span>
+      </article>
+      <article class="lms-kpi lms-kpi--wait">
+        <span class="lms-kpi__label"><i class="bi bi-person-badge" aria-hidden="true"></i> Delegated Teachers</span>
+        <span class="lms-kpi__value"><?php echo $delegatedCount; ?></span>
+        <span class="lms-kpi__hint">Scoped school &amp; section access</span>
+      </article>
+      <article class="lms-kpi lms-kpi--ok">
+        <span class="lms-kpi__label"><i class="bi bi-check2-circle" aria-hidden="true"></i> Enabled</span>
+        <span class="lms-kpi__value"><?php echo $enabledCount; ?></span>
+        <span class="lms-kpi__hint">Allowed to sign in</span>
+      </article>
+    </section>
+
+    <section class="prof-workspace lms-workspace paa-workspace">
+      <div class="prof-workspace__head lms-workspace__head">
+        <div class="lms-workspace__heading">
+          <div class="lms-workspace__title-row">
+            <h2 class="prof-workspace__title">Accounts</h2>
+            <span class="prof-count lms-count-badge" id="paaVisibleCount"><?php echo $totalAccountsCount; ?> account<?php echo $totalAccountsCount === 1 ? '' : 's'; ?></span>
+          </div>
+          <p class="prof-workspace__sub">Manage full-access Professor Admins and delegated Teacher accounts.</p>
+        </div>
+      </div>
+
+      <?php if ($accounts !== []): ?>
+        <div class="students-toolbar page-filter lms-toolbar paa-toolbar" role="search" aria-label="Filter accounts">
+          <div class="students-toolbar__search paa-toolbar__controls">
+            <div class="students-search">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <input type="search" id="paaSearchQ" placeholder="Search name or email..." autocomplete="off" aria-label="Search accounts by name or email">
+            </div>
+            <select id="paaFilterAccess" aria-label="Filter by access mode" class="admin-btn admin-btn--secondary admin-btn--sm">
+              <option value="">All access modes</option>
+              <option value="full">Full access</option>
+              <option value="delegated">Delegated</option>
+            </select>
+            <select id="paaFilterStatus" aria-label="Filter by account status" class="admin-btn admin-btn--secondary admin-btn--sm">
+              <option value="">All statuses</option>
+              <option value="enabled">Enabled</option>
+              <option value="disabled">Disabled</option>
+            </select>
+            <button type="button" id="paaFilterClear" class="students-clear-link" hidden>Clear</button>
+          </div>
+        </div>
+      <?php endif; ?>
+
+      <div class="page-table students-table-shell lms-table-wrap overflow-hidden">
       <?php if ($accounts === []): ?>
-        <p>No Professor Admin accounts were found.</p>
+        <div class="students-empty-cell lms-empty">
+          <div class="lms-empty__title">No Professor Admin accounts found</div>
+          <p class="text-sm mt-1 mb-0">Add a delegated Teacher account to grant scoped view and monitoring access.</p>
+        </div>
       <?php else: ?>
-        <div class="paa-table-wrap">
-          <table class="paa-table">
+        <div class="paa-table-wrap students-table-scroll">
+          <table class="paa-table admin-students-table lms-table" id="paaAccountsTable">
+            <colgroup>
+              <col style="width:36%">
+              <col style="width:14%">
+              <col style="width:13%">
+              <col style="width:15%">
+              <col style="width:22%">
+            </colgroup>
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Access</th>
-                <th>Status</th>
-                <th>Permissions</th>
-                <th></th>
+                <th scope="col">Account</th>
+                <th scope="col">Access</th>
+                <th scope="col">Status</th>
+                <th scope="col">Permissions</th>
+                <th scope="col" class="student-actions-head">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -530,25 +605,45 @@ $adminHeroActions = ($canCreate && $tablesReady)
                 <?php
                   $isFull = ($account['access_mode'] ?? '') !== 'delegated';
                   $isSelf = (int) $account['user_id'] === $actorId;
+                  $isEnabled = !empty($account['is_enabled']);
+                  $accName = (string) $account['full_name'];
+                  $accEmail = (string) $account['email'];
+                  $accInitial = strtoupper(mb_substr(trim($accName !== '' ? $accName : $accEmail), 0, 1));
                 ?>
-                <tr>
-                  <td><?php echo h((string) $account['full_name']); ?><?php echo $isSelf ? ' <span class="paa-you">You</span>' : ''; ?></td>
-                  <td><?php echo h((string) $account['email']); ?></td>
+                <tr data-paa-row
+                    data-paa-search="<?php echo h(strtolower($accName . ' ' . $accEmail)); ?>"
+                    data-paa-access="<?php echo $isFull ? 'full' : 'delegated'; ?>"
+                    data-paa-status="<?php echo $isEnabled ? 'enabled' : 'disabled'; ?>">
+                  <td>
+                    <div class="student-cell paa-account-cell">
+                      <span class="student-avatar-media" aria-hidden="true">
+                        <span class="student-avatar-initial"><?php echo h($accInitial !== '' ? $accInitial : 'A'); ?></span>
+                      </span>
+                      <div class="student-cell__text">
+                        <span class="student-name">
+                          <?php echo h($accName); ?>
+                          <?php if ($isSelf): ?><span class="paa-you">You</span><?php endif; ?>
+                        </span>
+                        <span class="pcs-account-email"><?php echo h($accEmail); ?></span>
+                      </div>
+                    </div>
+                  </td>
                   <td>
                     <?php if ($isFull): ?>
-                      <span class="paa-badge paa-badge--full">Full access</span>
+                      <span class="admin-badge admin-badge--info">Full access</span>
                     <?php else: ?>
-                      <span class="paa-badge paa-badge--delegated">Delegated</span>
+                      <span class="admin-badge admin-badge--warning">Delegated</span>
                     <?php endif; ?>
                   </td>
                   <td>
-                    <?php if (!empty($account['is_enabled'])): ?>
-                      <span class="paa-badge paa-badge--on">Enabled</span>
+                    <?php if ($isEnabled): ?>
+                      <span class="lms-status lms-status--ok">Enabled</span>
                     <?php else: ?>
-                      <span class="paa-badge paa-badge--off">Disabled</span>
+                      <span class="lms-status lms-status--danger">Disabled</span>
                     <?php endif; ?>
                   </td>
                   <td>
+                    <span class="paa-perm-meta">
                     <?php if ($isFull): ?>
                       All modules
                     <?php elseif (($account['keys'] ?? []) === []): ?>
@@ -556,35 +651,45 @@ $adminHeroActions = ($canCreate && $tablesReady)
                     <?php else: ?>
                       <?php echo (int) count($account['keys']); ?> granted
                     <?php endif; ?>
+                    </span>
                   </td>
-                  <td class="paa-row-actions">
+                  <td class="student-action-cell">
+                    <div class="paa-row-actions">
                     <?php if (!$isFull && $canManage && !$isSelf): ?>
-                      <a href="professor_admin_accounts?edit=<?php echo (int) $account['user_id']; ?>">Edit</a>
+                      <a class="admin-btn admin-btn--secondary admin-btn--sm" href="professor_admin_accounts?edit=<?php echo (int) $account['user_id']; ?>"><i class="bi bi-sliders" aria-hidden="true"></i> Edit</a>
                       <form method="post" action="professor_admin_accounts">
                         <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
                         <input type="hidden" name="action" value="set_enabled">
                         <input type="hidden" name="user_id" value="<?php echo (int) $account['user_id']; ?>">
-                        <input type="hidden" name="enabled" value="<?php echo !empty($account['is_enabled']) ? '0' : '1'; ?>">
-                        <button type="submit"><?php echo !empty($account['is_enabled']) ? 'Disable' : 'Enable'; ?></button>
+                        <input type="hidden" name="enabled" value="<?php echo $isEnabled ? '0' : '1'; ?>">
+                        <button type="submit" class="admin-btn admin-btn--secondary admin-btn--sm"><?php echo $isEnabled ? 'Disable' : 'Enable'; ?></button>
                       </form>
                       <?php if (professor_admin_deleted_column_ready($conn) === true): ?>
                       <form method="post" action="professor_admin_accounts">
                         <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
                         <input type="hidden" name="action" value="review_delete">
                         <input type="hidden" name="user_id" value="<?php echo (int) $account['user_id']; ?>">
-                        <button type="submit">Delete</button>
+                        <button type="submit" class="admin-btn admin-btn--danger-ghost admin-btn--sm">Delete</button>
                       </form>
                       <?php endif; ?>
                     <?php elseif ($isFull): ?>
-                      <span class="paa-muted">Not editable</span>
+                      <span class="paa-muted">Protected (Full admin)</span>
                     <?php endif; ?>
+                    </div>
                   </td>
                 </tr>
               <?php endforeach; ?>
+              <tr id="paaFilterEmptyRow" hidden>
+                <td colspan="5" class="students-empty-cell lms-empty">
+                  <div class="lms-empty__title">No accounts match these filters</div>
+                  <p class="text-sm mt-1 mb-0">Try clearing your search or changing the access/status filter.</p>
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
       <?php endif; ?>
+      </div>
     </section>
   </div>
   <script>
@@ -682,6 +787,53 @@ $adminHeroActions = ($canCreate && $tablesReady)
           });
         });
       });
+
+      var searchEl = document.getElementById('paaSearchQ');
+      var accessEl = document.getElementById('paaFilterAccess');
+      var statusEl = document.getElementById('paaFilterStatus');
+      var clearEl = document.getElementById('paaFilterClear');
+      var countEl = document.getElementById('paaVisibleCount');
+      var emptyRow = document.getElementById('paaFilterEmptyRow');
+      var rows = document.querySelectorAll('#paaAccountsTable tbody tr[data-paa-row]');
+
+      function applyAccountFilters() {
+        if (!rows.length) return;
+        var q = searchEl ? String(searchEl.value || '').trim().toLowerCase() : '';
+        var acc = accessEl ? String(accessEl.value || '') : '';
+        var st = statusEl ? String(statusEl.value || '') : '';
+        var shown = 0;
+        rows.forEach(function (row) {
+          var hay = row.getAttribute('data-paa-search') || '';
+          var rAcc = row.getAttribute('data-paa-access') || '';
+          var rSt = row.getAttribute('data-paa-status') || '';
+          var ok = (q === '' || hay.indexOf(q) !== -1)
+            && (acc === '' || rAcc === acc)
+            && (st === '' || rSt === st);
+          row.hidden = !ok;
+          if (ok) shown += 1;
+        });
+        if (emptyRow) {
+          emptyRow.hidden = shown > 0;
+        }
+        if (countEl) {
+          countEl.textContent = shown + ' account' + (shown === 1 ? '' : 's');
+        }
+        if (clearEl) {
+          clearEl.hidden = (q === '' && acc === '' && st === '');
+        }
+      }
+
+      if (searchEl) searchEl.addEventListener('input', applyAccountFilters);
+      if (accessEl) accessEl.addEventListener('change', applyAccountFilters);
+      if (statusEl) statusEl.addEventListener('change', applyAccountFilters);
+      if (clearEl) {
+        clearEl.addEventListener('click', function () {
+          if (searchEl) searchEl.value = '';
+          if (accessEl) accessEl.value = '';
+          if (statusEl) statusEl.value = '';
+          applyAccountFilters();
+        });
+      }
     }());
   </script>
 </body>
