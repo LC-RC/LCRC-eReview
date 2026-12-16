@@ -1910,7 +1910,6 @@ body.sidebar-expanded #app-sidebar {
 
 .student-topbar-action--notif.has-unread {
   background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
 }
 
 .student-topbar-action--notif.has-unread:hover {
