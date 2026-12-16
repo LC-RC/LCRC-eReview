@@ -1674,7 +1674,6 @@ body.sidebar-expanded #app-sidebar {
     transform: translateX(2px);
   }
 
-  .student-topbar-action--notif-main,
   .student-topbar-profile-btn {
     display: none !important;
   }

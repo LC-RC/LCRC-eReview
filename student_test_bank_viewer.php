@@ -259,6 +259,63 @@ $pageTitle = $title . ' - Test Bank';
     #testbank-viewer-wrap:fullscreen .testbank-exit-fullscreen:hover,
     #testbank-viewer-wrap:-webkit-full-screen .testbank-exit-fullscreen:hover { border-color: #94a3b8; color: #1F58C3; background: #f8fafc; }
     @media print { body, .viewer-full { display: none !important; } }
+    html[data-student-theme="dark"] .tb-main-card,
+    html[data-student-theme="dark"] .tb-main-card__header,
+    html[data-student-theme="dark"] .tb-main-card__body,
+    html[data-student-theme="dark"] #testbank-viewer-wrap:fullscreen,
+    html[data-student-theme="dark"] #testbank-viewer-wrap:-webkit-full-screen,
+    html[data-student-theme="dark"] #testbank-viewer-wrap:fullscreen .testbank-fs-header,
+    html[data-student-theme="dark"] #testbank-viewer-wrap:-webkit-full-screen .testbank-fs-header,
+    html[data-student-theme="dark"] #testbank-viewer-wrap:fullscreen .testbank-fs-body,
+    html[data-student-theme="dark"] #testbank-viewer-wrap:-webkit-full-screen .testbank-fs-body {
+      background: #121a2a !important;
+      border-color: rgba(148, 183, 255, 0.18) !important;
+      color: #f1f5fb !important;
+      box-shadow: none !important;
+    }
+    html[data-student-theme="dark"] .tb-main-card .bg-white,
+    html[data-student-theme="dark"] #testbank-viewer-wrap .bg-white {
+      background: #182236 !important;
+      border-color: rgba(148, 183, 255, 0.16) !important;
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .tb-main-card .border-slate-200,
+    html[data-student-theme="dark"] #testbank-viewer-wrap .border-slate-200 {
+      border-color: rgba(148, 183, 255, 0.16) !important;
+    }
+    html[data-student-theme="dark"] .tb-main-card .text-slate-900,
+    html[data-student-theme="dark"] .tb-main-card .text-slate-800,
+    html[data-student-theme="dark"] #testbank-viewer-wrap:fullscreen .testbank-fs-title {
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .tb-main-card .text-slate-700,
+    html[data-student-theme="dark"] .tb-main-card .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    html[data-student-theme="dark"] .tb-main-card .text-slate-500 {
+      color: #93a4be !important;
+    }
+    html[data-student-theme="dark"] .tb-sub-back-btn,
+    html[data-student-theme="dark"] .tb-view-seg,
+    html[data-student-theme="dark"] .tb-pill-btn,
+    html[data-student-theme="dark"] .tb-dropdown-trigger,
+    html[data-student-theme="dark"] .tb-dropdown-menu,
+    html[data-student-theme="dark"] #testbank-viewer-wrap:fullscreen .testbank-exit-fullscreen {
+      background: #0c1220 !important;
+      color: #f1f5fb !important;
+      border-color: rgba(148, 183, 255, 0.22) !important;
+    }
+    html[data-student-theme="dark"] .tb-view-seg button:not(.is-active),
+    html[data-student-theme="dark"] .tb-dropdown-item:not(.is-active) {
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .tb-dropdown-item:not(.is-active):hover,
+    html[data-student-theme="dark"] .tb-pill-btn:hover,
+    html[data-student-theme="dark"] .tb-dropdown-trigger:hover,
+    html[data-student-theme="dark"] .tb-sub-back-btn:hover {
+      background: #182236 !important;
+      color: #93c5fd !important;
+    }
   </style>
   <style>
     .student-protected {

@@ -146,6 +146,32 @@ $subjectAcronym = static function (string $name): string {
       font-size: 0.85rem;
       flex-shrink: 0;
     }
+    html[data-student-theme="dark"] .cpa-prog-card {
+      background: #121a2a !important;
+      border-color: rgba(148, 183, 255, 0.18) !important;
+      color: #f1f5fb !important;
+      box-shadow: none !important;
+    }
+    html[data-student-theme="dark"] .cpa-prog-row {
+      background: #182236 !important;
+      border-color: rgba(148, 183, 255, 0.16) !important;
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .cpa-prog-row:hover {
+      background: #1f2b44 !important;
+      border-color: rgba(148, 183, 255, 0.3) !important;
+    }
+    html[data-student-theme="dark"] .cpa-prog-name {
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .cpa-prog-meta,
+    html[data-student-theme="dark"] .cpa-prog-sub,
+    html[data-student-theme="dark"] .cpa-prog-chev {
+      color: #93a4be !important;
+    }
+    html[data-student-theme="dark"] .cpa-prog-track {
+      background: rgba(255, 255, 255, 0.08) !important;
+    }
   </style>
 </head>
 <body class="font-sans antialiased">

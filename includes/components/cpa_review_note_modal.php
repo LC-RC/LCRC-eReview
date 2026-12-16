@@ -34,7 +34,7 @@ $apiUrl = function_exists('ereview_url') ? ereview_url('student_cpa_review_api')
       <div id="cpa-note-content" class="cpa-editor" contenteditable="true" role="textbox" aria-multiline="true"></div>
       <label class="block text-xs font-bold uppercase text-[#64748b] mt-3 mb-1">Tags</label>
       <input type="text" name="tags" id="cpa-note-tags" class="w-full rounded-lg border border-[#1665A0]/25 px-3 py-2 text-sm" placeholder="e.g. FAR, inventory">
-      <label class="inline-flex items-center gap-2 mt-3 text-sm text-[#143D59]">
+      <label class="inline-flex items-center gap-2 mt-3 text-sm text-[#86aed3]">
         <input type="checkbox" name="is_starred" id="cpa-note-starred" value="1"> Star this note
       </label>
       <p id="cpa-note-status" class="text-xs text-[#64748b] mt-2 mb-0" aria-live="polite"></p>

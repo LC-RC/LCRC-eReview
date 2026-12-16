@@ -57,6 +57,10 @@ if ($role === 'student') {
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
       margin-bottom: 1rem;
     }
+    html[data-student-theme="dark"] .st-card {
+      background: #0c1220;
+      border: 1px solid #121a2a;
+    }
     .st-card__title {
       margin: 0;
       font-size: 0.95rem;
@@ -69,11 +73,17 @@ if ($role === 'student') {
     .st-card__title i {
       color: #D97706;
     }
+    html[data-student-theme="dark"] .st-card__title {
+      color: #E2E8F0;
+    }
     .st-card__sub {
       margin: 0.25rem 0 0;
       font-size: 0.82rem;
       color: #64748B;
       line-height: 1.45;
+    }
+    html[data-student-theme="dark"] .st-card__sub {
+      color:rgb(229, 233, 238);
     }
     .st-device-list {
       margin-top: 0.85rem;

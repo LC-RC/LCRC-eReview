@@ -41,6 +41,10 @@ if ($role === 'student') {
       padding: 1.15rem 1.25rem;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
+    html[data-student-theme="dark"] .hc-card {
+      background: #0c1220;
+      border: 1px solid #121a2a;
+    }
     .hc-card__title {
       margin: 0 0 0.35rem;
       font-size: 0.95rem;
@@ -53,11 +57,17 @@ if ($role === 'student') {
     .hc-card__title i {
       color: #D97706;
     }
+    html[data-student-theme="dark"] .hc-card__title {
+      color: #E2E8F0;
+    }
     .hc-card__text {
       margin: 0;
       font-size: 0.84rem;
       color: #475569;
       line-height: 1.55;
+    }
+    html[data-student-theme="dark"] .hc-card__text {
+      color:rgb(229, 233, 238);
     }
   </style>
 </head>

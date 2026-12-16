@@ -26,6 +26,8 @@
       btn.setAttribute('aria-pressed', next === 'dark' ? 'true' : 'false');
       btn.setAttribute('title', next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
       btn.setAttribute('aria-label', next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+      var label = btn.querySelector('.student-topbar-mobile-actions-item__text');
+      if (label) label.textContent = next === 'dark' ? 'Light mode' : 'Dark mode';
     });
     document.querySelectorAll('.ereview-profile-menu--student-theme').forEach(function (menu) {
       menu.classList.toggle('ereview-profile-menu--light', next === 'light');
@@ -39,6 +41,12 @@
     try {
       document.dispatchEvent(new CustomEvent('ereview:student-theme-change', { detail: { theme: next } }));
     } catch (e) {}
+    try {
+      var frame = document.getElementById('pg-game-frame');
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage({ type: 'ereview-student-theme', theme: next }, window.location.origin);
+      }
+    } catch (eFrame) {}
     return next;
   }
 
@@ -60,5 +68,27 @@
     if (!btn) return;
     e.preventDefault();
     toggleTheme();
+  });
+
+  window.addEventListener('message', function (ev) {
+    if (ev.origin !== window.location.origin) return;
+    var msg = ev.data || {};
+    if (msg.type !== 'ereview-student-theme') return;
+    if (msg.theme !== 'light' && msg.theme !== 'dark') return;
+    if ((root.getAttribute('data-student-theme') || 'light') === msg.theme) return;
+    applyTheme(msg.theme);
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var frame = document.getElementById('pg-game-frame');
+    if (!frame) return;
+    frame.addEventListener('load', function () {
+      try {
+        frame.contentWindow.postMessage({
+          type: 'ereview-student-theme',
+          theme: root.getAttribute('data-student-theme') || 'light'
+        }, window.location.origin);
+      } catch (eLoad) {}
+    });
   });
 })();

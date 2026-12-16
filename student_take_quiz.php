@@ -1636,6 +1636,40 @@ if ($userId) {
       padding-top: 0 !important;
       margin-top: 0 !important;
     }
+    html[data-student-theme="dark"] body.exam-protected .student-main-content {
+      background: transparent !important;
+    }
+    html[data-student-theme="dark"] .exam-question-card:not(.result-card),
+    html[data-student-theme="dark"] .exam-sidebar-card,
+    html[data-student-theme="dark"] .quiz-start-card,
+    html[data-student-theme="dark"] .quiz-history-wrap,
+    html[data-student-theme="dark"] .quiz-history-toggle {
+      background: #121a2a !important;
+      border-color: rgba(148, 183, 255, 0.18) !important;
+      color: #f1f5fb !important;
+      box-shadow: none !important;
+    }
+    html[data-student-theme="dark"] .exam-sidebar-title,
+    html[data-student-theme="dark"] .exam-sidebar-section-head,
+    html[data-student-theme="dark"] .exam-question-text,
+    html[data-student-theme="dark"] .exam-choice,
+    html[data-student-theme="dark"] .exam-choice-label {
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .exam-sidebar-section-head:hover,
+    html[data-student-theme="dark"] .quiz-history-toggle:hover {
+      background: #182236 !important;
+      color: #f1f5fb !important;
+      box-shadow: none !important;
+    }
+    html[data-student-theme="dark"] .exam-timer-circle-wrap {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    html[data-student-theme="dark"] .exam-timer-limit,
+    html[data-student-theme="dark"] .exam-timer-circle-label {
+      color: #93a4be !important;
+    }
   </style>
   <script>
     document.addEventListener('DOMContentLoaded', function() {

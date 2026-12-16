@@ -165,6 +165,26 @@ $pageTitle = $topicTitle . ' - ' . $unitTitle;
       border-bottom: 1px solid #e2e8f0; background: #ffffff;
     }
     .lesson-main-card__body { padding: 1.25rem 1.5rem 1.5rem; background: #ffffff; }
+    html[data-student-theme="dark"] .lesson-main-card,
+    html[data-student-theme="dark"] .lesson-main-card__header,
+    html[data-student-theme="dark"] .lesson-main-card__body {
+      background: #121a2a !important;
+      border-color: rgba(148, 183, 255, 0.18) !important;
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .lesson-sub-back-btn,
+    html[data-student-theme="dark"] .lesson-view-seg,
+    html[data-student-theme="dark"] .lesson-pill-btn,
+    html[data-student-theme="dark"] .lesson-dropdown-trigger,
+    html[data-student-theme="dark"] .lesson-dropdown-menu {
+      background: #0c1220 !important;
+      color: #f1f5fb !important;
+      border-color: rgba(148, 183, 255, 0.22) !important;
+    }
+    html[data-student-theme="dark"] .lesson-dropdown-item { color: #f1f5fb !important; }
+    html[data-student-theme="dark"] .lesson-dropdown-item:hover { background: #182236 !important; color: #93c5fd !important; }
+    html[data-student-theme="dark"] .lesson-view-toggle__label,
+    html[data-student-theme="dark"] .lesson-dropdown-caret { color: #93a4be !important; }
     .lesson-view-toggle { display: inline-flex; align-items: center; gap: 0.5rem; }
     .lesson-view-toggle__label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; }
     .lesson-view-seg {
@@ -247,6 +267,44 @@ $pageTitle = $topicTitle . ' - ' . $unitTitle;
     #lesson-viewer-wrap:-webkit-full-screen .lesson-exit-fullscreen { display: inline-flex; align-items: center; gap: 0.4rem; height: 36px; padding: 0 0.9rem; font-size: 0.8rem; font-weight: 600; color: #334155; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 9999px; cursor: pointer; }
     #lesson-viewer-wrap:fullscreen .lesson-exit-fullscreen:hover,
     #lesson-viewer-wrap:-webkit-full-screen .lesson-exit-fullscreen:hover { border-color: #94a3b8; color: #1F58C3; background: #f8fafc; }
+    html[data-student-theme="dark"] #lesson-viewer-wrap:fullscreen,
+    html[data-student-theme="dark"] #lesson-viewer-wrap:-webkit-full-screen,
+    html[data-student-theme="dark"] #lesson-viewer-wrap:fullscreen .lesson-fs-header,
+    html[data-student-theme="dark"] #lesson-viewer-wrap:-webkit-full-screen .lesson-fs-header,
+    html[data-student-theme="dark"] #lesson-viewer-wrap:fullscreen .lesson-fs-body,
+    html[data-student-theme="dark"] #lesson-viewer-wrap:-webkit-full-screen .lesson-fs-body {
+      background: #121a2a !important;
+      border-color: rgba(148, 183, 255, 0.18) !important;
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .lesson-main-card .bg-white,
+    html[data-student-theme="dark"] #lesson-viewer-wrap .bg-white {
+      background: #182236 !important;
+      border-color: rgba(148, 183, 255, 0.16) !important;
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .lesson-main-card .border-slate-200,
+    html[data-student-theme="dark"] #lesson-viewer-wrap .border-slate-200 {
+      border-color: rgba(148, 183, 255, 0.16) !important;
+    }
+    html[data-student-theme="dark"] .lesson-main-card .text-slate-900,
+    html[data-student-theme="dark"] .lesson-main-card .text-slate-800,
+    html[data-student-theme="dark"] #lesson-viewer-wrap .text-slate-900,
+    html[data-student-theme="dark"] #lesson-viewer-wrap:fullscreen .lesson-fs-title {
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .lesson-main-card .text-slate-700,
+    html[data-student-theme="dark"] .lesson-main-card .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    html[data-student-theme="dark"] .lesson-main-card .text-slate-500 {
+      color: #93a4be !important;
+    }
+    html[data-student-theme="dark"] #lesson-viewer-wrap:fullscreen .lesson-exit-fullscreen {
+      background: #0c1220 !important;
+      color: #f1f5fb !important;
+      border-color: rgba(148, 183, 255, 0.22) !important;
+    }
     @media (max-width: 640px) {
       .student-dashboard-page { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
       .student-dashboard-page header h1 { font-size: 1.45rem !important; line-height: 1.18 !important; word-break: break-word; }

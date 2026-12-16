@@ -401,6 +401,11 @@ $pageTitle = 'Preboards - ' . ($subject['subject_name'] ?? 'Subject');
       background: #eff6ff;
       border-color: #bfdbfe;
     }
+    html[data-student-theme="dark"] .pb-set-btn--ghost {
+      color:rgb(100, 150, 243);
+      background:rgba(74, 104, 145, 0.1);
+      border-color: #bfdbfe;
+    }
     .pb-set-btn--ghost:hover {
       background: #dbeafe;
       border-color: #93c5fd;
@@ -455,6 +460,29 @@ $pageTitle = 'Preboards - ' . ($subject['subject_name'] ?? 'Subject');
       .student-dashboard-page header h1 { font-size: 1.45rem !important; line-height: 1.18 !important; word-break: break-word; }
       .pb-set-card__body { padding: 1rem !important; }
       .pb-set-card__foot { padding: 0.85rem 1rem !important; }
+    }
+    html[data-student-theme="dark"] .pb-set-card,
+    html[data-student-theme="dark"] .pb-set-card__body,
+    html[data-student-theme="dark"] .pb-set-card__foot,
+    html[data-student-theme="dark"] .pb-sets-empty {
+      background: #182236 !important;
+      border-color: rgba(148, 183, 255, 0.18) !important;
+      color: #f1f5fb !important;
+      box-shadow: none !important;
+    }
+    html[data-student-theme="dark"] .pb-set-card__title { color: #f1f5fb !important; }
+    html[data-student-theme="dark"] .pb-set-card__eyebrow,
+    html[data-student-theme="dark"] .pb-set-card__meta { color: #93a4be !important; }
+    html[data-student-theme="dark"] .pb-set-card__chip {
+      background: #121a2a !important;
+      color: #f1f5fb !important;
+      border-color: rgba(148, 183, 255, 0.16) !important;
+    }
+    html[data-student-theme="dark"] .pb-set-card__icon,
+    html[data-student-theme="dark"] .pb-sub-back-btn {
+      background: #121a2a !important;
+      color: #f1f5fb !important;
+      border-color: rgba(148, 183, 255, 0.22) !important;
     }
   </style>
 </head>

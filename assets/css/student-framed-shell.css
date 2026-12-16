@@ -625,7 +625,6 @@ body.app-shell--student .student-topbar-search::placeholder {
 }
 
 /* Icon actions — no chip/background */
-body.app-shell--student .student-topbar-action,
 body.app-shell--student .student-theme-toggle {
   color: var(--student-ink-muted) !important;
   background: transparent !important;
@@ -634,7 +633,6 @@ body.app-shell--student .student-theme-toggle {
   box-shadow: none !important;
 }
 
-body.app-shell--student .student-topbar-action:hover,
 body.app-shell--student .student-theme-toggle:hover {
   color: var(--student-ink) !important;
   background: transparent !important;
@@ -642,16 +640,8 @@ body.app-shell--student .student-theme-toggle:hover {
   box-shadow: none !important;
 }
 
-body.app-shell--student .student-topbar-action--notif.has-unread,
-body.app-shell--student .student-topbar-action--notif.has-unread:hover {
-  background: transparent !important;
-  color: inherit !important;
-}
-
 /* Notif count: red only — no blue ring/backdrop */
-body.app-shell--student .student-topbar-badge,
-body.app-shell--student .student-topbar-action--notif .ere-notif__badge,
-body.app-shell--student .student-topbar-action--notif .student-topbar-badge {
+body.app-shell--student .student-topbar-badge{
   box-shadow: none !important;
   border: 0 !important;
   outline: none !important;
@@ -919,7 +909,7 @@ body.app-shell--student .student-topbar-mobile-burger {
   border-radius: 0.65rem;
   border: 1px solid #e2e8f0;
   background: #ffffff;
-  color: #143D59;
+  color: #0f172a;
   font-size: 1.35rem;
   line-height: 1;
   cursor: pointer;
@@ -1095,8 +1085,7 @@ body.app-shell--student .student-topbar-mobile-burger:hover {
   }
 
   body.app-shell--student .student-topbar-search-host,
-  body.app-shell--student .student-topbar-program-time,
-  body.app-shell--student .student-topbar-actions {
+  body.app-shell--student .student-topbar-program-time{
     display: none !important;
   }
 
@@ -1140,10 +1129,6 @@ body.app-shell--student .student-topbar-mobile-burger:hover {
   }
 }
 
-/*
- * Final nav interaction override (must beat student-saas / tokens).
- * Active = gold pill · Hover = blue text only (no background).
- */
 html[data-student-theme] body.app-shell--student,
 html[data-student-theme="light"] body.app-shell--student,
 html[data-student-theme="dark"] body.app-shell--student {
@@ -1907,5 +1892,242 @@ body.app-shell--student .my-progress-summary__pct {
 body.app-shell--student .my-progress-summary__hint {
   font-size: 0.72rem;
   color: #64748b;
+}
+
+/* Dark mode — readable ink on the framed shell */
+html[data-student-theme="dark"] {
+  background-color: #070b14;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.1px, transparent 1.1px);
+}
+html[data-student-theme="dark"] body.app-shell--student {
+  --student-ink: #f1f5fb;
+  --student-ink-muted: #93a4be;
+  --student-body-bg: #0c1220;
+  background-color: #070b14 !important;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.1px, transparent 1.1px) !important;
+  color: #f1f5fb !important;
+}
+html[data-student-theme="dark"] body.app-shell--student::before {
+  background: none !important;
+}
+html[data-student-theme="dark"] body.app-shell--student #main.app-shell-main--student {
+  background: #0c1220 !important;
+  color: #f1f5fb !important;
+  box-shadow: none !important;
+}
+html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student {
+  background: linear-gradient(180deg, rgba(18, 26, 42, 0.94) 0%, rgba(10, 16, 28, 0.96) 100%) !important;
+  color: #f1f5fb !important;
+  border-right-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-mobile-burger{
+  background: #0c1220 !important;
+  border-color: #e2e8f0 !important;
+  color: #f1f5fb !important;
+  box-shadow: none !important;
+}
+html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-sidebar-brand-link,
+html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student,
+html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student .app-shell-nav-text,
+html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .student-nav-icon,
+html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student i {
+  color: #e8eef8 !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-modern .student-topbar-inner {
+  background: #0c1220 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .dash-card,
+html[data-student-theme="dark"] body.app-shell--student .my-progress-row,
+html[data-student-theme="dark"] body.app-shell--student .my-progress-summary-item,
+html[data-student-theme="dark"] body.app-shell--student .dash-kpi-card {
+  background: #121a2a !important;
+  background-image: none !important;
+  border-color: rgba(148, 183, 255, 0.18) !important;
+  color: #f1f5fb !important;
+  box-shadow: none !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .dash-focus-head__title,
+html[data-student-theme="dark"] body.app-shell--student .my-progress-row__name,
+html[data-student-theme="dark"] body.app-shell--student .dash-card h2,
+html[data-student-theme="dark"] body.app-shell--student .dash-card h3,
+html[data-student-theme="dark"] body.app-shell--student .my-progress-summary__label {
+  color: #f1f5fb !important;
+}
+
+html[data-student-theme="dark"] body.app-shell--student .my-progress-row__pct,
+html[data-student-theme="dark"] body.app-shell--student .my-progress-summary__hint,
+html[data-student-theme="dark"] body.app-shell--student .dash-focus-head__sub {
+  color: #93a4be !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .my-progress-summary {
+  border-top-color: rgba(148, 183, 255, 0.16) !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-search-wrap,
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-search-wrap:hover,
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-search-wrap.is-focused {
+  background: #0c1220 !important;
+  border-color: rgba(148, 183, 255, 0.22) !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-search-wrap.is-focused {
+  border-color: #f59e0b !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-search,
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-program-time,
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-name,
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-role {
+  color: #f1f5fb !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-search::placeholder {
+  color: #93a4be !important;
+}
+@media (max-width: 767px) {
+  html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student {
+    background: #121a2a !important;
+  }
+}
+
+/* White pill behind the top bar, and ink that stays dark when the rail is open */
+html[data-student-theme="dark"] body.app-shell--student #main.app-shell-main--student {
+  box-shadow: none !important;
+}
+html[data-student-theme="dark"] body.app-shell--student #main.app-shell-main--student .app-shell-main-scroll > .student-topbar-modern {
+  background: #0c1220 !important;
+  box-shadow: none !important;
+}
+html[data-student-theme="dark"] body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active),
+html[data-student-theme="dark"] body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active),
+html[data-student-theme="dark"] body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active) .app-shell-nav-text,
+html[data-student-theme="dark"] body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active) .app-shell-nav-text,
+html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active),
+html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active) .app-shell-nav-text,
+html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active) .student-nav-icon,
+html[data-student-theme="dark"] body.app-shell--student #app-sidebar.app-shell-sidebar--student .app-shell-nav-link--student:not(.student-nav-item--active) i {
+  color: #e8eef8 !important;
+}
+html[data-student-theme="dark"] body.app-shell--student.student-shell-rail-open #app-sidebar.app-shell-sidebar--student .admin-sidebar-section-label,
+html[data-student-theme="dark"] body.app-shell--student.sidebar-expanded #app-sidebar.app-shell-sidebar--student .admin-sidebar-section-label {
+  color: #93a4be !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .my-progress-row:hover .my-progress-row__name {
+  color: #eaee13 !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-dropdown.ereview-profile-menu,
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-search-panel,
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-dropdown {
+  background: #121a2a !important;
+  background-image: none !important;
+  border-color: rgba(148, 183, 255, 0.18) !important;
+  color: #f1f5fb !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35) !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__hero {
+  background: transparent !important;
+  border-bottom-color: rgba(148, 183, 255, 0.16) !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__divider {
+  background: rgba(148, 183, 255, 0.16) !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__title,
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__link,
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-search-panel__item {
+  color: #f1f5fb !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__subtitle,
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__link-icon,
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__chev,
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-search-panel__empty {
+  color: #93a4be !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .ereview-profile-menu--student-theme .ereview-profile-menu__link-icon,
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__link-icon {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-dropdown.ereview-profile-menu .ereview-profile-menu__link--nav:hover,
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-search-panel__item:hover {
+  background: #182236 !important;
+  color: #93c5fd !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .student-topbar-search-panel__item {
+  border-bottom-color: rgba(148, 183, 255, 0.12) !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .my-progress-card .my-progress-row {
+  background: #182236 !important;
+  background-image: none !important;
+  border-color: rgba(148, 183, 255, 0.18) !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .my-progress-row__track {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .my-progress-row__chev {
+  color: #93a4be !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .dash-kpi-grid.dash-kpi-grid--two-col .dash-kpi-card__value {
+  color: #c9dfff !important;
+}
+
+/* Neon blue-gold gradient titles in dark mode */
+html[data-student-theme="dark"] body.app-shell--student h1[style*="linear-gradient(90deg, #1F58C3"],
+html[data-student-theme="dark"] body.app-shell--student .dash-card h1,
+html[data-student-theme="dark"] body.app-shell--student .pb-sub-title,
+html[data-student-theme="dark"] body.app-shell--student .pw-sub-title,
+html[data-student-theme="dark"] body.app-shell--student .tb-sub-title,
+html[data-student-theme="dark"] body.app-shell--student .lesson-sub-title,
+html[data-student-theme="dark"] body.app-shell--student .dash-hero-access-card--focus .dash-hero-access-card__relative,
+html[data-student-theme="dark"] body.app-shell--student .dash-focus-head--simple .dash-focus-head__title {
+  background: linear-gradient(90deg, #38bdf8 0%, #60a5fa 35%, #facc15 78%, #fb923c 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+}
+
+/* All subpage back buttons in dark mode */
+html[data-student-theme="dark"] body.app-shell--student a[class*="back-btn"],
+html[data-student-theme="dark"] body.app-shell--student button[class*="back-btn"] {
+  background: #0c1220 !important;
+  border-color: rgba(148, 183, 255, 0.22) !important;
+  color: #f1f5fb !important;
+  box-shadow: none !important;
+}
+html[data-student-theme="dark"] body.app-shell--student a[class*="back-btn"]:hover,
+html[data-student-theme="dark"] body.app-shell--student button[class*="back-btn"]:hover {
+  background: #182236 !important;
+  border-color: #38bdf8 !important;
+  color: #93c5fd !important;
+}
+
+/* Readable choice letters in dark mode across quizzes and preboards */
+html[data-student-theme="dark"] body.app-shell--student .exam-choice-letter,
+html[data-student-theme="dark"] .exam-choice-letter {
+  background: #1e293b !important;
+  color: #f1f5fb !important;
+  border: 1px solid rgba(148, 183, 255, 0.28) !important;
+}
+html[data-student-theme="dark"] body.app-shell--student .exam-choice.selected .exam-choice-letter,
+html[data-student-theme="dark"] .exam-choice.selected .exam-choice-letter {
+  background: #059669 !important;
+  color: #ffffff !important;
+  border-color: #059669 !important;
+}
+
+/* Playlist items in dark mode (lesson & preweek viewers) */
+html[data-student-theme="dark"] .lesson-side-pane__body > a {
+  background: transparent !important;
+  color: #cbd5e1 !important;
+  border-color: rgba(148, 183, 255, 0.14) !important;
+}
+html[data-student-theme="dark"] .lesson-side-pane__body > a:hover {
+  background: #1f2b44 !important;
+  color: #f1f5fb !important;
+}
+html[data-student-theme="dark"] .lesson-side-pane__body > a[class*="bg-blue-50"] {
+  background: rgba(59, 130, 246, 0.18) !important;
+  color: #93c5fd !important;
+  border-left-color: #38bdf8 !important;
 }
 

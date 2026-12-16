@@ -405,6 +405,79 @@ $pageTitle = $lessonTitle . ' - Materials';
       border-radius: 0.75rem !important;
       overflow: hidden !important;
     }
+    html[data-student-theme="dark"] .lesson-main-card,
+    html[data-student-theme="dark"] .lesson-main-card__header,
+    html[data-student-theme="dark"] .lesson-main-card__body,
+    html[data-student-theme="dark"] #lesson-viewer-wrap:fullscreen,
+    html[data-student-theme="dark"] #lesson-viewer-wrap:-webkit-full-screen,
+    html[data-student-theme="dark"] #lesson-viewer-wrap:fullscreen .lesson-fs-header,
+    html[data-student-theme="dark"] #lesson-viewer-wrap:-webkit-full-screen .lesson-fs-header,
+    html[data-student-theme="dark"] #lesson-viewer-wrap:fullscreen .lesson-fs-body,
+    html[data-student-theme="dark"] #lesson-viewer-wrap:-webkit-full-screen .lesson-fs-body {
+      background: #121a2a !important;
+      border-color: rgba(148, 183, 255, 0.18) !important;
+      border-radius: 16px;
+      color: #f1f5fb !important;
+      box-shadow: none !important;
+    }
+    html[data-student-theme="dark"] .lesson-main-card .bg-white,
+    html[data-student-theme="dark"] #lesson-viewer-wrap .bg-white {
+      background: #182236 !important;
+      border-color: rgba(148, 183, 255, 0.16) !important;
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .lesson-main-card .border-slate-200,
+    html[data-student-theme="dark"] #lesson-viewer-wrap .border-slate-200 {
+      border-color: rgba(148, 183, 255, 0.16) !important;
+    }
+    html[data-student-theme="dark"] .lesson-main-card .text-slate-900,
+    html[data-student-theme="dark"] .lesson-main-card .text-slate-800,
+    html[data-student-theme="dark"] #lesson-viewer-wrap .text-slate-900,
+    html[data-student-theme="dark"] #lesson-viewer-wrap .text-slate-800,
+    html[data-student-theme="dark"] #lesson-viewer-wrap:fullscreen .lesson-fs-title {
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .lesson-main-card .text-slate-700,
+    html[data-student-theme="dark"] .lesson-main-card .text-slate-600,
+    html[data-student-theme="dark"] #lesson-viewer-wrap .text-slate-700,
+    html[data-student-theme="dark"] #lesson-viewer-wrap .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    html[data-student-theme="dark"] #cpa-note-title,
+    html[data-student-theme="dark"] #cpa-note-content,
+    html[data-student-theme="dark"] #cpa-note-tags,
+    html[data-student-theme="dark"] #cpa-note-starred {
+      background: #0c1220 !important;
+      border-color: rgba(148, 183, 255, 0.22) !important;
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .lesson-main-card .text-slate-500,
+    html[data-student-theme="dark"] #lesson-viewer-wrap .text-slate-500,
+    html[data-student-theme="dark"] .lesson-view-toggle__label,
+    html[data-student-theme="dark"] .lesson-dropdown-caret {
+      color: #93a4be !important;
+    }
+    html[data-student-theme="dark"] .lesson-sub-back-btn,
+    html[data-student-theme="dark"] .lesson-view-seg,
+    html[data-student-theme="dark"] .lesson-pill-btn,
+    html[data-student-theme="dark"] .lesson-dropdown-trigger,
+    html[data-student-theme="dark"] .lesson-dropdown-menu,
+    html[data-student-theme="dark"] #lesson-viewer-wrap:fullscreen .lesson-exit-fullscreen {
+      background: #0c1220 !important;
+      color: #f1f5fb !important;
+      border-color: rgba(148, 183, 255, 0.22) !important;
+    }
+    html[data-student-theme="dark"] .lesson-view-seg button:not(.is-active),
+    html[data-student-theme="dark"] .lesson-dropdown-item:not(.is-active) {
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .lesson-dropdown-item:not(.is-active):hover,
+    html[data-student-theme="dark"] .lesson-pill-btn:hover,
+    html[data-student-theme="dark"] .lesson-dropdown-trigger:hover,
+    html[data-student-theme="dark"] .lesson-sub-back-btn:hover {
+      background: #182236 !important;
+      color: #93c5fd !important;
+    }
   </style>
   <?php require __DIR__ . '/includes/components/cpa_review_styles.php'; ?>
   <style>

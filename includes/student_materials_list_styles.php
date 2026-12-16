@@ -611,7 +611,6 @@ define('EREVIEW_MATERIALS_LIST_STYLES', true);
     }
     html[data-student-theme="dark"] .lesson-empty-state,
     html[data-student-theme="dark"] .lesson-no-match {
-      background: var(--student-primary-soft, rgba(59, 159, 217, 0.1)) !important;
       border-color: var(--student-border, rgba(148, 183, 255, 0.18)) !important;
       color: var(--student-text-secondary, #9aa8c0) !important;
     }

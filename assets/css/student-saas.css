@@ -1,9 +1,3 @@
-/**
- * Student SaaS visual system - glass shell + dual-theme surfaces.
- * Loads after app-shell.css. Scoped to body.app-shell--student / data-student-theme.
- */
-
-/* ========== Canvas ========== */
 html[data-student-theme] body.app-shell--student,
 html[data-student-theme] body.student-theme-pending {
   background: var(--student-bg) !important;
@@ -24,7 +18,6 @@ body.app-shell--student.sidebar-expanded #main.app-shell-main--student {
   margin-left: calc(var(--app-shell-sidebar-expanded, 240px) + 1.25rem) !important;
 }
 
-/* ========== Global spacing (all student pages) ========== */
 body.app-shell--student .dash-kpi-grid,
 body.app-shell--student .dash-kpi-strip {
   gap: 1.1rem !important;
@@ -36,7 +29,6 @@ body.app-shell--student .student-hero {
   margin-bottom: 1.75rem !important;
 }
 
-/* Dark-theme polish for floating back-to-top */
 html[data-student-theme="dark"] .ereview-scroll-top {
   border-color: rgba(148, 183, 255, 0.22);
   background:
@@ -53,10 +45,15 @@ body.app-shell--student .student-hero-icon-btn {
   width: 2.5rem;
   height: 2.5rem;
   flex-shrink: 0;
-  border-radius: 0.75rem;
+  border-radius: 999px;
   color: inherit;
-  text-decoration: none;
   box-sizing: border-box;
+  grid-column: 1;
+  grid-row: 2;
+  border: 1px solid #cbd5e1;
+  background:#7999b8;
+  color: #475569;
+  text-decoration: none;
 }
 body.app-shell--student a.exam-leave-link i,
 body.app-shell--student .student-hero-icon-btn i {
@@ -372,7 +369,6 @@ body.app-shell--student .student-topbar-search-wrap:hover {
 body.app-shell--student .student-topbar-search,
 body.app-shell--student .student-topbar-name,
 body.app-shell--student .student-topbar-menu-btn,
-body.app-shell--student .student-topbar-action,
 body.app-shell--student .student-theme-toggle {
   color: var(--student-text) !important;
 }
@@ -386,7 +382,6 @@ body.app-shell--student .student-topbar-chevron {
   color: var(--student-text-secondary) !important;
 }
 
-body.app-shell--student .student-topbar-action,
 body.app-shell--student .student-theme-toggle,
 body.app-shell--student .student-topbar-menu-btn {
   width: 2.5rem !important;
@@ -397,7 +392,6 @@ body.app-shell--student .student-topbar-menu-btn {
   color: var(--student-text-secondary) !important;
 }
 
-body.app-shell--student .student-topbar-action:hover,
 body.app-shell--student .student-theme-toggle:hover,
 body.app-shell--student .student-topbar-menu-btn:hover {
   background: var(--student-primary-soft) !important;
@@ -860,7 +854,6 @@ body.app-shell--student .section-title i {
   box-shadow: 0 4px 12px -4px rgba(22, 101, 160, 0.45);
 }
 
-/* ========== Cards & catalog ========== */
 body.app-shell--student .student-dashboard-page {
   background: transparent !important;
 }
@@ -1357,10 +1350,7 @@ html[data-student-theme="dark"] body.app-shell--student .dash-overview__lede {
 }
 
 html[data-student-theme="dark"] body.app-shell--student .dash-kpi-grid .dash-kpi-card {
-  background:
-    radial-gradient(ellipse 90% 80% at 100% 0%, var(--kpi-accent-soft, var(--student-glow-blue)), transparent 55%),
-    radial-gradient(ellipse 55% 60% at 0% 100%, var(--student-glow-gold), transparent 50%),
-    var(--student-glass-strong) !important;
+  background: var(--student-glass-strong) !important;
   border-color: var(--student-border) !important;
   color: var(--student-text) !important;
   box-shadow: var(--student-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
@@ -1397,15 +1387,6 @@ html[data-student-theme="dark"] body.app-shell--student .dash-kpi-card__icon {
   border-color: rgba(255, 255, 255, 0.2) !important;
   color: #fff !important;
 }
-
-html[data-student-theme="dark"] body.app-shell--student .dash-card:hover {
-  background:
-    radial-gradient(ellipse 70% 80% at 100% 0%, rgba(242, 176, 30, 0.18), transparent 55%),
-    radial-gradient(ellipse 55% 60% at 0% 100%, rgba(59, 159, 217, 0.2), transparent 50%),
-    var(--student-surface-hover) !important;
-  border-color: var(--student-border-strong) !important;
-}
-
 html[data-student-theme="dark"] body.app-shell--student .insight-snap-tile,
 html[data-student-theme="dark"] body.app-shell--student .insight-recents,
 html[data-student-theme="dark"] body.app-shell--student .insight-subject-row,
@@ -1645,7 +1626,6 @@ html[data-student-theme="dark"] body.app-shell--student .materials-sort-select {
 
 html[data-student-theme="dark"] body.app-shell--student .lesson-empty-state,
 html[data-student-theme="dark"] body.app-shell--student .lesson-no-match {
-  background: var(--student-primary-soft) !important;
   border-color: var(--student-border) !important;
   color: var(--student-text-secondary) !important;
 }
@@ -1741,6 +1721,11 @@ html[data-student-theme="dark"] body.app-shell--student .quizzers-section .quiz-
   color: var(--student-primary) !important;
 }
 
+html[data-student-theme="dark"] body.app-shell--student a.exam-leave-link {
+  background: #0f172a;
+  color: #ffffffa9;
+}
+
 html[data-student-theme="dark"] body.app-shell--student .quizzers-section .quiz-counter-chip b {
   color: var(--student-text) !important;
 }
@@ -1777,7 +1762,6 @@ html[data-student-theme="dark"] body.app-shell--student .quizzers-section .qq-ty
 }
 
 html[data-student-theme="dark"] body.app-shell--student .quizzers-section .qq-qcount {
-  background: var(--student-primary-soft) !important;
   color: var(--student-text) !important;
   border: 1px solid var(--student-border);
 }
@@ -1791,7 +1775,6 @@ html[data-student-theme="dark"] body.app-shell--student .quizzers-section .qq-in
 
 html[data-student-theme="dark"] body.app-shell--student .quizzers-section .qq-date-chip,
 html[data-student-theme="dark"] body.app-shell--student .quizzers-section .qq-date-chip.qq-date-chip--muted {
-  background: rgba(255, 255, 255, 0.04) !important;
   border-color: var(--student-border) !important;
   color: var(--student-text-secondary) !important;
 }
@@ -1800,7 +1783,6 @@ html[data-student-theme="dark"] body.app-shell--student .quizzers-section .qq-da
 html[data-student-theme="dark"] body.app-shell--student .quizzers-section .quiz-status-badge.passed,
 html[data-student-theme="dark"] body.app-shell--student .quiz-status-badge.passed,
 html[data-student-theme="dark"] body.app-shell--student .quiz-score-badge-lg.pass {
-  background: rgba(34, 197, 94, 0.16) !important;
   border-color: rgba(34, 197, 94, 0.35) !important;
   color: #86efac !important;
   box-shadow: none !important;
@@ -1809,7 +1791,6 @@ html[data-student-theme="dark"] body.app-shell--student .quiz-score-badge-lg.pas
 html[data-student-theme="dark"] body.app-shell--student .quizzers-section .quiz-status-badge.failed,
 html[data-student-theme="dark"] body.app-shell--student .quiz-status-badge.failed,
 html[data-student-theme="dark"] body.app-shell--student .quiz-score-badge-lg.fail {
-  background: rgba(239, 68, 68, 0.16) !important;
   border-color: rgba(239, 68, 68, 0.35) !important;
   color: #fca5a5 !important;
   box-shadow: none !important;
@@ -1817,14 +1798,12 @@ html[data-student-theme="dark"] body.app-shell--student .quiz-score-badge-lg.fai
 
 html[data-student-theme="dark"] body.app-shell--student .quizzers-section .quiz-status-badge.in-progress,
 html[data-student-theme="dark"] body.app-shell--student .quiz-status-badge.in-progress {
-  background: rgba(245, 158, 11, 0.14) !important;
   border-color: rgba(245, 158, 11, 0.32) !important;
   color: #fcd34d !important;
 }
 
 html[data-student-theme="dark"] body.app-shell--student .quizzers-section .quiz-status-badge.not-started,
 html[data-student-theme="dark"] body.app-shell--student .quiz-status-badge.not-started {
-  background: rgba(255, 255, 255, 0.05) !important;
   border-color: var(--student-border) !important;
   color: var(--student-text-secondary) !important;
 }
@@ -1884,8 +1863,7 @@ html[data-student-theme="dark"] body.app-shell--student .metric-box,
 html[data-student-theme="dark"] body.app-shell--student .progress-detail,
 html[data-student-theme="dark"] body.app-shell--student .progress-indicators-card .progress-detail,
 html[data-student-theme="dark"] body.app-shell--student .dash-week-modal__dialog,
-html[data-student-theme="dark"] body.app-shell--student .dash-week-modal__row,
-html[data-student-theme="dark"] body.app-shell--student .dash-progress-intro__help {
+html[data-student-theme="dark"] body.app-shell--student .dash-week-modal__row {
   background: var(--student-glass-strong) !important;
   border-color: var(--student-border) !important;
   color: var(--student-text) !important;
@@ -1915,8 +1893,7 @@ html[data-student-theme="dark"] body.app-shell--student .progress-track {
 }
 
 html[data-student-theme="dark"] body.app-shell--student .bg-amber-50,
-html[data-student-theme="dark"] body.app-shell--student .bg-green-50,
-html[data-student-theme="dark"] body.app-shell--student .bg-emerald-50 {
+html[data-student-theme="dark"] body.app-shell--student .bg-green-50 {
   background-color: var(--student-primary-soft) !important;
 }
 
@@ -2012,7 +1989,6 @@ html[data-student-theme="dark"] body.app-shell--student .quizzers-section .quiz-
 
 html[data-student-theme="dark"] body.app-shell--student .quizzers-section .qq-date-chip {
   color: var(--student-text-secondary) !important;
-  background: rgba(255, 255, 255, 0.04) !important;
   border-color: var(--student-border) !important;
 }
 

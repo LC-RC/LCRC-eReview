@@ -48,7 +48,7 @@ if ($pgMusicUrl === '/assets/audio/thinking-time.mp3' || strpos($pgMusicUrl, '//
 <head>
   <?php require_once __DIR__ . '/includes/head_app.php'; ?>
   <?php require __DIR__ . '/includes/components/playground_styles.php'; ?>
-  <link rel="stylesheet" href="assets/css/student-playground.css?v=17">
+  <link rel="stylesheet" href="assets/css/student-playground.css?v=27">
 </head>
 <body class="font-sans antialiased">
   <?php include 'student_sidebar.php'; ?>

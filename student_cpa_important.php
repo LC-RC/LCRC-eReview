@@ -116,11 +116,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'save_co
                 <a href="student_cpa_important?edit=<?php echo (int) $row['important_id']; ?>" class="cpa-kebab-item" role="menuitem">
                   <i class="bi bi-pencil" aria-hidden="true"></i> Edit
                 </a>
-                <button type="button" class="cpa-kebab-item" role="menuitem" data-cpa-action="concept_last_minute"
-                  data-important-id="<?php echo (int) $row['important_id']; ?>"
-                  data-is-last-minute="<?php echo empty($row['is_last_minute']) ? '1' : '0'; ?>">
-                  <i class="bi bi-pin-angle" aria-hidden="true"></i> <?php echo empty($row['is_last_minute']) ? 'Pin last-minute' : 'Unpin'; ?>
-                </button>
                 <button type="button" class="cpa-kebab-item cpa-kebab-item--danger" role="menuitem" data-cpa-action="concept_delete"
                   data-important-id="<?php echo (int) $row['important_id']; ?>"
                   data-confirm="Remove this concept?">

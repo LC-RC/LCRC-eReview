@@ -241,6 +241,43 @@ $pageTitle = 'Pre-week';
       .pw-toolbar .materials-search-wrap { flex: 1 1 100%; }
     }
     [x-cloak] { display: none !important; }
+    html[data-student-theme="dark"] .pw-main-card,
+    html[data-student-theme="dark"] .pw-empty-state,
+    html[data-student-theme="dark"] .pw-dd-menu {
+      background: #121a2a !important;
+      border-color: rgba(148, 183, 255, 0.18) !important;
+      color: #f1f5fb !important;
+      box-shadow: none !important;
+    }
+    html[data-student-theme="dark"] .pw-toolbar { border-bottom-color: rgba(148, 183, 255, 0.16) !important; }
+    html[data-student-theme="dark"] .pw-toolbar .materials-search-input,
+    html[data-student-theme="dark"] .pw-toolbar .materials-view-seg,
+    html[data-student-theme="dark"] .pw-dd-trigger {
+      background: #0c1220 !important;
+      border-color: rgba(148, 183, 255, 0.22) !important;
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .pw-dd-item { color: #f1f5fb !important; background: transparent !important; }
+    html[data-student-theme="dark"] .pw-dd-trigger:hover,
+    html[data-student-theme="dark"] .pw-dd-item:hover { background: #182236 !important; color: #93c5fd !important; }
+    html[data-student-theme="dark"] .pw-dd-caret,
+    html[data-student-theme="dark"] .pw-main-card .materials-results-hint,
+    html[data-student-theme="dark"] .pw-main-card .lesson-card__meta,
+    html[data-student-theme="dark"] .pw-main-card .lesson-no-match { color: #93a4be !important; }
+    html[data-student-theme="dark"] .pw-main-card .lesson-card,
+    html[data-student-theme="dark"] .pw-main-card .lesson-card__body {
+      background: #182236 !important;
+      border-color: rgba(148, 183, 255, 0.16) !important;
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .pw-main-card .lesson-card__title { color: #f1f5fb !important; }
+    html[data-student-theme="dark"] .pw-main-card .lesson-card__cta { color: #93c5fd !important; }
+    html[data-student-theme="dark"] .pw-main-card .lesson-card__badge {
+      background: transparent !important;
+      color: #fbbf24 !important;
+      border-color: transparent !important;
+    }
+    html[data-student-theme="dark"] .pw-main-card .lesson-card__meta { border-top-color: rgba(148, 183, 255, 0.14) !important; }
   </style>
   <script>
   window.__EREVIEW_PREWEEK_HOME_ITEMS__ = <?php echo json_encode($itemsForAlpine, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;

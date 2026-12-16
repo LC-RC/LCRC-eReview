@@ -536,7 +536,6 @@ $pageTitle = 'Subject - ' . $subject['subject_name'];
     }
     .quizzers-section .quiz-table-pager {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 0.65rem 1rem;
@@ -2861,7 +2860,6 @@ document.addEventListener('alpine:init', function() {
       materialsLessons: [],
       materialsSearch: '',
       materialsSort: 'lesson_asc',
-      quizzersView: 'list',
       quizzersTypePage: 'topical',
       quizzersContentFade: false,
       testBankView: 'cards',
@@ -2962,10 +2960,6 @@ document.addEventListener('alpine:init', function() {
           if (v === 'list' || v === 'cards') this.materialsView = v;
         } catch (e) {}
         try {
-          var qv = localStorage.getItem('ereview_quizzers_view');
-          if (qv === 'list' || qv === 'cards') this.quizzersView = qv;
-        } catch (e) {}
-        try {
           var tv = localStorage.getItem('ereview_testbank_view');
           if (tv === 'list' || tv === 'cards') this.testBankView = tv;
         } catch (e) {}
@@ -3000,7 +2994,6 @@ document.addEventListener('alpine:init', function() {
         scrollbar-width: none;
         gap: 0.25rem;
       }
-      .subject-folder-tabs::-webkit-scrollbar { display: none; }
       .subject-folder-tab {
         white-space: nowrap;
         flex: 0 0 auto;
@@ -3107,7 +3100,7 @@ document.addEventListener('alpine:init', function() {
   <style>
     .subject-folder-tabs {
       display: flex;
-      flex-wrap: wrap;
+      overflow: auto;
       align-items: flex-end;
       gap: 0.35rem;
       margin: 0 0 -1px 0;
@@ -3595,6 +3588,122 @@ document.addEventListener('alpine:init', function() {
       height: auto !important;
       margin-bottom: 0.75rem !important;
     }
+    html[data-student-theme="dark"] .subject-folder-tab {
+      background: #182236 !important;
+      color: #b4c3d8 !important;
+      border-color: rgba(148, 183, 255, 0.18) !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-tab.is-active {
+      background: #121a2a !important;
+      color: #93c5fd !important;
+      border-color: rgba(148, 183, 255, 0.22) !important;
+      border-bottom-color: #121a2a !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-panel,
+    html[data-student-theme="dark"] body.app-shell--student .subject-folder-panel,
+    html[data-student-theme="dark"] body.app-shell--student .materials-section.subject-folder-panel,
+    html[data-student-theme="dark"] body.app-shell--student .quizzers-section.subject-folder-panel,
+    html[data-student-theme="dark"] .subject-folder-panel .quizzers-header,
+    html[data-student-theme="dark"] .subject-folder-panel > div:first-child,
+    html[data-student-theme="dark"] .quizzers-section .quiz-control-panel,
+    html[data-student-theme="dark"] .quizzers-section .quiz-table-shell.qq-list-shell {
+      background: #121a2a !important;
+      background-image: none !important;
+      border-color: rgba(148, 183, 255, 0.18) !important;
+      color: #f1f5fb !important;
+      box-shadow: none !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-panel .materials-search-input,
+    html[data-student-theme="dark"] .subject-folder-panel .quiz-title-filter-input,
+    html[data-student-theme="dark"] .subject-folder-panel .materials-sort-select,
+    html[data-student-theme="dark"] .subject-folder-panel .quiz-sort-select,
+    html[data-student-theme="dark"] .quizzers-section .quiz-pager-btn,
+    html[data-student-theme="dark"] .quizzers-section .quiz-control-pagesize select {
+      background: #0c1220 !important;
+      color: #f1f5fb !important;
+      border-color: rgba(148, 183, 255, 0.22) !important;
+    }
+    html[data-student-theme="dark"] .quizzers-section .qq-grid-head,
+    html[data-student-theme="dark"] .quizzers-section .qq-grid-row,
+    html[data-student-theme="dark"] .quizzers-section .qq-cell--title,
+    html[data-student-theme="dark"] .quizzers-section .quiz-table-pager__info {
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .quizzers-section .qq-muted,
+    html[data-student-theme="dark"] .quizzers-section .quiz-control-panel__hint {
+      color: #93a4be !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-panel .lesson-card,
+    html[data-student-theme="dark"] .subject-folder-panel .testbank-card {
+      background: #182236 !important;
+      background-image: none !important;
+      border-color: rgba(148, 183, 255, 0.16) !important;
+      color: #f1f5fb !important;
+      box-shadow: none !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-panel .lesson-card__body,
+    html[data-student-theme="dark"] .subject-folder-panel .lesson-card__foot {
+      background: #182236 !important;
+      background-image: none !important;
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-panel .quiz-filter-menu,
+    html[data-student-theme="dark"] .subject-folder-panel .quizzers-table-wrap,
+    html[data-student-theme="dark"] .subject-folder-panel .quiz-cards-wrap,
+    html[data-student-theme="dark"] .quizzers-section .quiz-table-pager {
+      background: #121a2a !important;
+      background-image: none !important;
+      color: #f1f5fb !important;
+      border-color: rgba(148, 183, 255, 0.16) !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-panel .lesson-card__title,
+    html[data-student-theme="dark"] .subject-folder-panel .testbank-card__title {
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-panel .lesson-card__hint,
+    html[data-student-theme="dark"] .subject-folder-panel .lesson-card__meta,
+    html[data-student-theme="dark"] .subject-folder-panel .lesson-watch-bar__meta,
+    html[data-student-theme="dark"] .subject-folder-panel .lesson-list__status-text {
+      color: #93a4be !important;
+      border-color: rgba(148, 183, 255, 0.14) !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-panel .lesson-card__cta {
+      color: #93c5fd !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-panel .quiz-filter-trigger,
+    html[data-student-theme="dark"] .subject-folder-panel .quiz-meta-chip,
+    html[data-student-theme="dark"] .subject-folder-panel .materials-view-seg {
+      background: #0c1220 !important;
+      color: #f1f5fb !important;
+      border-color: rgba(148, 183, 255, 0.22) !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-panel .quiz-filter-menu .quiz-status-filter-pill {
+      color: #f1f5fb !important;
+      background: transparent !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-panel .quiz-filter-menu .quiz-status-filter-pill:hover {
+      background: #182236 !important;
+      color: #93c5fd !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-panel .quiz-filter-menu .quiz-status-count {
+      background: #0c1220 !important;
+      color: #f1f5fb !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-panel .quiz-filter-menu .quiz-status-filter-pill.is-active {
+      background: #1F58C3 !important;
+      color: #ffffff !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-panel .quiz-filter-menu .quiz-status-filter-pill.is-active .quiz-status-count {
+      background: rgba(255, 255, 255, 0.22) !important;
+      color: #ffffff !important;
+    }
+    html[data-student-theme="dark"] .subject-folder-panel .lesson-list__idx,
+    html[data-student-theme="dark"] .subject-folder-panel .lesson-card__badge,
+    html[data-student-theme="dark"] .quizzers-section .qq-qcount {
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+    }
   </style>
   <nav class="subject-folder-tabs dash-anim delay-2" role="tablist">
     <button type="button" role="tab" :aria-selected="activeTab === 'materials'" @click="activeTab = 'materials'; window.location.hash = '#materials'" :class="activeTab === 'materials' ? 'is-active' : ''" class="subject-folder-tab">
@@ -3819,27 +3928,6 @@ document.addEventListener('alpine:init', function() {
           <span class="quiz-meta-chip shrink-0">Avg<b><?php echo $averageScore !== null ? (int)$averageScore . '%' : '-'; ?></b></span>
         </div>
         <div style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 1rem;">
-          <?php if (!empty($quizRows)): ?>
-          <div class="materials-view-toggle" role="group" aria-label="Quizzers layout">
-            <span class="materials-view-toggle__label">View</span>
-            <div class="materials-view-seg">
-              <button type="button"
-                @click="quizzersView = 'cards'; persistPref('ereview_quizzers_view', 'cards')"
-                :class="quizzersView === 'cards' ? 'is-active' : ''"
-                :aria-pressed="quizzersView === 'cards'"
-                aria-label="Card view">
-                <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i><span class="hidden sm:inline">Cards</span>
-              </button>
-              <button type="button"
-                @click="quizzersView = 'list'; persistPref('ereview_quizzers_view', 'list')"
-                :class="quizzersView === 'list' ? 'is-active' : ''"
-                :aria-pressed="quizzersView === 'list'"
-                aria-label="List view">
-                <i class="bi bi-list-ul" aria-hidden="true"></i><span class="hidden sm:inline">List</span>
-              </button>
-            </div>
-          </div>
-          <?php endif; ?>
           <div class="materials-sort-group" x-data="{ showOpen: false, showVal: '10' }" @click.outside="showOpen = false" style="position: relative;">
             <span class="materials-sort-group__label">Show</span>
             <select id="quizPageSizeSelect" class="sr-only" tabindex="-1" aria-hidden="true" title="Rows per page">
@@ -3905,7 +3993,7 @@ document.addEventListener('alpine:init', function() {
       </div>
     </div>
     <div class="quiz-quizzers-page-body" :class="{ 'is-fading': quizzersContentFade }" data-has-quizzes="<?php echo !empty($quizRows) ? '1' : '0'; ?>">
-    <div x-show="quizzersView === 'list'" x-cloak class="quiz-table-view">
+    <div class="quiz-table-view">
       <div class="quiz-table-scroll">
         <div class="quiz-table-shell qq-list-shell">
           <?php if (empty($quizRows)): ?>
@@ -3935,7 +4023,7 @@ document.addEventListener('alpine:init', function() {
                 <span class="qq-qcount"><?php echo (int)$qr['count']; ?></span>
               </div>
               <div class="qq-cell qq-cell--duration qq-muted" role="cell">
-                <span class="qq-inline-ico" aria-hidden="true"><i class="bi bi-clock"></i></span><?php echo h($qr['duration']); ?>
+                <span class="qq-inline-ico" aria-hidden="true"></span><?php echo h($qr['duration']); ?>
               </div>
               <div class="qq-cell qq-cell--attempt" role="cell">
                 <?php if (!empty($qr['last_attempt_date'])): ?>
@@ -3943,7 +4031,7 @@ document.addEventListener('alpine:init', function() {
                     <?php if ($qr['score_pct'] !== null): ?>
                       <span class="quiz-score-badge-lg <?php echo !empty($qr['passed']) ? 'pass' : 'fail'; ?>"><?php echo (int)$qr['score_pct']; ?>%</span>
                     <?php endif; ?>
-                    <span class="qq-date-chip"><i class="bi bi-calendar-event" aria-hidden="true"></i><?php echo date('M j, Y', strtotime((string)$qr['last_attempt_date'])); ?></span>
+                    <span class="qq-date-chip"><?php echo date('M j, Y', strtotime((string)$qr['last_attempt_date'])); ?></span>
                   </div>
                 <?php else: ?>
                   <span class="qq-date-chip qq-date-chip--muted"><i class="bi bi-calendar-x" aria-hidden="true"></i> No attempt yet</span>
@@ -3987,67 +4075,6 @@ document.addEventListener('alpine:init', function() {
           </div>
           <?php endif; ?>
         </div>
-      </div>
-    </div>
-    <div x-show="quizzersView === 'cards'" x-cloak class="quiz-cards-view">
-      <div class="quiz-cards-wrap">
-      <div class="quiz-cards-grid" role="list">
-        <?php if (!empty($quizRows)): ?>
-          <?php foreach ($quizRows as $qr): ?>
-            <?php
-              $qt = 'topical';
-              $typeIcon = 'bi-bookmarks-fill';
-            ?>
-            <article class="quiz-card quiz-card-item" role="listitem" data-qid="<?php echo (int)$qr['qid']; ?>" data-duration-sec="<?php echo (int)($qr['duration_seconds'] ?? 0); ?>" data-status="<?php echo h($qr['row_status']); ?>" data-title="<?php echo h(function_exists('mb_strtolower') ? mb_strtolower((string)$qr['title'], 'UTF-8') : strtolower((string)$qr['title'])); ?>" data-quiz-type="<?php echo h($qr['quiz_type']); ?>">
-              <div class="quiz-card__head">
-                <h3 class="quiz-card__title"><?php echo h($qr['title']); ?></h3>
-                <span class="quiz-status-badge <?php echo h($qr['status_badge_class']); ?>"><?php echo h($qr['status_label']); ?></span>
-              </div>
-              <div class="quiz-card__meta">
-                <div class="quiz-card__chip quiz-card__chip--type">
-                  <span class="quiz-card__k"><i class="bi <?php echo h($typeIcon); ?>" aria-hidden="true"></i> Type</span>
-                  <span class="quiz-card__v"><?php echo h($qr['quiz_type_label']); ?></span>
-                </div>
-                <div class="quiz-card__chip">
-                  <span class="quiz-card__k"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i> Questions</span>
-                  <span class="quiz-card__v"><?php echo (int)$qr['count']; ?></span>
-                </div>
-                <div class="quiz-card__chip">
-                  <span class="quiz-card__k"><i class="bi bi-clock" aria-hidden="true"></i> Duration</span>
-                  <span class="quiz-card__v"><?php echo h($qr['duration']); ?></span>
-                </div>
-                <div class="quiz-card__chip">
-                  <span class="quiz-card__k"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Attempts</span>
-                  <span class="quiz-card__v"><?php echo (int)$qr['attempt_count']; ?></span>
-                </div>
-              </div>
-              <div class="quiz-card__actions">
-                <?php if (!empty($qr['locked'])): ?>
-                  <span class="lms-lock-badge"><i class="bi bi-lock-fill"></i> Locked</span>
-                <?php elseif ((int)$qr['count'] <= 0): ?>
-                  <span class="text-gray-400 text-xs">Unavailable</span>
-                <?php elseif (!empty($qr['in_progress_attempt_id'])): ?>
-                  <a href="<?php echo h($qr['take_url']); ?>&attempt_id=<?php echo (int)$qr['in_progress_attempt_id']; ?>" class="quiz-btn quiz-btn-amber quiz-resume-link"><i class="bi bi-play-fill"></i> Resume</a>
-                <?php else: ?>
-                  <?php if ((int)$qr['attempt_count'] > 0): ?>
-                    <a href="<?php echo h($qr['view_result_url']); ?>" class="quiz-btn quiz-btn-outline"><i class="bi bi-search"></i> View Result</a>
-                  <?php endif; ?>
-                  <?php if (!empty($qr['passed'])): ?>
-                    <a href="<?php echo h($qr['take_url']); ?>&retake=1" class="quiz-btn quiz-btn-primary quiz-take-again-btn"><i class="bi bi-arrow-repeat"></i> Take Again</a>
-                  <?php else: ?>
-                    <a href="<?php echo h($qr['take_url']); ?>" class="quiz-btn quiz-btn-primary quiz-take-again-btn"><i class="bi bi-play-fill"></i> <?php echo (int)$qr['attempt_count'] > 0 ? 'Take Again' : 'Take Quiz'; ?></a>
-                  <?php endif; ?>
-                <?php endif; ?>
-              </div>
-            </article>
-          <?php endforeach; ?>
-        <?php else: ?>
-          <div class="quiz-card-empty">
-            <i class="bi bi-inbox" aria-hidden="true"></i>
-            No quizzes available yet.
-          </div>
-        <?php endif; ?>
-      </div>
       </div>
     </div>
     <?php if (!empty($quizRows)): ?>

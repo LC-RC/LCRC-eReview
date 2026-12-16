@@ -601,6 +601,207 @@ $msgThemeClass = ($msgRole === 'admin' || $msgRole === 'professor_admin') ? 'ere
   @media (prefers-reduced-motion:reduce){
     .ere-msg__skeleton-line,.ere-msg__thread-skel-avatar{animation:none!important;background-size:100% 100%}
   }
+
+  html[data-student-theme="dark"] .ere-msg__panel {
+    background: #0c1220;
+    color: #f1f5fb;
+    border-left: 1px solid rgba(148, 183, 255, 0.16);
+    box-shadow: -36px 0 64px -36px rgba(0, 0, 0, 0.7);
+  }
+  html[data-student-theme="dark"] .ere-msg__head {
+    background: #121a2a;
+    border-bottom: 1px solid rgba(148, 183, 255, 0.16);
+    color: #f1f5fb;
+  }
+  html[data-student-theme="dark"] .ere-msg__title {
+    color: #f1f5fb;
+    text-shadow: none;
+  }
+  html[data-student-theme="dark"] .ere-msg__title i {
+    color: #f59e0b;
+  }
+  html[data-student-theme="dark"] .ere-msg__close {
+    border-color: rgba(148, 183, 255, 0.22);
+    background: #182236;
+    color: #f1f5fb;
+  }
+  html[data-student-theme="dark"] .ere-msg__close:hover {
+    background: #22304a;
+  }
+  html[data-student-theme="dark"] .ere-msg__threads {
+    border-right-color: rgba(148, 183, 255, 0.16);
+    border-bottom-color: rgba(148, 183, 255, 0.16);
+    background: #0c1220;
+  }
+  html[data-student-theme="dark"] .ere-msg__threads-head,
+  html[data-student-theme="dark"] .ere-msg__thread-time,
+  html[data-student-theme="dark"] .ere-msg__thread-preview,
+  html[data-student-theme="dark"] .ere-msg__bubble-group-head,
+  html[data-student-theme="dark"] .ere-msg__composer-foot,
+  html[data-student-theme="dark"] .ere-msg__history-filter-group p,
+  html[data-student-theme="dark"] .ere-msg__history-meta span {
+    color: #93a4be;
+  }
+  html[data-student-theme="dark"] .ere-msg__search,
+  html[data-student-theme="dark"] .ere-msg__canned {
+    border-color: rgba(148, 183, 255, 0.22);
+    background: #121a2a;
+    color: #f1f5fb;
+  }
+  html[data-student-theme="dark"] .ere-msg__search::placeholder {
+    color: #93a4be;
+  }
+  html[data-student-theme="dark"] .ere-msg__thread,
+  html[data-student-theme="dark"] .ere-msg__thread-skeleton {
+    border-color: rgba(148, 183, 255, 0.14);
+    background: #121a2a;
+    color: #f1f5fb;
+    box-shadow: none;
+  }
+  html[data-student-theme="dark"] .ere-msg__thread:hover {
+    border-color: rgba(148, 183, 255, 0.3);
+    background: #182236;
+  }
+  html[data-student-theme="dark"] .ere-msg__thread.is-active {
+    border-color: #3b9fd9;
+    background: #182236;
+  }
+  html[data-student-theme="dark"] .ere-msg__thread-pin,
+  html[data-student-theme="dark"] .ere-msg__mini-btn,
+  html[data-student-theme="dark"] .ere-msg__history-trigger,
+  html[data-student-theme="dark"] .ere-msg__tool-btn {
+    border-color: rgba(148, 183, 255, 0.22);
+    background: #121a2a;
+    color: #f1f5fb;
+  }
+  html[data-student-theme="dark"] .ere-msg__thread-pin:hover,
+  html[data-student-theme="dark"] .ere-msg__mini-btn:hover,
+  html[data-student-theme="dark"] .ere-msg__history-trigger:hover,
+  html[data-student-theme="dark"] .ere-msg__tool-btn:hover {
+    background: #182236;
+    border-color: #f59e0b;
+    color: #fbbf24;
+  }
+  html[data-student-theme="dark"] .ere-msg__history-trigger.is-on,
+  html[data-student-theme="dark"] .ere-msg__tool-btn.is-on,
+  html[data-student-theme="dark"] .ere-msg__tool-btn.is-recording {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: #f59e0b;
+    color: #fbbf24;
+  }
+  html[data-student-theme="dark"] .ere-msg__chat {
+    background: #0c1220;
+  }
+  html[data-student-theme="dark"] .ere-msg__chat-head {
+    background: #121a2a;
+    border-bottom-color: rgba(148, 183, 255, 0.16);
+    color: #f1f5fb;
+  }
+  html[data-student-theme="dark"] .ere-msg__away-banner {
+    background: rgba(245, 158, 11, 0.12);
+    border-bottom-color: rgba(245, 158, 11, 0.28);
+    color: #fcd34d;
+  }
+  html[data-student-theme="dark"] .ere-msg__log {
+    background: #0c1220;
+  }
+  html[data-student-theme="dark"] .ere-msg__empty,
+  html[data-student-theme="dark"] .ere-msg__log-skel-bubble {
+    border-color: rgba(148, 183, 255, 0.2);
+    background: #121a2a;
+    color: #93a4be;
+    box-shadow: none;
+  }
+  html[data-student-theme="dark"] .ere-msg__bubble {
+    border-color: rgba(148, 183, 255, 0.18);
+    background: #182236;
+    color: #f1f5fb;
+    box-shadow: none;
+  }
+  html[data-student-theme="dark"] .ere-msg__bubble code,
+  html[data-student-theme="dark"] .ere-msg__input code {
+    background: rgba(148, 183, 255, 0.18);
+    color: #f1f5fb;
+  }
+  html[data-student-theme="dark"] .ere-msg__link-preview {
+    border-color: rgba(148, 183, 255, 0.2);
+    background: rgba(12, 18, 32, 0.6);
+  }
+  html[data-student-theme="dark"] .ere-msg__typing {
+    color: #93c5fd;
+  }
+  html[data-student-theme="dark"] .ere-msg__composer {
+    border-top-color: rgba(148, 183, 255, 0.16);
+    background: #121a2a;
+  }
+  html[data-student-theme="dark"] .ere-msg__composer-box {
+    border-color: rgba(148, 183, 255, 0.22);
+    background: #0c1220;
+  }
+  html[data-student-theme="dark"] .ere-msg__input {
+    color: #f1f5fb;
+  }
+  html[data-student-theme="dark"] .ere-msg__input.is-empty:before {
+    color: #93a4be;
+  }
+  html[data-student-theme="dark"] .ere-msg__attachment-preview {
+    border-color: rgba(148, 183, 255, 0.22);
+    background: #121a2a;
+    color: #f1f5fb;
+  }
+  html[data-student-theme="dark"] .ere-msg__attachment-preview button {
+    border-color: rgba(148, 183, 255, 0.22);
+    background: #182236;
+    color: #f1f5fb;
+  }
+  html[data-student-theme="dark"] .ere-msg__plus-menu,
+  html[data-student-theme="dark"] .ere-msg__popover,
+  html[data-student-theme="dark"] .ere-msg__history {
+    background: #121a2a;
+    border-color: rgba(148, 183, 255, 0.2);
+    color: #f1f5fb;
+  }
+  html[data-student-theme="dark"] .ere-msg__plus-item,
+  html[data-student-theme="dark"] .ere-msg__popover button {
+    color: #f1f5fb;
+    background: transparent;
+    border-color: rgba(148, 183, 255, 0.18);
+  }
+  html[data-student-theme="dark"] .ere-msg__plus-item:hover,
+  html[data-student-theme="dark"] .ere-msg__popover button:hover {
+    background: #182236;
+    color: #fbbf24;
+  }
+  html[data-student-theme="dark"] .ere-msg__popover--fmt button.is-on {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: #f59e0b;
+    color: #fbbf24;
+  }
+  html[data-student-theme="dark"] .ere-msg__history-head,
+  html[data-student-theme="dark"] .ere-msg__history-filters {
+    border-color: rgba(148, 183, 255, 0.16);
+  }
+  html[data-student-theme="dark"] .ere-msg__history-chip,
+  html[data-student-theme="dark"] .ere-msg__history-item {
+    border-color: rgba(148, 183, 255, 0.18);
+    background: #182236;
+    color: #f1f5fb;
+  }
+  html[data-student-theme="dark"] .ere-msg__history-chip.is-on {
+    background: #1F58C3;
+    border-color: #3b9fd9;
+    color: #fff;
+  }
+  html[data-student-theme="dark"] .ere-msg--reviewee .ere-msg__api-error {
+    border-color: rgba(248, 113, 113, 0.45);
+    background: rgba(127, 29, 29, 0.25);
+    color: #fecaca;
+  }
+  html[data-student-theme="dark"] .ere-msg--reviewee .ere-msg__api-error button {
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.12);
+    color: #f1f5fb;
+  }
 </style>
 
 <script>

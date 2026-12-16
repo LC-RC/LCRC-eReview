@@ -287,8 +287,9 @@ include __DIR__ . '/messaging_component.php';
 
     <div class="student-topbar-right">
       <nav class="student-topbar-actions" aria-label="Quick actions">
-        <button type="button" id="studentTopbarMoreBtn" aria-label="More actions" class="student-topbar-action student-topbar-action--more" title="More actions" aria-expanded="false" aria-controls="studentTopbarMobileActions">
-          <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+        <button type="button" class="student-topbar-action student-theme-toggle" data-student-theme-toggle aria-pressed="false" title="Switch to dark mode" aria-label="Switch to dark mode">
+          <i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
+          <i class="bi bi-sun-fill" aria-hidden="true"></i>
         </button>
         <button type="button" aria-label="Messages" class="student-topbar-action student-topbar-action--message relative" title="Messages" data-message-toggle>
           <i class="bi bi-chat-left-text" aria-hidden="true"></i>
@@ -359,34 +360,6 @@ include __DIR__ . '/messaging_component.php';
             <span class="ereview-profile-menu__link-text">Log out</span>
           </a>
         </div>
-      </div>
-      <div id="studentTopbarMobileActions" class="student-topbar-mobile-actions-menu" role="menu" aria-label="Mobile quick actions">
-        <button type="button" class="student-topbar-mobile-actions-item" role="menuitem" data-mobile-action="search">
-          <span class="student-topbar-mobile-actions-item__icon"><i class="bi bi-search" aria-hidden="true"></i></span>
-          <span class="student-topbar-mobile-actions-item__text">Search</span>
-        </button>
-        <button type="button" class="student-topbar-mobile-actions-item" role="menuitem" data-mobile-action="notifications">
-          <span class="student-topbar-mobile-actions-item__icon"><i class="bi bi-bell" aria-hidden="true"></i></span>
-          <span class="student-topbar-mobile-actions-item__text">Notifications</span>
-        </button>
-        <button type="button" class="student-topbar-mobile-actions-item" role="menuitem" data-mobile-action="messages">
-          <span class="student-topbar-mobile-actions-item__icon"><i class="bi bi-chat-left-text" aria-hidden="true"></i></span>
-          <span class="student-topbar-mobile-actions-item__text">Messages</span>
-        </button>
-        <button type="button" class="student-topbar-mobile-actions-item student-topbar-mobile-actions-item--profile" role="menuitem" data-mobile-action="profile">
-          <span class="student-topbar-mobile-actions-item__avatar">
-            <?php if (!empty($appShellTopbarAvatarImage)): ?>
-              <img src="<?php echo h($appShellTopbarAvatarImage); ?>" alt="" class="w-full h-full object-cover" loading="lazy">
-            <?php else: ?>
-              <?php
-                $__dn = trim($displayNameFull ?: 'U');
-                $__initial = function_exists('mb_substr') ? strtoupper(mb_substr($__dn, 0, 1)) : strtoupper(substr($__dn, 0, 1));
-                echo h($appShellTopbarAvatarInitial ?? $__initial);
-              ?>
-            <?php endif; ?>
-          </span>
-          <span class="student-topbar-mobile-actions-item__text">Profile</span>
-        </button>
       </div>
     </div>
   </div>
@@ -651,6 +624,10 @@ include __DIR__ . '/messaging_component.php';
       var btn = ev.target.closest('[data-mobile-action]');
       if (!btn) return;
       var action = btn.getAttribute('data-mobile-action') || '';
+      if (action === 'theme') {
+        closeMenu();
+        return;
+      }
       if (action === 'search') {
         toggleSearch();
       } else if (action === 'notifications') {

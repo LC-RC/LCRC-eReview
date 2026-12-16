@@ -652,7 +652,7 @@ $preboardExamActive = (
     .review-correct-label {
       color: #059669 !important;
       font-weight: 600 !important;
-    }
+    } 
     .exam-choice:hover,
     .exam-choice:active,
     .exam-q-list a:hover {
@@ -796,6 +796,18 @@ $preboardExamActive = (
       background: rgba(34, 197, 94, 0.14);
       border-color: rgba(34, 197, 94, 0.35);
       color: #4ade80;
+    }
+    html[data-student-theme="dark"] .review-correct-choice {
+      background: rgba(34, 197, 94, 0.16) !important;
+      border: 2px solid var(--exam-success) !important;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+      color: var(--exam-text) !important;
+    }
+    html[data-student-theme="dark"] .quiz-history-toggle {
+      background: #121a2a !important;
+      border-color: rgba(148, 183, 255, 0.18) !important;
+      color: #f1f5fb !important;
+      box-shadow: none !important;
     }
     .preboard-privacy-shield {
       position: fixed;
@@ -942,7 +954,7 @@ $preboardExamActive = (
           <?php echo h($setRow['subject_name']); ?><?php if ($preboardExamActive): ?> &middot; <span class="text-amber-600"><i class="bi bi-lock-fill" aria-hidden="true"></i> Exam locked</span><?php endif; ?>
         </span>
         <?php if (!$preboardExamActive): ?>
-        <a href="<?php echo htmlspecialchars($backUrl); ?>" class="exam-leave-link" style="grid-column: 1; grid-row: 2; width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; text-decoration: none;" aria-label="Back">
+        <a href="<?php echo htmlspecialchars($backUrl); ?>" class="exam-leave-link" aria-label="Back">
           <i class="bi bi-arrow-left text-lg leading-none" aria-hidden="true"></i>
         </a>
         <?php endif; ?>

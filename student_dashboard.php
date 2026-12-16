@@ -182,7 +182,6 @@ $dashboardPrefetchJson = isset($_GET['dashboard_prefetch']) && $_GET['dashboard_
                 <?php endif; ?>
               </div>
             </div>
-                </div>
         </div>
       </div>
     </section>
@@ -228,7 +227,7 @@ $dashboardPrefetchJson = isset($_GET['dashboard_prefetch']) && $_GET['dashboard_
       </div>
 
           <article class="dash-card dash-anim delay-3 p-5 mb-6 my-progress-card" data-progress-observe aria-labelledby="dash-my-progress-heading">
-            <h3 class="insight-snapshot__heading m-0 mb-4" id="dash-my-progress-heading">My progress</h3>
+            <h1 class="insight-snapshot__heading m-0 mb-4" id="dash-my-progress-heading">My progress</h1>
             <?php if (!empty($allSubjectsProgress)): ?>
             <div class="my-progress-list" role="list">
               <?php
@@ -333,7 +332,7 @@ $dashboardPrefetchJson = isset($_GET['dashboard_prefetch']) && $_GET['dashboard_
 
         <article class="dash-card dash-anim delay-3 p-5 study-activity-card study-activity-card--dense<?php echo !$activityChartEmpty ? ' study-activity-card--has-chart' : ''; ?>">
           <div class="insight-snapshot">
-            <h3 class="insight-snapshot__heading m-0" id="insight-snapshot-heading">Performance snapshot</h3>
+            <h1 class="insight-snapshot__heading m-0" id="insight-snapshot-heading">Performance snapshot</h1>
             </div>
           <div class="chart-shell mt-3 min-h-[280px] relative rounded-xl border border-[#e8f2fa] bg-gradient-to-b from-[#fbfdff] to-white overflow-hidden">
             <?php if ($activityChartEmpty): ?>
@@ -416,7 +415,7 @@ $dashboardPrefetchJson = isset($_GET['dashboard_prefetch']) && $_GET['dashboard_
           <?php if (count($subjectStudyHints) > 0): ?>
           <article class="dash-card dash-anim delay-4 p-5">
             <div class="insight-subjects">
-              <h3 class="insight-snapshot__heading m-0 mb-3">Pick up where you left off</h3>
+              <h1 class="insight-snapshot__heading m-0 mb-3">Pick up where you left off</h1>
               <ul class="insight-subject-list m-0 p-0 list-none space-y-2">
                 <?php foreach ($subjectStudyHints as $hint):
                     $sid = (int)($hint['subject_id'] ?? 0);
@@ -483,6 +482,7 @@ $dashboardPrefetchJson = isset($_GET['dashboard_prefetch']) && $_GET['dashboard_
 
   </div>
 </main>
+
 <style>
 .student-dashboard-page { background: transparent; }
 html[data-student-theme="light"] .student-dashboard-page {
@@ -1770,6 +1770,56 @@ html[data-student-theme="light"] .student-dashboard-page {
   .progress-fill { animation: none !important; transition-duration: 0.01ms !important; }
   .progress-detail-pct { transition: none !important; }
   .progress-detail[open] .progress-detail-pct { transform: none; }
+}
+html[data-student-theme="dark"] .dash-focus-head,
+html[data-student-theme="dark"] .dash-week-modal__dialog {
+  background: #121a2a !important;
+  border-color: rgba(148, 183, 255, 0.18) !important;
+  color: #f1f5fb !important;
+}
+html[data-student-theme="dark"] .dash-focus-head__title,
+html[data-student-theme="dark"] .focus-card--soft .focus-action-title {
+  color: #f1f5fb !important;
+}
+html[data-student-theme="dark"] .student-dashboard-page a.bg-white {
+  background: #182236 !important;
+  color: #f1f5fb !important;
+  border-color: rgba(148, 183, 255, 0.18) !important;
+}
+html[data-student-theme="dark"] .student-dashboard-page .insight-snapshot__heading,
+html[data-student-theme="dark"] .student-dashboard-page .my-progress-row__name {
+  color: #f1f5fb !important;
+}
+html[data-student-theme="dark"] .student-dashboard-page .my-progress-row {
+  background: #182236 !important;
+  background-image: none !important;
+  border-color: rgba(148, 183, 255, 0.18) !important;
+  color: #f1f5fb !important;
+}
+html[data-student-theme="dark"] .student-dashboard-page .my-progress-row__pct,
+html[data-student-theme="dark"] .student-dashboard-page .my-progress-row__chev,
+html[data-student-theme="dark"] .student-dashboard-page .dash-progress-intro__sub {
+  color: #93a4be !important;
+}
+html[data-student-theme="dark"] .student-dashboard-page .my-progress-row__track {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-student-theme="dark"] .focus-flat-list,
+html[data-student-theme="dark"] .focus-flat-section {
+  background: #121a2a !important;
+  color: #f1f5fb !important;
+  border-color: rgba(148, 183, 255, 0.16) !important;
+}
+html[data-student-theme="dark"] .focus-flat-item-title {
+  color: #f1f5fb !important;
+}
+html[data-student-theme="dark"] .focus-flat-kicker,
+html[data-student-theme="dark"] .focus-flat-item-sub,
+html[data-student-theme="dark"] .focus-flat-empty {
+  color: #93a4be !important;
+}
+html[data-student-theme="dark"] .focus-flat-row-link:hover .focus-flat-item-title {
+  color: #93c5fd !important;
 }
 </style>
 <?php if ($chartJsUseLocal): ?>

@@ -311,6 +311,120 @@
     background: #FEF2F2;
     color: #B91C1C;
   }
+
+  /* Dark mode for all My CPA Review subpages */
+  html[data-student-theme="dark"] .cpa-page {
+    color: #f1f5fb;
+  }
+  html[data-student-theme="dark"] .cpa-sub-back-btn {
+    background: #121a2a !important;
+    border-color: rgba(148, 183, 255, 0.22) !important;
+    color: #f1f5fb !important;
+  }
+  html[data-student-theme="dark"] .cpa-sub-back-btn:hover {
+    background: #182236 !important;
+    border-color: #38bdf8 !important;
+    color: #93c5fd !important;
+  }
+  html[data-student-theme="dark"] .cpa-page article,
+  html[data-student-theme="dark"] .cpa-page form.mb-4,
+  html[data-student-theme="dark"] .cpa-page form.mb-5,
+  html[data-student-theme="dark"] .cpa-page section.rounded-2xl,
+  html[data-student-theme="dark"] .cpa-list,
+  html[data-student-theme="dark"] .cpa-count-card,
+  html[data-student-theme="dark"] .cpa-modal__panel,
+  html[data-student-theme="dark"] .cpa-kebab-menu,
+  html[data-student-theme="dark"] .cpa-page .bg-white {
+    background: #121a2a !important;
+    border-color: rgba(148, 183, 255, 0.18) !important;
+    color: #f1f5fb !important;
+    box-shadow: none !important;
+  }
+  html[data-student-theme="dark"] .cpa-page li.bg-white {
+    background: #182236 !important;
+    border-color: rgba(148, 183, 255, 0.16) !important;
+    color: #f1f5fb !important;
+  }
+  html[data-student-theme="dark"] .cpa-list-row {
+    border-bottom-color: rgba(148, 183, 255, 0.14) !important;
+  }
+  html[data-student-theme="dark"] .cpa-list-row:hover {
+    background: #182236 !important;
+  }
+  html[data-student-theme="dark"] .cpa-list-title,
+  html[data-student-theme="dark"] .cpa-count-card .cpa-count,
+  html[data-student-theme="dark"] .cpa-page .text-\[\#143D59\],
+  html[data-student-theme="dark"] .cpa-page .text-slate-900,
+  html[data-student-theme="dark"] .cpa-page .text-slate-800,
+  html[data-student-theme="dark"] #cpa-note-content h2,
+  html[data-student-theme="dark"] #cpa-note-content h3 {
+    color: #f1f5fb !important;
+  }
+  html[data-student-theme="dark"] .cpa-list-body,
+  html[data-student-theme="dark"] .cpa-page .text-slate-700,
+  html[data-student-theme="dark"] .cpa-page .text-slate-600 {
+    color: #cbd5e1 !important;
+  }
+  html[data-student-theme="dark"] .cpa-list-meta,
+  html[data-student-theme="dark"] .cpa-count-card .cpa-count-label,
+  html[data-student-theme="dark"] .cpa-page .text-slate-500,
+  html[data-student-theme="dark"] .cpa-kebab-btn,
+  html[data-student-theme="dark"] .cpa-modal__close {
+    color: #93a4be !important;
+  }
+  html[data-student-theme="dark"] .cpa-page .text-\[\#1665A0\],
+  html[data-student-theme="dark"] #cpa-note-content a {
+    color: #93c5fd !important;
+  }
+  html[data-student-theme="dark"] .cpa-page input[type="search"],
+  html[data-student-theme="dark"] .cpa-page input[type="text"],
+  html[data-student-theme="dark"] .cpa-page select,
+  html[data-student-theme="dark"] .cpa-page textarea,
+  html[data-student-theme="dark"] .cpa-editor {
+    background: #0c1220 !important;
+    border-color: rgba(148, 183, 255, 0.22) !important;
+    color: #f1f5fb !important;
+  }
+  html[data-student-theme="dark"] .cpa-toolbar-btn:not(.is-active),
+  html[data-student-theme="dark"] .cpa-ed-btn:not(.is-active),
+  html[data-student-theme="dark"] .cpa-pager a,
+  html[data-student-theme="dark"] .cpa-pager span:not(.is-current) {
+    background: #182236 !important;
+    border-color: rgba(148, 183, 255, 0.2) !important;
+    color: #f1f5fb !important;
+  }
+  html[data-student-theme="dark"] .cpa-kebab-btn:hover,
+  html[data-student-theme="dark"] .cpa-kebab-wrap.is-open .cpa-kebab-btn {
+    background: #182236 !important;
+    color: #f1f5fb !important;
+    border-color: rgba(148, 183, 255, 0.2) !important;
+  }
+  html[data-student-theme="dark"] .cpa-kebab-item {
+    color: #f1f5fb !important;
+  }
+  html[data-student-theme="dark"] .cpa-kebab-item:hover {
+    background: #182236 !important;
+    color: #93c5fd !important;
+  }
+  html[data-student-theme="dark"] .cpa-kebab-item--danger {
+    color: #fca5a5 !important;
+  }
+  html[data-student-theme="dark"] .cpa-kebab-item--danger:hover {
+    background: rgba(127, 29, 29, 0.35) !important;
+    color: #fecaca !important;
+  }
+  html[data-student-theme="dark"] .cpa-modal__head {
+    border-bottom-color: rgba(148, 183, 255, 0.16) !important;
+  }
+  html[data-student-theme="dark"] .cpa-card-icon {
+    background: transparent !important;
+    color: #fbbf24 !important;
+  }
+  html[data-student-theme="dark"] .cpa-tag {
+    background: rgba(245, 158, 11, 0.16) !important;
+    border-color: rgba(245, 158, 11, 0.35) !important;
+    color: #fcd34d !important;
+  }
 </style>
 <script>
 (function () {

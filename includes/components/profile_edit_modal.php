@@ -40,10 +40,8 @@ $ereviewPeditBoot = [
     </div>
 
     <header class="ere-pedit-top ere-pedit-top--branded">
-      <div class="ere-pedit-top-icon" aria-hidden="true"><i class="bi bi-person-fill-gear"></i></div>
       <div class="ere-pedit-top-text">
         <h2 id="ereviewProfileEditTitle" class="ere-pedit-title">Edit profile</h2>
-        <p class="ere-pedit-lead">Photo, contact details, and optional password update.<?php if ($ereviewPeditEmailLocked): ?> <span class="ere-pedit-lead-privacy">Your name, photo, and bio may be shown on the profile your program sees.</span><?php endif; ?></p>
       </div>
       <button type="button" class="ere-pedit-close" data-ereview-profile-request-close aria-label="Close dialog">
         <i class="bi bi-x-lg" aria-hidden="true"></i>

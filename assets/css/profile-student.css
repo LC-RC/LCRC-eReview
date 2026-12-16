@@ -254,6 +254,10 @@
   border: 1px solid var(--sp-gold-border);
 }
 
+html[data-student-theme="dark"] .sp-pill--gold {
+  color: #E2E8F0;
+}
+
 .sp-pill--blue {
   background: var(--sp-blue-soft);
   color: var(--sp-blue);
@@ -634,6 +638,12 @@
   border-color: var(--sp-blue-border);
 }
 
+html[data-student-theme="dark"] .sp-copy-btn {
+  background: #5c81a767;
+  border: 1px solid #f8fafcb4;
+  color: #e9ecf0;
+}
+
 .sp-proof-link {
   display: inline-flex;
   align-items: center;
@@ -695,6 +705,61 @@
   margin: 0;
   font-size: 0.82rem;
   color: var(--sp-muted);
+}
+
+html[data-student-theme="dark"] .sp-prof {
+  --sp-ink: #f1f5fb;
+  --sp-muted: #93a4be;
+  --sp-surface: #121a2a;
+  --sp-border: rgba(148, 183, 255, 0.18);
+  --sp-gold-soft: transparent;
+  color: #f1f5fb;
+}
+html[data-student-theme="dark"] .sp-hero__cover {
+  background: #182236;
+}
+html[data-student-theme="dark"] .sp-hero__cover-overlay {
+  background: none;
+}
+html[data-student-theme="dark"] .sp-hero,
+html[data-student-theme="dark"] .sp-card,
+html[data-student-theme="dark"] .sp-cpa-tile,
+html[data-student-theme="dark"] .sp-input,
+html[data-student-theme="dark"] .sp-prof .ere-prof__chip,
+html[data-student-theme="dark"] .sp-prof .ere-prof__chip-wrap {
+  background: #121a2a !important;
+  border-color: rgba(148, 183, 255, 0.18) !important;
+  color: #f1f5fb !important;
+  box-shadow: none !important;
+}
+html[data-student-theme="dark"] .sp-hero__name,
+html[data-student-theme="dark"] .sp-section__title,
+html[data-student-theme="dark"] .sp-cpa-tile__count,
+html[data-student-theme="dark"] .sp-cpa-tile__label,
+html[data-student-theme="dark"] .sp-card,
+html[data-student-theme="dark"] .sp-card dt,
+html[data-student-theme="dark"] .sp-card dd,
+html[data-student-theme="dark"] .sp-card p,
+html[data-student-theme="dark"] .sp-card h2,
+html[data-student-theme="dark"] .sp-card h3 {
+  color: #f1f5fb !important;
+}
+html[data-student-theme="dark"] .sp-cpa-tile__hint,
+html[data-student-theme="dark"] .sp-cpa-tile__chev,
+html[data-student-theme="dark"] .sp-card .text-slate-500,
+html[data-student-theme="dark"] .sp-card .text-slate-600 {
+  color: #93a4be !important;
+}
+html[data-student-theme="dark"] .sp-cpa-tile__icon {
+  background: transparent !important;
+  color: #fbbf24 !important;
+}
+html[data-student-theme="dark"] .sp-hero__avatar-btn {
+  border-color: #121a2a;
+}
+html[data-student-theme="dark"] .sp-detail-item,
+html[data-student-theme="dark"] .sp-activity-row {
+  border-color: rgba(148, 183, 255, 0.14) !important;
 }
 
 @media (max-width: 639px) {

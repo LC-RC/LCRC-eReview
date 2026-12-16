@@ -57,7 +57,7 @@ $endsAtIso = !empty($session['ends_at']) ? date('c', strtotime((string) $session
 <head>
   <?php require_once __DIR__ . '/includes/head_app.php'; ?>
   <?php require __DIR__ . '/includes/components/playground_styles.php'; ?>
-  <link rel="stylesheet" href="assets/css/student-playground.css?v=26">
+  <link rel="stylesheet" href="assets/css/student-playground.css?v=27">
 </head>
 <body class="font-sans antialiased pg-theme pg-game-mode<?php echo $pgEmbed ? ' pg-embed' : ''; ?>">
   <?php if (!$pgEmbed): ?>
